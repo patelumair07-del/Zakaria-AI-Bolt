@@ -1,0 +1,193 @@
+import { describe, it, expect } from "vitest";
+import {
+  retrieveKnowledge,
+  getModuleStatus,
+  isVerified,
+  hasValidProvenance,
+} from "../retrieval";
+import type { KnowledgeDocument } from "../types";
+
+function makeDoc(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument {
+  return {
+    id: "doc-1",
+    title: "Five Pillars of Islam",
+    content: "The five pillars are Shahada, Salah, Zakat, Sawm, and Hajj.",
+    category: "islamic",
+    provenance: "general-islamic",
+    sourceTitle: "Verified Islamic Reference",
+    verificationStatus: "verified",
+    approved: true,
+    approvedBy: "Scholar A",
+    language: "en",
+    createdAt: "2026-01-01",
+    updatedAt: "2026-01-01",
+    ...overrides,
+  };
+}
+
+describe("isVerified — fail-closed", () => {
+  it("accepts a fully valid document", () => {
+    expect(isVerified(makeDoc())).toBe(true);
+  });
+
+  it("rejects unverified status", () => {
+    expect(isVerified(makeDoc({ verificationStatus: "unverified" }))).toBe(false);
+  });
+
+  it("rejects pending-review status", () => {
+    expect(isVerified(makeDoc({ verificationStatus: "pending-review" }))).toBe(false);
+  });
+
+  it("rejects approved=false", () => {
+    expect(isVerified(makeDoc({ approved: false }))).toBe(false);
+  });
+
+  it("rejects whitespace-only approvedBy", () => {
+    expect(isVerified(makeDoc({ approvedBy: "   " }))).toBe(false);
+  });
+
+  it("rejects empty sourceTitle", () => {
+    expect(isVerified(makeDoc({ sourceTitle: "   " }))).toBe(false);
+  });
+
+  it("rejects empty title", () => {
+    expect(isVerified(makeDoc({ title: "" }))).toBe(false);
+  });
+
+  it("rejects empty content", () => {
+    expect(isVerified(makeDoc({ content: "" }))).toBe(false);
+  });
+
+  it("rejects undefined approvedBy", () => {
+    const doc = makeDoc();
+    delete doc.approvedBy;
+    expect(isVerified(doc)).toBe(false);
+  });
+
+  it("rejects approved=undefined (strict equality, not truthiness)", () => {
+    const doc = makeDoc();
+    delete (doc as Partial<KnowledgeDocument>).approved;
+    expect(isVerified(doc)).toBe(false);
+  });
+
+  it("rejects a document with a source URL but no approval", () => {
+    const doc = makeDoc({
+      approved: false,
+      sourceReference: { kind: "url", url: "https://example.com/source" },
+    });
+    expect(isVerified(doc)).toBe(false);
+  });
+
+  it("accepts a document without sourceReference (URL not required)", () => {
+    const doc = makeDoc();
+    delete doc.sourceReference;
+    expect(isVerified(doc)).toBe(true);
+  });
+
+  it("rejects a document with sourceReference but unverified status", () => {
+    const doc = makeDoc({
+      verificationStatus: "pending-review",
+      sourceReference: { kind: "url", url: "https://example.com" },
+    });
+    expect(isVerified(doc)).toBe(false);
+  });
+});
+
+describe("hasValidProvenance", () => {
+  it("accepts matching provenance for islamic category", () => {
+    expect(hasValidProvenance(makeDoc({ category: "islamic", provenance: "general-islamic" }))).toBe(true);
+  });
+
+  it("accepts matching provenance for zakaria category", () => {
+    expect(hasValidProvenance(makeDoc({ category: "zakaria", provenance: "official-zakaria" }))).toBe(true);
+  });
+
+  it("accepts matching provenance for rida category", () => {
+    expect(hasValidProvenance(makeDoc({ id: "r", category: "rida", provenance: "official-zakaria" }))).toBe(true);
+  });
+
+  it("accepts matching provenance for tabligh category", () => {
+    expect(hasValidProvenance(makeDoc({ id: "t", category: "tabligh", provenance: "tabligh" }))).toBe(true);
+  });
+
+  it("rejects mismatched provenance (zakaria with general-islamic)", () => {
+    expect(hasValidProvenance(makeDoc({ category: "zakaria", provenance: "general-islamic" }))).toBe(false);
+  });
+
+  it("rejects mismatched provenance (islamic with official-zakaria)", () => {
+    expect(hasValidProvenance(makeDoc({ category: "islamic", provenance: "official-zakaria" }))).toBe(false);
+  });
+
+  it("rejects mismatched provenance (quran with official-zakaria)", () => {
+    expect(hasValidProvenance(makeDoc({ id: "q", category: "quran", provenance: "official-zakaria" }))).toBe(false);
+  });
+
+  it("accepts matching provenance for hadith category", () => {
+    expect(hasValidProvenance(makeDoc({ id: "h", category: "hadith", provenance: "general-islamic" }))).toBe(true);
+  });
+
+  it("accepts matching provenance for worship category", () => {
+    expect(hasValidProvenance(makeDoc({ id: "w", category: "worship", provenance: "general-islamic" }))).toBe(true);
+  });
+
+  it("accepts matching provenance for community category", () => {
+    expect(hasValidProvenance(makeDoc({ id: "c", category: "community", provenance: "official-zakaria" }))).toBe(true);
+  });
+
+  it("rejects mismatched provenance (community with general-islamic)", () => {
+    expect(hasValidProvenance(makeDoc({ id: "c2", category: "community", provenance: "general-islamic" }))).toBe(false);
+  });
+
+  it("rejects mismatched provenance (rida with tabligh)", () => {
+    expect(hasValidProvenance(makeDoc({ id: "r2", category: "rida", provenance: "tabligh" }))).toBe(false);
+  });
+
+  it("combined gate: verified Zakaria doc with wrong provenance fails both filters", () => {
+    const doc = makeDoc({
+      category: "zakaria",
+      provenance: "general-islamic",
+    });
+    expect(isVerified(doc)).toBe(true);
+    expect(hasValidProvenance(doc)).toBe(false);
+  });
+
+  it("combined gate: unverified Zakaria doc with correct provenance fails isVerified", () => {
+    const doc = makeDoc({
+      category: "zakaria",
+      provenance: "official-zakaria",
+      verificationStatus: "pending-review",
+    });
+    expect(isVerified(doc)).toBe(false);
+    expect(hasValidProvenance(doc)).toBe(true);
+  });
+});
+
+describe("retrieveKnowledge — empty modules", () => {
+  it("returns unavailable when all modules are empty", () => {
+    const result = retrieveKnowledge("anything");
+    expect(result.status).toBe("unavailable");
+    expect(result.documents).toEqual([]);
+    expect(result.message).toContain("not currently available");
+  });
+
+  it("returns unavailable for a specific category", () => {
+    const result = retrieveKnowledge("prayer", "zakaria");
+    expect(result.status).toBe("unavailable");
+    expect(result.categoriesSearched).toEqual(["zakaria"]);
+  });
+
+  it("searches all 8 categories when no category specified", () => {
+    const result = retrieveKnowledge("test");
+    expect(result.categoriesSearched).toHaveLength(8);
+  });
+});
+
+describe("getModuleStatus", () => {
+  it("returns zero counts for all eight empty modules", () => {
+    const status = getModuleStatus();
+    expect(Object.keys(status)).toHaveLength(8);
+    for (const count of Object.values(status)) {
+      expect(count).toBe(0);
+    }
+  });
+});
