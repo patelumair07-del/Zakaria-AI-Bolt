@@ -294,7 +294,7 @@ export default function App() {
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{tabForId(activeSection).label} page</span>
         {/* Keep the account session mounted in a hidden pane so a tab change
             cannot silently sign out the user or reset private account state. */}
-        {activeSection !== "account" && (
+        {activeSection !== "account" && activeSection !== "learning-goals" && (
           <section
             className="full-page-tab"
             id={`tab-panel-${activeSection}`}
@@ -351,7 +351,7 @@ export default function App() {
                 {activeSection === "jamaat" && <JamaatDashboard />}
                 {activeSection === "source-review" && <SourceReviewDesk />}
                 {activeSection === "surah" && <SurahPractice />}
-                {activeSection === "learning-goals" && <><StudentStudyHub onPrepareChat={handlePrepareStudentQuestion} /><details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details></>}
+                
                 {activeSection === "activities" && <DeenActivityHub />}
                 {activeSection === "notebook" && <StudyNotebook bookmarks={bookmarks} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
                 {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><FeatureDirectory onNavigate={handleNavigate} /><details className="v153-vision-disclosure"><summary>All 100 original-vision requirements and roadmap</summary><OriginalVisionLibrary onNavigate={handleNavigate} /><UnifiedProjectHistory /></details><Pathways
@@ -379,6 +379,23 @@ export default function App() {
           )}
           </section>
         )}
+        {/* Preserve the Student Study Hub across page navigation. Key by account
+            identity so private lessons never cross guest/account boundaries. */}
+        <section
+          className="full-page-tab"
+          id="tab-panel-learning-goals"
+          role="region"
+          aria-label="Student Study Hub page"
+          tabIndex={0}
+          hidden={activeSection !== "learning-goals"}
+          key={authSession?.user.id ?? "guest"}
+        >
+          <PageMasthead page="learning-goals" />
+          <StudentStudyHub onPrepareChat={handlePrepareStudentQuestion} />
+          <details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details>
+          <SevenPageDepth current="learning-goals" onNavigate={handleNavigate} />
+          <RelatedPages current="learning-goals" onNavigate={handleNavigate} />
+        </section>
         {/* Retain user-confirmed prayer setup when switching between existing tabs. */}
         <section className="v154-reminder-preserved" hidden={activeSection !== "home"}>
           <ManualSalahReminders />

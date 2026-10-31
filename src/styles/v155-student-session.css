@@ -1,0 +1,17 @@
+/* v155: four independent, private in-memory course progress bars. */
+.v155-course-progress{border:1px solid #bed5c5;background:#f6faf4;border-radius:16px;padding:16px 18px;margin:-4px 0 20px}
+.v155-course-progress>p{font-size:.85rem;color:#42644e;margin:0 0 13px}
+.v155-course-progress-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.v155-course-progress-item{border-radius:10px;padding:12px;background:#fff;border:1px solid #d4e2d5;min-width:0}
+.v155-progress-label{display:flex;gap:6px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.v155-progress-label strong{font-size:.82rem;line-height:1.4}
+.v155-progress-label span{font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums;color:#41644f}
+.v155-progress-track{height:11px;background:#dce9dd;border:1px solid #b6cdb9;overflow:hidden;border-radius:40px}
+.v155-progress-track>span{display:block;height:100%;border-radius:40px;background:#367d57;transition:width .15s ease}
+:root[data-zakaria-theme="forest"] .v155-course-progress{background:#193c2b;color:#f4f0de;border-color:#648d71}
+:root[data-zakaria-theme="forest"] .v155-course-progress>p{color:#e0e9d5}
+:root[data-zakaria-theme="forest"] .v155-course-progress-item{background:#28553e;color:#fff;border-color:#628f6f}
+:root[data-zakaria-theme="forest"] .v155-progress-label span{color:#eff0d9}
+@media(max-width:850px){.v155-course-progress-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.v155-course-progress-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.v155-progress-track>span{transition:none}}
