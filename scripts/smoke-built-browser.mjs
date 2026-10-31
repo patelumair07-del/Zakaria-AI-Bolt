@@ -104,21 +104,31 @@ async function main() {
     server.listen(0, '127.0.0.1', resolveReady);
   });
   const url = `http://127.0.0.1:${server.address().port}/`;
-  const profile = await mkdtemp(join(tmpdir(), 'zakaria-browser-smoke-'));
   try {
-    const loadDom = async (urlToLoad) => new Promise((resolveProcess) => {
+    // Each route gets a disposable browser profile, avoiding leaked Chromium
+    // subprocess locks from earlier routes on overloaded GitHub runners.
+    const loadDom = async (urlToLoad) => {
+      const pageProfile = await mkdtemp(join(tmpdir(), 'zakaria-browser-page-'));
+      const browserEnv = { ...process.env };
+      delete browserEnv.DBUS_SESSION_BUS_ADDRESS; // Invalid CI D-Bus addresses delay startup.
+      try { return await new Promise((resolveProcess) => {
       const child = spawn(browser, [
-        '--headless', '--disable-gpu', '--disable-dev-shm-usage', '--no-sandbox',
+        '--headless=new', '--disable-gpu', '--disable-dev-shm-usage', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
         '--disable-extensions', '--disable-background-networking',
-        '--virtual-time-budget=3500', `--user-data-dir=${profile}`, '--dump-dom', urlToLoad,
-      ], { stdio: ['ignore', 'pipe', 'pipe'] });
+        '--virtual-time-budget=3500', `--user-data-dir=${pageProfile}`, '--dump-dom', urlToLoad,
+      ], { stdio: ['ignore', 'pipe', 'pipe'], env: browserEnv, detached: process.platform !== 'win32' });
       let out = '', err = '', timedOut = false;
-      const timeout = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, 18000);
+      const timeout = setTimeout(() => {
+        timedOut = true;
+        try { if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGKILL');
+          else child.kill('SIGKILL'); } catch { try { child.kill('SIGKILL'); } catch {} }
+      }, 40_000);
       child.stdout.on('data', (chunk) => { if (out.length < 2_000_000) out += chunk; });
       child.stderr.on('data', (chunk) => { if (err.length < 100_000) err += chunk; });
       child.on('error', (error) => { err += error.message; });
       child.on('close', (exitCode) => { clearTimeout(timeout); resolveProcess({ stdout: out, stderr: err, code: timedOut ? 124 : exitCode }); });
-    });
+      }); } finally { await rm(pageProfile, { recursive: true, force: true }); }
+    };
     const home = await loadDom(url);
     if (home.code !== 0 || !verifyRenderedDom(home.stdout)) {
       // Only report bounded, structural diagnostics; never dump page contents,
@@ -145,7 +155,6 @@ async function main() {
     console.log('LIMITS: Browser mounting does not verify taps, real mobile usability, Supabase, provider answers, or Islamic facts.');
   } finally {
     server.close();
-    await rm(profile, { recursive: true, force: true });
   }
 }
 
