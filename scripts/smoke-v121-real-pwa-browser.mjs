@@ -34,10 +34,14 @@ async function main(){
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const origin=`http://127.0.0.1:${server.address().port}`;
  profile=await mkdtemp(join(tmpdir(),'zakaria-v121-real-pwa-'));
- child=spawn(browser(),['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-default-browser-check','--no-proxy-server','--remote-allow-origins=*','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore'});
+ const cleanBrowserEnv={...process.env};
+ delete cleanBrowserEnv.DBUS_SESSION_BUS_ADDRESS; // CI may inject a malformed D-Bus address.
+ child=spawn(browser(),['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-default-browser-check','--no-proxy-server','--remote-allow-origins=*','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe'],env:cleanBrowserEnv});
+ let browserStderr='';
+ child.stderr.on('data',chunk=>{browserStderr=(browserStderr+String(chunk)).slice(-2400)});
  let port=0;
- for(let i=0;i<90;i++){try{const data=await readFile(join(profile,'DevToolsActivePort'),'utf8');port=Number(data.split('\n')[0]);if(port)break;}catch{}if(child.exitCode!==null)throw Error('Chromium process exited');await delay(100);}
- if(!port)throw Error('Chromium DevTools startup timeout');
+ for(let i=0;i<190;i++){try{const data=await readFile(join(profile,'DevToolsActivePort'),'utf8');port=Number(data.split('\n')[0]);if(port)break;}catch{}if(child.exitCode!==null)throw Error('Chromium process exited');await delay(100);}
+ if(!port)throw Error('Chromium DevTools startup timeout; exit='+child.exitCode+'; stderr='+browserStderr.slice(-1200));
  const tabs=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
  const tab=tabs.find(t=>t.type==='page');assert.ok(tab?.webSocketDebuggerUrl);
  ws=new WebSocket(tab.webSocketDebuggerUrl);
@@ -58,14 +62,19 @@ async function main(){
  const cached=await evalJS(`caches.open('zakaria-static-offline-v132').then(async c=>Promise.all(${JSON.stringify(files)}.map(async p=>!!(await c.match(p)))))`);
  assert.deepEqual(cached,[true,true,true,true]);pass('all four real public assets cached');
  assert.deepEqual(await evalJS(`caches.keys()`),['zakaria-static-offline-v132']);pass('only scoped v129 app cache exists');
- await send('Page.reload',{ignoreCache:true});
- await until(()=>evalJS('document.readyState === "complete" && !!navigator.serviceWorker.controller'));
+ await send('Page.reload',{ignoreCache:false});
+ // A normal reload should be controlled by the installed service worker.
+ try { await until(()=>evalJS('document.readyState === "complete" && !!navigator.serviceWorker.controller'),120); }
+ catch(error) {
+  console.error('PWA reload control diagnostic:',await evalJS('({url:location.href,ready:document.readyState,controlled:!!navigator.serviceWorker?.controller,status:document.getElementById("pwa-status")?.textContent})'));
+  throw error;
+ }
  await until(()=>evalJS('document.getElementById("pwa-status")?.textContent.includes("Offline-ready")'));
  pass('controlled page reports ready only after cache verified');
  assert.equal(await evalJS('document.querySelectorAll("nav.nav a").length'),7);pass('all seven main navigation links render');
  const beforeOffline=calls.length;
  healthy=false;
- await send('Page.reload',{ignoreCache:true});
+ await send('Page.reload',{ignoreCache:false});
  await until(()=>evalJS('document.readyState === "complete" && !!document.querySelector("section[data-page=home]")'));
  assert.match(await evalJS('document.body.innerText'),/A little more meaning in every day./);pass('real offline reload serves cached app HTML after HTTP 503');
  assert.ok(calls.slice(beforeOffline).some(c=>c.path==='/'&&!c.healthy));pass('network attempted and failed during offline fallback');

@@ -1,7 +1,7 @@
 name: Zakaria AI v143 - Actual React Build
 on:
   push:
-    branches: [zakaria-v143-source-build]
+    branches: [zakaria-v143-source-build, zakaria-v144-groq-staging-transport]
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,8 @@ jobs:
           node --version
           npm --version
           node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).name)"
+      - name: Verify v144 JWT staging Groq canary transport without network
+        run: node scripts/smoke-v144-groq-staging-transport.mjs
       - name: Install locked npm packages
         id: install
         env:
