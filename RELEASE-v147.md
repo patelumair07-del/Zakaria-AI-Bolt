@@ -9,7 +9,7 @@ A deliberately opt-in, *non-model*, deployed-staging check:
 
 The operator must explicitly set `ZAKARIA_STAGING_ZERO_SPEND_APPROVED=1`, a canonical Supabase staging URL, the exact project ref, the **public** legacy anon JWT, and a private HTTPS site Origin. By default, the live probe refuses to run.
 
-Only **OPTIONS** (browser CORS) and **GET** (expects **405 Method Not Allowed** from the chat handler) are emitted. There are no POST requests, messages, bodies, Groq calls, or paid-model invocations. Both responses must show an exact permitted origin, `Vary: Origin`, no-store, and nosniff. The script never prints the token or endpoint on failure.
+Only **OPTIONS** (real browser-style CORS preflight, without credentials) and **GET** (expects **405 Method Not Allowed** from the chat handler) are emitted. There are no POST requests, messages, bodies, Groq calls, or paid-model invocations. Both responses must show an exact permitted origin, `Vary: Origin`, no-store, and nosniff. The script never prints the token or endpoint on failure.
 
 This targets **`zakaria-ai-chat-staging`** only and cannot accidentally talk to the ordinary production slug. It must remain on an approved isolated private test environment.
 
