@@ -50,10 +50,9 @@ check('legacy anon JWT is used in apikey AND Bearer for verify_jwt gateway', asy
     assert.equal(options.credentials,'omit');
   }
 });
-check('modern publishable key is never misused as a Bearer JWT', async () => {
-  const m=mock(); await runLiveStagingCanary(origin,publishable,m.fetcher);
-  assert.equal(m.calls.length,2);
-  assert.ok(m.calls.every(c=>c.options.headers.apikey===publishable && c.options.headers.Authorization===undefined));
+check('modern publishable key cannot reach JWT staging or incur a provider request', async () => {
+  const m=mock(); await assert.rejects(runLiveStagingCanary(origin,publishable,m.fetcher), /BLOCKED/);
+  assert.equal(m.calls.length,0);
 });
 check('off-topic request precedes the potentially paid Deen request', async () => {
   const m=mock(); await runLiveStagingCanary(origin,anon,m.fetcher);
