@@ -3,6 +3,8 @@ import { getInitialInterfaceLanguage, saveInterfaceLanguage, type InterfaceLangu
 import { Header, type NavSection } from "./components/Header";
 import { QuestionBuilder } from "./components/QuestionBuilder";
 import { ExploreHighlights } from "./components/ExploreHighlights";
+import { OriginalVisionLibrary } from "./components/OriginalVisionLibrary";
+import { VisionIndicators } from "./components/VisionIndicators";
 import { toggleWeeklyStudy, type WeeklyStudyId } from "./features/navigation/study-rhythm";
 import { getTabFromHash, tabForId, tabPath } from "./features/navigation/full-tabs";
 import { isMainPage } from "./features/navigation/main-pages";
@@ -302,6 +304,7 @@ export default function App() {
               <>
                 <Hero language={interfaceLanguage} />
                 <HomeQuickStart onNavigate={handleNavigate} />
+                <VisionIndicators onNavigate={handleNavigate} />
                 <details className="v149-tools-disclosure">
                   <summary><span>Looking for something else?</span><strong>See all tools <span aria-hidden="true">↓</span></strong></summary>
                   <FeatureDirectory onNavigate={handleNavigate} />
@@ -349,7 +352,7 @@ export default function App() {
                 {activeSection === "learning-goals" && <><StudentStudyHub onPrepareChat={handlePrepareStudentQuestion} /><details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details></>}
                 {activeSection === "activities" && <DeenActivityHub />}
                 {activeSection === "notebook" && <StudyNotebook bookmarks={bookmarks} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
-                {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><FeatureDirectory onNavigate={handleNavigate} /><Pathways
+                {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><FeatureDirectory onNavigate={handleNavigate} /><details className="v153-vision-disclosure"><summary>All 100 original-vision requirements and roadmap</summary><OriginalVisionLibrary onNavigate={handleNavigate} /></details><Pathways
                   activePathway={activePathway}
                   onPathwayClick={handlePathwayClick}
                   onPromptClick={handlePromptClick}
