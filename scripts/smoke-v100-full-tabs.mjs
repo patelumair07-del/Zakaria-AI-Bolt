@@ -71,7 +71,7 @@ check('mobile screens keep feature cards in one column', () => assert.match(styl
 check('main navigation scrolls sideways without hiding controls', () => assert.match(style, /overflow-x: auto/));
 check('every feature has a dedicated full-tab case, not a stacked landing section', () => {
   for (const id of ['chat','daily-deen','duas','deen-tools','salah','updates','jamaat','source-review','surah','learning-goals','activities','notebook','explore','visitor','scholar','about']) {
-    assert.ok(app.includes(`activeSection === "${id}"`), `screen missing for ${id}`);
+    assert.ok(id === "learning-goals" ? app.includes('id="tab-panel-learning-goals"') && app.includes('hidden={activeSection !== "learning-goals"}') : app.includes(`activeSection === "${id}"`), `screen missing for ${id}`);
   }
 });
 check('full page is labelled for screen readers', () => {
