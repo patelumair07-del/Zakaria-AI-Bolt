@@ -53,19 +53,27 @@ function getEdgeConnection(rawUrl: unknown, rawKey: unknown, dev: boolean, gatew
   }
 }
 
-async function readBoundedJson(response: Response): Promise<unknown> {
+async function readBoundedJson(response: Response, signal: AbortSignal): Promise<unknown> {
   const declaredLength = response.headers.get("content-length");
   if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_EDGE_BODY_BYTES) {
+    void response.body?.cancel().catch(() => undefined);
     throw new Error("Response body too large");
   }
   if (!response.body) throw new Error("Response body is missing");
 
   const reader = response.body.getReader();
+  // A response may have delivered headers while its body stalls. Cancel the
+  // reader explicitly so the deadline also covers adapters/streams that do
+  // not propagate the fetch signal into response.body.
+  const onAbort = () => { void reader.cancel().catch(() => undefined); };
+  signal.addEventListener("abort", onAbort, { once: true });
   const chunks: Uint8Array[] = [];
   let totalBytes = 0;
   try {
     while (true) {
+      if (signal.aborted) throw new DOMException("Request cancelled", "AbortError");
       const { done, value } = await reader.read();
+      if (signal.aborted) throw new DOMException("Request cancelled", "AbortError");
       if (done) break;
       if (!value) continue;
       totalBytes += value.byteLength;
@@ -76,6 +84,8 @@ async function readBoundedJson(response: Response): Promise<unknown> {
       chunks.push(value);
     }
   } finally {
+    if (signal.aborted) onAbort();
+    signal.removeEventListener("abort", onAbort);
     reader.releaseLock();
   }
 
@@ -134,6 +144,8 @@ export async function generateLiveWithConfig(
     }
 
     if (!response.ok) {
+      // Error payloads are deliberately ignored; release their stream too.
+      void response.body?.cancel().catch(() => undefined);
       deadline.cleanup();
       // Never expose raw error details to the user — return a generic message.
       if (response.status === 429) {
@@ -151,7 +163,7 @@ export async function generateLiveWithConfig(
     let rawData: unknown;
     try {
       // Keep the timeout active while consuming the body, and cap bytes before JSON parsing.
-      rawData = await readBoundedJson(response);
+      rawData = await readBoundedJson(response, deadline.signal);
     } catch {
       if (deadline.signal.aborted) {
         throw new ProviderUnavailableError("The request timed out. Please try again.");
@@ -198,3 +210,4 @@ export const liveProvider: AiProvider = {
     );
   },
 };
+
