@@ -103,6 +103,8 @@ jobs:
         run: npm run smoke:v139-paid-canary-gate
       - name: v148 fixed-off-topic staging scope and rate-limit diagnostics (mocked; never POSTs live)
         run: npm run smoke:v148-staging-scope
+      - name: v151 student review decks and Chat response cancellation checks
+        run: npm run smoke:v151-chat-review
       - name: v150 student study hub, teacher-aware prompts, Hifz checklist and privacy guards
         run: npm run smoke:v150-student-hub
       - name: v149 simplified React homepage and progressive disclosure source/DOM checks
