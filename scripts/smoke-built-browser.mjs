@@ -23,6 +23,23 @@ export function verifyRenderedDom(html) {
     html.includes('id="mobile-page-directory"');
 }
 
+/**
+ * v149: check the rendered *compiled* home (not the standalone preview).
+ * The old directory remains in DOM so it can be revealed without a request;
+ * it is closed by default to avoid overwhelming first-time visitors.
+ */
+export function verifySimpleHomeDom(html) {
+  if (typeof html !== 'string' || html.length < 100) return false;
+  return html.includes('id="v149-choices-title"') &&
+    html.includes('Ask about Islam') &&
+    html.includes('Explore &amp; learn') &&
+    html.includes('Reflect today') &&
+    html.includes('class="v149-tools-disclosure"') &&
+    !/<details class="v149-tools-disclosure"[^>]*\sopen(?:=|>|\s)/i.test(html) &&
+    html.includes('See all tools') &&
+    html.includes('href="#/tab/chat"');
+}
+
 /** Chat must exist on its OWN route, not be required on the Home screen. */
 export function verifyChatDom(html) {
   if (typeof html !== 'string' || html.length < 100) return false;
@@ -130,7 +147,7 @@ async function main() {
       }); } finally { await rm(pageProfile, { recursive: true, force: true }); }
     };
     const home = await loadDom(url);
-    if (home.code !== 0 || !verifyRenderedDom(home.stdout)) {
+    if (home.code !== 0 || !verifyRenderedDom(home.stdout) || !verifySimpleHomeDom(home.stdout)) {
       // Only report bounded, structural diagnostics; never dump page contents,
       // raw URLs, authenticated responses, or environment/config values.
       const title = /<title>([^<]{0,100})<\/title>/i.exec(home.stdout)?.[1] ?? '(no title)';
@@ -151,7 +168,7 @@ async function main() {
       }
       console.log(`PASS: compiled React route ${label} mounted in Chromium.`);
     }
-    console.log('PASS: Compiled React Home and all seven requested main pages mounted in Chromium.');
+    console.log('PASS: Compiled React v149 simplified Home and all seven requested main pages mounted in Chromium.');
     console.log('LIMITS: Browser mounting does not verify taps, real mobile usability, Supabase, provider answers, or Islamic facts.');
   } finally {
     server.close();

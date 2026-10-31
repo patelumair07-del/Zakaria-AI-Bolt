@@ -27,6 +27,7 @@
     "verify:v147-staging-gateway": "node scripts/check-v147-zero-spend-staging-gateway.mjs",
     "smoke:v148-staging-scope": "node scripts/smoke-v148-staging-scope-readiness.mjs",
     "verify:v148-staging-scope": "node scripts/check-v148-staging-scope-readiness.mjs",
+    "smoke:v149-simple-website": "node scripts/smoke-v149-simpler-website.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
     "verify:release-config": "node scripts/verify-v94-release-config.mjs",
     "smoke:v90-request-bounds": "node --experimental-strip-types scripts/smoke-v90-bounded-http-request.mjs",

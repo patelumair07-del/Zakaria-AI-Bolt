@@ -103,6 +103,8 @@ jobs:
         run: npm run smoke:v139-paid-canary-gate
       - name: v148 fixed-off-topic staging scope and rate-limit diagnostics (mocked; never POSTs live)
         run: npm run smoke:v148-staging-scope
+      - name: v149 simplified React homepage and progressive disclosure source/DOM checks
+        run: npm run smoke:v149-simple-website
       - name: Verify v147 zero-provider-cost staged JWT and browser CORS probes (mocked; no network)
         run: npm run smoke:v147-zero-spend-gateway
       - name: Ensure private staging only passes with off-topic refusal AND valid Deen model answer (v138; mocked HTTP)
