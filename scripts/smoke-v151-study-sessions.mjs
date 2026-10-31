@@ -119,11 +119,11 @@ check("switching course clears previous review flags and flashcard",()=>{
 });
 check("clear button resets duration, review and typed reminder",()=>{
   assert.match(view,/setCardIndex\(0\); setReviewAgain\(\[false, false, false\]\); setDuration\(30\)/);
-  assert.match(view,/setReference\("")/);
+  assert.ok(view.includes('setReference("")'));
 });
 check("pagehide and BFCache restore clear study state",()=>{
   assert.match(view,/attachPrivatePageLifecycle\(window,/);
-  assert.match(view,/setReference\("")/);
+  assert.ok(view.includes('setReference("")'));
   assert.match(view,/setReviewAgain\(\[false, false, false\]\)/);
 });
 check("student prompts still only prepare composer without auto-sending",()=>{
