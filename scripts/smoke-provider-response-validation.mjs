@@ -131,7 +131,7 @@ check('live AI endpoint uses the shared strict Supabase configuration', () => {
   assert.match(liveProviderSource, /publicRestConfig\(/);
   assert.match(liveProviderSource, /resolveChatGateway\(url, key, gatewayMode\)/);
   assert.match(chatGatewaySource, /headers: \{ apikey: key \}/);
-  assert.match(chatGatewaySource, /Authorization: \\`Bearer/);
+  assert.ok(chatGatewaySource.includes('Authorization: `Bearer ${key}`'));
   assert.match(liveProviderSource, /VITE_SUPABASE_ANON_KEY/);
 });
 check('live provider forbids redirect forwarding, cookies, and caching', () => {
