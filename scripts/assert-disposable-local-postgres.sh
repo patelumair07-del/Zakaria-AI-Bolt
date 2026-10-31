@@ -43,7 +43,7 @@ zakaria_confirm_disposable_pg_target() {
   # Extra read-only safety check against the actual connected server and DB.
   # -X suppresses .psqlrc; no SQL writes are permitted before this check.
   local identity
-  if ! identity="$(psql -X -A -t -v ON_ERROR_STOP=1 -c "SELECT current_database() || '|' || COALESCE(inet_server_addr()::text, 'local-socket');" 2>/dev/null)"; then
+  if ! identity="$(psql -X -A -t -v ON_ERROR_STOP=1 -c "SELECT current_database() || '|' || COALESCE(host(inet_server_addr()), 'local-socket');" 2>/dev/null)"; then
     echo 'REFUSED: unable to verify PostgreSQL connection identity.' >&2
     return 2
   fi
@@ -54,7 +54,7 @@ zakaria_confirm_disposable_pg_target() {
   # bridge-side address despite PGHOST=localhost on the runner. Permit ONLY
   # that private bridge range, with validated IPv4 octets. The libpq target
   # settings above remain restricted to loopback and no address overrides.
-  if [[ "$identity" =~ ^${PGDATABASE}\|172\.([0-9]{1,2})\.([0-9]{1,3})\.([0-9]{1,3})$ ]]; then
+  if [[ "${GITHUB_ACTIONS:-}" != 'true' && "$identity" =~ ^${PGDATABASE}\|172\.([0-9]{1,2})\.([0-9]{1,3})\.([0-9]{1,3})$ ]]; then
     local second="${BASH_REMATCH[1]}" third="${BASH_REMATCH[2]}" fourth="${BASH_REMATCH[3]}"
     if (( 10#$second >= 16 && 10#$second <= 31 && 10#$third <= 255 && 10#$fourth <= 255 )); then
       return 0
@@ -77,7 +77,7 @@ zakaria_confirm_disposable_pg_target() {
   # Debug only the validated test DB name and server network address; never
   # print URI, username, password, environment or credentials.
   if [[ "${GITHUB_ACTIONS:-}" == 'true' ]]; then
-    printf 'CI disposable PostgreSQL diagnostic: connected=%s, expected=local Docker postgres:16 on port %s\\n' "$identity" "$PGPORT" >&2
+    printf 'CI disposable PostgreSQL diagnostic: connected=%s, expected=local Docker postgres:16 on port %s\n' "$identity" "$PGPORT" >&2
     docker ps --filter 'ancestor=postgres:16' --format 'CI local Docker container: {{.ID}} {{.Image}} {{.Ports}}' >&2 || true
     local debug_container
     while IFS= read -r debug_container; do
