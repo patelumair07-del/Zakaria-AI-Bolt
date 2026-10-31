@@ -50,3 +50,16 @@
 :root[data-zakaria-theme="forest"] .v156-course-overview,:root[data-zakaria-theme="forest"] .v156-course-bar{background:#234b38;color:#fff;border-color:#668f76}
 :root[data-zakaria-theme="forest"] .v156-course-bar-heading span{color:#f2e6bf}
 @media(max-width:650px){.v156-course-bars{grid-template-columns:1fr}}
+
+
+/* v157 explicit opt-in browser-only checkmark persistence. */
+.v157-save-controls{margin:18px 0 22px;padding:16px 18px;border:1px solid #bad5c5;background:#f5f8f1;border-radius:14px}
+.v157-save-controls h3{font-size:1.05rem;margin:0 0 12px}
+.v157-save-controls>label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:720}
+.v157-save-controls input[type=checkbox]{width:18px;height:18px;flex-shrink:0}
+.v157-save-controls p{font-size:.87rem;line-height:1.58;margin:10px 0}
+.v157-forget-saved{background:transparent;border:1px solid #8eac97;border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:700;color:#205039}
+.v157-forget-saved:focus-visible,.v157-save-controls input:focus-visible{outline:3px solid #ac8246;outline-offset:3px}
+:root[data-zakaria-theme="forest"] .v157-save-controls{background:#214632;border-color:#749580;color:#f8f5e9}
+:root[data-zakaria-theme="forest"] .v157-forget-saved{color:#f8f5e9;border-color:#9fb2a1}
+@media(max-width:650px){.v157-save-controls{margin:14px 0;padding:14px}.v157-forget-saved{width:100%}}
