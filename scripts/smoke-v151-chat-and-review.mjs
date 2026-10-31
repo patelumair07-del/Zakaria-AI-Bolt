@@ -39,6 +39,11 @@ test("student UI never submits subjective grades to server",()=>assert.doesNotMa
 test("teacher-led framing and no recitation certification remain",()=>{assert.match(ui,/Teacher first, AI second/);assert.match(ui,/certify Hifz/);});
 test("user must reveal guidance before marking confidence",()=>{assert.match(ui,/\{flashcardVisible && \(/);assert.match(ui,/markCard\("again"\)/);assert.match(ui,/markCard\("comfortable"\)/)});
 test("study completion only after all cards feel comfortable",()=>assert.match(ui,/if \(next === -1\) setReviewFinished\(true\)/));
+test("reselecting active study course preserves session data",()=>{
+  const change=ui.slice(ui.indexOf("const changeTrack ="),ui.indexOf("const markCard ="));
+  assert.match(change,/if \(next === track\) return;/);
+  assert.ok(change.indexOf("if (next === track) return;") < change.indexOf("setCompleted([false, false, false])"));
+});
 test("changing courses resets old course review decisions",()=>{assert.match(ui,/setCardDecisions\(\[null, null, null\]\)/);assert.match(ui,/setCardIndex\(0\)/)});
 test("clear this session also resets the review",()=>assert.ok(ui.includes('setReference(""); restartReview();')));
 test("student questions are still prepared, never auto-submitted",()=>{assert.match(ui,/onPrepareChat\(question\)/);assert.doesNotMatch(ui,/sendMessage\(/)});
