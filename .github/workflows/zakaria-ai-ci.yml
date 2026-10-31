@@ -36,6 +36,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # The ubuntu-latest image does not guarantee Chrome/Chromium remains installed.
+      # Provision an isolated Chrome for Testing before strict browser smoke gates.
+      - name: Provision Chrome for browser tests
+        id: zakaria-chrome
+        uses: browser-actions/setup-chrome@v2.2.0
+        with:
+          chrome-version: stable
+      - name: Pass installed Chrome path to browser checks
+        run: echo "ZAKARIA_TEST_BROWSER=${{ steps.zakaria-chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
       # The v88 Edge VM fixture transpiles TypeScript at runtime; despite the
       # historical "dependency-free" label, this suite needs the pinned compiler.
       # Check the v135 evidence contracts first, then install exact locked deps.
@@ -189,6 +198,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The ubuntu-latest image does not guarantee Chrome/Chromium remains installed.
+      # Provision an isolated Chrome for Testing before strict browser smoke gates.
+      - name: Provision Chrome for browser tests
+        id: zakaria-chrome
+        uses: browser-actions/setup-chrome@v2.2.0
+        with:
+          chrome-version: stable
+      - name: Pass installed Chrome path to browser checks
+        run: echo "ZAKARIA_TEST_BROWSER=${{ steps.zakaria-chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
       - name: Enforce v124 100-point source and public-preview contract before draft packaging
         run: npm run smoke:v124-release-100
       - name: Test actual static files over loopback HTTP
