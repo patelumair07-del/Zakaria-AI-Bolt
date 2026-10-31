@@ -36,9 +36,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # Run tests that need no npm packages before dependency installation, so a
-      # registry outage does not suppress useful offline safety results.
-      - name: Dependency-free verification suite
+      # The v88 Edge VM fixture transpiles TypeScript at runtime; despite the
+      # historical "dependency-free" label, this suite needs the pinned compiler.
+      # Check the v135 evidence contracts first, then install exact locked deps.
+      - name: Validate v135 real-build evidence contracts before installing
+        run: npm run smoke:v135-ci-evidence
+      - name: Install locked dependencies
+        run: npm run setup:deps
+      - name: Offline and mocked safety verification suite (with TypeScript available)
         run: npm run verify:offline
       - name: Enforce 100 individual privacy, accessibility, offline and release contracts
         run: npm run smoke:v124-release-100
@@ -80,8 +85,6 @@ jobs:
         run: npm run smoke:v112-technical-release
       - name: New account deletion staging gate tests (mocked OPTIONS only)
         run: npm run smoke:v106-staging-deletion
-      - name: Validate fail-closed real-build failure evidence (v135)
-        run: npm run smoke:v135-ci-evidence
       - name: Verify strict proxy identifiers and fixed Vitest trust fixtures (v136)
         run: npm run smoke:v136-proxy-identifiers
       - name: Reject spoofable multi-hop forwarding chains (v137)
@@ -128,8 +131,6 @@ jobs:
         run: npm run verify:release-config
       - name: Production hosting security header contracts
         run: node scripts/smoke-v77-hosting-headers.mjs
-      - name: Install locked dependencies
-        run: npm run setup:deps
       - name: TypeScript and TSX syntax scan (requires TypeScript installed above)
         run: npm run syntax:scan
       - name: Run Vitest suite

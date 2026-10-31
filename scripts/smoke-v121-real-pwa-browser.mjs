@@ -58,14 +58,19 @@ async function main(){
  const cached=await evalJS(`caches.open('zakaria-static-offline-v132').then(async c=>Promise.all(${JSON.stringify(files)}.map(async p=>!!(await c.match(p)))))`);
  assert.deepEqual(cached,[true,true,true,true]);pass('all four real public assets cached');
  assert.deepEqual(await evalJS(`caches.keys()`),['zakaria-static-offline-v132']);pass('only scoped v129 app cache exists');
- await send('Page.reload',{ignoreCache:true});
- await until(()=>evalJS('document.readyState === "complete" && !!navigator.serviceWorker.controller'));
+ await send('Page.reload',{ignoreCache:false});
+ // A normal reload should be controlled by the installed service worker.
+ try { await until(()=>evalJS('document.readyState === "complete" && !!navigator.serviceWorker.controller'),120); }
+ catch(error) {
+  console.error('PWA reload control diagnostic:',await evalJS('({url:location.href,ready:document.readyState,controlled:!!navigator.serviceWorker?.controller,status:document.getElementById("pwa-status")?.textContent})'));
+  throw error;
+ }
  await until(()=>evalJS('document.getElementById("pwa-status")?.textContent.includes("Offline-ready")'));
  pass('controlled page reports ready only after cache verified');
  assert.equal(await evalJS('document.querySelectorAll("nav.nav a").length'),7);pass('all seven main navigation links render');
  const beforeOffline=calls.length;
  healthy=false;
- await send('Page.reload',{ignoreCache:true});
+ await send('Page.reload',{ignoreCache:false});
  await until(()=>evalJS('document.readyState === "complete" && !!document.querySelector("section[data-page=home]")'));
  assert.match(await evalJS('document.body.innerText'),/A little more meaning in every day./);pass('real offline reload serves cached app HTML after HTTP 503');
  assert.ok(calls.slice(beforeOffline).some(c=>c.path==='/'&&!c.healthy));pass('network attempted and failed during offline fallback');

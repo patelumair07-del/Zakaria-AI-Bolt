@@ -60,6 +60,20 @@ zakaria_confirm_disposable_pg_target() {
       return 0
     fi
   fi
+  # Other Docker service networks can use 10/8 or 192.168/16.
+  # Do not trust those ranges: prove the address matches the runner's own
+  # published postgres:16 service container before running destructive SQL.
+  if [[ "${GITHUB_ACTIONS:-}" == 'true' ]] && command -v docker >/dev/null 2>&1; then
+    local target="${identity#*|}" container published bridge
+    while IFS= read -r container; do
+      [[ -n "$container" ]] || continue
+      published="$(docker port "$container" 5432/tcp 2>/dev/null)" || continue
+      grep -Eq ":${PGPORT}([[:space:]]|$)" <<< "$published" || continue
+      while IFS= read -r bridge; do
+        [[ -n "$bridge" && "$bridge" == "$target" ]] && return 0
+      done < <(docker inspect --format '{{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}}' "$container" 2>/dev/null)
+    done < <(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' 2>/dev/null)
+  fi
   echo 'REFUSED: connected PostgreSQL database or server address does not match the disposable local target.' >&2
   return 2
 }
