@@ -74,6 +74,17 @@ export function verifyStudentStudyDom(html) {
     html.includes('Quiz me, one question at a time');
 }
 
+/** v155: compiled React must actually render four independent student progress meters. */
+export function verifyV155StudentProgressDom(html) {
+  if (typeof html !== 'string' || html.length < 100) return false;
+  return html.includes('class="v155-course-progress"') &&
+    html.includes('Hifz study checklist progress') &&
+    html.includes('Alim / Alimiyyah study checklist progress') &&
+    html.includes('Sanatayn study checklist progress') &&
+    html.includes('beginners study checklist progress') &&
+    (html.match(/role="progressbar"/g) ?? []).length >= 4;
+}
+
 /**
  * All seven user-requested pages must mount their own React panel and selected
  * navigation link. This checks COMPILED output, never the offline HTML preview.
@@ -193,7 +204,7 @@ async function main() {
       console.log(`PASS: compiled React route ${label} mounted in Chromium.`);
     }
     const student = await loadDom(`${url}#/tab/learning-goals`);
-    if (student.code !== 0 || !verifyStudentStudyDom(student.stdout)) {
+    if (student.code !== 0 || !verifyStudentStudyDom(student.stdout) || !verifyV155StudentProgressDom(student.stdout)) {
       throw new Error(`Browser smoke failed on Student Study Hub (exit ${student.code}); v151 self-review panel did not mount.`);
     }
     console.log('PASS: Real v151 student study hub mounted in compiled React Chromium.');

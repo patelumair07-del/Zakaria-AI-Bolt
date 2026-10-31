@@ -42,7 +42,7 @@ check('tab names are sourced from one central registry', () => {
   assert.match(header, /TAB_GROUPS\.map/); assert.match(directory, /TAB_GROUPS\.filter/);
 });
 check('directory cards open their own full tabs', () => assert.match(directory, /onNavigate\(tab\.id\)/));
-check('App mounts only selected non-account feature page', () => assert.match(app, /activeSection !== "account" && \(/));
+check('App mounts only selected non-account feature page', () => assert.match(app, /activeSection !== "account" && activeSection !== "learning-goals" && \(/));
 check('App owns chat state independently of the selected tab', () => {
   assert.match(app, /useZakariaChat\(ageCategory, answerMode, includeChatHistory\)/);
   assert.match(app, /activeSection === "chat" && <ChatSection/);
@@ -71,7 +71,7 @@ check('mobile screens keep feature cards in one column', () => assert.match(styl
 check('main navigation scrolls sideways without hiding controls', () => assert.match(style, /overflow-x: auto/));
 check('every feature has a dedicated full-tab case, not a stacked landing section', () => {
   for (const id of ['chat','daily-deen','duas','deen-tools','salah','updates','jamaat','source-review','surah','learning-goals','activities','notebook','explore','visitor','scholar','about']) {
-    assert.ok(app.includes(`activeSection === "${id}"`), `screen missing for ${id}`);
+    assert.ok(id === "learning-goals" ? app.includes('id="tab-panel-learning-goals"') && app.includes('hidden={activeSection !== "learning-goals"}') : app.includes(`activeSection === "${id}"`), `screen missing for ${id}`);
   }
 });
 check('full page is labelled for screen readers', () => {
@@ -91,7 +91,7 @@ check('production content remains separate from home hero', () => {
   assert.match(app, /<Hero language=\{interfaceLanguage\} \/>/);
 });
 check('unselected feature panels do not mount while account stays hidden', () => {
-  assert.match(app,/activeSection !== "account" && \(/);
+  assert.match(app,/activeSection !== "account" && activeSection !== "learning-goals" && \(/);
   assert.doesNotMatch(app,/ALL_TABS\.filter\(/);
 });
 check('keyboard focus remains visible on the selected page', () => assert.ok(style.includes('.full-page-tab:focus-visible')));

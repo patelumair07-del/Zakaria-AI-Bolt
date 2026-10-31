@@ -36,3 +36,9 @@
 5. Plan account-bound cross-device progress persistence after RLS and parental safeguarding review.
 
 This ledger documents known code and artifact evidence, not every unseen message from every historical chat. Preserve and append at each release.
+
+## v155 — course progress and route preservation (Oct 2026)
+- Student Study Hub remains mounted while navigating, retaining private in-memory Hifz/Alimiyyah/Sanatayn/Arabic state; each course independent.
+- Four checklist progress bars in Student Study Hub. Original IP/LPR placeholders remain on Home as *Not measured*.
+- Keyed account isolation clears the old session on a change of identity. Closing or refreshing clears unsaved data.
+- Full details and release limitations in `RELEASE-v155.md`.

@@ -1,19 +1,30 @@
 import { useState } from "react";
+import { freshStudentSessions, resetStudentSession, studyStepsCompleted, updateStudentSession, type StudentSessions } from "../features/student/session-progress";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
 
 /**
  * Private-by-default study workspace. Nothing is sent to any server until
  * the user deliberately opens chat, reviews the prepared text, and presses Send.
- * Changes are held in React memory; leaving this page clears them.
+ * Changes are held in React memory; the owning page remains mounted during navigation.
+ * Closing or refreshing clears them, and the parent remounts on account changes.
  */
 export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: string) => void }) {
   const [track, setTrack] = useState<StudentTrack>("hifz");
-  const [completed, setCompleted] = useState<boolean[]>([false, false, false]);
-  const [reference, setReference] = useState("");
-  const [flashcardVisible, setFlashcardVisible] = useState(false);
-  const [cardIndex, setCardIndex] = useState(0);
-  const [cardDecisions, setCardDecisions] = useState<(ReviewDecision | null)[]>([null, null, null]);
-  const [reviewFinished, setReviewFinished] = useState(false);
+  // Each course owns its own independent state; no browser storage or uploads.
+  const [sessions, setSessions] = useState<StudentSessions>(freshStudentSessions);
+  const {completed,reference,flashcardVisible,cardIndex,cardDecisions,reviewFinished} = sessions[track];
+  const setCompleted = (value:boolean[] | ((previous:boolean[])=>boolean[])) => setSessions(old =>
+    updateStudentSession(old,track,previous=>({...previous,completed:typeof value==="function"?value(previous.completed):value})));
+  const setReference = (value:string) => setSessions(old =>
+    updateStudentSession(old,track,previous=>({...previous,reference:value})));
+  const setFlashcardVisible = (value:boolean | ((previous:boolean)=>boolean)) => setSessions(old =>
+    updateStudentSession(old,track,previous=>({...previous,flashcardVisible:typeof value==="function"?value(previous.flashcardVisible):value})));
+  const setCardIndex = (value:number) => setSessions(old =>
+    updateStudentSession(old,track,previous=>({...previous,cardIndex:value})));
+  const setCardDecisions = (value:(ReviewDecision | null)[]) => setSessions(old =>
+    updateStudentSession(old,track,previous=>({...previous,cardDecisions:value})));
+  const setReviewFinished = (value:boolean) => setSessions(old =>
+    updateStudentSession(old,track,previous=>({...previous,reviewFinished:value})));
   const [notice, setNotice] = useState("");
   const selected = getStudentTrack(track);
   const reviewDeck = getSelfReviewCards(track);
@@ -21,15 +32,9 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
   const morePracticeCount = cardDecisions.filter(item => item === "again").length;
 
   const changeTrack = (next: StudentTrack) => {
-    // Reselecting the active tab must not silently erase the learner's work.
+    // Both reselecting this course and visiting another one preserve its own state.
     if (next === track) return;
     setTrack(next);
-    setCompleted([false, false, false]);
-    setReference("");
-    setFlashcardVisible(false);
-    setCardIndex(0);
-    setCardDecisions([null, null, null]);
-    setReviewFinished(false);
     setNotice("");
   };
   const markCard = (decision: ReviewDecision) => {
@@ -70,6 +75,21 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
           </button>
         ))}
       </div>
+      <section className="v155-course-progress" aria-label="My four course progress bars">
+        <p>Session-only checklist progress across courses — not a grade, attendance or religious-merit measure.</p>
+        <div className="v155-course-progress-grid">
+          {STUDENT_TRACKS.map(course => {
+            const done = studyStepsCompleted(sessions[course.id]);
+            return <div className="v155-course-progress-item" key={course.id}>
+              <div className="v155-progress-label"><strong>{course.title}</strong><span>{done} / {course.tasks.length}</span></div>
+              <div className="v155-progress-track" role="progressbar"
+                aria-label={`${course.title} study checklist progress`} aria-valuemin={0} aria-valuemax={course.tasks.length} aria-valuenow={done}>
+                <span style={{width:`${Math.round(done/course.tasks.length*100)}%`}} />
+              </div>
+            </div>;
+          })}
+        </div>
+      </section>
 
       <div className="v150-study-grid">
         <section className="v150-study-panel" aria-labelledby="v150-plan-title">
@@ -93,10 +113,10 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
           <input id="v150-study-reference" type="text" value={reference}
             onChange={event => { setReference(event.target.value); setNotice(""); }}
             maxLength={90} autoComplete="off" placeholder="e.g. teacher-assigned lesson or surah reference" />
-          <p className="v150-study-hint">Your reminder stays on this open page only. It isn't added to an AI question or uploaded.</p>
+          <p className="v150-study-hint">This course's reminder stays in this open browser session, including when you switch pages. It isn't added to an AI question or uploaded. Closing or refreshing clears it.</p>
           <button type="button" className="v150-reset-btn" onClick={() => {
-            setCompleted([false, false, false]); setReference(""); restartReview();
-            setNotice("Session checklist, reminder and self-review cleared.");
+            setSessions(old => resetStudentSession(old,track));
+            setNotice("Only this course's checklist, reminder and self-review were cleared.");
           }}>Clear this session</button>
           <p role="status" aria-live="polite">{notice}</p>
         </section>

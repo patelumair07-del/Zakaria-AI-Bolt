@@ -34,7 +34,7 @@ test("empty review array fails safely",()=>assert.equal(nextSelfReviewIndex([],0
 test("out of range review index fails safely",()=>{assert.equal(nextSelfReviewIndex([null,null,null],-1),-1);assert.equal(nextSelfReviewIndex([null,null,null],3),-1)});
 test("non-integer review index fails safely",()=>assert.equal(nextSelfReviewIndex([null,null,null],Number.NaN),-1));
 test("student UI uses new local review deck",()=>assert.match(ui,/const reviewDeck = getSelfReviewCards\(track\)/));
-test("student UI tracks confidence in session only",()=>assert.match(ui,/useState<\(ReviewDecision \| null\)\[]>\(\[null, null, null\]\)/));
+test("student UI tracks confidence per course in session only",()=>{assert.match(ui,/useState<StudentSessions>\(freshStudentSessions\)/);assert.match(ui,/cardDecisions:|setCardDecisions\(/);});
 test("student UI never submits subjective grades to server",()=>assert.doesNotMatch(ui,/fetch\(|navigator\.mediaDevices|localStorage|saveGrade|scoreUpload/));
 test("teacher-led framing and no recitation certification remain",()=>{assert.match(ui,/Teacher first, AI second/);assert.match(ui,/certify Hifz/);});
 test("user must reveal guidance before marking confidence",()=>{assert.match(ui,/\{flashcardVisible && \(/);assert.match(ui,/markCard\("again"\)/);assert.match(ui,/markCard\("comfortable"\)/)});
@@ -42,10 +42,11 @@ test("study completion only after all cards feel comfortable",()=>assert.match(u
 test("reselecting active study course preserves session data",()=>{
   const change=ui.slice(ui.indexOf("const changeTrack ="),ui.indexOf("const markCard ="));
   assert.match(change,/if \(next === track\) return;/);
-  assert.ok(change.indexOf("if (next === track) return;") < change.indexOf("setCompleted([false, false, false])"));
+  assert.match(change,/setTrack\(next\)/);
+  assert.doesNotMatch(change,/setCompleted\(|setReference\(|setCardDecisions\(/);
 });
-test("changing courses resets old course review decisions",()=>{assert.match(ui,/setCardDecisions\(\[null, null, null\]\)/);assert.match(ui,/setCardIndex\(0\)/)});
-test("clear this session also resets the review",()=>assert.ok(ui.includes('setReference(""); restartReview();')));
+test("changing courses preserves independent review decisions",()=>{assert.match(ui,/sessions\[track\]/);assert.match(ui,/updateStudentSession\(old,track/);assert.match(ui,/setCardDecisions\(\[null, null, null\]\)/);});
+test("clear this session only resets its own course",()=>{assert.match(ui,/resetStudentSession\(old,track\)/);assert.match(ui,/Only this course/);});
 test("student questions are still prepared, never auto-submitted",()=>{assert.match(ui,/onPrepareChat\(question\)/);assert.doesNotMatch(ui,/sendMessage\(/)});
 test("chat Stop action connected through App",()=>{assert.match(app,/stopResponse, clearChat/);assert.match(app,/onStop=\{stopResponse\}/)});
 test("stop invalidates async request before response append",()=>{const p=hook.slice(hook.indexOf("const stopResponse ="),hook.indexOf("const clearChat ="));assert.match(p,/requestGenerationRef\.current \+= 1/);assert.match(p,/activeAbortRef\.current\?\.abort\(\)/);assert.match(p,/setIsLoading\(false\)/)});
