@@ -45,7 +45,7 @@ for (const [label,value,expected] of [
  ['JavaScript protocol','javascript:alert(1)',false],
  ['too-long URL','https://'+'a'.repeat(2050)+'.org/',false],
 ])test('staging URL policy: '+label,()=>assert.equal(validateStagingOrigin(value),expected));
-test('PWA gate has finite upper bound',()=>assert.ok(MAX_PWA_GATE_MS>1000&&MAX_PWA_GATE_MS<=60000));
+test('PWA gate has finite upper bound',()=>assert.ok(MAX_PWA_GATE_MS>1000&&MAX_PWA_GATE_MS<=120000));
 test('actual 12/12 Chromium result passes',()=>assert.equal(classifyPwaResult({exitCode:0,output:'v121 real Chromium SW+CacheStorage offline verification: 12/12 passed.'}).status,'passed'));
 test('zero exit without expected test log fails',()=>assert.equal(classifyPwaResult({exitCode:0,output:'all good'}).status,'failed'));
 test('Chrome error page is blocked not green',()=>assert.equal(classifyPwaResult({exitCode:2,output:'chrome-error://chromewebdata/'}).status,'blocked'));

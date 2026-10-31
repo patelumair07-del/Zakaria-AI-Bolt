@@ -5,7 +5,9 @@ import {spawn} from 'node:child_process';
 import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 const inner = fileURLToPath(new URL('./smoke-v121-real-pwa-browser.mjs', import.meta.url));
-export const MAX_PWA_GATE_MS = 55_000;
+// Two isolated headless-Chromium startup attempts plus the REAL offline checks.
+// Timeouts still fail closed; this never substitutes a simulated result.
+export const MAX_PWA_GATE_MS = 105_000;
 export function classifyPwaResult({exitCode, signal, timedOut, output}) {
   if (timedOut) return {status:'blocked',message:'Real Chromium PWA test timed out before completion.'};
   if (exitCode===0 && /real Chromium SW\+CacheStorage offline verification: 12\/12 passed/.test(output)) return {status:'passed',message:'Actual loopback Chromium service worker/offline reload passed; NOT HTTPS, Android or React.'};

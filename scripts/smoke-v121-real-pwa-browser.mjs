@@ -35,13 +35,36 @@ async function main(){
  const origin=`http://127.0.0.1:${server.address().port}`;
  profile=await mkdtemp(join(tmpdir(),'zakaria-v121-real-pwa-'));
  const cleanBrowserEnv={...process.env};
- delete cleanBrowserEnv.DBUS_SESSION_BUS_ADDRESS; // CI may inject a malformed D-Bus address.
- child=spawn(browser(),['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-default-browser-check','--no-proxy-server','--remote-allow-origins=*','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe'],env:cleanBrowserEnv});
- let browserStderr='';
- child.stderr.on('data',chunk=>{browserStderr=(browserStderr+String(chunk)).slice(-2400)});
- let port=0;
- for(let i=0;i<190;i++){try{const data=await readFile(join(profile,'DevToolsActivePort'),'utf8');port=Number(data.split('\n')[0]);if(port)break;}catch{}if(child.exitCode!==null)throw Error('Chromium process exited');await delay(100);}
- if(!port)throw Error('Chromium DevTools startup timeout; exit='+child.exitCode+'; stderr='+browserStderr.slice(-1200));
+ // Some hosted runners inject invalid D-Bus addresses. Headless Chrome
+ // does not need those session/system bus overrides for this localhost test.
+ delete cleanBrowserEnv.DBUS_SESSION_BUS_ADDRESS;
+ delete cleanBrowserEnv.DBUS_SYSTEM_BUS_ADDRESS;
+ let browserStderr='',port=0;
+ // Retry STARTUP only, with a new isolated profile. Never retry a failed
+ // PWA assertion or fake a successful Chromium verification.
+ for(let attempt=1;attempt<=2 && !port;attempt++){
+   if(attempt>1){
+     await rm(profile,{recursive:true,force:true});
+     profile=await mkdtemp(join(tmpdir(),'zakaria-v121-real-pwa-retry-'));
+   }
+   browserStderr='';
+   child=spawn(browser(),['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-default-browser-check','--no-proxy-server','--remote-allow-origins=*','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe'],env:cleanBrowserEnv});
+   child.stderr.on('data',chunk=>{browserStderr=(browserStderr+String(chunk)).slice(-2400)});
+   for(let i=0;i<145;i++){
+     try{const data=await readFile(join(profile,'DevToolsActivePort'),'utf8');port=Number(data.split('\n')[0]);if(port)break;}catch{}
+     if(child.exitCode!==null || child.signalCode!==null)break;
+     await delay(150);
+   }
+   if(!port){
+     if(child.exitCode===null && child.signalCode===null){
+       child.kill('SIGTERM');
+       await delay(200);
+       if(child.exitCode===null && child.signalCode===null)child.kill('SIGKILL');
+     }
+     if(attempt===2)throw Error('Chromium DevTools startup timeout after two isolated attempts; stderr='+browserStderr.slice(-1200));
+     console.error('BLOCKED: Chromium DevTools did not start on first isolated attempt; retrying with a clean profile.');
+   }
+ }
  const tabs=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
  const tab=tabs.find(t=>t.type==='page');assert.ok(tab?.webSocketDebuggerUrl);
  ws=new WebSocket(tab.webSocketDebuggerUrl);
