@@ -1,0 +1,37 @@
+/* v153 — transparent original-vision backlog and unmeasured project indicators. */
+.v153-indicators,.v153-original-vision{max-width:1060px;margin:24px auto;padding:22px;border:1px solid var(--green-200,#d3e3d6);border-radius:20px;background:var(--cream-50,#fbfaf4);color:var(--ink,#183e2c)}
+.v153-indicators h2,.v153-original-vision h2{font-size:clamp(1.2rem,2vw,1.6rem);margin:6px 0 10px}
+.v153-indicators-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.v153-indicator{padding:15px;border:1px solid var(--green-200,#d3e3d6);background:var(--white,#fff);border-radius:14px}
+.v153-indicator-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.v153-indicator-title span{font-weight:700;color:var(--ink-muted,#657568)}
+.v153-indicator-track{height:12px;border-radius:99px;border:1px solid #a4b8a7;background:repeating-linear-gradient(110deg,#e2e9e1 0,#e2e9e1 8px,#f5f7f2 8px,#f5f7f2 16px);overflow:hidden}
+.v153-indicator-empty{width:0;height:100%}
+.v153-indicator small{display:block;margin-top:8px;color:var(--ink-muted,#657568)}
+.v153-indicator-link,.v153-vision-card button,.v153-vision-card a{display:inline-block;border:1px solid var(--green-600,#2f7052);color:var(--green-800,#25573f);padding:10px 14px;border-radius:10px;background:transparent;font-weight:720;text-decoration:none;min-height:44px;cursor:pointer}
+.v153-indicator-link:focus-visible,.v153-vision-card button:focus-visible,.v153-vision-card a:focus-visible,.v153-vision-controls input:focus-visible,.v153-vision-controls select:focus-visible{outline:3px solid #bc9554;outline-offset:2px}
+.v153-original-vision{background:var(--white,#fff)}
+.v153-vision-totals{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.v153-vision-totals span{border:1px solid #c8dccd;background:#f4f8f3;border-radius:10px;padding:9px 12px;color:#275339;font-size:.88rem}
+.v153-vision-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:22px 0}
+.v153-vision-controls label{font-size:.9rem;font-weight:750}
+.v153-vision-controls input,.v153-vision-controls select{min-width:0;min-height:46px;border:1px solid #9eb7a4;border-radius:10px;background:#fff;color:#173b29;padding:8px 12px}
+.v153-vision-controls p{grid-column:1/-1;font-weight:700}
+.v153-vision-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:960px;overflow-y:auto;padding:3px}
+.v153-vision-card{border:1px solid #d2e0d4;background:var(--cream-50,#fbfaf4);border-radius:12px;padding:16px;min-width:0}
+.v153-vision-card h3{font-size:1rem;margin:8px 0}
+.v153-vision-card p{font-size:.88rem;margin:6px 0 12px}
+.v153-vision-code{font-size:.75rem;font-weight:750;color:var(--ink-muted,#657568)}
+.v153-vision-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.v153-vision-meta span{font-size:.73rem;background:#e6f0e5;color:#28523c;padding:4px 8px;border-radius:99px}
+.v153-vision-disclosure{max-width:1060px;margin:18px auto;border:1px solid #bed4c0;border-radius:14px}
+.v153-vision-disclosure>summary{cursor:pointer;padding:18px;font-weight:780;color:var(--green-800,#25573f)}
+.v153-vision-disclosure>summary:focus-visible{outline:3px solid #bc9554;outline-offset:2px}
+.v153-vision-caution{margin-top:18px;font-size:.85rem;line-height:1.6}
+:root[data-zakaria-theme="forest"] .v153-indicators,:root[data-zakaria-theme="forest"] .v153-original-vision{background:#173b2b;color:#f6f2e6;border-color:#608670}
+:root[data-zakaria-theme="forest"] .v153-indicator,:root[data-zakaria-theme="forest"] .v153-vision-card{background:#234b36;color:#f6f2e6;border-color:#61836b}
+:root[data-zakaria-theme="forest"] .v153-indicator-title span,:root[data-zakaria-theme="forest"] .v153-indicator small,:root[data-zakaria-theme="forest"] .v153-vision-code{color:#e9d8ac}
+:root[data-zakaria-theme="forest"] .v153-vision-disclosure>summary{color:#f6f2e6}
+:root[data-zakaria-theme="forest"] .v153-vision-meta span,:root[data-zakaria-theme="forest"] .v153-vision-totals span{background:#d9e5cf;color:#1d4330}
+:root[data-zakaria-theme="forest"] .v153-indicator-link,:root[data-zakaria-theme="forest"] .v153-vision-card button,:root[data-zakaria-theme="forest"] .v153-vision-card a{color:#f6f2e6;border-color:#b7c8aa}
+@media(max-width:650px){.v153-indicators,.v153-original-vision{padding:15px;border-radius:12px;margin:14px 8px}.v153-indicators-grid,.v153-vision-grid,.v153-vision-controls{grid-template-columns:1fr}.v153-vision-grid{max-height:750px}.v153-vision-controls p{grid-column:1}.v153-indicator-title{font-size:.95rem}}
