@@ -33,3 +33,5 @@
 :root[data-zakaria-theme="forest"] .v154-network-card small,:root[data-zakaria-theme="forest"] .v154-history-grid small,:root[data-zakaria-theme="forest"] .v154-ideas-grid small,:root[data-zakaria-theme="forest"] .v154-source-note,:root[data-zakaria-theme="forest"] .v154-salah-limit{color:#e5dfc3}
 @media(max-width:680px){.v154-community-network,.v154-history,.v154-salah-planner{padding:14px;margin:14px 7px}.v154-network-grid,.v154-history-grid,.v154-ideas-grid,.v154-pathway-grid,.v154-idea-controls{grid-template-columns:1fr}.v154-salah-row{grid-template-columns:1fr 1fr}.v154-confirm{grid-column:1/-1}.v154-idea-controls p{grid-column:1}}
 @media(prefers-reduced-motion:reduce){.v154-salah-progress-track>div{transition:none}}
+
+.v155-study-preserved[hidden]{display:none!important}

@@ -351,7 +351,7 @@ export default function App() {
                 {activeSection === "jamaat" && <JamaatDashboard />}
                 {activeSection === "source-review" && <SourceReviewDesk />}
                 {activeSection === "surah" && <SurahPractice />}
-                {activeSection === "learning-goals" && <><StudentStudyHub onPrepareChat={handlePrepareStudentQuestion} /><details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details></>}
+                {activeSection === "learning-goals" && <details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details>}
                 {activeSection === "activities" && <DeenActivityHub />}
                 {activeSection === "notebook" && <StudyNotebook bookmarks={bookmarks} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
                 {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><FeatureDirectory onNavigate={handleNavigate} /><details className="v153-vision-disclosure"><summary>All 100 original-vision requirements and roadmap</summary><OriginalVisionLibrary onNavigate={handleNavigate} /><UnifiedProjectHistory /></details><Pathways
@@ -379,6 +379,10 @@ export default function App() {
           )}
           </section>
         )}
+        {/* Keep the private study workspace mounted during page navigation. */}
+        <section className="v155-study-preserved" hidden={activeSection !== "learning-goals"} aria-label="Student Study Hub workspace">
+          <StudentStudyHub onPrepareChat={handlePrepareStudentQuestion} />
+        </section>
         {/* Retain user-confirmed prayer setup when switching between existing tabs. */}
         <section className="v154-reminder-preserved" hidden={activeSection !== "home"}>
           <ManualSalahReminders />
