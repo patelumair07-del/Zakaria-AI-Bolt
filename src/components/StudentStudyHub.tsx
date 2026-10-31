@@ -21,6 +21,8 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
   const morePracticeCount = cardDecisions.filter(item => item === "again").length;
 
   const changeTrack = (next: StudentTrack) => {
+    // Reselecting the active tab must not silently erase the learner's work.
+    if (next === track) return;
     setTrack(next);
     setCompleted([false, false, false]);
     setReference("");
