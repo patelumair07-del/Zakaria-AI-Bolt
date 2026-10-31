@@ -33,11 +33,11 @@ function jsonResponse(body: unknown, status = 200) {
 beforeEach(() => {
   vi.stubEnv("VITE_SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("VITE_SUPABASE_ANON_KEY", "sb_publishable_testpublickey789");
+  const storedValues = new Map<string, string>();
   vi.stubGlobal("localStorage", {
-    value: new Map<string, string>(),
-    getItem(key: string) { return this.value.get(key) ?? null; },
-    setItem(key: string, value: string) { this.value.set(key, value); },
-    removeItem(key: string) { this.value.delete(key); },
+    getItem(key: string) { return storedValues.get(key) ?? null; },
+    setItem(key: string, value: string) { storedValues.set(key, value); },
+    removeItem(key: string) { storedValues.delete(key); },
   });
   vi.stubGlobal("fetch", vi.fn());
 });

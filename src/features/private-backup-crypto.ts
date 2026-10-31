@@ -51,10 +51,16 @@ function checkPassword(password: string): void {
 function associatedData(purpose: BackupPurpose): Uint8Array {
   return encoder.encode(`Zakaria AI private backup v1:${purpose}`);
 }
+/** Web Crypto BufferSource requires an ArrayBuffer, not possibly SharedArrayBuffer-backed bytes. */
+function asCryptoBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
 async function derive(password: string, salt: Uint8Array): Promise<CryptoKey> {
   if (!globalThis.crypto?.subtle) throw new Error("Secure local encryption is unavailable in this browser.");
   const base = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: new Uint8Array(salt), iterations: BACKUP_ITERATIONS, hash: "SHA-256" },
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: asCryptoBuffer(salt), iterations: BACKUP_ITERATIONS, hash: "SHA-256" },
     base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 
@@ -69,7 +75,7 @@ export async function encryptBackup(plaintext: string, password: string, purpose
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const nonce = crypto.getRandomValues(new Uint8Array(12));
   const key = await derive(password, salt);
-  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, additionalData: associatedData(purpose) }, key, bytes));
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: asCryptoBuffer(nonce), additionalData: asCryptoBuffer(associatedData(purpose)) }, key, asCryptoBuffer(bytes)));
   const envelope: Envelope = {
     format: ENCRYPTED_BACKUP_FORMAT, version: 1, purpose, kdf: "PBKDF2-SHA256",
     iterations: BACKUP_ITERATIONS, cipher: "AES-256-GCM", salt: toBase64(salt),
@@ -99,7 +105,7 @@ export async function decryptBackup(raw: string, password: string, purpose: Back
   if (encrypted.length < 17 || encrypted.length > MAX_PAYLOAD_BYTES + 16) throw new Error("The encrypted backup has an invalid size.");
   try {
     const key = await derive(password, salt);
-    const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce, additionalData: associatedData(purpose) }, key, encrypted);
+    const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: asCryptoBuffer(nonce), additionalData: asCryptoBuffer(associatedData(purpose)) }, key, asCryptoBuffer(encrypted));
     return decoder.decode(bytes);
   } catch {
     throw new Error("Could not unlock this backup. Check the password and file integrity.");
