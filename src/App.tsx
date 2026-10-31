@@ -39,6 +39,7 @@ import { ScholarQuestionPrep } from "./components/ScholarQuestionPrep";
 import { SourceReviewDesk } from "./components/SourceReviewDesk";
 import { DeenActivityHub } from "./components/DeenActivityHub";
 import { DeenLearningGoals } from "./components/DeenLearningGoals";
+import { StudentStudyHub } from "./components/StudentStudyHub";
 import { SurahPractice } from "./components/SurahPractice";
 import { VisitorGuide } from "./components/VisitorGuide";
 import { SevenPageDepth } from "./components/SevenPageDepth";
@@ -266,6 +267,14 @@ export default function App() {
     setActivePathway((prev) => (prev === pathway.id ? null : pathway.id));
   }, []);
 
+  const handlePrepareStudentQuestion = useCallback((prompt: string) => {
+    // ChatGPT-like study mode with explicit human review BEFORE sending.
+    setAnswerMode("study");
+    setIncludeChatHistory(false);
+    setInput(prompt);
+    handleNavigate("chat");
+  }, [handleNavigate]);
+
   const handlePromptClick = useCallback((prompt: string) => {
     sendMessage(prompt);
     setActivePathway(null);
@@ -336,7 +345,7 @@ export default function App() {
                 {activeSection === "jamaat" && <JamaatDashboard />}
                 {activeSection === "source-review" && <SourceReviewDesk />}
                 {activeSection === "surah" && <SurahPractice />}
-                {activeSection === "learning-goals" && <DeenLearningGoals />}
+                {activeSection === "learning-goals" && <><StudentStudyHub onPrepareChat={handlePrepareStudentQuestion} /><details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details></>}
                 {activeSection === "activities" && <DeenActivityHub />}
                 {activeSection === "notebook" && <StudyNotebook bookmarks={bookmarks} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
                 {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><FeatureDirectory onNavigate={handleNavigate} /><Pathways
