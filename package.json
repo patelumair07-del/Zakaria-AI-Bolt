@@ -23,6 +23,8 @@
     "smoke:islamic-topic-scope": "node --experimental-strip-types scripts/smoke-islamic-topic-scope.mjs",
     "smoke:zakaria-knowledge": "node --experimental-strip-types scripts/smoke-zakaria-knowledge.mjs",
     "smoke:knowledge-provenance": "node --experimental-strip-types scripts/smoke-knowledge-provenance.mjs",
+    "smoke:v147-zero-spend-gateway": "node scripts/smoke-v147-zero-spend-staging-gateway.mjs",
+    "verify:v147-staging-gateway": "node scripts/check-v147-zero-spend-staging-gateway.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
     "verify:release-config": "node scripts/verify-v94-release-config.mjs",
     "smoke:v90-request-bounds": "node --experimental-strip-types scripts/smoke-v90-bounded-http-request.mjs",
