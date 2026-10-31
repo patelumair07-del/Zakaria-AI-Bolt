@@ -1,4 +1,4 @@
-import { getStudentTrack, type StudentTrack } from "./study-hub";
+import { getStudentTrack, type StudentTrack } from "./study-hub.ts";
 
 /**
  * Offline deterministic study tools. No recitation evaluation, scoring, model
