@@ -85,12 +85,12 @@ describe("extractClientIp", () => {
     expect(extractClientIp(headers, true)).toBeNull();
   });
 
-  it("ignores a blank forwarded header and falls back to x-real-ip", () => {
+  it("rejects a blank forwarded header without trusting x-real-ip fallback", () => {
     const headers = makeHeaders({
       "x-forwarded-for": "  ",
       "x-real-ip": " 198.51.100.4 ",
     });
-    expect(extractClientIp(headers, true)).toBe("198.51.100.4");
+    expect(extractClientIp(headers, true)).toBeNull();
   });
 
   it("returns null when IP headers are present but blank", () => {

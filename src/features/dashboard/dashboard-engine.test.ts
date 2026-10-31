@@ -53,7 +53,8 @@ describe("dashboard fail-closed engine", () => {
   });
 
   it("gives cautious general weather wording, not invented site conditions", () => {
-    expect(evaluateWeather(1, 85)?.message).toContain("local ice has not been verified");
+    expect(evaluateWeather(1, 85)?.message).toContain("local courtyard conditions have not been verified");
+    expect(evaluateWeather(1, 20)?.message).toContain("local ice has not been verified");
     expect(evaluateWeather(11, 20)?.message).toBeNull();
     expect(evaluateWeather("11", 20)).toBeNull();
   });

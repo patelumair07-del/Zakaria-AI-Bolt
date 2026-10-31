@@ -115,6 +115,9 @@ const STOP_WORDS = new Set([
   "could", "would", "please", "tell", "me", "about", "does", "do", "is", "a",
   "an", "to", "of", "in", "at", "on", "i", "my", "we", "our", "it", "from",
   "with", "get", "find", "want", "need", "give", "show", "this", "that", "their",
+  // Retrieval scaffolding, not meaningful subject terms. Do not match a
+  // nonsense query merely because a source mentions a local record.
+  "no", "matching", "local", "record",
 ]);
 
 function tokenize(value: string): string[] {

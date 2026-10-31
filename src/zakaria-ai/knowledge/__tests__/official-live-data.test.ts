@@ -63,13 +63,20 @@ afterEach(() => {
 
 describe("official live source fetch boundary", () => {
   it("does not follow an off-domain redirect", async () => {
-    const mockedFetch = vi.fn(async () => new Response(null, {
+    const mockedFetch = vi.fn(async (_url: string, _options?: RequestInit) => new Response(null, {
       status: 302,
       headers: { Location: "https://example.com/redirected-content" },
     }));
     vi.stubGlobal("fetch", mockedFetch);
     const result = await fetchLiveZakariaContext("What are the prayer times today?", new Date("2026-10-22T12:00:00.000Z"));
-    expect(mockedFetch).toHaveBeenCalledTimes(1);
+    expect(mockedFetch).toHaveBeenCalledTimes(2); // modern and legacy approved official homepages
+    expect(mockedFetch.mock.calls.map(([url]) => url)).toEqual([
+      "https://www.zakaria.org.uk/", "https://www.zakariamasjid.org.uk/",
+    ]);
+    for (const [, options] of mockedFetch.mock.calls) {
+      expect(options).toMatchObject({ redirect: "manual", credentials: "omit" });
+    }
+    expect(mockedFetch.mock.calls.some(([url]) => String(url).includes("example.com"))).toBe(false);
     expect(result).toContain("Current prayer times are not verified");
   });
 

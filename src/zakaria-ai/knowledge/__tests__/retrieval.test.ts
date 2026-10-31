@@ -194,8 +194,8 @@ describe("hasValidProvenance", () => {
   });
 
   it("rejects official provenance without a source URL or checked date", () => {
-    expect(hasValidProvenance(makeDoc({ category: "zakaria", provenance: "official-zakaria" }))).toBe(false);
-    expect(hasValidProvenance(makeDoc({ category: "zakaria", provenance: "official-zakaria", sourceReference: { kind: "url", url: "https://www.zakariamasjid.org.uk/about-us" } }))).toBe(false);
+    expect(hasValidProvenance(makeDoc({ category: "zakaria", provenance: "official-zakaria", sourceReference: undefined }))).toBe(false);
+    expect(hasValidProvenance(makeDoc({ category: "zakaria", provenance: "official-zakaria", lastCheckedAt: undefined, sourceReference: { kind: "url", url: "https://www.zakariamasjid.org.uk/about-us" } }))).toBe(false);
   });
 });
 

@@ -301,7 +301,8 @@ describe("Conversation handling", () => {
   it("uses the populated source-reviewed knowledge base and prohibits guessing live local info", () => {
     const joined = ZAKARIA_AI_CONVERSATION_RULES.join(" ");
     expect(joined).toContain("retrieved official-source records");
-    expect(joined).toContain("live data is not integrated");
+    expect(joined).toContain("current-date-validated timetable block");
+    expect(joined).toContain("otherwise say the times could not be verified");
     expect(joined).toContain("never guess");
     expect(joined).toContain("prayer times");
     expect(joined).toContain("suspicious third-party injected links");
