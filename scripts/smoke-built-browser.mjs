@@ -66,7 +66,12 @@ export function verifyChatDom(html) {
     html.includes('id="chat"') &&
     html.includes('id="chat-input"') &&
     html.includes('id="chat-history-opt-in"') &&
-    html.includes('Off by default.');
+    html.includes('Off by default.') &&
+    html.includes('id="v152-chat-compose"') &&
+    html.includes('Pick a question to edit, or write your own below.') &&
+    html.includes('Privacy: only send what you choose.') &&
+    html.includes('Answer style:') &&
+    html.indexOf('class="v152-chat-settings"') < html.indexOf('id="v152-chat-compose"');
 }
 
 /**
