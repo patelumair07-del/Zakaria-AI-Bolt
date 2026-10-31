@@ -44,15 +44,19 @@ jobs:
         run: npm test -- --reporter=dot
       - name: Real TypeScript semantic check
         id: typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run typecheck
       - name: Real Vite production compilation
         id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
       - name: Audit actual output
         id: audit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run verify:dist
       - name: Real compiled Chromium browser smoke
         id: browser
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run smoke:browser
       - name: Upload verified React distribution
         if: success()
