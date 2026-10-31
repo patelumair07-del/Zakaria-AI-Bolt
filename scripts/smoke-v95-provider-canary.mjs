@@ -24,7 +24,7 @@ await test('two-stage synthetic scope and live result accepted',async()=>assert.
 await test('canary sends first a blocked worldly question then one benign Deen question and no history',async()=>{
   let count=0;
   await runLiveStagingCanary(validUrl,key,async(url,options)=>{
-    count++; assert.equal(url,validUrl.slice(0,-1)+'/functions/v1/zakaria-ai-chat');
+    count++; assert.equal(url,validUrl.slice(0,-1)+'/functions/v1/zakaria-ai-chat-staging');
     assert.deepEqual(JSON.parse(options.body),{message:count===1?OFF_TOPIC_CANARY:DEEN_CANARY,history:[]});
     assert.equal(options.redirect,'error');assert.equal(options.credentials,'omit');
     assert.equal(options.headers.apikey,key);assert.equal(options.headers.Authorization,undefined);
