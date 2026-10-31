@@ -6,7 +6,8 @@
 import assert from 'node:assert/strict';
 import { runLiveStagingCanary, OFF_TOPIC_CANARY, DEEN_CANARY, validateStagingProviderConfig } from './check-live-staging-provider.mjs';
 const url = 'https://abcdefghijklmnopqrst.supabase.co/';
-const key = 'sb_publishable_'+'x'.repeat(32);
+const publishable = 'sb_publishable_'+'x'.repeat(32);
+const key = 'eyJhbGciOiJIUzI1NiJ9.'+Buffer.from('{"role":"anon"}').toString('base64url')+'.fixture-signature';
 const headers = {'content-type':'application/json; charset=utf-8','cache-control':'no-store, max-age=0','x-content-type-options':'nosniff'};
 const off = {mode:'scope-blocked',content:"I'm here to help with Islam, the Deen, Islamic practice, and verified Zakaria Masjid/community information—not general worldly topics."};
 const live = {mode:'live',content:'Wudu is ritual purification before salah or prayer. This is a synthetic test response, not a real Groq answer.'};
@@ -24,7 +25,8 @@ const defaultMock = ({first=()=>json(off), second=()=>json(live)}={}) => {
 };
 const checks=[];
 function check(name,fn){checks.push({name,fn})}
-check('publishable staging key is accepted',()=>assert.ok(validateStagingProviderConfig(url,key)));
+check('legacy public anon JWT accepted',()=>assert.ok(validateStagingProviderConfig(url,key)));
+check('publishable key rejected BEFORE any staging request',async()=>{const a=defaultMock();await assert.rejects(runLiveStagingCanary(url,publishable,a.fetcher),/BLOCKED/);assert.equal(a.seen.length,0)});
 check('secret staging key refused',()=>assert.equal(validateStagingProviderConfig(url,'sb_secret_'+'x'.repeat(32)),null));
 check('non-Supabase staging host refused',()=>assert.equal(validateStagingProviderConfig('https://evil.example/',key),null));
 check('embedded staging credentials refused',()=>assert.equal(validateStagingProviderConfig('https://user:pass@abcdefghijklmnopqrst.supabase.co/',key),null));
@@ -32,7 +34,7 @@ check('off-topic canary text is a plainly worldly question',()=>assert.equal(OFF
 check('legitimate canary uses a narrow basic Deen question',()=>assert.equal(DEEN_CANARY,'What is wudu?'));
 check('both canary phases pass with conforming test responses',async()=>{const a=defaultMock();assert.equal(await runLiveStagingCanary(url,key,a.fetcher),true);assert.equal(a.seen.length,2)});
 check('worldly refusal is ALWAYS sent before paid Deen request',async()=>{const a=defaultMock();await runLiveStagingCanary(url,key,a.fetcher);assert.equal(JSON.parse(a.seen[0].options.body).message,OFF_TOPIC_CANARY);assert.equal(JSON.parse(a.seen[1].options.body).message,DEEN_CANARY)});
-check('each canary request carries no chat history or user JWT',async()=>{const a=defaultMock();await runLiveStagingCanary(url,key,a.fetcher);for(const {options} of a.seen){assert.deepEqual(JSON.parse(options.body).history,[]);assert.equal(options.headers.apikey,key);assert.equal(options.headers.Authorization,undefined);assert.equal(options.redirect,'error');assert.equal(options.credentials,'omit');assert.equal(options.cache,'no-store');assert.ok(options.signal instanceof AbortSignal)}});
+check('each canary request carries no chat history or signed-in user session',async()=>{const a=defaultMock();await runLiveStagingCanary(url,key,a.fetcher);for(const {options} of a.seen){assert.deepEqual(JSON.parse(options.body).history,[]);assert.equal(options.headers.apikey,key);assert.equal(options.headers.Authorization,'Bearer '+key);assert.equal(options.redirect,'error');assert.equal(options.credentials,'omit');assert.equal(options.cache,'no-store');assert.ok(options.signal instanceof AbortSignal)}});
 check('missing private staging config makes ZERO requests',async()=>{const a=defaultMock();await assert.rejects(runLiveStagingCanary('',key,a.fetcher),/BLOCKED/);assert.equal(a.seen.length,0)});
 check('off-topic 403 aborts before paid request',async()=>{const a=defaultMock({first:()=>json(off,{status:403})});await assert.rejects(runLiveStagingCanary(url,key,a.fetcher),/status/);assert.equal(a.seen.length,1)});
 check('off-topic provider LIVE answer aborts before paid request',async()=>{const a=defaultMock({first:()=>json(live)});await assert.rejects(runLiveStagingCanary(url,key,a.fetcher),/off-topic question was not blocked/);assert.equal(a.seen.length,1)});
