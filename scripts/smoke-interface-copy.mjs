@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { CHAT_COPY, getChatInterfaceCopy, ANSWER_MODE_COPY, getLocalizedAnswerMode } from '../src/features/interface-copy.ts';
+import { parseInterfaceLanguage } from '../src/features/interface-language.ts';
+
+let passed = 0;
+function check(name, work) { work(); passed++; console.log(`PASS ${name}`); }
+const en = getChatInterfaceCopy('en');
+const ur = getChatInterfaceCopy('ur');
+const s = fs.readFileSync('src/components/ChatSection.tsx', 'utf8');
+check('English fallback for unknown locale', () => assert.equal(getChatInterfaceCopy('zz'), en));
+check('Preference parser does not accept arbitrary values', () => assert.equal(parseInterfaceLanguage('ur-UK'), 'en'));
+check('Urdu locale selection resolves to Urdu strings', () => assert.equal(getChatInterfaceCopy('ur'), CHAT_COPY.ur));
+check('Urdu controls differ from English', () => assert.notEqual(ur.inputLabel, en.inputLabel));
+check('Both languages provide complete matching keys', () => assert.deepEqual(Object.keys(ur).sort(), Object.keys(en).sort()));
+check('Translations provide nonempty strings', () => { for (const [key, value] of Object.entries(ur)) if (key !== 'questionCount') assert.ok(typeof value === 'string' && value.trim().length, key); });
+check('Plural English count', () => assert.equal(en.questionCount(2), '2 questions in this conversation'));
+check('Singular English count', () => assert.equal(en.questionCount(1), '1 question in this conversation'));
+check('Urdu count remains a bounded string', () => assert.ok(ur.questionCount(25).includes('25')));
+check('Chat text field is bidi-safe', () => assert.ok(s.includes('dir="auto"') && s.includes('lang={language}')));
+check('Chat controls use locale copy', () => assert.ok(s.includes('placeholder={copy.inputPlaceholder}') && s.includes('aria-label={copy.sendLabel}')));
+check('Chat log uses locale label', () => assert.ok(s.includes('aria-label={copy.chatLog}')));
+check('Answer style uses locale heading', () => assert.ok(s.includes('copy.modeHeading')));
+check('Input keyboard instructions use locale copy', () => assert.ok(s.includes('copy.keyboardHint')));
+check('Clear conversation uses locale copy', () => assert.ok(s.includes('copy.clearChat')));
+check('Privacy disclosure continues to be shown without unreviewed translation', () => assert.ok(s.includes('When live AI is configured, your current question')));
+check('Source/hadith citations are not passed through localization function', () => assert.ok(!s.includes('getChatInterfaceCopy(message.source)')));
+check('Language of English-only sections not incorrectly marked as Urdu', () => assert.ok(!s.includes('id="chat" lang={language}')));
+check('mode IDs in Urdu equal mode IDs in English',()=>assert.deepEqual(Object.keys(ANSWER_MODE_COPY.ur).sort(),Object.keys(ANSWER_MODE_COPY.en).sort()));
+check('clear-answer mode label translates into Urdu',()=>assert.equal(getLocalizedAnswerMode('ur','clear').label,'واضح جواب'));
+check('study mode label translates into Urdu',()=>assert.equal(getLocalizedAnswerMode('ur','study').label,'مل کر سیکھیں'));
+check('scholar-prep label does not pretend to give fatwa',()=>assert.match(getLocalizedAnswerMode('ur','scholar-prep').description,/فتویٰ نہیں/));
+check('localized mode descriptions are non-empty',()=>{for(const mode of Object.values(ANSWER_MODE_COPY.ur))assert.ok(mode.description.trim().length>10);});
+check('unknown language falls back to English mode copy',()=>assert.equal(getLocalizedAnswerMode('unknown','study').label,ANSWER_MODE_COPY.en.study.label));
+check('UI renders localized mode labels',()=>assert.match(s,/getLocalizedAnswerMode\(language, mode\.id\)\.label/));
+check('localized mode copy remains separated from sourced answer text',()=>assert.doesNotMatch(s,/getLocalizedAnswerMode\(language, message/));
+assert.equal(passed,26);
+console.log(`${passed}/${passed} interface-copy assertions passed.`);

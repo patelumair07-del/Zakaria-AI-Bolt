@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const sql = await readFile(new URL('../supabase/migrations/20261027211000_bound_saved_chat_quota.sql', import.meta.url),'utf8');
+const tests = await readFile(new URL('postgres-migration-smoke.sql', import.meta.url),'utf8');
+let passed = 0;
+function check(name, fn) {fn(); passed++; console.log('PASS '+name);}
+check('migration creates saved-chat quota trigger function',()=>assert.match(sql,/CREATE OR REPLACE FUNCTION public\.enforce_saved_conversation_quota/));
+check('quota trigger runs before insert',()=>assert.match(sql,/BEFORE INSERT ON public\.saved_conversations/));
+check('quota applies per user',()=>assert.match(sql,/WHERE user_id = NEW\.user_id/));
+check('quota hard limit is twenty',()=>assert.match(sql,/>= 20 THEN/));
+check('quota failure is a check-violation',()=>assert.match(sql,/ERRCODE = 'check_violation'/));
+check('trigger serialises inserts per user',()=>assert.match(sql,/pg_advisory_xact_lock\(hashtextextended\('zakaria-saved-chat:' \|\| NEW\.user_id::text, 0\)\)/));
+check('trigger uses a constrained security definer search path',()=>assert.match(sql,/SECURITY DEFINER\s+SET search_path = pg_catalog, public/));
+check('direct trigger execution is revoked from public browser roles',()=>assert.match(sql,/REVOKE ALL ON FUNCTION public\.enforce_saved_conversation_quota\(\) FROM PUBLIC, anon, authenticated/));
+check('migration test creates eighteen additional rows for user A',()=>assert.match(tests,/FOR i IN 1\.\.18 LOOP/));
+check('migration test checks twenty allowed chats',()=>assert.match(tests,/count\(\*\) FROM public\.saved_conversations\) <> 20/));
+check('migration test checks twenty-first chat refused',()=>assert.match(tests,/direct user insert bypassed saved-chat quota/));
+check('migration test checks second user independent quota',()=>assert.match(tests,/Separate per-user quota/));
+const concurrency = await readFile(new URL('test-saved-chat-quota-race.sh', import.meta.url),'utf8');
+const runner = await readFile(new URL('test-postgres-migrations.sh', import.meta.url),'utf8');
+const guard = await readFile(new URL('assert-disposable-local-postgres.sh', import.meta.url),'utf8');
+check('concurrent test refuses non-disposable databases',()=>{assert.match(concurrency,/zakaria_assert_disposable_pg_env/);assert.match(guard,/ZAKARIA_ALLOW_DISPOSABLE_DB_TEST/);});
+check('concurrent test refuses remote PostgreSQL hosts',()=>{assert.match(concurrency,/zakaria_assert_disposable_pg_env/);assert.match(guard,/localhost\|127\.0\.0\.1\|::1/);});
+check('concurrent test exercises thirty parallel inserts',()=>assert.match(concurrency,/for i in \$\(seq 1 30\)/));
+check('concurrent test requires exactly twenty persisted rows',()=>assert.match(concurrency,/success.*!= '20'.*rejected.*!= '10'.*count.*!= '20'/));
+check('race runner refuses to count unrelated connection failures as quota rejections',()=>assert.match(concurrency,/grep -q 'saved-conversation limit reached'/));
+check('migration runner executes the concurrent quota test',()=>assert.match(runner,/bash scripts\/test-saved-chat-quota-race\.sh/));
+console.log(`Saved-chat SQL quota source contracts: ${passed}/${passed} passed (SQL not executed without disposable PostgreSQL).`);

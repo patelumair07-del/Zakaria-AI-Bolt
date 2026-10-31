@@ -1,5 +1,5 @@
 /*
-# Create increment_rate_limit RPC function
+-- Create increment_rate_limit RPC function
 
 1. Purpose
    - Atomically increments the request counter for a given (identifier, window_start)

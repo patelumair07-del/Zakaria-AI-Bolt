@@ -1,3 +1,4 @@
+import { parseClientIp } from "../../../supabase/functions/_shared/client-identifier.ts";
 /**
  * Rate-limit decision logic — pure functions that can be unit tested
  * independently of the edge function's Deno runtime.
@@ -26,19 +27,30 @@ export function isAllowed(count: number, maxRequests: number = RATE_LIMIT_MAX_RE
 }
 
 /**
- * Extracts the client IP from request headers.
- * Returns "unknown" if no IP header is present.
+ * Extracts a candidate client IP from request headers.
+ *
+ * Returns null when no usable value is present. Forwarding headers are only
+ * trustworthy if the hosting platform overwrites them; this helper cannot
+ * establish that trust on its own.
  */
-export function extractClientIp(headers: { get(name: string): string | null }): string {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0].trim();
+// Legacy frontend-side test utility. Like the live Edge helper, forwarding
+// headers are untrusted unless a separate deployment verification opted in.
+// Do not use this helper in the browser as proof of a real client address.
+export function extractClientIp(
+  headers: { get(name: string): string | null },
+  trustProxyIpHeaders = false,
+): string | null {
+  if (!trustProxyIpHeaders) return null;
+  const rawForwarded = headers.get("x-forwarded-for");
+  // Do not fall back to potentially caller-supplied X-Real-IP when a gateway
+  // explicitly emitted an empty X-Forwarded-For. Mirror the Edge handler.
+  if (rawForwarded !== null) {
+    const forwarded = rawForwarded.trim();
+    if (!forwarded) return null;
+    // A forwarded chain may begin with an attacker-supplied address.
+    return forwarded.includes(",") ? null : parseClientIp(forwarded);
   }
-  const realIp = headers.get("x-real-ip");
-  if (realIp) {
-    return realIp.trim();
-  }
-  return "unknown";
+  return parseClientIp(headers.get("x-real-ip") ?? "");
 }
 
 /**

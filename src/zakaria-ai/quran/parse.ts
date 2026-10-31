@@ -7,41 +7,18 @@
  * reference is found, so the caller can skip the API lookup entirely.
  */
 
-import { getSurahMeta } from "./surahs";
+import { isValidQuranVerse } from "./reference-boundary.ts";
 import type { QuranRef } from "./types";
+import { parseNumericQuranReference } from "../../../supabase/functions/_shared/quran-reference.ts";
 
 /**
- * Recognised patterns for a numeric surah:ayah reference.
- * Captures surah and ayah as named groups.
+ * Extract an explicit numeric reference using the shared parser also used by
+ * the Edge Function. Surah bounds are validated against the local metadata.
  */
-const REF_PATTERNS: RegExp[] = [
-  /\b(?:surah\s*)?(\d{1,3})\s*[:.，，]\s*(\d{1,3})\b/i,
-  /\b(?:surah\s*)(\d{1,3})\s+(?:verse|ayah|ayat|v\.?)\s+(\d{1,3})\b/i,
-  /\bquran\s*(\d{1,3})\s*[:.]\s*(\d{1,3})\b/i,
-];
-
 export function parseQuranRef(message: string): QuranRef | null {
-  for (const pattern of REF_PATTERNS) {
-    const match = message.match(pattern);
-    if (!match) continue;
-    const surah = parseInt(match[1], 10);
-    const ayah = parseInt(match[2], 10);
-
-    if (!isValidRef(surah, ayah)) continue;
-
-    return { surah, ayah };
-  }
-
-  return null;
+  return parseNumericQuranReference(message, isValidRef);
 }
 
 export function isValidRef(surah: number, ayah: number): boolean {
-  if (!Number.isInteger(surah) || !Number.isInteger(ayah)) return false;
-  if (surah < 1 || surah > 114) return false;
-  if (ayah < 1) return false;
-
-  const meta = getSurahMeta(surah);
-  if (!meta) return false;
-
-  return ayah <= meta.numberOfAyahs;
+  return isValidQuranVerse(surah, ayah);
 }

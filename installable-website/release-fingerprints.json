@@ -1,0 +1,11 @@
+{
+  "edition": "Zakaria AI v132 visually reviewed seven-page offline PWA with private source review — NO live chatbot",
+  "schemaVersion": 1,
+  "assets": {
+    "index.html": "496b16f0d0294f735feefe1825d3aa5acfebac550e43769eb4526aafddc9067c",
+    "manifest.webmanifest": "7a5143bbdb9791633d72f233e90c8437a8f0efbbc0a636c1fc96bdaa0cee1790",
+    "sw.js": "c7a4f48894bc04afcbdd6a7d9390693f54b70e20174b427facbc79923a27a1dc",
+    "icons/icon-192.png": "0e87f6cba46761f3615dee21febdab17ac0e95180ab3cffa212dd69f0eb42df0",
+    "icons/icon-512.png": "8d05188adb72bb571baee9a9d43412112b78ebeb4558396cbbfef5cdf9d42f99"
+  }
+}

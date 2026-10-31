@@ -88,7 +88,7 @@ describe("Edge Function citation scanner integration", () => {
     const sourceMeta = {
       reference: "Surah Al-Baqara (2:255)",
       translation: "Saheeh International",
-      sourceUrl: "https://quran.com/2:255",
+      sourceUrl: "https://api.alquran.cloud/v1/ayah/2:255/en.sahih",
     };
     const resp = buildEdgeResponse(groqContent, { surah: 2, ayah: 255 }, sourceMeta);
     expect(resp.content).toBe(groqContent);
@@ -113,7 +113,7 @@ describe("Edge Function citation scanner integration", () => {
     expect(resp.citationSafetyFallback).toBe(true);
     expect(resp.content).not.toContain("Bukhari");
     expect(resp.content).toContain("hadith references");
-    expect(resp.content).toContain("Hadith retrieval is not implemented");
+    expect(resp.content).toContain("No retrieved hadith source was attached");
   });
 
   it("replaces response with fallback for hadith grade claims", () => {
@@ -174,7 +174,7 @@ describe("Edge Function citation scanner integration", () => {
     const sourceMeta = {
       reference: "Surah Al-Baqara (2:255)",
       translation: "Saheeh International",
-      sourceUrl: "https://quran.com/2:255",
+      sourceUrl: "https://api.alquran.cloud/v1/ayah/2:255/en.sahih",
     };
     const groqContent = "The Qur'an at 2:255 and also 3:200.";
     const resp = buildEdgeResponse(groqContent, { surah: 2, ayah: 255 }, sourceMeta);
@@ -201,7 +201,7 @@ describe("buildCitationFallbackResponse", () => {
     ];
     const resp = buildCitationFallbackResponse(findings, null);
     expect(resp).toContain("hadith");
-    expect(resp).toContain("Hadith retrieval is not implemented");
+    expect(resp).toContain("No retrieved hadith source was attached");
   });
 
   it("mentions both when Qur'an and hadith findings are present", () => {

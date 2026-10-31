@@ -1,0 +1,38 @@
+/** v135: verify diagnostic status cannot be mistaken for a real build. */
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { buildStatus } from './write-v135-ci-status.mjs';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = file => readFileSync(join(root, file), 'utf8');
+const workflow = read('.github/workflows/zakaria-real-react-build.yml');
+const existingCI = read('.github/workflows/zakaria-ai-ci.yml');
+const unchangedPackage = JSON.parse(read('package.json'));
+const sha = 'a'.repeat(40);
+const outcomes = ['INSTALL','VITEST','TYPECHECK','VITE','DIST','BROWSER'];
+const clean = () => Object.fromEntries(outcomes.map(key=>[`ZAKARIA_STEP_${key}`,'success']));
+const live = { ...clean(), GITHUB_ACTIONS:'true', GITHUB_SHA:sha, ZAKARIA_NODE_MATRIX:'22' };
+let checked=0;
+function test(name,fn){fn();checked++;console.log(`PASS v135 ${checked}: ${name}`)}
+test('all six successful real steps plus actual dist can be verified',()=>assert.equal(buildStatus(live,true).verifiedCompiledReact,true));
+test('npm failure reports install as first blocker',()=>assert.equal(buildStatus({...live,ZAKARIA_STEP_INSTALL:'failure'},false).firstBlocker,'install'));
+test('missing Vitest result cannot be called verified',()=>assert.equal(buildStatus({...live,ZAKARIA_STEP_VITEST:'skipped'},true).verifiedCompiledReact,false));
+test('TypeScript failure is not papered over by a Vite success',()=>assert.equal(buildStatus({...live,ZAKARIA_STEP_TYPECHECK:'failure'},true).firstBlocker,'typecheck'));
+test('Vite compilation failure blocks build evidence',()=>assert.equal(buildStatus({...live,ZAKARIA_STEP_VITE:'failure'},false).firstBlocker,'vite'));
+test('dist audit failure blocks build evidence',()=>assert.equal(buildStatus({...live,ZAKARIA_STEP_DIST:'failure'},true).firstBlocker,'dist_audit'));
+test('browser failure blocks build evidence',()=>assert.equal(buildStatus({...live,ZAKARIA_STEP_BROWSER:'failure'},true).firstBlocker,'browser'));
+test('all green but dist absent cannot pass',()=>assert.equal(buildStatus(live,false).firstBlocker,'compiled-dist-missing'));
+test('no GitHub Actions origin cannot pass',()=>assert.equal(buildStatus({...live,GITHUB_ACTIONS:'false'},true).verifiedCompiledReact,false));
+test('missing Git SHA cannot pass',()=>assert.equal(buildStatus({...live,GITHUB_SHA:''},true).verifiedCompiledReact,false));
+test('unrecognised fake step outcome fails closed',()=>assert.equal(buildStatus({...live,ZAKARIA_STEP_INSTALL:'passed-ish'},true).steps.install,'not-run'));
+test('no outcomes are unknown rather than reported as successes',()=>assert.equal(buildStatus({},false).steps.install,'not-run'));
+test('only supported matrix Node labels are included',()=>{assert.equal(buildStatus({...live,ZAKARIA_NODE_MATRIX:'24'},true).nodeMatrix,'24');assert.equal(buildStatus({...live,ZAKARIA_NODE_MATRIX:'20'},true).nodeMatrix,'unknown')});
+test('only commit hash is exposed, no user-supplied arbitrary revision',()=>assert.equal(buildStatus({...live,GITHUB_SHA:'SECRET'},true).revision,null));
+test('diagnostics have no JWT, api key, or personal message fields',()=>{const s=JSON.stringify(buildStatus({...live,GH_TOKEN:'fake',ZAKARIA_AI_PROVIDER_KEY:'secret'},true));assert.doesNotMatch(s,/GH_TOKEN|ZAKARIA_AI_PROVIDER_KEY|fake|secret|password|message/)});
+test('workflow explicitly records outcome of each critical real step',()=>{for(const id of ['install','vitest','typecheck','vite','dist_audit','browser']){assert.ok(workflow.includes(`id: ${id}`));assert.ok(workflow.includes(`steps.${id}.outcome`))}});
+test('failure results are uploaded irrespective of npm or TS errors',()=>{assert.match(workflow,/Upload failure-stage evidence even if npm or compilation failed\n\s+if: always\(\)/);assert.match(workflow,/artifacts\/v135-ci-build-status\.json/)});
+test('full CI checks evidence logic before npm installation',()=>{assert.match(existingCI,/npm run smoke:v135-ci-evidence/);assert.ok(existingCI.indexOf('npm run smoke:v135-ci-evidence')<existingCI.indexOf('npm run setup:deps'))});
+test('the production compile still requires lockfile, Vitest, TS, Vite and Chromium',()=>{for(const target of ['npm ci --no-audit','npm test -- --reporter=dot','npm run typecheck','npm run build','npm run verify:dist','npm run smoke:browser'])assert.ok(workflow.includes(target)); assert.ok(existsSync(join(root,'package-lock.json')));assert.ok(unchangedPackage.scripts['smoke:v133-stack'])});
+test('ChatSection loading branch returns before assistant actions, avoiding a known TS2367 contradictory comparison',()=>{const src=read('src/components/ChatSection.tsx');assert.match(src,/if \(message\.status === "loading"\) \{/);assert.doesNotMatch(src,/message\.status !== "loading"/)});
+console.log(`v135 CI evidence checks: ${checked}/${checked}. No remote build has run.`);

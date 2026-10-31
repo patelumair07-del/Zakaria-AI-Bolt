@@ -1,4 +1,4 @@
-import type { ChatMessage } from "./types";
+import type { ChatMessage, ChatSourceMeta } from "./types";
 
 /**
  * Chat message factory functions.
@@ -21,7 +21,8 @@ export function createUserMessage(content: string): ChatMessage {
 export function createAssistantMessage(
   content: string,
   mode: "demo" | "live" = "demo",
-  source?: { reference: string; translation: string; sourceUrl: string },
+  source?: ChatSourceMeta,
+  citationSafetyFallback = false,
 ): ChatMessage {
   return {
     id: crypto.randomUUID(),
@@ -30,6 +31,7 @@ export function createAssistantMessage(
     status: mode,
     timestamp: Date.now(),
     ...(source ? { source } : {}),
+    ...(citationSafetyFallback ? { citationSafetyFallback: true } : {}),
   };
 }
 
@@ -43,12 +45,13 @@ export function createLoadingMessage(): ChatMessage {
   };
 }
 
-export function createErrorMessage(error: string): ChatMessage {
+export function createErrorMessage(error: string, retryable = true): ChatMessage {
   return {
     id: crypto.randomUUID(),
     role: "assistant",
     content: error,
     status: "error",
     timestamp: Date.now(),
+    retryable,
   };
 }

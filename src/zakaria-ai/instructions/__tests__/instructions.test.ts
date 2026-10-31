@@ -70,10 +70,10 @@ describe("Qur'an verification rules", () => {
     expect(joined).toContain("misattribute");
   });
 
-  it("ties verified citations to the retrieved source block only", () => {
+  it("ties checked Qur’an citations to the retrieved translation block only", () => {
     const joined = ZAKARIA_AI_QURAN_VERIFICATION.join(" ");
-    expect(joined).toContain("VERIFIED QUR'AN SOURCE");
-    expect(joined).toContain("server successfully retrieved");
+    expect(joined).toContain("RETRIEVED QUR'AN TRANSLATION SOURCE");
+    expect(joined).toContain("server retrieved the English translation");
   });
 
   it("prohibits presenting remembered verse numbers as checked", () => {
@@ -97,7 +97,7 @@ describe("Qur'an verification rules", () => {
 
   it("clarifies retrieval does not verify interpretation", () => {
     const joined = ZAKARIA_AI_QURAN_VERIFICATION.join(" ");
-    expect(joined).toContain("does not verify tafsir");
+    expect(joined).toContain("does not independently establish the accuracy of interpretation or tafsir");
     expect(joined).toContain("interpretation");
   });
 
@@ -124,16 +124,16 @@ describe("Hadith verification rules", () => {
     expect(joined).toContain("authenticity grade");
   });
 
-  it("acknowledges hadith retrieval is not implemented", () => {
+  it("requires a retrieved source for model-generated hadith citations", () => {
     const joined = ZAKARIA_AI_HADITH_VERIFICATION.join(" ");
-    expect(joined).toContain("Hadith retrieval is not implemented");
-    expect(joined).toContain("No hadith source block will ever appear");
+    expect(joined).toContain("No hadith source record is attached to this model prompt");
+    expect(joined).toContain("separate server-side exact-reference lookup");
   });
 
   it("prohibits presenting hadith wording or references from memory", () => {
     const joined = ZAKARIA_AI_HADITH_VERIFICATION.join(" ");
-    expect(joined).toContain("must never present hadith wording");
-    expect(joined).toContain("from memory");
+    expect(joined).toContain("never present a hadith wording");
+    expect(joined).toContain("No hadith source record is attached to this model prompt");
   });
 
   it("allows general references to prophetic teachings without specific citations", () => {
@@ -144,7 +144,7 @@ describe("Hadith verification rules", () => {
 
   it("requires recommending a scholar when asked for a specific hadith", () => {
     const joined = ZAKARIA_AI_HADITH_VERIFICATION.join(" ");
-    expect(joined).toContain("cannot verify hadith references");
+    expect(joined).toContain("does not have a checked source record");
     expect(joined).toContain("qualified scholar");
   });
 
@@ -251,7 +251,7 @@ describe("Response style", () => {
 
   it("requires including Qur'an verses only with a verified source block", () => {
     const joined = ZAKARIA_AI_RESPONSE_STYLE.join(" ");
-    expect(joined).toContain("verified source block was retrieved");
+    expect(joined).toContain("retrieved translation source block was supplied");
     expect(joined).toContain("Do not include verse numbers");
     expect(joined).toContain("from memory");
   });
@@ -298,12 +298,13 @@ describe("Conversation handling", () => {
     expect(joined).toContain("universally obligatory");
   });
 
-  it("acknowledges empty knowledge modules and prohibits guessing local info", () => {
+  it("uses the populated source-reviewed knowledge base and prohibits guessing live local info", () => {
     const joined = ZAKARIA_AI_CONVERSATION_RULES.join(" ");
-    expect(joined).toContain("knowledge modules are currently empty");
+    expect(joined).toContain("retrieved official-source records");
+    expect(joined).toContain("live data is not integrated");
     expect(joined).toContain("never guess");
     expect(joined).toContain("prayer times");
-    expect(joined).toContain("Rida schedules");
+    expect(joined).toContain("suspicious third-party injected links");
   });
 
   it("prohibits pretending to have browsed websites", () => {
@@ -361,9 +362,9 @@ describe("Retrieved Qur'an source grounding", () => {
     expect(joined).toContain("claim a source was checked or verified");
   });
 
-  it("clarifies retrieval does not verify tafsir or interpretation", () => {
+  it("clarifies retrieval does not independently establish interpretation or tafsir", () => {
     const joined = ZAKARIA_AI_SOURCE_GROUNDING.join(" ");
-    expect(joined).toContain("does not verify tafsir");
+    expect(joined).toContain("does not independently establish the accuracy of interpretation or tafsir");
     expect(joined).toContain("interpretation");
   });
 

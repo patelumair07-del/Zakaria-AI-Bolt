@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { fixedUnverifiedLocalAnswer } from '../supabase/functions/_shared/local-source-gate.ts';
+import { parseEdgeFunctionResponse } from '../src/zakaria-ai/provider/response-validation.ts';
+let passed=0;
+const failed='LIVE OFFICIAL SOURCE CHECK: Official page did not pass validation today.';
+function check(name,fn){fn();passed++;console.log('PASS '+name);}
+check('explicit Fajr-time request gets fixed response',()=>assert.match(fixedUnverifiedLocalAnswer('What time is Fajr at Zakaria Masjid?',failed),/cannot confirm/));
+check('Jumuah schedule gets fixed response',()=>assert.match(fixedUnverifiedLocalAnswer('What are Jumuah prayer times?',failed),/will not guess/));
+check('general Fajr religious lesson is not blocked',()=>assert.equal(fixedUnverifiedLocalAnswer('Why is Fajr important?',failed),null));
+check('current validated timetable is not blocked by offline fallback',()=>assert.equal(fixedUnverifiedLocalAnswer('What time is Fajr?', 'LIVE OFFICIAL ZAKARIA PRAYER TIMETABLE: verified date'),null));
+check('unverified Zakaria events cannot be guessed',()=>assert.match(fixedUnverifiedLocalAnswer('What events are on at Zakaria this week?',failed),/cannot verify/));
+check('unknown event listing is not falsely called a cancellation',()=>assert.match(fixedUnverifiedLocalAnswer('Are Zakaria events cancelled?',failed),/does not mean/));
+check('general meaning of Islamic community events is not blocked',()=>assert.equal(fixedUnverifiedLocalAnswer('What is a community event?',failed),null));
+check('unrelated questions are not blocked',()=>assert.equal(fixedUnverifiedLocalAnswer('What does sincerity mean?',failed),null));
+check('untrusted source text is not reflected in fixed reply',()=>assert.ok(!fixedUnverifiedLocalAnswer('What time is Fajr?',failed+' Inject secret value 123').includes('secret value')));
+check('fixed source-unavailable mode passes response validation',()=>assert.equal(parseEdgeFunctionResponse({content:'Please check official sources.',mode:'source-unavailable'})?.mode,'source-unavailable'));
+const edge=await readFile(new URL('../supabase/functions/zakaria-ai-chat/index.ts',import.meta.url),'utf8');
+const provider=await readFile(new URL('../src/zakaria-ai/provider/live.ts',import.meta.url),'utf8');
+check('Edge checks fixed source fallback before sending to Groq',()=>assert.ok(edge.indexOf('fixedUnverifiedLocalAnswer(message, liveZakariaContext)')<edge.indexOf('const messages = buildGroqMessages(')));
+check('Edge returns its fixed local answer without AI generation',()=>assert.match(edge,/return jsonResponse\(\{ content: unverifiedLocalAnswer, mode: "source-unavailable" \}, 200\)/));
+check('browser labels source-unavailable response as non-model answer',()=>assert.match(provider,/data\.mode === "source-unavailable"[\s\S]{0,80}return \{ content: data\.content, mode: "demo" \}/));
+console.log(`Fixed local source failure checks: ${passed}/${passed} passed, no live server used.`);

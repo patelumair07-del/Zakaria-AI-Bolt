@@ -1,11 +1,7 @@
 import type { KnowledgeModule } from "../types";
+import { VERIFIED_ZAKARIA_KNOWLEDGE } from "../../../../supabase/functions/_shared/zakaria-knowledge";
 
-/**
- * Rida Boys & Rida Girls knowledge module.
- *
- * EMPTY — no content has been added.
- * Verified, approved content about Rida Boys and Rida Girls programmes
- * within the Zakaria community will be added here in a future stage.
- * No programme details are fabricated.
- */
-export const ridaModule: KnowledgeModule = [];
+/** Source-linked Rida profiles, allowlisted official institution pages and directory records. */
+export const ridaModule = VERIFIED_ZAKARIA_KNOWLEDGE.filter(
+  (document) => document !== undefined && document.category === "rida",
+) as unknown as KnowledgeModule;

@@ -1,8 +1,9 @@
 /**
  * Knowledge-base document types.
  *
- * Defines the structure for verified documents that will populate the
- * knowledge modules in a future stage. No documents are stored yet.
+ * Defines the structure for source-linked documents in the curated knowledge base.
+ * Official Zakaria records are maintained in the shared source file used by the
+ * browser-side retrieval layer and the Supabase edge function.
  *
  * General Islamic sources and official Zakaria community sources are kept
  * in separate provenance groups so retrieval can distinguish them.
@@ -21,6 +22,7 @@ export type KnowledgeCategory =
 export type KnowledgeProvenance =
   | "general-islamic"
   | "official-zakaria"
+  | "official-rida"
   | "tabligh";
 
 export type VerificationStatus =
@@ -38,6 +40,8 @@ export interface KnowledgeDocument {
   content: string;
   category: KnowledgeCategory;
   subcategory?: string;
+  /** Search terms and common phrasings that help retrieve this document. */
+  keywords?: string[];
   provenance: KnowledgeProvenance;
   sourceTitle: string;
   sourceReference?: SourceReference;
@@ -98,7 +102,7 @@ export const CATEGORY_LABELS: Record<KnowledgeCategory, string> = {
   quran: "Qur'an References",
   hadith: "Hadith References",
   worship: "Worship & Practice",
-  tabligh: "Tabligh & Da'wah",
+  tabligh: "Da'wah & Tabligh",
   zakaria: "Official Zakaria Masjid",
   rida: "Rida Boys & Rida Girls",
   community: "Community Activities",

@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
+const reviewer = read('REVIEWER-GUIDE.md');
+const readiness = read('REVIEW-READINESS.md');
+const report = read('VERIFICATION-REPORT.txt');
+const packageJson = JSON.parse(read('package.json'));
+let passed = 0;
+function check(label, condition) { if (!condition) { console.error(`FAIL ${label}`); process.exitCode = 1; } else { console.log(`PASS ${label}`); passed++; } }
+check('reviewer guide describes derived age-category storage', /stores one of six derived age categories \(not the exact age\)/i.test(reviewer));
+check('reviewer guide says gender is not collected', /gender is not collected/i.test(reviewer));
+check('reviewer guide says under-13 signup is paused', /under-13 signup is paused in the client/i.test(reviewer));
+check('reviewer guide warns against real children accounts before review', /Do not use real children’s accounts until/i.test(reviewer));
+check('readiness status explicitly blocks deployment', /NOT READY for public deployment/i.test(readiness));
+check('readiness gives current offline suite total', /10,001,478\/10,001,478 dependency-free assertions across 75 suites passed/i.test(readiness));
+check('readiness distinguishes syntax scan from semantic typecheck', /syntax-only TypeScript\/TSX transpilation passed\. This is not a production build/i.test(readiness));
+check('readiness lists full Vitest and build as blocked', /Locked dependency install, Vitest, full TypeScript check and Vite production build/i.test(readiness));
+check('readiness documents account policy and remaining server-side limits', /Under-13 account signup is paused in the app client/i.test(readiness) && /Supabase Auth direct signups can bypass client validation/i.test(readiness));
+check('verification report labels older counts as historical', /HISTORICAL REPORT CONTENT BELOW/i.test(report));
+check('package exposes the release verifier', packageJson.scripts?.['verify:release'] === 'node scripts/verify-release.mjs');
+check('review documentation does not claim age and gender fields were removed', !/age and gender fields were removed/i.test(reviewer));
+console.log(`Review-document consistency smoke test: ${passed}/12 assertions passed.`);

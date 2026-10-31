@@ -1,0 +1,19 @@
+# Production security headers for Netlify / Cloudflare Pages. Not applied by Vite dev.
+# When hosted elsewhere, supply equivalent headers at the actual CDN/edge.
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co https://*.supabase.in; img-src 'self' data:; form-action 'self'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+  Cache-Control: no-store, max-age=0
+
+# Only content-addressed Vite build assets and known public icons may be cached.
+# App HTML remains no-store; never put session/chat data in these paths.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/icons/*
+  Cache-Control: public, max-age=86400
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400

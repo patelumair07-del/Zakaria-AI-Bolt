@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createSavedConversationBackup, parseSavedConversationBackup } from '../src/features/saved-conversations-api.ts';
+let passed=0;
+function check(name, fn){try{fn();passed++}catch(err){throw new Error(name + ': '+err.message,{cause:err})}}
+const msg={id:'m1',role:'user',content:'How do I check a citation?',timestamp:123,status:'live'};
+const item={id:'12345678-1234-4234-8234-123456789012',title:'A question',messages:[msg],created_at:'2026-10-01T00:00:00Z',updated_at:'2026-10-02T00:00:00Z'};
+const valid=createSavedConversationBackup([item],1234);
+const parse=x=>parseSavedConversationBackup(JSON.stringify(x));
+check('roundtrip a valid archive',()=>assert.deepEqual(parseSavedConversationBackup(valid)[0].messages,[msg]));
+check('empty exported archive is valid',()=>assert.equal(parseSavedConversationBackup(createSavedConversationBackup([],1)).length,0));
+check('reject empty file',()=>assert.throws(()=>parseSavedConversationBackup('')));
+check('reject giant file',()=>assert.throws(()=>parseSavedConversationBackup('x'.repeat(6000001))));
+check('reject broken JSON',()=>assert.throws(()=>parseSavedConversationBackup('{bad')));
+check('reject unknown format',()=>assert.throws(()=>parse({...JSON.parse(valid),format:'bogus'})));
+check('reject wrong version',()=>assert.throws(()=>parse({...JSON.parse(valid),version:3})));
+check('reject invalid timestamp',()=>assert.throws(()=>parse({...JSON.parse(valid),exportedAt:'now'})));
+check('reject zero export timestamp',()=>assert.throws(()=>parse({...JSON.parse(valid),exportedAt:0})));
+check('reject array of 21',()=>assert.throws(()=>parse({...JSON.parse(valid),conversations:Array(21).fill(item)})));
+check('reject duplicate ids',()=>assert.throws(()=>parse({...JSON.parse(valid),conversations:[item,item]})));
+check('reject invalid id',()=>assert.throws(()=>parse({...JSON.parse(valid),conversations:[{...item,id:'not-a-uuid'}]})));
+check('reject extra system message',()=>assert.throws(()=>parse({...JSON.parse(valid),conversations:[{...item,messages:[{...msg,role:'system'}]}]})));
+check('reject empty message',()=>assert.throws(()=>parse({...JSON.parse(valid),conversations:[{...item,messages:[{...msg,content:''}]}]})));
+check('reject invalid metadata shape',()=>assert.throws(()=>parse({...JSON.parse(valid),conversations:[{...item,messages:'not-array'}]})));
+check('filter private extra properties',()=>{
+ const out=parse({...JSON.parse(valid),conversations:[{...item,privateExtra:'secret',messages:[{...msg,session:'sensitive'}]}]});
+ assert.equal('privateExtra' in out[0],false);assert.equal('session' in out[0].messages[0],false);
+});
+const ui=readFileSync(new URL('../src/components/SavedConversations.tsx',import.meta.url),'utf8');
+check('preview clears on visibility change',()=>assert.match(ui,/visibilitychange/));
+check('preview clears when page exits',()=>assert.match(ui,/pagehide/));
+check('preview automatically times out',()=>assert.match(ui,/15 \* 60_000/));
+check('preview locks after opening',()=>assert.match(ui,/onLoad\(entry\.messages\);\s*clearArchive\(\)/));
+check('archive stays local (no fetch in viewer)',()=>assert.doesNotMatch(ui,/fetch\(/));
+check('imported data is validated after decrypt',()=>assert.match(ui,/parseSavedConversationBackup\(raw\)/));
+check('password is cleared after reading file',()=>assert.match(ui,/setBackupPassword\(""\)/));
+check('confirmed before chat replacement',()=>assert.match(ui,/window\.confirm\("Replace the current chat/));
+console.log(`Local chat archive v74 checks passed: ${passed}/${passed}`);

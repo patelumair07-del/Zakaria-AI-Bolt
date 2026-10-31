@@ -1,0 +1,137 @@
+/**
+ * Smoke-test the REAL built React application in a headless Chromium process.
+ * No test doubles and no remote services: this proves browser mounting and
+ * basic UI availability, NOT signed-in, backend, or religious correctness.
+ * Run only after `npm run build` in CI or on a developer machine.
+ */
+import { createServer } from 'node:http';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** Mounted v100+ HOME view; the chat page is intentionally not mounted here. */
+export function verifyRenderedDom(html) {
+  if (typeof html !== 'string' || html.length < 100) return false;
+  return /<main\b[^>]*id=["']main-content["']/i.test(html) &&
+    html.includes('id="features-title"') &&
+    html.includes('id="feature-search"') &&
+    html.includes('aria-label="Interface language"') &&
+    html.includes('aria-label="All Zakaria AI pages"') &&
+    html.includes('id="mobile-page-directory"');
+}
+
+/** Chat must exist on its OWN route, not be required on the Home screen. */
+export function verifyChatDom(html) {
+  if (typeof html !== 'string' || html.length < 100) return false;
+  return /<main\b[^>]*id=["']main-content["']/i.test(html) &&
+    html.includes('id="chat"') &&
+    html.includes('id="chat-input"') &&
+    html.includes('id="chat-history-opt-in"') &&
+    html.includes('Off by default.');
+}
+
+/**
+ * All seven user-requested pages must mount their own React panel and selected
+ * navigation link. This checks COMPILED output, never the offline HTML preview.
+ */
+export const MAIN_BROWSER_ROUTES = Object.freeze([
+  ['daily-deen', 'Daily Reflection'],
+  ['journey', 'Your Journey'],
+  ['chat', 'Ask Zakaria AI'],
+  ['explore', 'Explore'],
+  ['how-it-works', 'How It Works'],
+  ['updates', 'Community'],
+  ['start-here', 'Start Here'],
+]);
+export function verifyPrimaryPageDom(html, id, label) {
+  if (typeof html !== 'string' || html.length < 100 || !MAIN_BROWSER_ROUTES.some(([route]) => route === id)) return false;
+  // Chromium --dump-dom HTML-escapes attributes, so keep these checks literal.
+  return /<main\b[^>]*id=["']main-content["']/i.test(html) &&
+    html.includes(`id="tab-panel-${id}"`) &&
+    html.includes('aria-label="Seven main pages"') &&
+    html.includes(`href="#/tab/${id}"`) &&
+    html.includes('aria-current="page"') &&
+    html.includes(`<h1>${label}</h1>`) &&
+    (id !== 'chat' || verifyChatDom(html));
+}
+
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const dist = join(root, 'dist');
+const fileTypes = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
+
+function resolveBrowser() {
+  for (const binary of [process.env.ZAKARIA_TEST_BROWSER, 'chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable']) {
+    if (!binary) continue;
+    const r = spawnSync(binary, ['--version'], { timeout: 3000, encoding: 'utf8' });
+    if (r.status === 0) return binary;
+  }
+  return null;
+}
+
+async function main() {
+  if (!existsSync(join(dist, 'index.html')) || !existsSync(join(dist, 'assets'))) {
+    throw new Error('BLOCKED: No compiled React app in dist/. Run npm ci and npm run build first. Standalone HTML preview is not an acceptable replacement.');
+  }
+  const browser = resolveBrowser();
+  if (!browser) throw new Error('BLOCKED: Chromium/Chrome not available. No real browser test was performed.');
+  const server = createServer((req, res) => {
+    const path = new URL(req.url || '/', 'http://localhost').pathname;
+    let decoded;
+    try { decoded = decodeURIComponent(path); } catch { res.writeHead(400).end(); return; }
+    const target = resolve(dist, `.${decoded}`);
+    if (target !== dist && !target.startsWith(dist + '/')) { res.writeHead(403).end(); return; }
+    const file = existsSync(target) && !decoded.endsWith('/') ? target : join(dist, 'index.html');
+    try {
+      res.writeHead(200, { 'Content-Type': fileTypes[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      res.end(readFileSync(file));
+    } catch { res.writeHead(404).end('Not found'); }
+  });
+  await new Promise((resolveReady, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolveReady);
+  });
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const profile = await mkdtemp(join(tmpdir(), 'zakaria-browser-smoke-'));
+  try {
+    const loadDom = async (urlToLoad) => new Promise((resolveProcess) => {
+      const child = spawn(browser, [
+        '--headless', '--disable-gpu', '--disable-dev-shm-usage', '--no-sandbox',
+        '--disable-extensions', '--disable-background-networking',
+        '--virtual-time-budget=3500', `--user-data-dir=${profile}`, '--dump-dom', urlToLoad,
+      ], { stdio: ['ignore', 'pipe', 'pipe'] });
+      let out = '', err = '', timedOut = false;
+      const timeout = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, 18000);
+      child.stdout.on('data', (chunk) => { if (out.length < 2_000_000) out += chunk; });
+      child.stderr.on('data', (chunk) => { if (err.length < 100_000) err += chunk; });
+      child.on('error', (error) => { err += error.message; });
+      child.on('close', (exitCode) => { clearTimeout(timeout); resolveProcess({ stdout: out, stderr: err, code: timedOut ? 124 : exitCode }); });
+    });
+    const home = await loadDom(url);
+    if (home.code !== 0 || !verifyRenderedDom(home.stdout)) {
+      throw new Error(`Browser smoke failed on Home (exit ${home.code}); compiled feature directory did not mount. stderr length ${home.stderr.length}.`);
+    }
+    const chat = await loadDom(`${url}#/tab/chat`);
+    if (chat.code !== 0 || !verifyChatDom(chat.stdout)) {
+      throw new Error(`Browser smoke failed on Chat (exit ${chat.code}); the separate chat composer or opt-in control did not mount. stderr length ${chat.stderr.length}.`);
+    }
+    for (const [route, label] of MAIN_BROWSER_ROUTES) {
+      const page = route === 'chat' ? chat : await loadDom(`${url}#/tab/${route}`);
+      if (page.code !== 0 || !verifyPrimaryPageDom(page.stdout, route, label)) {
+        throw new Error(`Browser smoke failed on ${label} (exit ${page.code}); the actual dedicated route or selected link did not render.`);
+      }
+      console.log(`PASS: compiled React route ${label} mounted in Chromium.`);
+    }
+    console.log('PASS: Compiled React Home and all seven requested main pages mounted in Chromium.');
+    console.log('LIMITS: Browser mounting does not verify taps, real mobile usability, Supabase, provider answers, or Islamic facts.');
+  } finally {
+    server.close();
+    await rm(profile, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => { console.error(error.message); process.exitCode = 2; });
+}

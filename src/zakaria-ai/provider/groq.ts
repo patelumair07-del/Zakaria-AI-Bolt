@@ -72,9 +72,8 @@ interface IncomingHistoryMessage {
  *
  * The system message contains the safety instructions. History messages
  * are truncated to the most recent N. The user's current message is appended last.
- * No knowledge context is injected — all knowledge modules are currently empty,
- * and the system instructions tell the model to acknowledge uncertainty rather
- * than fabricating.
+ * This low-level provider helper only builds generic Groq messages. The live
+ * Supabase edge function adds source-reviewed Zakaria context before calling Groq.
  */
 export function buildGroqMessages(
   message: string,

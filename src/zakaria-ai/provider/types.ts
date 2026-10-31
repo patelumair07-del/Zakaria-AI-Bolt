@@ -11,7 +11,7 @@
  * code or source control.
  */
 
-import type { ChatMessage } from "../../features/chat/types";
+import type { ChatMessage, ChatSourceMeta } from "../../features/chat/types";
 
 export interface AiProviderRequest {
   /** The user's latest message text. */
@@ -20,6 +20,10 @@ export interface AiProviderRequest {
   history?: ChatMessage[];
   /** Optional category hint to scope retrieval. */
   category?: string;
+  /** User-selected Islamic learning presentation mode. */
+  answerMode?: "clear" | "study" | "scholar-prep";
+  /** Caller cancels requests when the chat is cleared, replaced or signed out. */
+  signal?: AbortSignal;
 }
 
 export interface AiProviderResponse {
@@ -33,11 +37,9 @@ export interface AiProviderResponse {
     reference?: string;
   }>;
   /** Optional Qur'an verse source metadata from a live lookup. */
-  source?: {
-    reference: string;
-    translation: string;
-    sourceUrl: string;
-  };
+  source?: ChatSourceMeta;
+  /** Edge server withheld a generated answer after its citation check. */
+  citationSafetyFallback?: boolean;
 }
 
 export interface AiProvider {

@@ -4,6 +4,8 @@ import {
   findQuranReferences,
   findHadithCollectionMentions,
   findHadithGradeClaims,
+  findHadithReferenceMentions,
+  findHadithAttributionClaims,
   buildSafetyNotice,
 } from "../scan-citations";
 
@@ -53,9 +55,9 @@ describe("findQuranReferences", () => {
     expect(refs).toEqual([]);
   });
 
-  it("does not detect valid-range times even with religious context if prefixed by time markers", () => {
+  it("does not mistake a clock time for a verse reference in religious context", () => {
     const refs = findQuranReferences("The class is at 3:15 PM after the Qur'an lesson.");
-    expect(refs).toEqual([{ surah: 3, ayah: 15 }]);
+    expect(refs).toEqual([]);
   });
 });
 
@@ -90,6 +92,35 @@ describe("findHadithCollectionMentions", () => {
     const found = findHadithCollectionMentions("Bukhari says this. Bukhari also says that.");
     const bukhariCount = found.filter((f) => /bukhari/i.test(f)).length;
     expect(bukhariCount).toBe(1);
+  });
+});
+
+
+describe("findHadithReferenceMentions", () => {
+  it("detects explicit hadith number claims", () => {
+    expect(findHadithReferenceMentions("See hadith no. 1234 for details.")).toEqual(["hadith no. 1234"]);
+  });
+
+  it("detects book and hadith number claims", () => {
+    expect(findHadithReferenceMentions("Book 2, hadith 45 explains this.")).toEqual(["Book 2, hadith 45"]);
+  });
+});
+
+describe("findHadithAttributionClaims", () => {
+  it("detects a specific statement attributed to the Prophet", () => {
+    expect(findHadithAttributionClaims("The Prophet said that kindness matters.")).toEqual(["The Prophet said"]);
+  });
+
+  it("does not flag a general description of prophetic teaching", () => {
+    expect(findHadithAttributionClaims("The Prophet taught patience and kindness.")).toEqual([]);
+  });
+
+  it("detects claims phrased as what a hadith says", () => {
+    expect(findHadithAttributionClaims("The hadith says we should do this.")).toEqual(["The hadith says"]);
+  });
+
+  it("detects prophetic attribution with a common honorific", () => {
+    expect(findHadithAttributionClaims("The Prophet ﷺ said this.")).toEqual(["The Prophet ﷺ said"]);
   });
 });
 
@@ -151,6 +182,16 @@ describe("scanCitations", () => {
     const result = scanCitations("This is a sahih hadith about patience.");
     expect(result.hasFindings).toBe(true);
     expect(result.findings.some((f) => f.type === "hadith-grade")).toBe(true);
+  });
+
+  it("flags hadith numbers when hadith retrieval is unavailable", () => {
+    const result = scanCitations("See hadith no. 1234 for details.");
+    expect(result.findings.some((f) => f.type === "hadith-reference")).toBe(true);
+  });
+
+  it("flags specific prophetic attributions even without a collection name", () => {
+    const result = scanCitations("The Prophet said that this action is required.");
+    expect(result.findings.some((f) => f.type === "hadith-attribution")).toBe(true);
   });
 
   it("flags all three finding types at once", () => {

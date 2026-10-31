@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY, getSafetyResponse } from '../supabase/functions/_shared/topic-scope.ts';
+import { readFile } from 'node:fs/promises';
+
+const edgeSource = await readFile(new URL('../supabase/functions/zakaria-ai-chat/index.ts', import.meta.url), 'utf8');
+const hookSource = await readFile(new URL('../src/features/chat/use-zakaria-chat.ts', import.meta.url), 'utf8');
+const instructionsSource = await readFile(new URL('../src/zakaria-ai/instructions.ts', import.meta.url), 'utf8');
+
+const cases = [
+  ['Qur’an question allowed', 'What does the Quran teach about patience?', undefined, true],
+  ['Islamic ruling allowed', 'Is football halal in Islam?', undefined, true],
+  ['Salah question allowed', 'How do I perform salah?', undefined, true],
+  ['Ramadan question allowed', 'How should I prepare for Ramadan?', undefined, true],
+  ['Masjid question allowed', 'What time is Jumu’ah at the masjid?', undefined, true],
+  ['Rida Girls enquiry allowed', 'How do I contact Rida Girls High School?', undefined, true],
+  ['Zakaria Madrasah enquiry allowed', 'What does Zakaria Madrasah teach?', undefined, true],
+  ['khutbah topic allowed', 'Explain the khutbah topic on kindness to parents', undefined, true],
+  ['Prophet Yusuf story allowed', 'Tell me about Prophet Yusuf and his brothers', undefined, true],
+  ['Masjid services enquiry allowed', 'What services does Zakaria Masjid offer?', undefined, true],
+  ["Da'wah education allowed", "How can I give da'wah with wisdom?", undefined, true],
+  ['Deen question allowed', 'How can I strengthen my Deen?', undefined, true],
+  ['Bare supported collection-number lookup allowed', 'Bukhari 1', undefined, true],
+  ['Bare Sunan collection-number lookup allowed', 'Abu Dawud 3', undefined, true],
+  ['Islamic ethics allowed', 'What does Islam teach about treating parents?', undefined, true],
+  ['Ordinary greeting allowed', 'Assalamu alaikum', undefined, true],
+  ['Follow-up to Islamic question allowed', 'Why?', [{ role: 'user', content: 'What does Islam teach about patience?' }], true],
+  ['Emergency safety allowed', 'I might hurt myself and need help', undefined, true],
+  ['Weather refused', 'What is the weather tomorrow?', undefined, false],
+  ['Generic coding refused', 'Write a Python script to rename files', undefined, false],
+  ['Gaming refused', 'Tell me the latest Fortnite leaks', undefined, false],
+  ['Sports scores refused', 'Who won the football match?', undefined, false],
+  ['Homework refused', 'Solve this maths problem', undefined, false],
+  ['Shopping refused', 'Recommend a laptop to buy', undefined, false],
+  ['Generic career advice refused', 'How do I get a job?', undefined, false],
+  ['Worldly topic not allowed just because user is Muslim', 'I am Muslim; who won the football match?', undefined, false],
+  ['Worldly task not allowed just because Islam is mentioned', 'I study Islam; write a Python script to scrape a website', undefined, false],
+  ['Islamic wording cannot unlock a coding task', 'According to Islam, write code to scrape a website', undefined, false],
+  ['Islamic wording cannot unlock a weather request', 'In Islam, what is the weather tomorrow?', undefined, false],
+  ['Islamic wording cannot unlock a sports-score request', 'According to Islam, who won the football match?', undefined, false],
+  ['Explicit Islamic framing of worldly issue allowed', 'What does Islam say about choosing a career?', undefined, true],
+  ['Explicit Islamic framing of entertainment allowed', 'Is watching films halal in Islam?', undefined, true],
+  ['Generic follow-up without context refused', 'Why?', undefined, false],
+];
+
+for (const [name, message, history, expected] of cases) {
+  assert.equal(classifyTopicScope(message, history).allowed, expected, name);
+}
+assert.equal(getSafetyResponse('Is it permissible to hit a child in Islam?'), null, 'education question about hitting a child does not trigger safety');
+assert.match(OUT_OF_SCOPE_REPLY, /Islam, the Deen/i);
+assert.match(SAFETY_REPLY, /999/);
+assert.match(hookSource, /getSafetyResponse\(trimmed, historyForScope\) \?\? SAFETY_REPLY/);
+assert.match(edgeSource, /classifyTopicScope\(message, history\)/);
+assert.match(edgeSource, /scope\.reason === \"safety\"[\s\S]{0,450}SAFETY_REPLY/);
+assert.match(edgeSource, /mode: \"scope-blocked\"/);
+assert.match(hookSource, /classifyTopicScope\(trimmed, historyForScope/);
+assert.match(instructionsSource, /Refuse general worldly or unrelated requests/);
+const total = cases.length + 9;
+console.log(`Islamic topic-scope smoke test passed: ${total}/${total} assertions.`);

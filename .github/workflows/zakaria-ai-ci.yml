@@ -1,0 +1,362 @@
+name: Zakaria AI CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_static_preview:
+        description: 'Opt in to publish static-only, unlisted Netlify DRAFT preview (never the React chatbot or custom domain)'
+        required: false
+        default: false
+        type: boolean
+      staging_url:
+        description: 'Optional HTTPS staging website root for real compiled-app/header checks'
+        required: false
+        type: string
+      approve_paid_canary:
+        description: 'Explicitly approve ONE Groq-backed synthetic Deen request on verified disposable staging (can incur costs)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Application tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Run tests that need no npm packages before dependency installation, so a
+      # registry outage does not suppress useful offline safety results.
+      - name: Dependency-free verification suite
+        run: npm run verify:offline
+      - name: Enforce 100 individual privacy, accessibility, offline and release contracts
+        run: npm run smoke:v124-release-100
+      - name: Reject unapproved static preview deployment configs
+        run: npm run smoke:v122-draft-publish
+      - name: Verify v119 custom-domain / PWA release fingerprints (mocked HTTPS)
+        run: npm run smoke:v119-custom-domain
+      - name: 500 synthetic privacy scenarios with network suppression
+        run: npm run smoke:v96-privacy-500
+      - name: Production refuses unconfigured demo AI answers
+        run: npm run smoke:v97-production-fail-closed
+      - name: Browser origin allowlist and staging CORS policy unit checks
+        run: npm run smoke:v98-origin-policy && npm run smoke:v98-staging-cors
+      - name: Full-page tab navigation and privacy-state safety checks
+        run: npm run smoke:v100-full-tabs
+      - name: Expanded feature pages, source-link integrity and session-only journey checks
+        run: npm run smoke:v101-connected-pages
+      - name: v105 private reflection lifecycle, safe export and navigation checks
+        run: npm run smoke:v105-reflection
+      - name: v103 seven primary pages and branding checks
+        run: npm run smoke:v103-seven-main-pages
+      - name: v102 mobile menu, route and keyboard safety checks
+        run: npm run smoke:v102-mobile-navigation
+      - name: v115 page-exit privacy, BFCache restoration and keyboard-navigation checks
+        run: npm run smoke:v115-page-lifecycle
+      - name: Daily global paid-model quota source and migration checks
+        run: npm run smoke:v99-provider-budget
+      - name: Account-deletion browser-origin protection (mocked handler)
+        run: npm run smoke:v106-account-delete-cors
+      - name: Retention copy and official-source provenance (v109)
+        run: npm run smoke:v109-retention-provenance
+      - name: Shared fail-closed account deletion attempt guard (v110)
+        run: npm run smoke:v110-deletion-db
+      - name: Read-only account reauthentication staging policy (mocked; v111)
+        run: npm run smoke:v111-staging-reauth
+      - name: Reject PostgreSQL connection-string and hostaddr redirection before destructive tests (v113)
+        run: npm run smoke:v113-postgres-guards
+      - name: Technical staging revision and chained job requirements (mocked; v112)
+        run: npm run smoke:v112-technical-release
+      - name: New account deletion staging gate tests (mocked OPTIONS only)
+        run: npm run smoke:v106-staging-deletion
+      - name: Validate fail-closed real-build failure evidence (v135)
+        run: npm run smoke:v135-ci-evidence
+      - name: Verify strict proxy identifiers and fixed Vitest trust fixtures (v136)
+        run: npm run smoke:v136-proxy-identifiers
+      - name: Reject spoofable multi-hop forwarding chains (v137)
+        run: npm run smoke:v137-forwarding-chain
+      - name: v143 first-load React offline entry-asset and private-cache guard (simulated CacheStorage)
+        run: npm run smoke:v143-react-first-offline
+      - name: v143 public staging build configuration and compiled binding contracts (fixtures only)
+        run: npm run smoke:v143-connected-staging
+      - name: v142 fail-closed blank forwarded-IP precedence (mocked gateway)
+        run: npm run smoke:v142-blank-forwarded
+      - name: v141 scan bounded same-origin dynamic Vite chunks for backend/secret drift (mocked HTTP)
+        run: npm run smoke:v141-chunk-binding
+      - name: v140 deployed React-to-Supabase binding contract (all HTTP mocked)
+        run: node scripts/smoke-v140-deployed-backend-binding.mjs
+      - name: Explicit paid canary approval, project pin and honest technical evidence (v139)
+        run: npm run smoke:v139-paid-canary-gate
+      - name: Ensure private staging only passes with off-topic refusal AND valid Deen model answer (v138; mocked HTTP)
+        run: npm run smoke:v138-staging-canary && npm run smoke:v95-provider-canary
+      - name: Verify v134 npm resolver, lockfile trust and real-build workflow
+        run: npm run smoke:v134-npm-unblock && npm run verify:v134-lock
+      - name: Exercise actual React-side chat provider and Edge handler with mocked Supabase/Groq (v133)
+        run: npm run smoke:v133-stack
+      - name: Verify v132 visual UX, offline source-review privacy and asset revisions
+        run: npm run smoke:v132-reviewed-site
+      - name: Verify v131 bounded history transport and saved-chat import (mocked HTTP)
+        run: npm run smoke:v131-history-transport
+      - name: Verify v130 release truth and bounded PWA checks (mocked policy)
+        run: npm run smoke:v130-truth
+      - name: Generate local-only readiness inventory (never passes as a staging certificate)
+        run: npm run verify:v130-readiness -- --report-only
+      - name: Verify v129 security and editorial merge guardrails
+        run: npm run smoke:v129-merge
+      - name: Verify editorial seven-page content and reflection storage consent
+        run: npm run smoke:v126-unified-pages && npm run smoke:v127-reflection-consent && npm run smoke:v128-editorial
+      - name: Verify cross-account password recovery and session cleanup
+        run: npm run smoke:v128-account-recovery-isolation && npm run smoke:v125-private-lifecycle
+      - name: Secret-hygiene scan
+        run: npm run scan:secrets
+      - name: Staging browser and asset release-gate self-tests
+        run: npm run smoke:v95-release-browser
+      - name: Staging live-provider canary self-tests
+        run: npm run smoke:v95-provider-canary
+      - name: Fail-closed source and release configuration checks
+        run: npm run verify:release-config
+      - name: Production hosting security header contracts
+        run: node scripts/smoke-v77-hosting-headers.mjs
+      - name: Install locked dependencies
+        run: npm run setup:deps
+      - name: TypeScript and TSX syntax scan (requires TypeScript installed above)
+        run: npm run syntax:scan
+      - name: Run Vitest suite
+        run: npm test -- --reporter=dot
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+      - name: Audit compiled deployment files for privacy and asset integrity
+        run: npm run verify:dist
+      - name: Require real Chrome or Chromium browser executable
+        run: node scripts/check-browser-available.mjs
+      - name: Chromium browser smoke test of real React build
+        run: npm run smoke:browser
+      - name: Chromium interaction checks for standalone design preview (not React)
+        run: npm run smoke:v114-preview-chromium
+      - name: Retain validated compiled artifact for maintainer inspection
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-ai-compiled-review-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Collect safe diagnostics
+        if: always()
+        run: node scripts/diagnose-blockers.mjs --network --write
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-ai-app-diagnostics
+          path: artifacts/zakaria-diagnostics.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  static_preview:
+    name: Real static PWA browser and export (no React/AI secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out canonical source
+        uses: actions/checkout@v4
+      - name: Set up Node.js for real browser tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enforce v124 100-point source and public-preview contract before draft packaging
+        run: npm run smoke:v124-release-100
+      - name: Test actual static files over loopback HTTP
+        run: npm run smoke:v121-local-http-assets
+      - name: Check static draft release policy and local fingerprints
+        run: npm run smoke:v122-draft-publish
+      - name: Require draft no-build and verified-HTTPS postflight contract
+        run: npm run smoke:v123-hosted-draft
+      - name: Require installed Chromium or Chrome
+        run: node scripts/check-browser-available.mjs
+      - name: Test service worker installation and real offline reload in Chromium
+        run: npm run verify:v130-real-pwa-browser
+      - name: Run updated v124 Chromium preview privacy and keyboard interactions
+        run: npm run smoke:v124-browser-preview
+      - name: Test merged v129 redesigned static website in Chromium
+        run: npm run smoke:v129-visual
+      - name: Package only reviewed public v129 static site files
+        run: python3 scripts/package-v129-static.py
+      - name: Upload installable static website for maintainer review
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-ai-reviewed-static-pwa
+          path: artifacts/Zakaria-AI-v129-STATIC-WEBSITE.zip
+          if-no-files-found: error
+          retention-days: 14
+
+
+  static_draft_publish:
+    name: Manual static-only Netlify DRAFT preview (no public-domain promotion)
+    needs: [static_preview]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_static_preview == true }}
+    runs-on: ubuntu-latest
+    environment: static-preview
+    permissions:
+      contents: read
+    steps:
+      - name: Check out same canonical Git revision
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate preview-only approval, reviewed assets and credentials
+        env:
+          ZAKARIA_STATIC_DEPLOY_APPROVED: preview
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/check-v122-static-publish.mjs
+      - name: Publish DRAFT preview (no --prod flag, no custom-domain routing)
+        env:
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          npx --yes netlify-cli@20 deploy --dir=installable-website --json --no-build --message="static review $GITHUB_SHA" > "$RUNNER_TEMP/zakaria-netlify-draft.json"
+          node scripts/check-v122-draft-receipt.mjs "$RUNNER_TEMP/zakaria-netlify-draft.json"
+      - name: Verify actual published HTTPS asset hashes and security headers
+        run: node scripts/check-v123-hosted-draft.mjs
+      - name: Save non-sensitive draft and VERIFIED hosted-asset evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-static-verified-draft
+          path: |
+            artifacts/v122-static-draft-receipt.json
+            artifacts/v123-static-draft-verification.json
+          if-no-files-found: error
+          retention-days: 7
+
+  migrations:
+    name: PostgreSQL migration and RLS smoke tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: zakaria_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zakaria_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply migrations and run RLS smoke tests against disposable PostgreSQL
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: zakaria_test
+          ZAKARIA_ALLOW_DISPOSABLE_DB_TEST: "1"
+        run: bash scripts/test-postgres-migrations.sh
+      - name: Collect safe diagnostics
+        if: always()
+        run: node scripts/diagnose-blockers.mjs --network --write
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-ai-database-diagnostics
+          path: artifacts/zakaria-diagnostics.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  staging:
+    name: Live staging website preflight (opt-in only; requires app and DB jobs)
+    needs: [app, migrations]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.staging_url != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check deployed HTTPS app, compiled entrypoint and response headers
+        env:
+          ZAKARIA_STAGING_URL: ${{ inputs.staging_url }}
+        run: node scripts/check-staging-release.mjs
+      - name: Reject stale or mismatched deployed build revision
+        env:
+          ZAKARIA_STAGING_URL: ${{ inputs.staging_url }}
+        run: node scripts/check-staging-build-revision.mjs
+      - name: Require browser for deployed React smoke
+        run: node scripts/check-browser-available.mjs
+      - name: Verify real deployed React mounts in isolated Chromium
+        env:
+          ZAKARIA_STAGING_URL: ${{ inputs.staging_url }}
+        run: node scripts/smoke-staging-browser.mjs
+      - name: Verify DEPLOYED React bundle points to the SAME pinned staging Supabase project (read only)
+        env:
+          ZAKARIA_STAGING_URL: ${{ inputs.staging_url }}
+          ZAKARIA_STAGING_SUPABASE_URL: ${{ vars.ZAKARIA_STAGING_SUPABASE_URL }}
+          ZAKARIA_STAGING_PUBLIC_KEY: ${{ secrets.ZAKARIA_STAGING_PUBLIC_KEY }}
+          ZAKARIA_STAGING_EXPECTED_PROJECT_REF: ${{ vars.ZAKARIA_STAGING_EXPECTED_PROJECT_REF }}
+        run: node scripts/check-v140-deployed-backend-binding.mjs
+      - name: Verify deployed chat CORS allows staging only (no provider spend)
+        env:
+          ZAKARIA_STAGING_URL: ${{ inputs.staging_url }}
+          ZAKARIA_STAGING_SUPABASE_URL: ${{ vars.ZAKARIA_STAGING_SUPABASE_URL }}
+          ZAKARIA_STAGING_PUBLIC_KEY: ${{ secrets.ZAKARIA_STAGING_PUBLIC_KEY }}
+        run: node scripts/check-staging-chat-cors.mjs
+      - name: Verify deployed account-deletion origin policy safely (OPTIONS only)
+        env:
+          ZAKARIA_STAGING_URL: ${{ inputs.staging_url }}
+          ZAKARIA_STAGING_SUPABASE_URL: ${{ vars.ZAKARIA_STAGING_SUPABASE_URL }}
+          ZAKARIA_STAGING_PUBLIC_KEY: ${{ secrets.ZAKARIA_STAGING_PUBLIC_KEY }}
+        run: node scripts/check-staging-account-delete-cors.mjs
+      - name: Verify live staging Supabase-to-Groq integration (explicit paid opt-in only)
+        if: ${{ inputs.approve_paid_canary == true }}
+        env:
+          ZAKARIA_STAGING_SUPABASE_URL: ${{ vars.ZAKARIA_STAGING_SUPABASE_URL }}
+          ZAKARIA_STAGING_PUBLIC_KEY: ${{ secrets.ZAKARIA_STAGING_PUBLIC_KEY }}
+          ZAKARIA_STAGING_PAID_CANARY_APPROVED: '1'
+          ZAKARIA_STAGING_EXPECTED_PROJECT_REF: ${{ vars.ZAKARIA_STAGING_EXPECTED_PROJECT_REF }}
+        run: node scripts/check-live-staging-provider.mjs
+
+
+  technical_staging_evidence:
+    name: Technical staging evidence (NOT approval for public launch)
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.staging_url != '' && inputs.approve_paid_canary == true }}
+    needs: [app, migrations, staging]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Require all three successful jobs for the same opted-in revision
+        env:
+          ZAKARIA_STAGING_URL: ${{ inputs.staging_url }}
+          ZAKARIA_CI_APP_RESULT: ${{ needs.app.result }}
+          ZAKARIA_CI_MIGRATIONS_RESULT: ${{ needs.migrations.result }}
+          ZAKARIA_CI_STAGING_RESULT: ${{ needs.staging.result }}
+          ZAKARIA_STAGING_PAID_CANARY_APPROVED: '1'
+          ZAKARIA_STAGING_EXPECTED_PROJECT_REF: ${{ vars.ZAKARIA_STAGING_EXPECTED_PROJECT_REF }}
+          ZAKARIA_STAGING_SUPABASE_URL: ${{ vars.ZAKARIA_STAGING_SUPABASE_URL }}
+        run: node scripts/check-technical-staging-evidence.mjs

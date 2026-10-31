@@ -1,0 +1,182 @@
+name: Zakaria AI - Real React dependency and build proof
+
+# Separate fast path to establish whether a network-enabled GitHub runner can
+# install, compile and open the actual React app. No Supabase/Groq keys used.
+on:
+  workflow_dispatch:
+    inputs:
+      build_connected_staging:
+        description: 'Build a connected, private staging artifact with the pinned PUBLIC Supabase key (never deploy or call Groq)'
+        type: boolean
+        required: false
+        default: false
+  push:
+    branches: [main, master]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - 'vite.config.*'
+      - '.github/workflows/zakaria-real-react-build.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - 'vite.config.*'
+      - '.github/workflows/zakaria-real-react-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zakaria-react-proof-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compiled_react:
+    name: Real locked React build (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - name: Checkout exactly the tested commit
+        uses: actions/checkout@v4
+      - name: Install supported Node and seed npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Check lockfile registry, integrity metadata, and npm-install policy
+        run: |
+          node scripts/smoke-v134-npm-unblock.mjs
+          node scripts/smoke-v136-proxy-identifiers.mjs
+          node scripts/smoke-v137-forwarding-chain.mjs
+          node scripts/smoke-v138-staging-scope-and-provider.mjs
+          node scripts/smoke-v139-paid-canary-gate.mjs
+          node scripts/smoke-v142-blank-forwarded.mjs
+          node scripts/smoke-v143-first-load-react-offline.mjs
+          node --experimental-strip-types scripts/smoke-v143-connected-build.mjs
+          node scripts/smoke-v141-deployed-chunk-graph.mjs
+          node scripts/smoke-v95-provider-canary.mjs
+          node scripts/check-v134-lock-provenance.mjs
+          node --version
+          npm --version
+      - name: Install EXACT locked npm packages from official registry
+        id: install
+        # Never use npm install, a rewritten lockfile, --force, fake packages,
+        # or --ignore-scripts (esbuild needs its native install step).
+        env:
+          npm_config_registry: https://registry.npmjs.org/
+        run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=30000
+      - name: Verify checked-out lockfile has not changed
+        run: git diff --exit-code -- package.json package-lock.json
+      - name: Run targeted original-code integration
+        run: npm run smoke:v133-stack
+      - name: Execute REAL Vitest suite
+        id: vitest
+        run: npm test -- --reporter=dot
+      - name: Execute REAL semantic TypeScript typecheck
+        id: typecheck
+        run: npm run typecheck
+      - name: Produce REAL React/Vite production build
+        id: vite
+        run: npm run build
+      - name: Audit exact compiled output
+        id: dist_audit
+        run: npm run verify:dist
+      - name: Verify installed Chromium/Chrome
+        run: node scripts/check-browser-available.mjs
+      - name: Open real compiled React pages in headless Chromium
+        id: browser
+        run: npm run smoke:browser
+      - name: Record built artifact integrity, not a live-service certificate
+        run: node scripts/write-v134-build-proof.mjs
+      - name: Upload compiled React and evidence only after ALL checks pass
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-v134-react-node-${{ matrix.node }}
+          path: |
+            dist/
+            artifacts/v134-real-react-build-proof.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Explain safe follow-up on failure
+        if: failure()
+        run: |
+          echo 'React build not verified on this Node version.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Inspect the FIRST failing install, Vitest, TypeScript, Vite or browser step.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Do not claim live Supabase/Groq, authenticated users or launch approval.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Always record actual stage outcomes without secrets
+        if: always()
+        env:
+          ZAKARIA_NODE_MATRIX: ${{ matrix.node }}
+          ZAKARIA_STEP_INSTALL: ${{ steps.install.outcome }}
+          ZAKARIA_STEP_VITEST: ${{ steps.vitest.outcome }}
+          ZAKARIA_STEP_TYPECHECK: ${{ steps.typecheck.outcome }}
+          ZAKARIA_STEP_VITE: ${{ steps.vite.outcome }}
+          ZAKARIA_STEP_DIST: ${{ steps.dist_audit.outcome }}
+          ZAKARIA_STEP_BROWSER: ${{ steps.browser.outcome }}
+        run: node scripts/write-v135-ci-status.mjs
+      - name: Upload failure-stage evidence even if npm or compilation failed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-v135-ci-status-node-${{ matrix.node }}
+          path: artifacts/v135-ci-build-status.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  connected_staging:
+    name: Explicitly approved connected React staging artifact (no deployment)
+    needs: [compiled_react]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_connected_staging == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: private-staging
+    env:
+      VITE_SUPABASE_URL: ${{ vars.ZAKARIA_STAGING_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.ZAKARIA_STAGING_PUBLIC_KEY }}
+      ZAKARIA_STAGING_EXPECTED_PROJECT_REF: ${{ vars.ZAKARIA_STAGING_EXPECTED_PROJECT_REF }}
+    steps:
+      - name: Checkout exact approved revision
+        uses: actions/checkout@v4
+      - name: Set up Node 22 with exact npm lockfile
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Refuse missing, secret, or wrong-project browser configuration BEFORE npm/build
+        run: node --experimental-strip-types scripts/check-v143-connected-build.mjs --source
+      - name: Install EXACT locked dependencies
+        run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=30000
+      - name: Run real Vitest and semantic TypeScript checks
+        run: npm test -- --reporter=dot && npm run typecheck
+      - name: Build actual React app with approved PUBLIC staging Supabase config
+        run: npm run build
+      - name: Check compiled output and bound Supabase project before artifact upload
+        run: npm run verify:dist && node --experimental-strip-types scripts/check-v143-connected-build.mjs --dist
+      - name: Verify real React renders in installed Chromium
+        run: node scripts/check-browser-available.mjs && npm run smoke:browser
+      - name: Upload approved staging BUILD artifact only (not deployed, not live-tested)
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-v143-connected-staging-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+      - name: State proof boundary
+        run: |
+          echo 'Connected React BUILD verified for the pinned public staging project.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'NOT deployed, NOT a live Supabase Auth/RLS test, NOT a Groq call.' >> "$GITHUB_STEP_SUMMARY"

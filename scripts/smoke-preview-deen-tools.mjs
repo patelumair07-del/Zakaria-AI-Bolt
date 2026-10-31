@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html = fs.readFileSync('Zakaria-AI-Website-Preview-v39.html', 'utf8');
+let passed = 0;
+function check(condition, message) { assert.ok(condition, message); passed++; console.log(`PASS ${message}`); }
+check(html.includes('id="deen-tools"'), 'preview includes the Deen practice tools section');
+check(html.includes('id="previewDhikr"'), 'preview includes a selectable dhikr counter');
+check(html.includes('id="previewDhikrAdd"') && html.includes('id="previewDhikrReset"'), 'preview counter has increment and reset controls');
+check(html.includes('id="previewChecklist"'), 'preview includes daily checklist controls');
+check(html.includes('id="previewChecklistClear"'), 'preview checklist can be cleared');
+check(html.includes('id="previewReflection"'), 'preview includes personal reflection textarea');
+check(html.includes('id="previewReflectionClear"'), 'preview reflection can be cleared');
+check(html.includes('zakaria-preview-dhikr-v1'), 'preview persists dhikr locally');
+check(html.includes('zakaria-preview-checklist-v1'), 'preview persists checklist locally');
+check(html.includes('zakaria-preview-reflection-v1'), 'preview persists reflection locally');
+check(html.includes('not sent to Zakaria Masjid or an AI service'), 'preview states that reflection is not sent');
+check(html.includes('Anyone with access to this device'), 'preview discloses local-device privacy risk');
+check(html.includes('prefers-reduced-motion:reduce'), 'new section respects reduced motion');
+check(html.includes('@media(max-width:760px){.practice-grid{grid-template-columns:1fr}}'), 'practice tools adapt to mobile screens');
+console.log(`\n${passed}/${passed} preview Deen-tools assertions passed.`);

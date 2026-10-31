@@ -1,0 +1,9 @@
+{
+  "name": "Zakaria AI — real locked React build (Node 22)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "npm ci --no-audit --no-fund && npm run typecheck && npm run build",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "PRIVATE local-only Zakaria AI development preview", "onAutoForward": "notify" }
+  }
+}

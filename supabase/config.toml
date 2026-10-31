@@ -6,8 +6,9 @@
 #
 # Protections in place:
 #   1. Rate limiting — database-backed fixed-window counter (10 requests
-#      per 60 seconds per IP). Shared across all edge function instances
-#      via the rate_limit_windows table. Fails open if the DB is unreachable.
+#      per 60 seconds per client identity). Shared across all edge function
+#      instances via the rate_limit_windows table. The function fails closed
+#      if request protection is unavailable.
 #   2. Input validation — message length, history size, per-message content
 #      length, total payload size, role validation.
 #   3. Provider key safety — ZAKARIA_AI_PROVIDER_KEY stays server-side in
@@ -16,9 +17,18 @@
 # The anon key is NOT a secret and does NOT protect against abuse. It is
 # embedded in the frontend bundle and visible to anyone who opens the page.
 #
-# CORS is set to "*" — see the edge function source for details on why
-# this is appropriate for this endpoint and what CORS does and does not
-# protect against.
+# The paid chat endpoint requires a ZAKARIA_AI_ALLOWED_ORIGINS list for
+# browser requests; absent/malformed allowlists deny all browser origins.
+# CORS is not authentication: callers outside browsers can still contact
+# a public endpoint and must be constrained by gateway/IP rate limits.
 
 [functions.zakaria-ai-chat]
+verify_jwt = false
+
+[functions.zakaria-account-delete]
+# Also enforces ZAKARIA_AI_ALLOWED_ORIGINS on browser requests.
+verify_jwt = true
+
+# Read-only public daily timetable feed. Fails closed when site is stale.
+[functions.zakaria-timetable]
 verify_jwt = false

@@ -27,6 +27,30 @@ describe("parseQuranRef", () => {
     expect(ref).toEqual({ surah: 3, ayah: 26 });
   });
 
+  it("does not treat a clock time with AM/PM as a Qur'an reference", () => {
+    expect(parseQuranRef("The class is at 3:15 PM after the Qur'an lesson.")).toBeNull();
+  });
+
+  it("does not treat a clock time introduced by 'at' as a Qur'an reference", () => {
+    expect(parseQuranRef("Please remind me at 3:15")).toBeNull();
+  });
+
+  it("still parses a verse reference near time-related wording when explicitly labelled", () => {
+    expect(parseQuranRef("Explain verse 3:15, then my class starts at 4 PM")).toEqual({ surah: 3, ayah: 15 });
+  });
+
+  it("does not treat a clock time with AM/PM as a Qur'an reference", () => {
+    expect(parseQuranRef("The class is at 3:15 PM after the Qur'an lesson.")).toBeNull();
+  });
+
+  it("does not treat a clock time introduced by 'at' as a Qur'an reference", () => {
+    expect(parseQuranRef("Please remind me at 3:15")).toBeNull();
+  });
+
+  it("still parses a verse reference near time-related wording when explicitly labelled", () => {
+    expect(parseQuranRef("Explain verse 3:15, then my class starts at 4 PM")).toEqual({ surah: 3, ayah: 15 });
+  });
+
   it("returns null for a vague question with no reference", () => {
     expect(parseQuranRef("Tell me about patience in the Quran")).toBeNull();
   });

@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const ui = await readFile(new URL('../src/components/AccountPanel.tsx',import.meta.url),'utf8');
+const app = await readFile(new URL('../src/App.tsx',import.meta.url),'utf8');
+const client = await readFile(new URL('../src/features/account-api.ts',import.meta.url),'utf8');
+const privacy = await readFile(new URL('../src/components/PrivacyNotice.tsx',import.meta.url),'utf8');
+let passed=0;
+function check(name,fn){fn();passed++;console.log('PASS '+name);}
+check('auth lifecycle tracks monotonic generation',()=>assert.match(ui,/sessionGenerationRef\.current \+= 1/));
+check('late initial refresh cannot override newer account',()=>assert.match(ui,/sessionGenerationRef\.current !== startingGeneration/));
+check('delayed refresh checks current session before writing credentials',()=>{const preflight=ui.indexOf('readStoredSession()?.refresh_token !== stored.refresh_token');const saved=ui.indexOf('storeSession(current)');assert.ok(preflight >= 0 && saved >= 0 && preflight < saved);});
+check('late initial profile cannot repopulate signed-out name',()=>assert.match(ui,/sessionGenerationRef\.current === appliedGeneration && savedName/));
+check('restoration failure checks generation before deleting session',()=>assert.match(ui,/active && sessionGenerationRef\.current === startingGeneration/));
+check('late manual login profile ignored after account switch',()=>assert.match(ui,/sessionGenerationRef\.current !== signedInGeneration/));
+check('sign-out clears email and name only after excluding newer account generations',()=>{assert.match(ui,/generationAtSignOut !== sessionGenerationRef\.current/);assert.match(ui,/clearStoredSessionForAccount\(session\)/);assert.match(ui,/applySession\(null\); setEmail\(""\); setDisplayName\(""\)/);});
+check('account deletion also clears email and name',()=>assert.match(ui,/applySession\(null\); setEmail\(""\); setDisplayName\(""\);/));
+check('storage listener tracks cross-tab session updates',()=>assert.match(ui,/event\.key !== SESSION_KEY/));
+check('cross-tab account changes clear stale profile data',()=>assert.match(ui,/setDisplayName\(""\);\s*setPassword\(""\);\s*setAgeCategory\(null\)/));
+check('cross-tab profile loads reject outdated responses',()=>assert.match(ui,/if \(sessionGenerationRef\.current !== generation\) return/));
+check('listener removed when component unmounts',()=>assert.match(ui,/window\.removeEventListener\("storage", onStorage\)/));
+check('account identity change clears visible chat',()=>assert.match(app,/activeAccountIdRef\.current !== nextId[\s\S]*?clearChat\(\)/));
+check('signed-in children accounts paused at API boundary',()=>assert.match(client,/ageCategory === "kids"/));
+check('account form blocks under-13 signup regardless of unchecked guardian box',()=>assert.match(ui,/Number\(age\) < 13\) throw new Error/));
+check('privacy text states server-side signup restriction remains outstanding',()=>assert.match(privacy,/server-side Supabase Auth signup restrictions/));
+console.log(`Account session/child-safety source contracts: ${passed}/${passed} passed`);

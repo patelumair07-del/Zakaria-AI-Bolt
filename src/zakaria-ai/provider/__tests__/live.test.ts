@@ -18,7 +18,7 @@ function mockFetchError(error: unknown) {
 
 beforeEach(() => {
   vi.stubEnv("VITE_SUPABASE_URL", "https://test.supabase.co");
-  vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+  vi.stubEnv("VITE_SUPABASE_ANON_KEY", "sb_publishable_synthetic_v133_public_only");
 });
 
 afterEach(() => {
@@ -27,6 +27,16 @@ afterEach(() => {
 });
 
 describe("liveProvider", () => {
+  it("reports a missing Supabase URL as not configured", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "");
+    await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderNotConfiguredError);
+  });
+
+  it("reports a missing Supabase anon key as not configured", async () => {
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "");
+    await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderNotConfiguredError);
+  });
+
   it("reports isLive as true", () => {
     expect(liveProvider.isLive).toBe(true);
   });
@@ -61,6 +71,28 @@ describe("liveProvider", () => {
     expect(result.content).toBe("This is a live AI response.");
   });
 
+  it("returns fixed safeguarding-review content without labelling it as live AI", async () => {
+    mockFetch(new Response(JSON.stringify({ content: "Fixed support response.", mode: "safeguarding-review" }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }));
+
+    const result = await liveProvider.generate(mockRequest);
+    expect(result.mode).toBe("demo");
+    expect(result.content).toBe("Fixed support response.");
+  });
+
+  it("returns fixed scholar escalation content without labelling it as live AI", async () => {
+    mockFetch(new Response(JSON.stringify({ content: "Ask a qualified scholar.", mode: "scholar-escalation" }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }));
+
+    const result = await liveProvider.generate(mockRequest);
+    expect(result.mode).toBe("demo");
+    expect(result.content).toBe("Ask a qualified scholar.");
+  });
+
   it("throws ProviderUnavailableError on 429 rate limit", async () => {
     mockFetch(
       new Response(JSON.stringify({ error: "rate limited" }), { status: 429 }),
@@ -68,6 +100,13 @@ describe("liveProvider", () => {
 
     await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderUnavailableError);
     await expect(liveProvider.generate(mockRequest)).rejects.toThrow("Too many requests");
+  });
+
+  it("gives an honest message when the explicit Qur'an source lookup fails", async () => {
+    mockFetch(new Response(JSON.stringify({ error: "quran_source_unavailable" }), { status: 424 }));
+
+    await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderUnavailableError);
+    await expect(liveProvider.generate(mockRequest)).rejects.toThrow("I couldn’t retrieve that Qur’an verse");
   });
 
   it("throws ProviderUnavailableError on 504 timeout", async () => {
@@ -119,6 +158,29 @@ describe("liveProvider", () => {
 
     await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderUnavailableError);
     await expect(liveProvider.generate(mockRequest)).rejects.toThrow("Could not reach");
+  });
+
+  it("sends the Supabase public API key header and normalizes a trailing URL slash", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://test.supabase.co/");
+    let capturedUrl = "";
+    let capturedHeaders: HeadersInit | undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string, opts: RequestInit) => {
+        capturedUrl = url;
+        capturedHeaders = opts.headers;
+        return Promise.resolve(new Response(JSON.stringify({ content: "ok", mode: "live" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }));
+      }),
+    );
+
+    await liveProvider.generate(mockRequest);
+
+    expect(capturedUrl).toBe("https://test.supabase.co/functions/v1/zakaria-ai-chat");
+    expect(capturedHeaders).toMatchObject({ apikey: "sb_publishable_synthetic_v133_public_only" });
+    expect((capturedHeaders as Record<string, string>)?.Authorization).toBeUndefined();
   });
 
   it("truncates history to 20 messages", async () => {

@@ -1,0 +1,12 @@
+# Optional Netlify build configuration for the FULL React app (not the static PWA ZIP).
+# The public static offline demo in installable-website/ needs no build step.
+[build]
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# This app uses hash-based routing (#/tab/...), not server-side route paths.
+# Do not add a catch-all rewrite for API/other private paths.
+# Never put secrets or service-role keys in this file or VITE_* variables.

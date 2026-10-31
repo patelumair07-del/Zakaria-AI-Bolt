@@ -1,0 +1,80 @@
+name: Zakaria AI v143 - Actual React Build
+on:
+  push:
+    branches: [zakaria-v143-source-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    name: v143 React and safety checks (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Confirm exact source and versions
+        run: |
+          git rev-parse HEAD
+          node --version
+          npm --version
+          node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).name)"
+      - name: Dependency-free security and regression checks
+        id: offline
+        run: npm run verify:offline
+      - name: Install locked npm packages
+        id: install
+        env:
+          npm_config_registry: https://registry.npmjs.org/
+        run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=30000
+      - name: Verify lockfile was not rewritten
+        run: git diff --exit-code -- package.json package-lock.json
+      - name: Real Vitest
+        id: vitest
+        run: npm test -- --reporter=dot
+      - name: Real TypeScript semantic check
+        id: typecheck
+        run: npm run typecheck
+      - name: Real Vite production compilation
+        id: build
+        run: npm run build
+      - name: Audit actual output
+        id: audit
+        run: npm run verify:dist
+      - name: Real compiled Chromium browser smoke
+        id: browser
+        run: npm run smoke:browser
+      - name: Upload verified React distribution
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-v143-react-node-${{ matrix.node }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record truthful stage outcomes
+        if: always()
+        env:
+          CHECK_OFFLINE: ${{ steps.offline.outcome }}
+          CHECK_INSTALL: ${{ steps.install.outcome }}
+          CHECK_VITEST: ${{ steps.vitest.outcome }}
+          CHECK_TYPES: ${{ steps.typecheck.outcome }}
+          CHECK_BUILD: ${{ steps.build.outcome }}
+          CHECK_AUDIT: ${{ steps.audit.outcome }}
+          CHECK_BROWSER: ${{ steps.browser.outcome }}
+        run: |
+          echo "### v143 build proof — Node ${{ matrix.node }}" >> "$GITHUB_STEP_SUMMARY"
+          for key in CHECK_OFFLINE CHECK_INSTALL CHECK_VITEST CHECK_TYPES CHECK_BUILD CHECK_AUDIT CHECK_BROWSER; do
+            echo "- $key: ${!key}" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "These steps do not prove live Supabase, database, Groq, or launch approval." >> "$GITHUB_STEP_SUMMARY"

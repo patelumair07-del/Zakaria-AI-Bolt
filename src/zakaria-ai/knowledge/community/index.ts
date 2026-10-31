@@ -1,11 +1,7 @@
 import type { KnowledgeModule } from "../types";
+import { VERIFIED_ZAKARIA_KNOWLEDGE } from "../../../../supabase/functions/_shared/zakaria-knowledge";
 
-/**
- * Verified community activities and announcements module.
- *
- * EMPTY — no content has been added.
- * Verified, approved community events, activities, and announcements
- * will be added here in a future stage. No events or announcements
- * are fabricated.
- */
-export const communityModule: KnowledgeModule = [];
+/** Source-reviewed community/outreach summaries from official Zakaria pages. */
+export const communityModule = VERIFIED_ZAKARIA_KNOWLEDGE.filter(
+  (document) => document !== undefined && document.category === "community",
+) as unknown as KnowledgeModule;

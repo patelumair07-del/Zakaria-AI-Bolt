@@ -49,14 +49,9 @@ interface HeaderLogoProps {
 }
 
 export function HeaderLogo({ className }: HeaderLogoProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M12 2c-1.5 2-1.5 3.5 0 5.5 1.5-2 1.5-3.5 0-5.5z" />
-      <path d="M5 22V12a3 3 0 0 1 6 0v10" />
-      <path d="M13 22V12a3 3 0 0 1 6 0v10" />
-      <path d="M3 22h18" />
-    </svg>
-  );
+  // The local brand mark is cropped from the project owner's supplied header image.
+  // It is a project asset, not a claimed official institutional identity.
+  return <img src="/icons/zakaria-reference-mark.png" alt="" className={className} />;
 }
 
 interface SendIconProps {

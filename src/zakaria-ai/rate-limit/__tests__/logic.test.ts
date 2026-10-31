@@ -65,24 +65,40 @@ describe("extractClientIp", () => {
     };
   }
 
-  it("extracts the first IP from x-forwarded-for", () => {
+  it("rejects multi-hop x-forwarded-for chains", () => {
     const headers = makeHeaders({ "x-forwarded-for": "203.0.113.5, 10.0.0.1" });
-    expect(extractClientIp(headers)).toBe("203.0.113.5");
+    expect(extractClientIp(headers, true)).toBeNull();
   });
 
-  it("trims whitespace from x-forwarded-for", () => {
+  it("rejects whitespace-padded forwarding chains", () => {
     const headers = makeHeaders({ "x-forwarded-for": "  203.0.113.5  , 10.0.0.1" });
-    expect(extractClientIp(headers)).toBe("203.0.113.5");
+    expect(extractClientIp(headers, true)).toBeNull();
   });
 
   it("falls back to x-real-ip when x-forwarded-for is absent", () => {
     const headers = makeHeaders({ "x-real-ip": "198.51.100.3" });
-    expect(extractClientIp(headers)).toBe("198.51.100.3");
+    expect(extractClientIp(headers, true)).toBe("198.51.100.3");
   });
 
-  it("returns 'unknown' when no IP headers are present", () => {
+  it("returns null when no usable IP headers are present", () => {
     const headers = makeHeaders({});
-    expect(extractClientIp(headers)).toBe("unknown");
+    expect(extractClientIp(headers, true)).toBeNull();
+  });
+
+  it("ignores a blank forwarded header and falls back to x-real-ip", () => {
+    const headers = makeHeaders({
+      "x-forwarded-for": "  ",
+      "x-real-ip": " 198.51.100.4 ",
+    });
+    expect(extractClientIp(headers, true)).toBe("198.51.100.4");
+  });
+
+  it("returns null when IP headers are present but blank", () => {
+    const headers = makeHeaders({
+      "x-forwarded-for": " , ",
+      "x-real-ip": "   ",
+    });
+    expect(extractClientIp(headers, true)).toBeNull();
   });
 
   it("prefers x-forwarded-for over x-real-ip", () => {
@@ -90,7 +106,18 @@ describe("extractClientIp", () => {
       "x-forwarded-for": "203.0.113.5",
       "x-real-ip": "198.51.100.3",
     });
-    expect(extractClientIp(headers)).toBe("203.0.113.5");
+    expect(extractClientIp(headers, true)).toBe("203.0.113.5");
+  });
+});
+
+describe("forwarded address trust is explicit", () => {
+  it("does not trust forwarding headers when omitted", () => {
+    expect(extractClientIp({get: key => key === "x-forwarded-for" ? "203.0.113.5" : null})).toBeNull();
+  });
+  it("rejects arbitrary, malformed and out-of-range IP values", () => {
+    for (const candidate of ["unknown", "999.0.0.1", "192.168.01.1", "203.0.113.5:80", "2001:db8::1%eth0", "bad.invalid"]) {
+      expect(extractClientIp({get: key => key === "x-forwarded-for" ? candidate : null}, true)).toBeNull();
+    }
   });
 });
 

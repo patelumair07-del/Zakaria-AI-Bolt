@@ -1,5 +1,10 @@
 node_modules/
 .env
+.env.*
+!.env.example
+!.env.*.example
+dist/
+coverage/
 vite.config.js.timestamp-*.mjs
 vite.config.mjs.timestamp-*.mjs
 vite.config.cjs.timestamp-*.mjs
@@ -12,3 +17,9 @@ vitest.config.cjs.timestamp-*.mjs
 vitest.config.ts.timestamp-*.mjs
 vitest.config.mts.timestamp-*.mjs
 vitest.config.cts.timestamp-*.mjs
+
+# Private safeguarding holdout cases (written and controlled by the safeguarding lead)
+.private-safeguarding/
+
+# Never ship a previous machine’s incremental compiler state.
+*.tsbuildinfo

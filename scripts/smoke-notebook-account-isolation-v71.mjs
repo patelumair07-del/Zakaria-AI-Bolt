@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { studyNotebookKeyForAccount, STUDY_NOTEBOOK_KEY } from '../src/features/study-notebook/notebook.ts';
+let n=0;
+function check(name, fn){fn();n++;console.log('PASS '+name);}
+const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+check('guest storage preserves legacy key',()=>assert.equal(studyNotebookKeyForAccount(null),STUDY_NOTEBOOK_KEY));
+check('account A obtains a private browser slot',()=>assert.equal(studyNotebookKeyForAccount(a),`${STUDY_NOTEBOOK_KEY}.account.${a}`));
+check('account B obtains a different browser slot',()=>assert.notEqual(studyNotebookKeyForAccount(a),studyNotebookKeyForAccount(b)));
+check('guest and account A cannot collide',()=>assert.notEqual(studyNotebookKeyForAccount(a),STUDY_NOTEBOOK_KEY));
+check('UUID case changes do not change notebook identity',()=>assert.equal(studyNotebookKeyForAccount(a.toUpperCase()),studyNotebookKeyForAccount(a)));
+check('rejects path traversal as account id',()=>assert.throws(()=>studyNotebookKeyForAccount('../guest'),/Invalid account/));
+check('rejects empty string as account id',()=>assert.throws(()=>studyNotebookKeyForAccount(''),/Invalid account/));
+check('rejects invalid account id with escaped delimiter',()=>assert.throws(()=>studyNotebookKeyForAccount(a+';drop table'),/Invalid account/));
+const app=await readFile(new URL('../src/App.tsx',import.meta.url),'utf8');
+const ui=await readFile(new URL('../src/components/StudyNotebook.tsx',import.meta.url),'utf8');
+const privacy=await readFile(new URL('../src/components/PrivacyNotice.tsx',import.meta.url),'utf8');
+check('app changes notebook key upon account switch',()=>assert.match(app,/activeNotebookKeyRef\.current = nextKey/));
+check('app reloads account-specific notebook after switch',()=>assert.match(app,/parseStudyBookmarks\(window\.localStorage\.getItem\(nextKey\)\)/));
+check('app does not keep visible previous account notes',()=>assert.match(app,/notebookRef\.current = nextNotes;\s*setBookmarks\(nextNotes\)/));
+check('notebook updates persist to active account slot',()=>assert.match(app,/localStorage\.setItem\(activeNotebookKeyRef\.current,/));
+check('storage events ignore other accounts',()=>assert.match(app,/event\.key !== activeNotebookKeyRef\.current/));
+check('UI explains separate guest and signed-in note slots',()=>assert.match(ui,/Guest notes and each signed-in account’s notes are stored separately/));
+check('privacy notice explains account notes remain unencrypted',()=>assert.match(privacy,/Account sign-out does not delete those notes/));
+console.log(`Browser notebook account isolation checks: ${n}/${n} passed`);

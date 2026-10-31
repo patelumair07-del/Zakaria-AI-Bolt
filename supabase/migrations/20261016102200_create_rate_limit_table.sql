@@ -1,5 +1,5 @@
 /*
-# Create rate_limit_windows table
+-- Create rate_limit_windows table
 
 1. Purpose
    - Shared, durable rate-limit counter store for the zakaria-ai-chat

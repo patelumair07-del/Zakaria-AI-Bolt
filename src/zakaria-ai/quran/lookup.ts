@@ -1,15 +1,16 @@
 /**
  * Qur'an verse lookup via the alquran.cloud API (Islamic Network).
  *
- * Fetches the Arabic text and the Saheeh International English translation
- * for a given surah:ayah reference. All network access is server-side only.
+ * Fetches the Saheeh International English translation for a given surah:ayah
+ * reference. The selected endpoint returns English only; Arabic is not fetched
+ * here. All network access is server-side only.
  *
  * API: https://api.alquran.cloud/v1/ayah/{surah}:{ayah}/en.sahih
  * No API key required. No payment details. Free to use.
  *
  * The caller injects the retrieved verse into the Groq prompt as untrusted
  * source context. A retrieved verse confirms that the text was returned by
- * the selected source — it does not verify interpretation, tafsir, or that
+ * the selected source — it does not independently establish the accuracy of interpretation, tafsir, or that
  * the verse supports every claim the user makes.
  */
 
@@ -102,38 +103,47 @@ export async function lookupQuranVerse(
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
-
-  let response: Response;
   try {
-    response = await fetchFn(url, {
+    const response = await fetchFn(url, {
       signal: controller.signal,
       headers: { Accept: "application/json" },
+      // The source URL is fixed; reject redirects rather than following a
+      // response to an unexpected host or endpoint.
+      redirect: "error",
     });
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        return { ok: false, reason: "not-found", message: "The requested verse was not found." };
+      }
+      return { ok: false, reason: "error", message: "The Qur'an source returned an error." };
+    }
+
+    // Keep the timeout active while reading the body, not just until headers arrive.
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.toLowerCase().includes("application/json")) {
+      return { ok: false, reason: "error", message: "The Qur'an source returned an unexpected content type." };
+    }
+
+    let json: unknown;
+    try {
+      json = await response.json();
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return { ok: false, reason: "timeout", message: "The Qur'an source lookup timed out." };
+      }
+      return { ok: false, reason: "error", message: "Received an invalid response from the Qur'an source." };
+    }
+
+    return parseAyahResponse(json, surah, ayah);
   } catch (err) {
-    clearTimeout(timeout);
     if (err instanceof DOMException && err.name === "AbortError") {
       return { ok: false, reason: "timeout", message: "The Qur'an source lookup timed out." };
     }
     return { ok: false, reason: "error", message: "Could not reach the Qur'an source." };
+  } finally {
+    clearTimeout(timeout);
   }
-
-  clearTimeout(timeout);
-
-  if (!response.ok) {
-    if (response.status === 404) {
-      return { ok: false, reason: "not-found", message: "The requested verse was not found." };
-    }
-    return { ok: false, reason: "error", message: "The Qur'an source returned an error." };
-  }
-
-  let json: unknown;
-  try {
-    json = await response.json();
-  } catch {
-    return { ok: false, reason: "error", message: "Received an invalid response from the Qur'an source." };
-  }
-
-  return parseAyahResponse(json, surah, ayah);
 }
 
 export function parseAyahResponse(
@@ -147,7 +157,13 @@ export function parseAyahResponse(
 
   const body = json as Partial<AlQuranAyahResponse>;
 
-  if (body.status !== "OK" || body.data === undefined || body.data === null) {
+  if (
+    !isValidRef(requestedSurah, requestedAyah) ||
+    body.code !== 200 ||
+    body.status !== "OK" ||
+    body.data === undefined ||
+    body.data === null
+  ) {
     return { ok: false, reason: "error", message: "The Qur'an source returned a non-OK status." };
   }
 
@@ -176,6 +192,21 @@ export function parseAyahResponse(
     return { ok: false, reason: "error", message: "Unknown surah." };
   }
 
+  // Do not silently accept a different translation edition or malformed text.
+  if (
+    typeof data.text !== "string" ||
+    data.text.trim().length === 0 ||
+    data.text.length > 4_000 ||
+    typeof data.edition?.identifier !== "string" ||
+    data.edition.identifier !== "en.sahih" ||
+    typeof data.edition.englishName !== "string" ||
+    data.edition.englishName.trim().length === 0 ||
+    typeof surahObj.name !== "string" ||
+    typeof surahObj.englishName !== "string"
+  ) {
+    return { ok: false, reason: "error", message: "The Qur'an source returned incomplete or unexpected verse metadata." };
+  }
+
   const verse: QuranVerse = {
     surah: requestedSurah,
     ayah: requestedAyah,
@@ -185,7 +216,7 @@ export function parseAyahResponse(
     englishText: data.text,
     translationEdition: data.edition.identifier,
     translationName: data.edition.englishName,
-    sourceUrl: `https://quran.com/${requestedSurah}:${requestedAyah}`,
+    sourceUrl: buildAyahUrl(requestedSurah, requestedAyah),
   };
 
   return { ok: true, verse };
@@ -199,19 +230,19 @@ export function parseAyahResponse(
 export function formatVerseAsSourceContext(verse: QuranVerse): string {
   const ref = `Surah ${verse.surahNameEnglish} (${verse.surah}:${verse.ayah})`;
   return [
-    "=== VERIFIED QUR'AN SOURCE (retrieved from alquran.cloud) ===",
+    "=== RETRIEVED QUR'AN TRANSLATION SOURCE (retrieved from alquran.cloud) ===",
     `Reference: ${ref}`,
     `Surah name (Arabic): ${verse.surahName}`,
     `English translation: ${verse.englishText}`,
     `Translation edition: ${verse.translationName} (${verse.translationEdition})`,
-    `Source URL: ${verse.sourceUrl}`,
-    "=== END VERIFIED QUR'AN SOURCE ===",
+    `Retrieval source URL (alquran.cloud API): ${verse.sourceUrl}`,
+    "=== END RETRIEVED QUR'AN TRANSLATION SOURCE ===",
     "",
     "Instructions for this source:",
     "- You may quote from the English text above verbatim. Do not rewrite it while keeping quotation marks.",
     "- Clearly identify it as an English translation, not the Arabic original.",
     "- Include the surah name, verse number, and translation name when citing this source.",
     "- Do not invent or quote additional verses beyond what appears above.",
-    "- Retrieval of this text confirms the verse exists and matches the reference. It does not verify interpretation or tafsir.",
+    "- A successful lookup confirms that alquran.cloud returned translation text for the requested reference and edition. It does not independently establish the accuracy of interpretation or tafsir, or that the verse supports every claim the user makes.",
   ].join("\n");
 }

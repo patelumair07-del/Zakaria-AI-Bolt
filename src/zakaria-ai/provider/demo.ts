@@ -10,6 +10,16 @@ import type { AiProvider, AiProviderRequest, AiProviderResponse } from "./types"
 
 const demoRules: Array<{ keywords: string[]; response: string }> = [
   {
+    keywords: ["six points", "six point", "six qualities", "six sifat", "6 points", "chhe number"],
+    response:
+      "In the Tablighi Jamaat teaching framework, the Six Points are: Imaan/Kalimah (faith), Salah (prayer), Ilm and Dhikr (knowledge and remembrance of Allah), Ikram-ul-Muslimeen (honouring fellow Muslims), Ikhlas-e-Niyyat (sincerity), and Da'wah/Tabligh (inviting and conveying Islam responsibly). They are a learning framework, not the Five Pillars of Islam or a claim that Islam consists only of six duties. [Prototype response — no live AI is connected.]",
+  },
+  {
+    keywords: ["five amaal", "five a'maal", "5 amaal", "five amal of masjid", "five masjid", "masjid amaals"],
+    response:
+      "A commonly published Tablighi Jamaat list of the Five Masjid A'maals is: monthly three-day jamaat; weekly Umumi Gasht; daily Ta'leem at the masjid and at home; daily Da'wah effort; and daily Mashwara. Wording and local practice can vary. These are organisational practices, not universally binding Islamic obligations, and this does not confirm Zakaria Masjid currently runs them. [Prototype response — no live AI is connected.]",
+  },
+  {
     keywords: ["prayer time", "jumu'ah", "jumua", "jumuah", "namaz time", "salah time", "prayer times"],
     response:
       "I don't currently have verified Zakaria Masjid prayer or Jumu'ah times. " +
@@ -19,7 +29,7 @@ const demoRules: Array<{ keywords: string[]; response: string }> = [
   {
     keywords: ["tabligh", "dawah", "da'wah"],
     response:
-      "Tabligh and Da'wah refer to the effort of inviting people towards Islam through good character, remembrance, and sharing its teachings. " +
+      "Da'wah and Tabligh refer to inviting people towards Islam through good character, remembrance, and sharing its teachings. " +
       "For guidance specific to your situation, please speak with a qualified scholar. " +
       "[Prototype response — no live AI is connected.]",
   },

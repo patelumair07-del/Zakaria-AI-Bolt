@@ -7,7 +7,7 @@ import type { AiProviderRequest } from "../types";
 
 beforeEach(() => {
   vi.stubEnv("VITE_SUPABASE_URL", "https://test.supabase.co");
-  vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+  vi.stubEnv("VITE_SUPABASE_ANON_KEY", "sb_publishable_synthetic_v133_public_only");
 });
 
 afterEach(() => {
@@ -29,7 +29,11 @@ describe("liveProvider — Qur'an source metadata passthrough", () => {
           source: {
             reference: "Surah Al-Baqara (2:255)",
             translation: "Saheeh International",
-            sourceUrl: "https://quran.com/2:255",
+            sourceUrl: "https://api.alquran.cloud/v1/ayah/2:255/en.sahih",
+            sourceKind: "quran-translation",
+            language: "English",
+            retrievalProvider: "alquran.cloud",
+            verificationScope: "retrieval-only",
           },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
@@ -44,7 +48,11 @@ describe("liveProvider — Qur'an source metadata passthrough", () => {
     expect(result.source).toBeDefined();
     expect(result.source?.reference).toBe("Surah Al-Baqara (2:255)");
     expect(result.source?.translation).toBe("Saheeh International");
-    expect(result.source?.sourceUrl).toBe("https://quran.com/2:255");
+    expect(result.source?.sourceUrl).toBe("https://api.alquran.cloud/v1/ayah/2:255/en.sahih");
+    expect(result.source?.sourceKind).toBe("quran-translation");
+    expect(result.source?.language).toBe("English");
+    expect(result.source?.retrievalProvider).toBe("alquran.cloud");
+    expect(result.source?.verificationScope).toBe("retrieval-only");
   });
 
   it("returns no source when edge function omits it", async () => {

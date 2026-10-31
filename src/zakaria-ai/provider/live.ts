@@ -6,26 +6,20 @@
  * environment secrets — this frontend code never touches them.
  *
  * If the edge function reports that no provider is configured, this provider
- * throws a special error so the chat hook can fall back to demo mode
- * gracefully.
+ * throws a special error so the chat hook can show a production error;
+ * scripted demo fallback is enabled only in local development.
  */
 
 import type { AiProvider, AiProviderRequest, AiProviderResponse } from "./types";
-import type { ChatMessage } from "../../features/chat/types";
+import { prepareChatHistoryForTransport } from "../../features/chat/transport-history.ts";
+import { parseEdgeFunctionResponse } from "./response-validation.ts";
+import { publicRestConfig } from "../../features/public-rest-client.ts";
+import { createAbortDeadline } from "../../features/chat/abort-deadline.ts";
+import { findChatPrivacyFlags, CHAT_PRIVACY_BLOCK_REPLY } from "../../../supabase/functions/_shared/chat-privacy-guard.ts";
 
 const EDGE_FUNCTION_PATH = "/functions/v1/zakaria-ai-chat";
 const REQUEST_TIMEOUT_MS = 35_000;
-
-interface EdgeFunctionResponse {
-  content: string;
-  mode: "live" | "not-configured";
-  error?: string;
-  source?: {
-    reference: string;
-    translation: string;
-    sourceUrl: string;
-  };
-}
+const MAX_EDGE_BODY_BYTES = 96 * 1024;
 
 export class ProviderNotConfiguredError extends Error {
   constructor() {
@@ -41,37 +35,83 @@ export class ProviderUnavailableError extends Error {
   }
 }
 
-function getEdgeFunctionUrl(): string {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  if (!url) throw new Error("Supabase URL is not available.");
-  return `${url}${EDGE_FUNCTION_PATH}`;
+/** Resolve the exact same HTTPS/public-key restrictions as account REST calls. */
+function getEdgeConnection(rawUrl: unknown, rawKey: unknown, dev: boolean): { url: string; headers: Record<string, string> } {
+  try {
+    const { url, key } = publicRestConfig(
+      rawUrl,
+      rawKey,
+      dev,
+    );
+    return {
+      url: `${url}${EDGE_FUNCTION_PATH}`,
+      headers: {
+        "Content-Type": "application/json",
+        // The public Edge Function has verify_jwt=false. Publishable API keys
+        // are not user JWTs: send only `apikey`, not a fake Bearer token.
+        // Authenticated account endpoints use actual session JWTs separately.
+        apikey: key,
+      },
+    };
+  } catch {
+    throw new ProviderNotConfiguredError();
+  }
 }
 
-function getAuthHeaders(): Record<string, string> {
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  if (!anonKey) throw new Error("Supabase anon key is not available.");
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${anonKey}`,
-  };
+async function readBoundedJson(response: Response): Promise<unknown> {
+  const declaredLength = response.headers.get("content-length");
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_EDGE_BODY_BYTES) {
+    throw new Error("Response body too large");
+  }
+  if (!response.body) throw new Error("Response body is missing");
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_EDGE_BODY_BYTES) {
+        void reader.cancel().catch(() => undefined);
+        throw new Error("Response body too large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(body)) as unknown;
 }
 
-function truncateHistory(history: ChatMessage[], maxMessages: number): ChatMessage[] {
-  return history.slice(-maxMessages);
-}
+/** Separately injectable configuration allows real mocked fetch tests without Vite. */
+export async function generateLiveWithConfig(
+  request: AiProviderRequest,
+  rawUrl: unknown,
+  rawKey: unknown,
+  dev: boolean,
+): Promise<AiProviderResponse> {
+    // This gate is independent of the Chat UI and hook. A caller invoking
+    // the provider directly must not serialize recognised private input.
+    // It runs before resolving environment settings or starting network work.
+    if (findChatPrivacyFlags(request.message).length > 0) {
+      return { content: CHAT_PRIVACY_BLOCK_REPLY, mode: "demo" };
+    }
+    const { url, headers } = getEdgeConnection(rawUrl, rawKey, dev);
+    // Private details from saved/imported prior turns must not leave the
+    // browser again just because someone asked another Deen question.
+    const safeHistory = prepareChatHistoryForTransport(request.history ?? []);
 
-export const liveProvider: AiProvider = {
-  id: "live",
-  name: "Live AI Provider",
-  isLive: true,
-
-  async generate(request: AiProviderRequest): Promise<AiProviderResponse> {
-    const url = getEdgeFunctionUrl();
-    const headers = getAuthHeaders();
-    const truncatedHistory = truncateHistory(request.history ?? [], 20);
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const deadline = createAbortDeadline(request.signal, REQUEST_TIMEOUT_MS);
 
     let response: Response;
     try {
@@ -80,24 +120,25 @@ export const liveProvider: AiProvider = {
         headers,
         body: JSON.stringify({
           message: request.message,
-          history: truncatedHistory.map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
+          history: safeHistory,
+          ...(request.category ? { audienceCategory: request.category } : {}),
+          ...(request.answerMode ? { answerMode: request.answerMode } : {}),
         }),
-        signal: controller.signal,
+        signal: deadline.signal,
+        redirect: "error",
+        credentials: "omit",
+        cache: "no-store",
       });
     } catch (err) {
-      clearTimeout(timeout);
+      deadline.cleanup();
       if (err instanceof DOMException && err.name === "AbortError") {
         throw new ProviderUnavailableError("The request timed out. Please try again.");
       }
       throw new ProviderUnavailableError("Could not reach the AI service. Please check your connection and try again.");
     }
 
-    clearTimeout(timeout);
-
     if (!response.ok) {
+      deadline.cleanup();
       // Never expose raw error details to the user — return a generic message.
       if (response.status === 429) {
         throw new ProviderUnavailableError("Too many requests. Please wait a moment and try again.");
@@ -105,13 +146,27 @@ export const liveProvider: AiProvider = {
       if (response.status === 504) {
         throw new ProviderUnavailableError("The request timed out. Please try again.");
       }
+      if (response.status === 424) {
+        throw new ProviderUnavailableError("I couldn’t retrieve that Qur’an verse from the configured source just now, so I won’t guess or quote it from memory. Please try again shortly.");
+      }
       throw new ProviderUnavailableError("The AI service encountered an error. Please try again later.");
     }
 
-    let data: EdgeFunctionResponse;
+    let rawData: unknown;
     try {
-      data = await response.json();
+      // Keep the timeout active while consuming the body, and cap bytes before JSON parsing.
+      rawData = await readBoundedJson(response);
     } catch {
+      if (deadline.signal.aborted) {
+        throw new ProviderUnavailableError("The request timed out. Please try again.");
+      }
+      throw new ProviderUnavailableError("Received an invalid response from the AI service.");
+    } finally {
+      deadline.cleanup();
+    }
+
+    const data = parseEdgeFunctionResponse(rawData);
+    if (!data) {
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
     }
 
@@ -119,10 +174,30 @@ export const liveProvider: AiProvider = {
       throw new ProviderNotConfiguredError();
     }
 
+    // These server-side responses are fixed, not generated answers. Keep them
+    // visible without mislabelling them as live model output.
+    if (data.mode === "scope-blocked" || data.mode === "safeguarding-review" || data.mode === "scholar-escalation" || data.mode === "source-unavailable" || data.mode === "privacy-blocked") {
+      return { content: data.content, mode: "demo" };
+    }
+
     return {
       content: data.content,
       mode: "live",
       ...(data.source ? { source: data.source } : {}),
+      ...(data.citationSafetyFallback === true ? { citationSafetyFallback: true } : {}),
     };
+}
+
+export const liveProvider: AiProvider = {
+  id: "live",
+  name: "Live AI Provider",
+  isLive: true,
+  generate(request: AiProviderRequest): Promise<AiProviderResponse> {
+    return generateLiveWithConfig(
+      request,
+      import.meta.env.VITE_SUPABASE_URL,
+      import.meta.env.VITE_SUPABASE_ANON_KEY,
+      import.meta.env.DEV === true,
+    );
   },
 };

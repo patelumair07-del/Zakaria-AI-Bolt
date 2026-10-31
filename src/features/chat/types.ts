@@ -13,10 +13,20 @@ export interface ChatMessage {
   status: ChatStatus;
   timestamp: number;
   source?: ChatSourceMeta;
+  retryable?: boolean;
+  /** Edge provider replaced unsafe model citations with a fallback. */
+  citationSafetyFallback?: boolean;
 }
 
 export interface ChatSourceMeta {
   reference: string;
-  translation: string;
+  /** Present for Quran translation sources; absent for hadith source records. */
+  translation?: string;
   sourceUrl: string;
+  sourceKind?: "quran-translation" | "hadith";
+  language?: "English";
+  retrievalProvider?: "alquran.cloud" | "sunnah.com";
+  verificationScope?: "retrieval-only";
+  /** Only a grading string returned by the source; never inferred by the app. */
+  hadithGrade?: string;
 }

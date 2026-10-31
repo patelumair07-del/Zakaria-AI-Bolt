@@ -5,7 +5,7 @@ export function Footer() {
         <p>Zakaria AI — Dewsbury, West Yorkshire</p>
         <p className="footer-disclaimer">
           A digital companion concept for the Zakaria community. Not an Imam, Mufti, or scholar.
-          Not officially endorsed by Zakaria Masjid. Prototype mode — no live AI or external services are connected.
+          Not officially endorsed by Zakaria Masjid. Live AI availability depends on private deployment configuration; never treat this project as an official mosque channel.
         </p>
       </div>
     </footer>

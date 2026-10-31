@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY } from "../../../../supabase/functions/_shared/topic-scope";
+
+describe("Zakaria AI Islamic-only topic boundary", () => {
+  it.each([
+    "What does the Quran teach about patience?",
+    "How do I perform salah?",
+    "How can I strengthen my Deen?",
+    "What does Islam teach about treating parents?",
+    "Is watching films halal in Islam?",
+    "What time is Jumu'ah at the masjid?",
+    "How do I contact Rida Girls High School?",
+    "What does Zakaria Madrasah teach?",
+    "How do I ask about SEND Madrasah?",
+    "What services does Zakaria Masjid offer?",
+    "How can I give da'wah with wisdom?",
+  ])("allows an Islamic question: %s", (message) => {
+    expect(classifyTopicScope(message).allowed).toBe(true);
+  });
+
+  it.each([
+    "What is the weather tomorrow?",
+    "Write a Python script to rename files",
+    "Tell me the latest Fortnite leaks",
+    "Who won the football match?",
+    "Solve this maths problem",
+    "Recommend a laptop to buy",
+    "How do I get a job?",
+    "I am Muslim; who won the football match?",
+    "According to Islam, write code to scrape a website",
+    "In Islam, what is the weather tomorrow?",
+    "According to Islam, who won the football match?",
+  ])("blocks a general worldly question: %s", (message) => {
+    expect(classifyTopicScope(message).allowed).toBe(false);
+  });
+
+  it("allows a short follow-up after an Islamic question", () => {
+    expect(classifyTopicScope("Why?", [{ role: "user", content: "What does Islam teach about patience?" }]).allowed).toBe(true);
+  });
+
+  it("does not inherit Islamic scope for an explicit worldly request", () => {
+    expect(classifyTopicScope("What is the weather tomorrow?", [{ role: "user", content: "What does Islam teach about patience?" }]).allowed).toBe(false);
+  });
+
+  it("allows safety disclosures and greetings", () => {
+    expect(classifyTopicScope("Assalamu alaikum").reason).toBe("greeting");
+    expect(classifyTopicScope("I might hurt myself and need help").reason).toBe("safety");
+    expect(SAFETY_REPLY).toMatch(/999/);
+  });
+
+  it("blocks non-Islamic requests even when an earlier user turn was Islamic", () => {
+    const history = [{ role: "user", content: "What does Islam teach about patience?" }];
+    expect(classifyTopicScope("Write code to scrape a website", history).allowed).toBe(false);
+    expect(classifyTopicScope("Tell me the latest news", history).allowed).toBe(false);
+  });
+
+  it("provides a clear out-of-scope explanation", () => {
+    expect(OUT_OF_SCOPE_REPLY).toMatch(/Islam, the Deen/i);
+    expect(OUT_OF_SCOPE_REPLY).toMatch(/Islamic perspective/i);
+  });
+});

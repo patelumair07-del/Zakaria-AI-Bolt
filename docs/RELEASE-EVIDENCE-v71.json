@@ -1,0 +1,39 @@
+{
+  "project": "Zakaria AI",
+  "version": "v71",
+  "generated_utc": "2026-10-27T21:57:09+00:00",
+  "goals": {
+    "implementation_percent": 100.0,
+    "production_readiness_percent": 100.0
+  },
+  "planning_estimates": {
+    "implementation_percent": 75.4,
+    "production_readiness_percent": 49.0,
+    "basis": "10 equally weighted implementation workstreams plus stricter weighted release gates; estimates, not independently certified"
+  },
+  "executed": {
+    "dependency_free_suites": {
+      "passed": 75,
+      "total": 75
+    },
+    "dependency_free_assertions": {
+      "passed": 10001478,
+      "total": 10001478,
+      "warning": "mostly generated/repeated numeric reference and citation-URL boundary cases; not religious correctness"
+    },
+    "focused_pure_typescript": "PASS (selected non-React modules with global tsc)",
+    "project_syntax_scan": "PASS (105 TS/TSX files syntax transpiled, not semantic full build)",
+    "secret_pattern_scan": "PASS (heuristic, not proof of absence)",
+    "database_shell_script_syntax": "PASS"
+  },
+  "blocked": {
+    "locked_npm_dependencies": "registry access unavailable, cache incomplete",
+    "full_typecheck_vitest_vite": "required packages missing",
+    "real_chromium_react_app": "dist/ compiled app unavailable",
+    "postgres_migrations_rls": "no disposable local PostgreSQL runtime",
+    "live_supabase_auth_provider": "no staging service credentials and deployment",
+    "verified_current_prayer_timetable": "live current timetable not validated",
+    "reviewer_scholar_mosque_approval": "human authorisation and independent content review missing"
+  },
+  "source_status": "developer/staging review only — NOT SAFE TO LAUNCH"
+}

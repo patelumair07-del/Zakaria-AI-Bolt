@@ -1,10 +1,7 @@
 import type { KnowledgeModule } from "../types";
+import { VERIFIED_ZAKARIA_KNOWLEDGE } from "../../../../supabase/functions/_shared/zakaria-knowledge";
 
-/**
- * Zakaria community knowledge module.
- *
- * EMPTY — no content has been added.
- * Verified, approved content about Zakaria Masjid and the Zakaria community
- * will be added here in a future stage.
- */
-export const zakariaModule: KnowledgeModule = [];
+/** Source-reviewed official-site summaries; this does not imply mosque endorsement. */
+export const zakariaModule = VERIFIED_ZAKARIA_KNOWLEDGE.filter(
+  (document) => document !== undefined && document.category === "zakaria",
+) as unknown as KnowledgeModule;

@@ -56,8 +56,19 @@ describe("lookupQuranVerse — success", () => {
       expect(result.verse.englishText).toContain("Allah");
       expect(result.verse.translationEdition).toBe("en.sahih");
       expect(result.verse.translationName).toBe("Saheeh International");
-      expect(result.verse.sourceUrl).toBe("https://quran.com/2:255");
+      expect(result.verse.sourceUrl).toBe("https://api.alquran.cloud/v1/ayah/2:255/en.sahih");
     }
+  });
+});
+
+describe("lookupQuranVerse — redirect safety", () => {
+  it("rejects redirects rather than following them", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError("redirect mode error"));
+    const result = await lookupQuranVerse(2, 255, fetchMock);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: "error" });
+    expect(result.ok).toBe(false);
   });
 });
 
@@ -84,6 +95,19 @@ describe("lookupQuranVerse — invalid ref", () => {
       expect(result.reason).toBe("invalid-ref");
     }
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("lookupQuranVerse — content type", () => {
+  it("rejects a successful HTTP response that is not JSON", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>not json</html>", {
+      status: 200,
+      headers: { "Content-Type": "text/html" },
+    })));
+
+    const result = await lookupQuranVerse(2, 255);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toContain("content type");
   });
 });
 
@@ -154,6 +178,30 @@ describe("lookupQuranVerse — server error", () => {
   });
 });
 
+describe("parseAyahResponse — source provenance validation", () => {
+  it("rejects a response for a different translation edition", () => {
+    const body = validApiResponseBody(2, 255);
+    body.data.edition.identifier = "en.pickthall";
+    const result = parseAyahResponse(body, 2, 255);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.message).toContain("metadata");
+  });
+
+  it("rejects empty translation text", () => {
+    const body = validApiResponseBody(2, 255);
+    body.data.text = "   ";
+    const result = parseAyahResponse(body, 2, 255);
+    expect(result.ok).toBe(false);
+  });
+
+  it("rejects implausibly large translation payloads", () => {
+    const body = validApiResponseBody(2, 255);
+    body.data.text = "x".repeat(4001);
+    const result = parseAyahResponse(body, 2, 255);
+    expect(result.ok).toBe(false);
+  });
+});
+
 describe("parseAyahResponse — mismatched reference", () => {
   it("returns error when returned surah does not match requested surah", () => {
     const result = parseAyahResponse(validApiResponseBody(3, 255), 2, 255);
@@ -185,6 +233,15 @@ describe("parseAyahResponse — wrong status", () => {
   });
 });
 
+describe("parseAyahResponse — API status code", () => {
+  it("rejects a response whose HTTP-like API code is not 200", () => {
+    const body = validApiResponseBody(2, 255);
+    body.code = 500;
+    const result = parseAyahResponse(body, 2, 255);
+    expect(result.ok).toBe(false);
+  });
+});
+
 describe("parseAyahResponse — unexpected data shape", () => {
   it("returns error when data is an array (batch response)", () => {
     const body = {
@@ -210,7 +267,7 @@ describe("formatVerseAsSourceContext", () => {
     englishText: "Allah! There is no deity except Him, the Ever-Living.",
     translationEdition: "en.sahih",
     translationName: "Saheeh International",
-    sourceUrl: "https://quran.com/2:255",
+    sourceUrl: "https://api.alquran.cloud/v1/ayah/2:255/en.sahih",
   };
 
   it("includes the reference with surah name and number", () => {
@@ -244,12 +301,12 @@ describe("formatVerseAsSourceContext", () => {
 
   it("includes the source URL for attribution", () => {
     const text = formatVerseAsSourceContext(verse);
-    expect(text).toContain("https://quran.com/2:255");
+    expect(text).toContain("https://api.alquran.cloud/v1/ayah/2:255/en.sahih");
   });
 
   it("does not claim the translation verifies interpretation or tafsir", () => {
     const text = formatVerseAsSourceContext(verse);
-    expect(text).toContain("does not verify interpretation");
+    expect(text).toContain("does not independently establish the accuracy of interpretation");
     expect(text).toContain("tafsir");
   });
 });

@@ -1,0 +1,43 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+
+const file = new URL('../Zakaria-AI-Website-Preview.html', import.meta.url);
+const html = fs.readFileSync(file, 'utf8');
+let passed = 0;
+function check(name, condition) {
+  assert.ok(condition, name);
+  passed += 1;
+  console.log(`PASS ${name}`);
+}
+check('document declares English language', /<html lang="en">/.test(html));
+check('responsive viewport is configured', /name="viewport"/.test(html));
+check('preview-only banner explains disconnected services', /No live AI, account, prayer timetable, mosque data or report submission is connected/.test(html));
+check('independent project disclaimer is present', /not an official Zakaria Masjid service/i.test(html));
+check('Islamic-only demo scope is present', /intended for Islam and Deen-related topics/i.test(html));
+check('religious ruling referral is present', /qualified scholar/i.test(html));
+check('learning journey is included', /id="journey"/.test(html));
+check('learning progress is accessible', /role="progressbar"/.test(html) && /aria-valuenow/.test(html));
+check('learning pathways can be searched', /id="pathSearch"/.test(html));
+check('theme toggle has accessible pressed state', /id="themeToggle"/.test(html) && /aria-pressed/.test(html));
+check('chat clear control exists', /id="clearChat"/.test(html));
+check('chat uses textContent for user-provided messages', /el\.textContent=text/.test(html));
+check('chat has no form action to external server', !/<form[^>]*action=/i.test(html));
+check('no remote script is embedded', !/<script[^>]+src=["']https?:/i.test(html));
+check('demo-only preferences and journey progress use browser storage', /localStorage/.test(html) && /sessionStorage/.test(html));
+check('reduced-motion preference is respected', /prefers-reduced-motion:reduce/.test(html));
+check('pathway search empty state exists', /id="emptySearch"/.test(html));
+check('no made-up Qur’an or hadith quotation is presented as verified', /This preview cannot verify Qur’an or hadith references/.test(html));
+check('pathway search normalises Qur’an punctuation for Quran queries', /normalizeSearch=value=>String\(value\)\.normalize\('NFKD'\)/.test(html));
+check('pathway search includes its topic key in searchable text', /b\.dataset\.path,b\.innerText/.test(html));
+check('hidden pathway cards are actually hidden by CSS', /\[hidden\]\{display:none!important\}/.test(html));
+check('empty-search result can be shown when needed', /\.empty-search:not\(\[hidden\]\)\{display:block\}/.test(html));
+check('search result count is announced accessibly', /id="searchCount" role="status" aria-live="polite"/.test(html));
+check('keyboard users can skip to main content', /class="skip-link" href="#mainContent"/.test(html));
+check('main content landmark has a skip-link target', /<main id="mainContent">/.test(html));
+check('mobile menu declares which navigation it controls', /id="menuBtn" type="button" aria-controls="navLinks" aria-expanded="false"/.test(html));
+check('unknown or ambiguous prompts fail closed to Islamic-only scope', /I won’t answer it as a general-purpose assistant/.test(html));
+check('demo response disclosure says answers are not source-verified', /not source-verified/.test(html));
+check('chat offers a Qur’an source-safety demo prompt', /data-prompt="Can you give me a Qur’an verse about patience\?"/.test(html));
+check('clearing chat resets the draft and returns focus', /chatInput\.value=''\;chatInput\.focus\(\)/.test(html));
+check('filtering away a selected pathway clears stale detail', /if\(selected&&selected\.hidden\)/.test(html));
+console.log(`\n${passed}/${passed} website-preview assertions passed.`);

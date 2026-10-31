@@ -1,0 +1,387 @@
+{
+  "daily-deen": {
+    "eyebrow": "A thoughtful daily rhythm",
+    "heading": "Make reflection part of your day",
+    "introduction": "The page is for learning, honest reflection and small achievable next steps—not scores or claims about anyone’s faith.",
+    "cards": [
+      {
+        "icon": "01",
+        "title": "Read the original source first",
+        "body": "Begin with a clearly identified Qur’an reference or a narration whose source you can trace. Read surrounding context when available. Do not treat an unattributed quote or a generated summary as a verified religious text.",
+        "destination": "explore",
+        "action": "Explore source tools"
+      },
+      {
+        "icon": "02",
+        "title": "Write one meaningful takeaway",
+        "body": "Describe what you understood, which part you need to check and what you would like to learn next. Your draft stays in this temporary session unless you explicitly export it to your own device.",
+        "destination": "daily-deen",
+        "action": "Use reflection workspace"
+      },
+      {
+        "icon": "03",
+        "title": "Choose a practical learning step",
+        "body": "A daily practice might be to revisit the translation, learn a key term or prepare a question for a qualified teacher. Keep goals realistic; this is personal learning, not a measure of religious merit.",
+        "destination": "journey",
+        "action": "Open your journey"
+      },
+      {
+        "icon": "04",
+        "title": "Finish with a source check",
+        "body": "If a point is unclear or disputed, write down the reference and ask an appropriate scholar. Zakaria AI must not invent verses, hadith grades or rulings to fill a gap.",
+        "destination": "how-it-works",
+        "action": "See source guidance"
+      }
+    ],
+    "checklist": [
+      "Can I name the source I am reflecting on?",
+      "Have I separated what the source says from my own interpretation?",
+      "Is there one small, optional next step I would like to take?"
+    ],
+    "faq": [
+      {
+        "q": "Does Zakaria AI grade my faith?",
+        "a": "No. Reflection and study activities are personal aids, never scores of piety, religious merit or worship."
+      },
+      {
+        "q": "Will my reflection be uploaded?",
+        "a": "The downloadable edition keeps it in page memory only and does not send it to a server. A manually downloaded text file is not encrypted."
+      },
+      {
+        "q": "What if a quotation has no citation?",
+        "a": "Do not treat it as authenticated. Look up the source and context or ask a qualified person before sharing it."
+      }
+    ]
+  },
+  "journey": {
+    "eyebrow": "Learn at your own pace",
+    "heading": "A journey you can actually keep up with",
+    "introduction": "Pick a small goal, use the seven-day planner and reflect on what helped. There is no leaderboard, streak pressure or religious ranking.",
+    "cards": [
+      {
+        "icon": "01",
+        "title": "Choose one learning theme",
+        "body": "A theme might be Qur’an vocabulary, understanding the prayer, or learning how to verify a hadith source. Keep the theme narrow so a short session feels manageable.",
+        "destination": "explore",
+        "action": "Browse learning tools"
+      },
+      {
+        "icon": "02",
+        "title": "Plan short study moments",
+        "body": "The seven-step planner is optional and flexible. Missing a day does not mean failure. Make space for reading, checking a source, asking a question and returning to something learned.",
+        "destination": "journey",
+        "action": "Use your planner"
+      },
+      {
+        "icon": "03",
+        "title": "Create a question list",
+        "body": "When a topic becomes confusing, note what you know, what is uncertain and exactly where the disagreement starts. This makes a conversation with a teacher more productive.",
+        "destination": "chat",
+        "action": "Prepare a question"
+      },
+      {
+        "icon": "04",
+        "title": "Review without scoring yourself",
+        "body": "At the end of a week, keep anything useful and let the rest go. The app must not infer personal religiosity from checkboxes, completed tasks or the frequency of study.",
+        "destination": "how-it-works",
+        "action": "How progress is handled"
+      }
+    ],
+    "checklist": [
+      "I have picked a topic rather than a vague target.",
+      "I can point to one source or teacher for that topic.",
+      "I know what I will do if I get stuck."
+    ],
+    "faq": [
+      {
+        "q": "Do I need an account to use the planner?",
+        "a": "No. The seven-day planner in the downloadable site works without an account and does not sync online."
+      },
+      {
+        "q": "Is my progress kept forever?",
+        "a": "No. The downloadable edition keeps progress in this page session and clears it when the document is left; the full React experience has its own separate privacy controls."
+      },
+      {
+        "q": "What if I cannot study every day?",
+        "a": "The plan is deliberately flexible. Change the activities, miss days or reset it at any point."
+      }
+    ]
+  },
+  "chat": {
+    "eyebrow": "Ask with care",
+    "heading": "Better questions lead to better learning",
+    "introduction": "Use the question builder to ask one clear Islamic-learning question at a time. The offline edition prepares text; only the separately configured React service can request an AI answer.",
+    "cards": [
+      {
+        "icon": "01",
+        "title": "Ask about one topic",
+        "body": "Questions like “Where can I find the reference for this narration?” are easier to verify than broad requests for a definitive personal ruling. Give enough neutral context without sharing names, passwords or private information.",
+        "destination": "chat",
+        "action": "Open question builder"
+      },
+      {
+        "icon": "02",
+        "title": "Request source details",
+        "body": "Ask for a specific Qur’an reference or a hadith collection and numbering when possible. A source link can still be mistaken or incomplete: check the actual material before relying on it.",
+        "destination": "explore",
+        "action": "Find source resources"
+      },
+      {
+        "icon": "03",
+        "title": "Recognise uncertainty",
+        "body": "Not every question has a short or universally agreed answer. The assistant should distinguish a general explanation from a qualified scholarly decision and state what it cannot verify.",
+        "destination": "how-it-works",
+        "action": "Understand limitations"
+      },
+      {
+        "icon": "04",
+        "title": "Speak to a qualified person",
+        "body": "Personal religious rulings, serious disputes and sensitive circumstances deserve trained human attention. Write down the question and evidence to discuss without treating the AI as a mufti.",
+        "destination": "updates",
+        "action": "Find community guidance"
+      }
+    ],
+    "checklist": [
+      "My question is about Islamic learning, not unrelated services.",
+      "I have removed private details and identifying information.",
+      "I will independently check any reference or ruling-like answer."
+    ],
+    "faq": [
+      {
+        "q": "Does this downloadable website answer my question?",
+        "a": "No. Its question builder only prepares or downloads text. It does not connect to an AI provider or send anything to a server."
+      },
+      {
+        "q": "Is a generated answer a fatwa?",
+        "a": "No. Zakaria AI is not a scholar, mufti or formal religious authority."
+      },
+      {
+        "q": "Can I include somebody else’s personal information?",
+        "a": "Avoid it. Ask using general descriptions and discuss sensitive cases privately with an appropriate qualified person."
+      }
+    ]
+  },
+  "explore": {
+    "eyebrow": "A library of learning routes",
+    "heading": "Find the right tool for the question",
+    "introduction": "The complete React app includes deeper Qur’an, hadith, prayer, study and community tools. This offline edition gathers the routes that work locally and labels everything else honestly.",
+    "cards": [
+      {
+        "icon": "01",
+        "title": "Qur’an and hadith literacy",
+        "body": "Learn how to find a surah and ayah, distinguish a reference from an interpretation, and check whether a narration has trustworthy identification and relevant context.",
+        "destination": "how-it-works",
+        "action": "Learn source checks"
+      },
+      {
+        "icon": "02",
+        "title": "Personal learning and notes",
+        "body": "Use the daily reflection and seven-step planner to organise learning without tracking religious worth. Export a note only when you want to save it on your own device.",
+        "destination": "daily-deen",
+        "action": "Write a reflection"
+      },
+      {
+        "icon": "03",
+        "title": "Questions and scholarly referral",
+        "body": "Prepare a specific question and list the sources you have checked. For personal rulings or disagreements, use a qualified scholar instead of assuming an AI summary settles the matter.",
+        "destination": "chat",
+        "action": "Prepare an Islamic question"
+      },
+      {
+        "icon": "04",
+        "title": "Community and mosque information",
+        "body": "Find the official site and contact route. Visitor parking, accessibility, opening times and changing jamaat information need current direct confirmation.",
+        "destination": "updates",
+        "action": "Visit community hub"
+      }
+    ],
+    "checklist": [
+      "I have chosen whether I need a source, a learning tool or local information.",
+      "The tool tells me whether it works offline or requires live services.",
+      "I will not treat an unverified local notice as current."
+    ],
+    "faq": [
+      {
+        "q": "Where are the full feature screens?",
+        "a": "The React source includes the deeper feature directory. This downloadable edition focuses on seven complete main pages and honest offline tools."
+      },
+      {
+        "q": "Do all tools work without internet?",
+        "a": "No. Private reflection, study checkboxes and question preparation work offline. Live AI answers, accounts and current mosque information require configured online services."
+      },
+      {
+        "q": "Why are some resources only links?",
+        "a": "Because inventing live religious or local information would be less useful than directing people to a verifiable source."
+      }
+    ]
+  },
+  "how-it-works": {
+    "eyebrow": "Trust, context and transparency",
+    "heading": "Understand the difference between help and authority",
+    "introduction": "Zakaria AI is an independent learning companion. It should make limits visible, refuse fabricated citations and help people know when human expertise is necessary.",
+    "cards": [
+      {
+        "icon": "01",
+        "title": "The offline and live editions",
+        "body": "The single-file site and installable PWA provide local navigation, reflection, planning and question preparation. The complete React app has separate chat/account features that require configured infrastructure and live verification.",
+        "destination": "explore",
+        "action": "Explore available tools"
+      },
+      {
+        "icon": "02",
+        "title": "Source and citation checks",
+        "body": "A quotation needs a traceable source. Even a working reference link can be incomplete or out of context; no software automatically establishes the authenticity or proper interpretation of every narration.",
+        "destination": "daily-deen",
+        "action": "Practise reflection"
+      },
+      {
+        "icon": "03",
+        "title": "Privacy by design",
+        "body": "Offline text stays in temporary browser memory unless you manually download it. Exports are not encrypted. The live app has different account and provider policies that must be reviewed before supplying personal data.",
+        "destination": "chat",
+        "action": "Review question guidance"
+      },
+      {
+        "icon": "04",
+        "title": "Community independence",
+        "body": "This project is not the official Zakaria Masjid website, noticeboard or religious authority. Contact details should point to official sources; changing visitor and prayer information must be rechecked.",
+        "destination": "updates",
+        "action": "Check community routes"
+      }
+    ],
+    "checklist": [
+      "Is this feature offline, configured live or a link to an external source?",
+      "Can I identify which claims are verified and which are still unknown?",
+      "Would a qualified person be needed for this religious or personal decision?"
+    ],
+    "faq": [
+      {
+        "q": "Is the site officially approved by the masjid?",
+        "a": "No such endorsement is claimed. It is an independent development project."
+      },
+      {
+        "q": "Is passing code tests enough for launch?",
+        "a": "No. The live app still needs a real production build, deployed provider/database checks, security/privacy assessment and qualified Islamic-content review."
+      },
+      {
+        "q": "Does the app replace an imam or scholar?",
+        "a": "No. It is designed to support learning and source-finding, not issue binding religious decisions."
+      }
+    ]
+  },
+  "updates": {
+    "eyebrow": "Local connection, verified first",
+    "heading": "Find community help without relying on guesses",
+    "introduction": "Use official channels for local arrangements. The independent website keeps uncertain facilities, live events and timings unverified rather than displaying invented details.",
+    "cards": [
+      {
+        "icon": "01",
+        "title": "Before you visit",
+        "body": "Confirm the address, which entrance to use, when visitors can enter and whether special arrangements apply. Ask directly about step-free routes, accessible facilities or women’s space if you need them.",
+        "destination": "updates",
+        "action": "Review visitor advice"
+      },
+      {
+        "icon": "02",
+        "title": "Prayer and jamaat information",
+        "body": "Timetables may change with dates and circumstances. Check the current officially published information rather than relying on an undated screenshot or an assumed timetable in the offline app.",
+        "destination": "how-it-works",
+        "action": "See verification rules"
+      },
+      {
+        "icon": "03",
+        "title": "Community updates",
+        "body": "Announcements should show the original official source and publication date. If those details cannot be validated, the site should clearly state that no current update has been confirmed.",
+        "destination": "explore",
+        "action": "Explore community tools"
+      },
+      {
+        "icon": "04",
+        "title": "Prepare useful enquiries",
+        "body": "For an accessibility or visiting question, state what you need, which day you hope to attend and the best contact channel. Do not post private circumstances into an AI chat expecting mosque staff to receive them.",
+        "destination": "chat",
+        "action": "Prepare a question"
+      }
+    ],
+    "checklist": [
+      "I checked the relevant official page or contacted the masjid.",
+      "I confirmed the date for any time-sensitive arrangement.",
+      "I know the website is independent, not an official noticeboard."
+    ],
+    "faq": [
+      {
+        "q": "Are visitor parking and step-free access confirmed?",
+        "a": "Not by this independent app. Contact the masjid directly for current accessibility and parking arrangements."
+      },
+      {
+        "q": "Can the app tell me live jamaat times?",
+        "a": "The offline edition cannot. The React project has source-validation logic, but live data is only reliable after configured sources are verified."
+      },
+      {
+        "q": "Does a message here reach mosque staff?",
+        "a": "No. This independent site does not provide an official messaging service."
+      }
+    ]
+  },
+  "start-here": {
+    "eyebrow": "Five ways to begin",
+    "heading": "Pick one path, not everything at once",
+    "introduction": "Whether you are exploring Islamic learning, checking a source or looking for verified local information, start with one clear action and move at your own pace.",
+    "cards": [
+      {
+        "icon": "01",
+        "title": "New to a topic?",
+        "body": "Start with a reflection, note any words you do not understand and build a short learning plan. You do not need to register or disclose personal information to begin.",
+        "destination": "daily-deen",
+        "action": "Start reflecting"
+      },
+      {
+        "icon": "02",
+        "title": "Checking a quote?",
+        "body": "Write down the exact phrase and where you saw it. Look for a traceable Qur’an or hadith reference, then review context and ask a knowledgeable person if authenticity is uncertain.",
+        "destination": "explore",
+        "action": "Find a source route"
+      },
+      {
+        "icon": "03",
+        "title": "Building a routine?",
+        "body": "Use the seven-step planner without daily streak pressure. You can reset it whenever you want, and the offline version stores no long-term progress automatically.",
+        "destination": "journey",
+        "action": "Plan this week"
+      },
+      {
+        "icon": "04",
+        "title": "Have an Islamic question?",
+        "body": "Use the question builder to make your question precise, remove private details and name the source you need checked. The offline edition prepares text but never sends it automatically.",
+        "destination": "chat",
+        "action": "Prepare my question"
+      },
+      {
+        "icon": "05",
+        "title": "Looking for the masjid?",
+        "body": "Open the official site or contact page for up-to-date arrangements. This app does not assume parking, accessibility or prayer times without verification.",
+        "destination": "updates",
+        "action": "Open community info"
+      }
+    ],
+    "checklist": [
+      "I understand what the chosen page does and does not do.",
+      "I can begin without sharing sensitive personal information.",
+      "I know where to check sources and find qualified human help."
+    ],
+    "faq": [
+      {
+        "q": "Do I have to create an account?",
+        "a": "No. The downloadable edition requires no account; some features in the full React app may optionally use Supabase sign-in."
+      },
+      {
+        "q": "Can I use this without Wi-Fi?",
+        "a": "The standalone HTML works offline after download. The installable PWA needs its files hosted and cached once, then requires an actual offline-reload check."
+      },
+      {
+        "q": "What should I do first?",
+        "a": "Choose one of the five routes above. Daily Reflection and Your Journey are good low-pressure ways to explore the tools."
+      }
+    ]
+  }
+}

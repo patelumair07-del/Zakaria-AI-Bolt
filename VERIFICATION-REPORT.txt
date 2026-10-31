@@ -1,0 +1,221 @@
+CURRENT STATUS UPDATE — 26 October 2026, v54 review-history and governance pass
+Decision: NOT READY for full technical sign-off or production deployment.
+Latest dependency-free suite: 5,904/5,904 assertions across 46 suites passed.
+Latest review workflow smoke suite: 52/52 assertions passed; source-contract checks only, not a database execution.
+Provider response smoke: 20/20 assertions passed. Syntax scan: 91 TypeScript/TSX files, zero syntax diagnostics (syntax-only). Heuristic credential scan passed.
+The release verifier correctly blocked full typecheck, Vitest and production build because TypeScript/Vitest/Vite entrypoints are absent after npm registry DNS EAI_AGAIN. PostgreSQL/Docker are unavailable, so the migration/RLS smoke script has not run against a database. Live integration, browser/mobile, safeguarding, qualified religious review, privacy/security, permission and external sign-off remain outstanding.
+The current review workflow adds submitter history, session-identity render gating, an eight-per-hour proposal limit, and an own-proposal decision prohibition. No live database or production deployment was modified.
+Use REVIEW-READINESS.md and Zakaria-AI-v54-Release-Readiness.md for current status; older reports below are historical.
+
+--- HISTORICAL REPORT CONTENT BELOW ---
+
+ZAKARIA AI — VERIFICATION REPORT
+Date: 24 October 2026 (continued hardening pass)
+Node.js: v22.16.0
+npm: 10.9.2
+Working copy: Zakaria-AI-Bolt-main
+Decision: NOT READY for full technical review or production deployment
+
+1) Dependency-free source-safety and mocked integration suite
+Command: npm run verify:offline
+Result at report checkpoint: PASS — 308/308 assertions across 17 suites. The latest run after client-IP trust hardening is 309/309 (see the final section).
+Suite totals: account deletion (8), account recovery (7), hadith exact-reference lookup (15), Islamic citation safety (12), Islamic-only topic scope (39), knowledge provenance (8), provider response validation (13), Qur'an provenance (6), Qur'an reference parser (6), saved conversations (9), saved-conversation database hardening (12), privacy disclosure (9), PostgreSQL CI/migration harness (8), rate-limit privacy hardening (11), Zakaria knowledge (126), official live parser fixtures (11), mocked official live-source integration (8).
+Scope limits: these checks cover source structure, pure helpers, fixtures and mocked HTTP. They do not prove browser behavior, deployed Edge Function behavior, real Supabase/Auth/RLS, live Sunnah.com authentication, live website compatibility, or religious content correctness.
+
+2) TypeScript/TSX syntax scan
+Command: npm run syntax:scan
+Result: PASS — 70 TypeScript/TSX files transpiled with zero syntax diagnostics.
+Method: system/global TypeScript 5.8.3 fallback because project dependencies were incomplete.
+Limit: syntax-only; does not prove semantic types, external module resolution, JSX types, application bundling, or runtime behavior.
+
+3) Targeted strict typecheck of changed shared/provider modules
+Command: tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM supabase/functions/_shared/hadith-lookup.ts src/features/chat/types.ts src/zakaria-ai/provider/types.ts src/zakaria-ai/provider/response-validation.ts
+Result: PASS (no diagnostics). A separate strict check of `supabase/functions/_shared/client-identifier.ts` also passed after the rate-limit HMAC helper was added.
+Limit: these are isolated strict checks only, not a full Edge Function or app typecheck.
+
+4) Hand-off secret hygiene
+Command: npm run scan:secrets
+Result: PASS — no disallowed .env files or recognised high-confidence key/token patterns found.
+Limit: heuristic scan only; it cannot prove all secrets/personal data are absent.
+
+5) Direct live Zakaria source check
+Command: npm run check:zakaria-live
+Result: BLOCKED/FAIL-CLOSED. Node could not retrieve the official homepage or events page in this runtime. The app must not present current prayer times or event listings as verified based on this run. The official pages can be opened separately, but that does not prove the app's direct fetch/parser works against current raw HTML.
+
+6) Clean dependency install
+Command attempted: npm ci --no-audit --no-fund
+Result: BLOCKED. The attempt timed out; `registry.npmjs.org` could not be resolved from this runtime (`curl` reported DNS resolution failure). Required package tarballs were unavailable. The attempted install left only an incomplete `node_modules` tree; it has now been removed so it cannot be mistaken for a usable install or included in handover archives.
+
+7) Standard Vitest suite
+Command: npm test -- --reporter=dot
+Result: BLOCKED — `vitest: not found` (exit 127). No claim is made that the full Vitest suite passed.
+
+8) Project semantic typecheck
+Command: npm run typecheck
+Result: BLOCKED/FAILED due missing installed dependencies and type packages, including React / react-jsx-runtime. The output is not a successful semantic typecheck.
+
+9) Production build
+Command: npm run build
+Result: BLOCKED/FAILED by the same dependency/type installation problem. No production bundle was produced or validated.
+
+10) Hadith exact-reference code path
+Implemented in source: a server-only lookup for one explicit numbered reference from six collection slugs; bounded JSON response; timeout; redirect rejection; exact returned collection/number matching; English text validation; source-reported grades only; Sunnah.com source metadata guarded in the UI and saved conversations; ambiguity/unsupported/missing-source fail-closed responses.
+Mocked coverage: 15/15 hadith suite assertions. Historical note: an earlier aggregate was 306/306; the latest complete run recorded below is 309/309 across 17 suites.
+Not verified: official API key/access, live collection slugs/data shape against an authenticated request, API terms/quotas, qualified religious content review, and source grades/authenticity claims. `SUNNAH_COM_API_KEY` must only be set as a Supabase Edge Function secret, never in browser variables or source control. This is source retrieval, not independent scholarly authentication, a fatwa, or topic-based search.
+
+11) Security and hosted-service validation
+- No browser session, provider-backed chat, real Supabase Auth, RLS cross-user isolation, trusted-IP/rate-limit, reset email, or account-deletion cascade test ran against a non-production hosted service.
+- The auth/profile/saved-chat migration has not been applied to a hosted project.
+- The client identifier's trusted forwarding-header behavior needs verification at the actual deployment edge before public exposure.
+- No eMasjid Live recordings were downloaded, transcribed or ingested; rights-holder permission and an approved use method remain outstanding.
+- No deployment, live database migration, paid service, or hosted configuration was changed.
+- An authorised Zakaria representative has not approved the local records; no claim of mosque endorsement is made.
+
+Privacy-minimisation follow-up: removed unused age-band and gender fields from the unapplied profile migration; source smoke test now guards against their accidental reintroduction.
+
+Database hardening follow-up (24 October): added unapplied migration `20261024160000_harden_saved_conversations.sql` to validate saved-message JSON at the database boundary (array/count/payload bounds, role/status/id/content/timestamp shape, rejects unexpected message keys, restricts Qur’an/hadith source objects to explicit field allowlists and source URL/path metadata, and automatically updates timestamps. Added twelve source-structure assertions to the offline suite. These tests do not execute PostgreSQL; the migration must be reviewed and tested in non-production Supabase before use.
+
+Rate-limit privacy hardening (24 October): updated the Edge Function to HMAC-pseudonymise the transient client identifier using the server-only service-role key before writing rate-limit records. Added unapplied migration `20261024170000_privacy_harden_rate_limit_identifiers.sql` to reject non-HMAC IDs, delete legacy raw-address rows, index time-window cleanup, and remove rate-limit history older than two minutes during requests. Added eleven crypto/source assertions, including null/malformed identifier rejection, time-window validation, and proxy-header trust opt-in; this is source-level evidence only. Deploy the updated Edge Function before applying this migration. The trusted forwarded-header chain must still be verified in a non-production deployment.
+
+Current release decision: NOT READY. Restore dependencies on a network-enabled machine, pass full typecheck/Vitest/build, verify live Zakaria sources and live Sunnah.com access, perform browser and dedicated non-production Supabase/provider tests, complete security/privacy and religious content reviews, obtain any required media permissions, and get explicit owner approval before deployment.
+
+Current offline verification after database message/source field allowlists, CI harness checks, and disposable-database guard coverage: 308/308 assertions across 17 suites (PASS). Current syntax scan: 70 TypeScript/TSX files (zero syntax diagnostics, PASS). Current heuristic secret scan: PASS.
+
+Related documents: REVIEW-READINESS.md; docs/OUTSTANDING-BLOCKERS.md; docs/MASTER-PROJECT-TRACKER.md; docs/HADITH-AND-EMASJID-LIVE-COMPLIANCE.md; SECURITY-REVIEW.md.
+
+
+Privacy-disclosure follow-up (24 October): added accessible `PrivacyNotice.tsx` to the account panel. The disclosure covers provider/source processing, optional saved chats, localStorage session-token exposure, untested account deletion and unverified rate-limit retention; the chat note links users to it. Corrected stale copy claiming password reset was not implemented. Nine source assertions passed. This is a prototype disclosure only, not legal approval or evidence of deployed behaviour.
+
+Database metadata minimisation follow-up (24 October): saved-conversation trigger now rejects unexpected message properties and source-object properties beyond the defined Qur’an and hadith allowlists. This prevents clients from smuggling arbitrary extra metadata through direct PostgREST writes. Source checks passed; PostgreSQL execution is still outstanding.
+
+Latest direct live-source check (24 October): the Node runtime could not retrieve the official Zakaria homepage or events page. Prayer times and events remain unverified; the app must keep the fail-closed fallback.
+
+
+SQL syntax regression follow-up (24 October): inspection of the saved-conversation hardening migration found two missing semicolons after PL/pgSQL `END IF` statements. Both were corrected. The database-hardening smoke suite now explicitly rejects unterminated `END IF` statements and passes 12/12 source-structure assertions. This was a real source defect caught by review; SQL still must be executed in PostgreSQL/Supabase before any deployment.
+
+Historical offline verification at that point: 299/299 assertions across 16 suites (PASS); the current total after CI harness checks is 308/308 across 17 suites. Syntax scan: 70 TypeScript/TSX files, zero syntax diagnostics (PASS). Heuristic secret scan: PASS. Full build/typecheck and database execution remain outstanding.
+
+
+12) CI and PostgreSQL migration harness (new, 24 October)
+- Added `.github/workflows/ci.yml` to run npm ci, Vitest, typecheck, production build, offline verification, syntax scan and secret scan on pushes/PRs.
+- Added a PostgreSQL 16 service job that applies all migrations in lexical order and runs disposable database checks for saved-message/source validation, cross-user RLS isolation, raw-IP rate-limit rejection and counter increments. Test data is rolled back.
+- Initial source-level harness checks: PASS 8/8; shell syntax check: PASS. After adding disposable-database guard coverage, the current harness checks are 9/9.
+- Execution status: NOT RUN here. This environment has no `psql`, PostgreSQL server, Docker or Supabase CLI. `npm ci` failed after registry DNS errors (`EAI_AGAIN`) and npm's `Exit handler never called!` error. The CI workflow must produce a green run before treating the SQL migration or full app build as verified. The test runner must only be pointed at an empty disposable database.
+
+
+Migration harness review follow-up (24 October): fixed missing `DECLARE` keywords in two PL/pgSQL `DO` blocks in the disposable integration test and added regression coverage. Two legacy migration headings were also normalized for readability; they were already inside valid block comments, so that formatting change was not a SQL syntax fix. Current source checks: 308/308 across 17 suites; harness-specific assertions: 9/9. The SQL still has not been executed because this environment lacks PostgreSQL tooling; the first green CI migration job is required.
+
+
+Disposable PostgreSQL runner guard (24 October 2026): added a mandatory `ZAKARIA_ALLOW_DISPOSABLE_DB_TEST=1` opt-in and a delimited `test` database-name check before any `psql` command. CI sets the opt-in for its throwaway `zakaria_test` database. Verified locally that no opt-in and `PGDATABASE=production` both exit with status 2 before connecting. Harness source checks now pass 9/9; full offline suite 308/308 across 17 suites. PostgreSQL itself remains unexecuted in this runtime.
+
+
+CLIENT-IP TRUST BOUNDARY HARDENING (24 October 2026)
+- CHANGED: `getClientIdentifier` no longer trusts `x-forwarded-for` or `x-real-ip` by default. The Edge Function only reads these headers when `ZAKARIA_TRUST_PROXY_IP_HEADERS=true` is explicitly configured. Otherwise it fails closed with HTTP 503 before processing chat.
+- ADDED: dependency-free regression checks for default rejection, explicit trusted-proxy opt-in, bounded header values, and the Edge Function configuration gate. Rate-limit privacy suite is now 11 assertions.
+- IMPORTANT: this is a safer default, not proof of the deployed gateway's behavior. Do not enable the flag until header overwrite/trust behavior is confirmed in a non-production Supabase project.
+
+LATEST VERIFICATION AFTER CLIENT-IP TRUST HARDENING (24 October 2026)
+- PASS: `npm run verify:offline` — 309/309 assertions across 17 suites.
+- PASS: `npm run syntax:scan` — 70 TypeScript/TSX files, zero syntax diagnostics (syntax-only).
+- PASS: `npm run scan:secrets` — no disallowed `.env` files or recognised high-confidence key/token patterns (heuristic only).
+- PASS: `node --experimental-strip-types scripts/smoke-rate-limit-privacy.mjs` — 11/11 assertions.
+- STILL BLOCKED/NOT RUN: full Vitest, complete project typecheck, production build, live official-source checks, live Supabase provider/auth flows, actual PostgreSQL migrations/RLS, and deployed proxy-header verification. No deployment or hosted database changes were made.
+
+
+LATEST CONTINUATION — AGE CATEGORIES AND DAILY DEEN (24 OCTOBER 2026)
+
+1) Dependency-free offline suite: PASS — 328/328 assertions across 18 suites, including 18 age-category/daily-Deen checks.
+2) TypeScript/TSX syntax scan: PASS — 73 files, zero syntax diagnostics. Syntax-only; semantic typecheck/build not established.
+3) Secret hygiene: PASS — no disallowed .env files or recognised high-confidence key/token patterns. Heuristic only.
+4) Full Vitest/typecheck/build: BLOCKED — project dependencies are unavailable in this runtime.
+5) Supabase migration: NOT RUN — age-category migration is source only and unapplied.
+6) Content review: NOT COMPLETE — curated daily meanings and references require qualified scholarly review. The under-13 permission checkbox is self-attestation only; no child account should be enabled publicly without proper age-assurance, consent, safeguarding and UK privacy review.
+
+7) Targeted strict TypeScript checks: PASS for `src/features/daily-deen/age-groups.ts`, `daily-content.ts`, and `src/features/account-api.ts` using a temporary ImportMeta declaration because `vite/client` types are unavailable. This does not typecheck React components or the full app.
+8) PostgreSQL harness source: added a disposable-database SQL check for accepted and rejected age categories, plus one matching source assertion. Harness source checks pass 10/10; actual SQL execution remains NOT RUN because PostgreSQL tooling is unavailable here.
+
+LATEST FOLLOW-UP — DAILY DEEN DST STABILITY (24 OCTOBER 2026)
+- Fixed day-of-year selection using UTC arithmetic from local calendar date components so the daily Qur'an/hadith rotation does not drift around UK daylight-saving transitions.
+- Added spring and autumn Europe/London regression assertions; age/daily-Deen suite passes 20/20.
+- PASS: dependency-free offline suite 330/330 assertions across 18 suites.
+- PASS: TypeScript/TSX syntax scan 73 files, zero syntax diagnostics.
+- PASS: heuristic secret-hygiene scan.
+- NOT RUN/BLOCKED: full Vitest, full typecheck/build, PostgreSQL migration execution, live Supabase/provider/API/browser tests, independent scholarly review. No deployment or hosted database changes were made.
+
+### Main release-gate continuation — 24 October 2026
+
+- **Dependency restoration attempted again:** `npm ci --no-audit --no-fund --fetch-retries=0 --fetch-timeout=20000` failed. The npm log records registry requests failing with `EAI_AGAIN` and npm ending with `Exit handler never called!`; the local npm cache has no cached package payloads. No clean install was achieved.
+- **Full Vitest:** BLOCKED — `npm test` reports `vitest: not found`.
+- **Full typecheck/build:** BLOCKED — `npm run typecheck` and `npm run build` fail on missing React, React DOM, Babel, Chai and other type definitions from the incomplete dependency tree. Do not treat these as passing checks.
+- **Disposable PostgreSQL harness guardrails:** PASS — tested that the runner exits with code 2 before connecting when the explicit opt-in is absent, and also refuses `PGDATABASE=production`.
+- **Actual migration/RLS execution:** NOT RUN — `psql`, Docker and Supabase CLI are absent from this runtime. The GitHub Actions workflow has not been run from this workspace.
+- **Latest source checks:** `npm run verify:offline` PASS — 330/330 assertions across 18 suites; `npm run syntax:scan` PASS — 73 TypeScript/TSX files with zero syntax diagnostics; `npm run scan:secrets` PASS — heuristic scan only; age/daily-Deen smoke PASS — 20/20; rate-limit privacy smoke PASS — 11/11; saved-conversation DB-hardening source smoke PASS — 12/12.
+- **Scope reminder:** these source/mocked checks do not prove the app builds, the SQL executes, live provider/API access works, or browser/auth flows are correct. No hosted service, database, secret or deployment was changed.
+- **Next required action:** run `npm ci`, Vitest, typecheck and build in a network-enabled environment, then execute migrations/RLS tests only against a fresh disposable PostgreSQL/Supabase test database and require a green CI run before release.
+
+
+Latest continuation — 24 October 2026, response privacy headers:
+- Added no-store/no-cache directives, nosniff and UTF-8 JSON content type to shared chat response headers; CORS advertises only POST/OPTIONS.
+- New source-level response-header regression suite passed 4/4.
+- Latest offline suite passed 334/334 assertions across 19 suites.
+- Syntax scan passed for 73 TypeScript/TSX files; heuristic secret scan passed.
+- These are local/source checks, not proof of deployed behaviour. Dependency-backed tests, production build, live integration and PostgreSQL migration execution remain outstanding.
+
+QUR'AN LOOKUP REDIRECT HARDENING — 24 October 2026
+- Implemented redirect rejection (`redirect: "error"`) in frontend and Edge Function Qur'an lookups.
+- Explicit Qur'an references fail closed with HTTP 424 if source retrieval fails; the frontend displays a retry message rather than relying on model memory.
+- Added fetch-option and user-facing failure-message Vitest regression cases and source-level smoke assertions.
+- `npm run verify:offline`: PASS, 336/336 assertions across 19 suites.
+- `npm run syntax:scan`: PASS, 73 TypeScript/TSX files with zero syntax diagnostics.
+- `npm run scan:secrets`: PASS, heuristic scan only.
+- `npm test`: BLOCKED because Vitest is not installed. Live API and deployed Edge Function tests remain outstanding.
+
+
+PROFILE RLS REGRESSION COVERAGE — 24 October 2026
+- Added SQL smoke checks that authenticated User A sees only their own profile and cannot update User B's profile.
+- PostgreSQL harness source assertions: PASS 11/11.
+- Offline suite: PASS 337/337 assertions across 19 suites.
+- TypeScript/TSX syntax scan: PASS 73 files, zero syntax diagnostics.
+- Heuristic secret-hygiene scan: PASS.
+- Actual PostgreSQL migration/SQL execution remains NOT RUN; no PostgreSQL tooling is installed here.
+
+### Latest verification refresh — 24 October 2026 (rate-limit request-order checks)
+
+- `npm run verify:offline`: **339/339 assertions across 19 suites — PASS**. This includes the two new rate-limit sequencing assertions.
+- `npm run syntax:scan`: **73 TypeScript/TSX files, zero syntax diagnostics — PASS**.
+- `npm run scan:secrets`: **PASS** (heuristic scan only).
+- `node --experimental-strip-types scripts/smoke-rate-limit-privacy.mjs`: **13/13 — PASS**.
+- Full Vitest/typecheck/build and PostgreSQL execution remain blocked by missing/incomplete dependencies and unavailable PostgreSQL tooling. No live Supabase, gateway, provider or production checks were performed; no deployment or hosted configuration changed.
+
+PostgreSQL runner loopback-only guard (24 October 2026): the migration runner now rejects any PGHOST except localhost, 127.0.0.1, or ::1 before invoking psql. Added executable checks for remote host plus test-named database and local host plus production-named database. PostgreSQL harness assertions: 13/13. Dependency-free suite: 341/341 across 19 suites. Actual PostgreSQL migration execution remains NOT RUN because PostgreSQL tooling is unavailable here.
+
+
+### Latest continuation — 24 October 2026: PWA shell and 20-point roadmap
+- `npm run verify:offline`: **356/356 assertions across 20 suites — PASS**.
+- `npm run syntax:scan`: **73 TypeScript/TSX files, zero syntax diagnostics — PASS**.
+- `npm run scan:secrets`: **PASS**, heuristic scan only.
+- `node scripts/smoke-pwa-offline.mjs`: **15/15 assertions — PASS**.
+- Added PWA manifest, app mark, production-only service-worker registration and offline navigation fallback. The worker bypasses non-GET, cross-origin, API, auth and Supabase Function requests and caches only the app shell plus allowlisted static assets.
+- Added `docs/ZAKARIA-APP-20-POINT-ROADMAP.md` mapping all 20 requested items, current readiness, prerequisites and release gates.
+- **Not verified:** npm dependency restoration, production build, browser installability/offline behaviour, live timetable/audio/notification/payment integrations, PostgreSQL migrations, or live Supabase flows. No deployment or hosted service was changed.
+- Production build re-attempted after the PWA change: BLOCKED at `tsc -b` by incomplete local dependency/type packages (`TS2688` for React and several type definitions). No build success is claimed.
+
+LATEST CONTINUATION — 24 October 2026: HONORIFICS + 15-POINT EXTENSION
+- `npm run verify:offline`: PASS — 371/371 assertions across 21 suites.
+- `npm run syntax:scan`: PASS — 74 TypeScript/TSX files, zero syntax diagnostics.
+- `npm run scan:secrets`: PASS — heuristic scan only.
+- `node --experimental-strip-types scripts/smoke-honorific-formatting.mjs`: PASS — 15/15.
+- Added conservative assistant-prose honorific formatting and a preview document. User/error content, separate source panels, Markdown blockquotes, quoted text, code and URLs are excluded.
+- Added the 15-feature extension roadmap (items 21–35) and a proposed logical database/data-flow schema. These are requirements/design only; no related live integrations or migrations were applied.
+- Release blockers remain: dependency-backed Vitest/typecheck/build, browser/PWA testing, live official source/provider tests, PostgreSQL migration execution, Supabase/RLS tests, and mosque/scholarly/privacy/legal approvals.
+- Production build re-attempted after this pass: BLOCKED at `tsc -b` by missing/incomplete local type packages (`TS2688` for Babel type packages, Chai, `estree`, `prop-types`, React and React DOM). Dependency installation/network restoration is required; no build success is claimed.
+
+LATEST CONTINUATION — 25 October 2026: SERVER-SIDE SCHOLAR ESCALATION
+- Dependency-free offline suite: PASS — 452/452 assertions across 28 suites.
+- Scholar escalation smoke test: PASS — 14/14 assertions.
+- TypeScript/TSX syntax scan: PASS — 84 files, zero syntax diagnostics. This is not a semantic typecheck.
+- Heuristic secret-hygiene scan: PASS; it cannot prove absence of every secret.
+- `npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=0 --fetch-timeout=20000`: BLOCKED; npm exited with `Exit handler never called!` in this runtime.
+- `npm test -- --reporter=dot`: BLOCKED — `vitest: not found` (exit 127). Full typecheck and production build are not certified.
+- Added deterministic server-side scholar escalation for explicit fatwa requests and personal/high-stakes religious cases. It returns a fixed response before the AI provider call and does not submit or store questions.
+- No hosted Supabase function, database, or production deployment was changed. PostgreSQL migration execution, live source integration, browser tests and qualified scholar review remain outstanding.

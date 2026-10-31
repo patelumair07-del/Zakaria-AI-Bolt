@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { fixedUnverifiedLocalAnswer } from '../supabase/functions/_shared/local-source-gate.ts';
+let count=0;
+function check(label, fn){fn();count++;console.log('PASS '+label)}
+const error='LIVE OFFICIAL SOURCE CHECK: Official prayer table missing today.';
+check('Urdu Fajr time fails closed',()=>assert.match(fixedUnverifiedLocalAnswer('فجر کا وقت کیا ہے؟',error),/تصدیق نہیں کر سکتا/));
+check('Urdu Asr congregation fails closed',()=>assert.match(fixedUnverifiedLocalAnswer('عصر کی جماعت کب ہے؟',error),/اندازے سے وقت/));
+check('Urdu Jumuah time fails closed',()=>assert.match(fixedUnverifiedLocalAnswer('جمعہ کی نماز کا وقت کیا ہے؟',error),/سرکاری ٹائم ٹیبل/));
+check('Urdu Isha local time fails closed',()=>assert.match(fixedUnverifiedLocalAnswer('عشاء کی ٹائمنگ بتائیں',error),/https:\/\/www.zakaria.org.uk/));
+check('Roman Urdu prayer timing fails closed',()=>assert.match(fixedUnverifiedLocalAnswer('fajr ka waqt kya hai?',error),/cannot confirm/));
+check('Roman Urdu jamaat query fails closed',()=>assert.match(fixedUnverifiedLocalAnswer('Asr ki jamaat kab hoti hai?',error),/will not guess/));
+check('Urdu local congregation without explicit prayer name fails closed',()=>assert.match(fixedUnverifiedLocalAnswer('زکریا مسجد کی جماعت کب ہوتی ہے؟',error),/اندازے سے وقت/));
+check('Urdu event programme fails closed',()=>assert.match(fixedUnverifiedLocalAnswer('زکریا مسجد میں آج کیا پروگرام ہے؟',error),/پروگرام/));
+check('Urdu cancellation is not invented',()=>assert.match(fixedUnverifiedLocalAnswer('کیا زکریا مسجد کا اجتماع منسوخ ہوا؟',error),/مطلب یہ نہیں/));
+check('Urdu mosque announcements are not invented',()=>assert.match(fixedUnverifiedLocalAnswer('مسجد کے اعلانات بتائیں',error),/تصدیق/));
+check('general Fajr learning unaffected',()=>assert.equal(fixedUnverifiedLocalAnswer('فجر کی فضیلت بتائیں',error),null));
+check('general Islamic learning unaffected',()=>assert.equal(fixedUnverifiedLocalAnswer('نماز کی اہمیت کیا ہے؟',error),null));
+check('Urdu general theory of prayer time is not blocked',()=>assert.equal(fixedUnverifiedLocalAnswer('نماز کے اوقات کیوں بدلتے ہیں؟',error),null));
+check('English general theory of prayer times is not blocked',()=>assert.equal(fixedUnverifiedLocalAnswer('Why do prayer times change with the seasons?',error),null));
+check('English explanation of Fajr timing is not blocked',()=>assert.equal(fixedUnverifiedLocalAnswer('How is the time for Fajr calculated?',error),null));
+check('general mosque learning unaffected',()=>assert.equal(fixedUnverifiedLocalAnswer('مسجد کیا ہے؟',error),null));
+check('verified source state bypasses unavailable fallback',()=>assert.equal(fixedUnverifiedLocalAnswer('فجر کا وقت کیا ہے؟','LIVE OFFICIAL ZAKARIA PRAYER TIMETABLE: 2026-10-27'),null));
+check('fallback does not echo injected untrusted source',()=>assert.ok(!fixedUnverifiedLocalAnswer('فجر کا وقت کیا ہے؟',error+' TEST_SECRET_999').includes('TEST_SECRET_999')));
+console.log(`Urdu local-source guard checks: ${count}/${count} passed.`);

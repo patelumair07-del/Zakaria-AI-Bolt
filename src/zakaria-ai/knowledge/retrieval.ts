@@ -22,7 +22,10 @@ import { communityModule } from "./community";
  * and official Zakaria sources are kept in separate provenance groups so
  * callers can distinguish them.
  *
- * All modules are currently empty — no fabricated content has been added.
+ * Official Zakaria and Rida directory records are source-linked and reviewed.
+ * Curated Tabligh learning includes the Six Points and Five Masjid A'maals;
+ * these are movement-specific educational frameworks, not universal legal rulings.
+ * Dynamic local data is never guessed.
  */
 
 const modules: KnowledgeModuleMap = {
@@ -35,6 +38,9 @@ const modules: KnowledgeModuleMap = {
   rida: ridaModule,
   community: communityModule,
 };
+
+const DEFAULT_RESULT_LIMIT = 5;
+const MAX_RESULT_LIMIT = 10;
 
 const ALL_CATEGORIES: KnowledgeCategory[] = [
   "islamic",
@@ -60,33 +66,109 @@ export function isVerified(doc: KnowledgeDocument): boolean {
 
 export function hasValidProvenance(doc: KnowledgeDocument): boolean {
   const expected = PROVENANCE_BY_CATEGORY[doc.category];
-  return expected !== undefined && doc.provenance === expected;
+  if (expected === undefined) return false;
+
+  // Rida records may be sourced either from Zakaria Masjid itself or from
+  // the independently official Rida school / nursery domains. Keep those
+  // source classes distinct; do not force school records into mosque provenance.
+  const provenanceMatches = doc.category === "rida"
+    ? doc.provenance === "official-zakaria" || doc.provenance === "official-rida"
+    : doc.provenance === expected;
+  if (!provenanceMatches) return false;
+
+  // Fail closed: every retrievable record needs a non-empty source and an
+  // explicit review date. Approval metadata alone is not evidence provenance.
+  if (!doc.lastCheckedAt?.trim() || !doc.sourceReference) return false;
+
+  if (doc.sourceReference.kind === "text") {
+    return (
+      doc.category !== "rida" &&
+      expected !== "official-zakaria" &&
+      !!doc.sourceReference.reference?.trim()
+    );
+  }
+
+  if (doc.sourceReference.kind !== "url" || !doc.sourceReference.url?.trim()) return false;
+
+  let sourceUrl: URL;
+  try {
+    sourceUrl = new URL(doc.sourceReference.url);
+  } catch {
+    return false;
+  }
+  if (sourceUrl.protocol !== "https:") return false;
+
+  if (doc.category === "rida") {
+    if (sourceUrl.hostname === "www.zakariamasjid.org.uk") {
+      return doc.provenance === "official-zakaria";
+    }
+    const officialRidaHosts = new Set(["rbhs.org.uk", "rghs.org.uk", "ridanursery.org.uk"]);
+    return doc.provenance === "official-rida" && officialRidaHosts.has(sourceUrl.hostname);
+  }
+
+  if (expected !== "official-zakaria") return true;
+  return sourceUrl.hostname === "www.zakariamasjid.org.uk";
 }
 
-function matchesQuery(doc: KnowledgeDocument, query: string): boolean {
-  const q = query.toLowerCase();
-  return (
-    doc.title.toLowerCase().includes(q) ||
-    doc.content.toLowerCase().includes(q) ||
-    (doc.subcategory?.toLowerCase().includes(q) ?? false)
-  );
+const STOP_WORDS = new Set([
+  "the", "and", "for", "are", "you", "what", "where", "when", "how", "can",
+  "could", "would", "please", "tell", "me", "about", "does", "do", "is", "a",
+  "an", "to", "of", "in", "at", "on", "i", "my", "we", "our", "it", "from",
+  "with", "get", "find", "want", "need", "give", "show", "this", "that", "their",
+]);
+
+function tokenize(value: string): string[] {
+  return value.toLowerCase().replace(/[^\p{L}\p{N}']/gu, " ").split(/\s+/)
+    .filter((word) => word.length > 2 && !STOP_WORDS.has(word));
+}
+
+function relevanceScore(doc: KnowledgeDocument, query: string): number {
+  const queryTokens = [...new Set(tokenize(query))];
+  if (queryTokens.length === 0) return 0;
+  const titleTokens = new Set(tokenize(doc.title));
+  const contentTokens = new Set(tokenize(doc.content));
+  const keywordTokens = new Set((doc.keywords ?? []).flatMap(tokenize));
+  let score = 0;
+  for (const token of queryTokens) {
+    if (titleTokens.has(token)) score += 4;
+    if (keywordTokens.has(token)) score += 3;
+    if (contentTokens.has(token)) score += 1;
+  }
+  // Exact keyword phrases are especially useful for terms such as "prayer times".
+  const normalizedQuery = query.toLowerCase().trim();
+  if (normalizedQuery.length > 2 && (doc.keywords ?? []).some((keyword) => keyword.toLowerCase().includes(normalizedQuery))) {
+    score += 5;
+  }
+  return score;
 }
 
 export function retrieveKnowledge(
   question: string,
   category?: KnowledgeCategory,
-  limit = 5,
+  limit = DEFAULT_RESULT_LIMIT,
 ): RetrievalResult {
-  const searchCategories: KnowledgeCategory[] = category
-    ? [category]
-    : ALL_CATEGORIES;
+  // Treat runtime inputs as untrusted even though TypeScript callers are typed.
+  // This function is also used at boundaries where values may come from JSON.
+  const requestedCategory = category as unknown;
+  const categoryIsValid = requestedCategory === undefined ||
+    (typeof requestedCategory === "string" && ALL_CATEGORIES.includes(requestedCategory as KnowledgeCategory));
+  const searchCategories: KnowledgeCategory[] = categoryIsValid
+    ? (category ? [category] : ALL_CATEGORIES)
+    : [];
+  const safeQuestion = typeof question === "string" ? question.slice(0, 2000) : "";
+  const safeLimit = typeof limit === "number" && Number.isFinite(limit)
+    ? Math.max(1, Math.min(MAX_RESULT_LIMIT, Math.floor(limit)))
+    : DEFAULT_RESULT_LIMIT;
 
   const results = searchCategories
     .flatMap((cat) => modules[cat])
     .filter(isVerified)
     .filter(hasValidProvenance)
-    .filter((doc) => matchesQuery(doc, question))
-    .slice(0, limit);
+    .map((doc) => ({ doc, score: relevanceScore(doc, safeQuestion) }))
+    .filter((item) => item.score >= 3)
+    .sort((a, b) => b.score - a.score || a.doc.id.localeCompare(b.doc.id))
+    .slice(0, safeLimit)
+    .map((item) => item.doc);
 
   if (results.length > 0) {
     return {
@@ -101,7 +183,9 @@ export function retrieveKnowledge(
     documents: [],
     status: "unavailable",
     message:
-      "Verified information is not currently available. Please check back when the knowledge base has been populated with reviewed content.",
+      categoryIsValid
+        ? "Verified information is not currently available. Please check back when the knowledge base has been populated with reviewed content."
+        : "The requested knowledge category is not recognised. Please choose a supported category.",
     categoriesSearched: searchCategories,
   };
 }

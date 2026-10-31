@@ -1,0 +1,159 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { deleteSavedConversation, listSavedConversations, saveConversation } from "./saved-conversations-api";
+import type { AuthSession } from "./account-api";
+import type { ChatMessage } from "./chat/types";
+
+const session: AuthSession = {
+  access_token: "access-test",
+  refresh_token: "refresh-test",
+  expires_at: 1_900_000_000,
+  user: { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", email: "person@example.com" },
+};
+const savedId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const conversation: ChatMessage[] = [
+  { id: "u1", role: "user", content: "  How do I learn more about Islam?  ", status: "demo", timestamp: 100 },
+  { id: "a1", role: "assistant", content: "Start with reliable sources and a qualified teacher.", status: "live", timestamp: 200 },
+];
+const row = {
+  id: savedId,
+  title: "How do I learn more about Islam?",
+  messages: conversation.map((message) => ({ ...message, content: message.content.trim() })),
+  created_at: "2026-10-23T12:00:00.000Z",
+  updated_at: "2026-10-23T12:00:00.000Z",
+};
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+}
+
+beforeEach(() => {
+  vi.stubEnv("VITE_SUPABASE_URL", "https://example.supabase.co/");
+  vi.stubEnv("VITE_SUPABASE_ANON_KEY", "sb_publishable_testpublickey789");
+  vi.stubGlobal("fetch", vi.fn());
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("saved conversations API", () => {
+  it("lists saved chats with the signed-in bearer token and public API key", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await expect(listSavedConversations(session)).resolves.toMatchObject([{ id: savedId, title: row.title }]);
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining("saved_conversations?select=id,title,messages,created_at,updated_at&order=updated_at.desc&limit=20"),
+      expect.objectContaining({ headers: expect.objectContaining({ apikey: "sb_publishable_testpublickey789", Authorization: "Bearer access-test" }) }),
+    );
+  });
+
+  it("prevents credential forwarding and uncontrolled caching for saved chats", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await listSavedConversations(session);
+    expect(fetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+      redirect: "error", cache: "no-store", credentials: "omit", signal: expect.any(AbortSignal),
+    }));
+  });
+
+  it("fails closed when the client has a secret rather than public Supabase key", async () => {
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "sb_secret_privateonly");
+    await expect(listSavedConversations(session)).rejects.toThrow("safely configured");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects oversized saved chat API result sets", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(Array(21).fill(row)));
+    await expect(listSavedConversations(session)).rejects.toThrow("invalid");
+  });
+
+  it("rejects malformed saved rows rather than loading them into the chat", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([{ ...row, id: "not-a-uuid" }]));
+    await expect(listSavedConversations(session)).rejects.toThrow("invalid data");
+  });
+
+  it("rejects saved messages with invalid status or oversized content", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([{ ...row, messages: [{ ...row.messages[0], status: "loading" }] }]));
+    await expect(listSavedConversations(session)).rejects.toThrow("invalid data");
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([{ ...row, messages: [{ ...row.messages[0], content: "x".repeat(2001) }] }]));
+    await expect(listSavedConversations(session)).rejects.toThrow("invalid data");
+  });
+
+  it("saves only completed messages and derives a concise title from the first question", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await saveConversation(session, [
+      ...conversation,
+      { id: "loading", role: "assistant", content: "", status: "loading", timestamp: 300 },
+      { id: "error", role: "assistant", content: "Network failed", status: "error", timestamp: 400 },
+    ]);
+    const [url, init] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toContain("saved_conversations?select=");
+    const body = JSON.parse(String(init?.body));
+    expect(body.user_id).toBe(session.user.id);
+    expect(body.title).toBe("How do I learn more about Islam?");
+    expect(body.messages).toHaveLength(2);
+    expect(body.messages.some((message: { status: string }) => message.status === "loading" || message.status === "error")).toBe(false);
+  });
+
+  it("refuses to save an empty conversation before making a request", async () => {
+    await expect(saveConversation(session, [])).rejects.toThrow("at least one message");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("drops unsafe source URLs from saved messages", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([{
+      ...row,
+      messages: [
+        row.messages[0],
+        { ...row.messages[1], source: { reference: "Surah 2:255", translation: "English", sourceUrl: "javascript:alert(1)" } },
+      ],
+    }]));
+    const result = await listSavedConversations(session);
+    expect(result[0].messages[1].source).toBeUndefined();
+  });
+
+  it("does not rehabilitate non-canonical source URLs after a saved chat is reloaded", async () => {
+    const validSource = { reference: "Surah Al-Baqara (2:255)", translation: "Saheeh International", sourceUrl: "https://api.alquran.cloud/v1/ayah/2:255/en.sahih", sourceKind: "quran-translation", language: "English", retrievalProvider: "alquran.cloud", verificationScope: "retrieval-only" };
+    for (const sourceUrl of [
+      "https://api.alquran.cloud:443/v1/ayah/2:255/en.sahih",
+      "https://API.alquran.cloud/v1/ayah/2:255/en.sahih",
+      " https://api.alquran.cloud/v1/ayah/2:255/en.sahih",
+    ]) {
+      vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([{
+        ...row,
+        messages: [row.messages[0], { ...row.messages[1], source: { ...validSource, sourceUrl } }],
+      }]));
+      const result = await listSavedConversations(session);
+      expect(result[0].messages[1].source).toBeUndefined();
+    }
+  });
+
+  it("preserves source-validated hadith metadata in saved conversations", async () => {
+    const source = { reference: "Sahih al-Bukhari 1", sourceUrl: "https://sunnah.com/bukhari:1", sourceKind: "hadith", retrievalProvider: "sunnah.com", verificationScope: "retrieval-only", hadithGrade: "Source grade — grader" };
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([{
+      ...row,
+      messages: [row.messages[0], { ...row.messages[1], source }],
+    }]));
+    const result = await listSavedConversations(session);
+    expect(result[0].messages[1].source?.sourceKind).toBe("hadith");
+    expect(result[0].messages[1].source?.hadithGrade).toBe("Source grade — grader");
+  });
+
+  it("deletes only a syntactically valid conversation ID with the signed-in token", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await deleteSavedConversation(session, savedId);
+    expect(fetch).toHaveBeenCalledWith(
+      `https://example.supabase.co/rest/v1/saved_conversations?id=eq.${savedId}`,
+      expect.objectContaining({ method: "DELETE", headers: expect.objectContaining({ Authorization: "Bearer access-test", apikey: "sb_publishable_testpublickey789" }) }),
+    );
+  });
+
+  it("rejects malformed IDs before sending a delete request", async () => {
+    await expect(deleteSavedConversation(session, "id=eq.*")).rejects.toThrow("Invalid saved conversation ID");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("reports network/API failures without exposing response body contents", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse({ details: "sensitive backend detail" }, 500));
+    await expect(listSavedConversations(session)).rejects.toThrow("Could not load saved conversations");
+  });
+});
