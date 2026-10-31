@@ -5,7 +5,7 @@ import { verifyRenderedDom } from './smoke-built-browser.mjs';
 import { validateStagingUrl, extractCompiledAssets } from './check-staging-release.mjs';
 let checks=0;
 function test(label, action){action();checks++;console.log('PASS',label);}
-const home = `<!doctype html><html><body><div id="root"><main id="main-content"><h2 id="features-title">Everything has its own space</h2><input id="feature-search"/><nav id="mobile-page-directory" aria-label="All Zakaria AI pages"></nav><div aria-label="Interface language">English</div></main></div></body></html>`;
+const home = `<!doctype html><html><body><div id="root"><main id="main-content"><h2 id="features-title">Everything has its own space</h2><input id="feature-search"/><nav id="mobile-page-directory" aria-label="All Zakaria AI pages"></nav><button aria-label="اردو میں پڑھیں">اردو</button></main></div></body></html>`;
 const chat = `<!doctype html><html><body><div id="root"><main id="main-content"><section id="chat"><h2>How can I help?</h2><input id="chat-input" aria-label="Ask"/><input id="chat-history-opt-in" type="checkbox"/><label>Send recent chat context with my next questions</label><p>Off by default.</p></section></main></div></body></html>`;
 test('valid separate Home and Chat DOM accepted',()=>assert.deepEqual(inspectDeployedBrowserDom(home,chat),[]));
 test('privacy opt-in gate rejects absent consent control',()=>assert.ok(inspectDeployedBrowserDom(home,chat.replace('id="chat-history-opt-in"','id="missing-opt-in"')).some(x=>x.includes('checkbox'))));
@@ -15,7 +15,7 @@ test('existing real React smoke recognises new Home landmarks',()=>assert.equal(
 test('uncompiled shell fails',()=>assert.match(inspectDeployedBrowserDom('<div id="root"></div>',chat)[0],/not mounted/));
 test('body error page fails',()=>assert.ok(inspectDeployedBrowserDom('<html><body>Internal Server Error</body></html>',chat).length));
 test('no chat form fails',()=>assert.ok(inspectDeployedBrowserDom(home,chat.replace('id="chat-input"','id="wrong"')).length));
-test('no language selector fails',()=>assert.ok(inspectDeployedBrowserDom(home.replace('Interface language','Missing control'),chat).length));
+test('no language selector fails',()=>assert.ok(inspectDeployedBrowserDom(home.replace('اردو میں پڑھیں','Missing control'),chat).length));
 test('no feature directory fails',()=>assert.ok(inspectDeployedBrowserDom(home.replace('id="feature-search"','id="wrong"'),chat).length));
 test('no main fails',()=>assert.ok(inspectDeployedBrowserDom(home.replace('id="main-content"','id="wrong"'),chat).length));
 test('output bound fails',()=>assert.match(inspectDeployedBrowserDom('x'.repeat(2_000_001),chat)[0],/oversized/));

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { verifyRenderedDom } from './smoke-built-browser.mjs';
 let checks = 0;
 function check(name, test) { test(); checks++; console.log('PASS ' + name); }
-const valid = '<!doctype html><html><body><main id="main-content"><section id="features-title">Everything has its own space</section><input id="feature-search"/><nav aria-label="All Zakaria AI pages" id="mobile-page-directory"></nav><div aria-label="Interface language">English</div></main></body></html>';
+const valid = '<!doctype html><html><body><main id="main-content"><section id="features-title">Everything has its own space</section><input id="feature-search"/><nav aria-label="All Zakaria AI pages" id="mobile-page-directory"></nav><button aria-label="اردو میں پڑھیں">اردو</button></main></body></html>';
 check('accepts mounted v101 Home feature directory', () => assert.equal(verifyRenderedDom(valid), true));
 check('rejects empty document', () => assert.equal(verifyRenderedDom(''), false));
 check('rejects plain HTML shell', () => assert.equal(verifyRenderedDom('<div id="root"></div>'), false));
@@ -12,7 +12,7 @@ check('rejects document without main landmark', () => assert.equal(verifyRendere
 check('rejects document without feature heading', () => assert.equal(verifyRenderedDom(valid.replace('id="features-title"', 'id="wrong"')), false));
 check('rejects document without feature search', () => assert.equal(verifyRenderedDom(valid.replace('id="feature-search"', 'id="wrong"')), false));
 check('rejects document without mobile page directory', () => assert.equal(verifyRenderedDom(valid.replace('id="mobile-page-directory"', 'id="missing"')), false));
-check('rejects document without language selector', () => assert.equal(verifyRenderedDom(valid.replace('aria-label="Interface language"', 'aria-label="missing"')), false));
+check('rejects document without language selector', () => assert.equal(verifyRenderedDom(valid.replace('aria-label="اردو میں پڑھیں"', 'aria-label="missing"')), false));
 check('rejects document without the mobile directory label', () => assert.equal(verifyRenderedDom(valid.replace('aria-label="All Zakaria AI pages"', 'aria-label="missing"')), false));
 const ci = readFileSync(new URL('../.github/workflows/zakaria-ai-ci.yml', import.meta.url), 'utf8');
 check('real browser smoke is wired after compiled app build in CI', () => assert.ok(ci.indexOf('run: npm run build') < ci.indexOf('run: npm run smoke:browser')));

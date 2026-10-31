@@ -18,7 +18,7 @@ export function verifyRenderedDom(html) {
   return /<main\b[^>]*id=["']main-content["']/i.test(html) &&
     html.includes('id="features-title"') &&
     html.includes('id="feature-search"') &&
-    html.includes('aria-label="Interface language"') &&
+    (html.includes('aria-label="اردو میں پڑھیں"') || html.includes('aria-label="Switch to English"')) &&
     html.includes('aria-label="All Zakaria AI pages"') &&
     html.includes('id="mobile-page-directory"');
 }
@@ -46,6 +46,15 @@ export const MAIN_BROWSER_ROUTES = Object.freeze([
   ['updates', 'Community'],
   ['start-here', 'Start Here'],
 ]);
+export const MAIN_BROWSER_HEADINGS = Object.freeze({
+  'daily-deen': 'A quieter moment, every day.',
+  journey: 'Every small step matters.',
+  chat: 'Better questions. Clearer learning.',
+  explore: 'Follow your curiosity.',
+  'how-it-works': 'Know what you can trust.',
+  updates: 'Community begins with people.',
+  'start-here': 'Find your starting point.',
+});
 export function verifyPrimaryPageDom(html, id, label) {
   if (typeof html !== 'string' || html.length < 100 || !MAIN_BROWSER_ROUTES.some(([route]) => route === id)) return false;
   // Chromium --dump-dom HTML-escapes attributes, so keep these checks literal.
@@ -54,7 +63,8 @@ export function verifyPrimaryPageDom(html, id, label) {
     html.includes('aria-label="Seven main pages"') &&
     html.includes(`href="#/tab/${id}"`) &&
     html.includes('aria-current="page"') &&
-    html.includes(`<h1>${label}</h1>`) &&
+    html.includes(`aria-label="${label} page"`) &&
+    html.includes(`<h1>${MAIN_BROWSER_HEADINGS[id]}</h1>`) &&
     (id !== 'chat' || verifyChatDom(html));
 }
 
