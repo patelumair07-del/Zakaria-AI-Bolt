@@ -109,6 +109,8 @@ export function Header({ active, onNavigate, language, onLanguageChange }: Heade
                 onClick={event => { event.preventDefault(); onNavigate(id); moreNavRef.current!.open = false; }}>
                 {language === "ur" ? urdu : label}
               </a>)}
+            <a href={tabPath("learning-goals")} aria-current={active === "learning-goals" ? "page" : undefined}
+              onClick={event => { event.preventDefault(); onNavigate("learning-goals"); moreNavRef.current!.open = false; }}>Student Study Hub</a>
             <a href={tabPath("account")} aria-current={active === "account" ? "page" : undefined}
               onClick={event => { event.preventDefault(); onNavigate("account"); moreNavRef.current!.open = false; }}>My Account</a>
           </div>
