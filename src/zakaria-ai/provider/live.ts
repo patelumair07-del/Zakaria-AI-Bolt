@@ -14,7 +14,7 @@ import type { AiProvider, AiProviderRequest, AiProviderResponse } from "./types"
 import { prepareChatHistoryForTransport } from "../../features/chat/transport-history.ts";
 import { parseEdgeFunctionResponse } from "./response-validation.ts";
 import { publicRestConfig } from "../../features/public-rest-client.ts";
-import { resolveChatGateway } from "./chat-gateway";
+import { resolveChatGateway } from "./chat-gateway.ts";
 import { createAbortDeadline } from "../../features/chat/abort-deadline.ts";
 import { findChatPrivacyFlags, CHAT_PRIVACY_BLOCK_REPLY } from "../../../supabase/functions/_shared/chat-privacy-guard.ts";
 
