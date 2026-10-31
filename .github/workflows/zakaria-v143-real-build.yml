@@ -29,14 +29,14 @@ jobs:
           node --version
           npm --version
           node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).name)"
-      - name: Dependency-free security and regression checks
-        id: offline
-        run: npm run verify:offline
       - name: Install locked npm packages
         id: install
         env:
           npm_config_registry: https://registry.npmjs.org/
         run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=30000
+      - name: Run full 309-suite regression with project-local TypeScript
+        id: offline
+        run: npm run verify:offline
       - name: Verify lockfile was not rewritten
         run: git diff --exit-code -- package.json package-lock.json
       - name: Real Vitest
