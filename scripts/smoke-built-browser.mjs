@@ -64,7 +64,7 @@ export function verifyStudentStudyDom(html) {
  */
 export function verifyChatDom(html) {
   if (typeof html !== 'string' || html.length < 100) return false;
-  return /<main\\b[^>]*id=["']main-content["']/i.test(html) &&
+  return /<main\b[^>]*id=["']main-content["']/i.test(html) &&
     html.includes('id="chat"') &&
     html.includes('id="chat-input"') &&
     html.includes('id="chat-history-opt-in"') &&
