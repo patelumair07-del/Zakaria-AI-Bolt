@@ -36,6 +36,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # The ubuntu-latest image does not guarantee Chrome/Chromium remains installed.
+      # Provision an isolated Chrome for Testing before strict browser smoke gates.
+      - name: Provision Chrome for browser tests
+        id: zakaria-chrome
+        uses: browser-actions/setup-chrome@v2.2.0
+        with:
+          chrome-version: stable
+      - name: Pass installed Chrome path to browser checks
+        run: echo "ZAKARIA_TEST_BROWSER=${{ steps.zakaria-chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
       # The v88 Edge VM fixture transpiles TypeScript at runtime; despite the
       # historical "dependency-free" label, this suite needs the pinned compiler.
       # Check the v135 evidence contracts first, then install exact locked deps.
@@ -103,6 +112,8 @@ jobs:
         run: npm run smoke:v139-paid-canary-gate
       - name: v148 fixed-off-topic staging scope and rate-limit diagnostics (mocked; never POSTs live)
         run: npm run smoke:v148-staging-scope
+      - name: v152 chat first, explicit cancel and draft-only prompts
+        run: npm run smoke:v152-chat-first
       - name: v151 timed study session, multi-card review and privacy contracts
         run: npm run smoke:v151-study-sessions
       - name: v150 student study hub, teacher-aware prompts, Hifz checklist and privacy guards
@@ -187,6 +198,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The ubuntu-latest image does not guarantee Chrome/Chromium remains installed.
+      # Provision an isolated Chrome for Testing before strict browser smoke gates.
+      - name: Provision Chrome for browser tests
+        id: zakaria-chrome
+        uses: browser-actions/setup-chrome@v2.2.0
+        with:
+          chrome-version: stable
+      - name: Pass installed Chrome path to browser checks
+        run: echo "ZAKARIA_TEST_BROWSER=${{ steps.zakaria-chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
       - name: Enforce v124 100-point source and public-preview contract before draft packaging
         run: npm run smoke:v124-release-100
       - name: Test actual static files over loopback HTTP

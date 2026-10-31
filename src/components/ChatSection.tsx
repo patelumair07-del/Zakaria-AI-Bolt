@@ -25,6 +25,7 @@ interface ChatSectionProps {
   onInputChange: (value: string) => void;
   onSend: () => void;
   onRetry: () => void;
+  onStop: () => void;
   onClearChat: () => void;
   onExampleClick: (prompt: string) => void;
   messagesEndRef: React.RefObject<HTMLDivElement>;
@@ -46,6 +47,7 @@ export function ChatSection({
   onInputChange,
   onSend,
   onRetry,
+  onStop,
   onClearChat,
   onExampleClick,
   messagesEndRef,
@@ -81,10 +83,13 @@ export function ChatSection({
         <p className="chat-section-sub" lang={language}>{language === "ur" ? "اسلامی تعلیمات یا مسجد کی خدمات کے بارے میں پوچھیں۔ مقامی معلومات صرف تصدیق کے بعد فراہم کی جاتی ہیں۔" : "Ask about Islamic learning or mosque services. Local details are only shared when verified."}</p>
         {language === "ur" && <p className="chat-language-disclosure" role="note" lang="ur" dir="rtl">اردو سہولت ابھی جزوی ہے۔ کچھ بٹن، مثالی سوالات اور رازداری کی تفصیلی معلومات انگریزی میں ہیں۔ قرآن، حدیث، حوالہ جات اور پچھلے جوابات کا خودکار ترجمہ نہیں کیا جاتا۔</p>}
 
-        <div className="chat-guidance" role="note">
-          <strong>A quick note on privacy:</strong> When live AI is configured, your current question is sent to the app server and may reach the configured AI provider. Earlier messages are shared only when you actively enable the option below. Messages are not saved to your account unless you explicitly save a conversation. Specific Qur’an or hadith reference lookups may contact their named source. Avoid sharing passwords or sensitive personal information. Recognised private messages are blocked on your device before submission, and sensitive older chat turns are omitted before provider requests; these checks are incomplete; read the account section’s privacy disclosure before creating an account. For an exact verse, try “Show me Qur'an 2:255”; the app returns the retrieved English translation directly, without AI rewriting it. Retrieval does not prove the accuracy of tafsir or interpretation.
-        </div>
+        <details className="chat-guidance v152-privacy-detail">
+          <summary>Privacy: only send what you choose. Read how chat data is handled.</summary>
+          <p><strong>A quick note on privacy:</strong> When live AI is configured, your current question is sent to the app server and may reach the configured AI provider. Earlier messages are shared only when you actively enable the option below. Messages are not saved to your account unless you explicitly save a conversation. Specific Qur’an or hadith reference lookups may contact their named source. Avoid sharing passwords or sensitive personal information. Recognised private messages are blocked on your device before submission, and sensitive older chat turns are omitted before provider requests; these checks are incomplete; read the account section’s privacy disclosure before creating an account. For an exact verse, try “Show me Qur'an 2:255”; the app returns the retrieved English translation directly, without AI rewriting it. Retrieval does not prove the accuracy of tafsir or interpretation.</p>
+        </details>
 
+        <details className="v152-chat-settings">
+          <summary>Answer style: {getLocalizedAnswerMode(language, answerMode).label} · Previous context: {includeChatHistory ? "On (you opted in)" : "Off"}. Change settings</summary>
         <div className="deen-mode" aria-labelledby="deen-mode-heading">
           <div className="deen-mode-heading-row">
             <h3 id="deen-mode-heading" lang={language} dir="auto">{copy.modeHeading}</h3>
@@ -121,8 +126,27 @@ export function ChatSection({
             ? "On for this page session. Up to 20 earlier chat turns may be sent to the app server and AI provider, excluding recognised private, oversized or malformed turns. Turn it off at any time."
             : "Off by default. Only your new question is sent for a normal AI reply; earlier messages remain visible here but are not included in the request. Follow-up questions may need more context."}</p>
         </div>
+        </details>
 
-        <div className="chat-examples" role="group" aria-label={copy.examplesLabel}>
+        {messages.length > 0 && (
+          <div className="chat-toolbar">
+            <span lang={language} dir="auto">{copy.questionCount(questionCount)}</span>
+            <button className="chat-clear-btn" type="button" lang={language} onClick={onClearChat}>
+              {copy.clearChat}
+            </button>
+          </div>
+        )}
+        {messages.length > 0 && (
+          <div className="chat-messages" role="log" aria-live="polite" aria-label={copy.chatLog}>
+            {messages.map((msg) => (
+              <MessageBubble key={msg.id} message={msg} onRetry={onRetry} isLoading={isLoading} isSignedIn={isSignedIn} onSubmitReviewProposal={onSubmitReviewProposal} onSaveAnswer={onSaveAnswer} alreadySaved={savedAnswerIds.includes(msg.id)} />
+            ))}
+            <div ref={messagesEndRef} />
+          </div>
+        )}
+
+        {messages.length === 0 && <p className="v152-try-heading">Pick a question to edit, or write your own below.</p>}
+        {messages.length === 0 && <div className="chat-examples" role="group" aria-label={copy.examplesLabel}>
           {examplePrompts.map((prompt) => (
             <button
               key={prompt}
@@ -132,8 +156,9 @@ export function ChatSection({
               {prompt}
             </button>
           ))}
-        </div>
+        </div>}
 
+        <div className="v152-chat-compose" id="v152-chat-compose">
         <div className="chat-input-row">
           <label htmlFor="chat-input" className="sr-only" lang={language}>{copy.inputLabel}</label>
           <textarea
@@ -158,6 +183,10 @@ export function ChatSection({
           >
             <SendIcon />
           </button>
+          {isLoading && (
+            <button className="v152-chat-stop" type="button" onClick={onStop}
+              aria-label="Stop response">Stop</button>
+          )}
         </div>
 
         {privacyPrompt && (
@@ -169,6 +198,7 @@ export function ChatSection({
             </div>
           </div>
         )}
+        <p role="status" className="v152-chat-working">{isLoading ? "Preparing a response. You can stop it at any time." : ""}</p>
         <div className="chat-input-meta">
           <span lang={language} dir="auto">{copy.keyboardHint}</span>
           <span aria-live="polite">{input.length}/{MAX_CHAT_MESSAGE_LENGTH}</span>
@@ -177,24 +207,7 @@ export function ChatSection({
         <div className="chat-notice" lang={language} dir="auto">
           {copy.verifiedNotice}
         </div>
-
-        {messages.length > 0 && (
-          <div className="chat-toolbar">
-            <span lang={language} dir="auto">{copy.questionCount(questionCount)}</span>
-            <button className="chat-clear-btn" type="button" lang={language} onClick={onClearChat}>
-              {copy.clearChat}
-            </button>
-          </div>
-        )}
-
-        {messages.length > 0 && (
-          <div className="chat-messages" role="log" aria-live="polite" aria-label={copy.chatLog}>
-            {messages.map((msg) => (
-              <MessageBubble key={msg.id} message={msg} onRetry={onRetry} isLoading={isLoading} isSignedIn={isSignedIn} onSubmitReviewProposal={onSubmitReviewProposal} onSaveAnswer={onSaveAnswer} alreadySaved={savedAnswerIds.includes(msg.id)} />
-            ))}
-            <div ref={messagesEndRef} />
-          </div>
-        )}
+        </div>
       </div>
     </section>
   );

@@ -59,7 +59,9 @@ export function verifyStudentStudyDom(html) {
     html.includes('Teacher first, AI second.');
 }
 
-/** Chat must exist on its OWN route, not be required on the Home screen. */
+/** Chat must exist on its OWN route, not be required on the Home screen.
+ * This legacy structural verifier is also used by synthetic staging fixtures.
+ */
 export function verifyChatDom(html) {
   if (typeof html !== 'string' || html.length < 100) return false;
   return /<main\b[^>]*id=["']main-content["']/i.test(html) &&
@@ -67,6 +69,17 @@ export function verifyChatDom(html) {
     html.includes('id="chat-input"') &&
     html.includes('id="chat-history-opt-in"') &&
     html.includes('Off by default.');
+}
+
+/** v152 stricter verification only for genuine compiled React browser DOM. */
+export function verifyChatFirstDom(html) {
+  return verifyChatDom(html) &&
+    html.includes('id="v152-chat-compose"') &&
+    html.includes('Pick a question to edit, or write your own below.') &&
+    html.includes('Privacy: only send what you choose.') &&
+    html.includes('Answer style:') &&
+    html.includes('class="v152-chat-settings"') &&
+    html.indexOf('class="v152-chat-settings"') < html.indexOf('id="v152-chat-compose"');
 }
 
 /**
@@ -177,7 +190,7 @@ async function main() {
       throw new Error(`Browser smoke failed on Home (exit ${home.code}); title=${JSON.stringify(title)}; root=${hasRoot}; main=${hasMain}; features=${hasFeatures}; chromeNetworkError=${chromeNetworkError}; htmlBytes=${home.stdout.length}; stderrBytes=${home.stderr.length}.`);
     }
     const chat = await loadDom(`${url}#/tab/chat`);
-    if (chat.code !== 0 || !verifyChatDom(chat.stdout)) {
+    if (chat.code !== 0 || !verifyChatFirstDom(chat.stdout)) {
       throw new Error(`Browser smoke failed on Chat (exit ${chat.code}); the separate chat composer or opt-in control did not mount. stderr length ${chat.stderr.length}.`);
     }
     const student = await loadDom(`${url}#/tab/learning-goals`);
