@@ -14,7 +14,7 @@ check("four independent memory-only course records",()=>assert.match(student,/hi
 check("active course selects its own state",()=>assert.match(student,/cardDecisions,reviewFinished\}=courses\[track\]/));
 check("checkbox update targets only selected course",()=>assert.match(student,/setCourses\(previous=>\{/));
 check("track switch has no clearing side effect",()=>{const s=student.slice(student.indexOf("const changeTrack="),student.indexOf("const markCard ="));assert.match(s,/setTrack\(next\)/);assert.doesNotMatch(s,/setCourses|setCompleted|setReference|setCardDecisions|setReviewFinished/);});
-check("session clear targets active course only",()=>assert.match(student,/setCompleted\(\[false, false, false\]\); setReference\(""); restartReview\(\)/));
+check("session clear targets active course only",()=>assert.ok(student.includes('setCompleted([false, false, false]); setReference(""); restartReview();')));
 check("private study data cleared on document exit",()=>assert.match(student,/attachPrivatePageLifecycle\(window,\(\)=>\{\s*setCourses\(initialCourses\(\)\)/));
 check("four accessible progressbars are source driven",()=>{assert.match(student,/STUDENT_TRACKS\.map\(item=>/);assert.match(student,/role="progressbar"/);assert.match(student,/aria-valuenow=\{done\}/);});
 check("no persistent storage or network in study hub",()=>assert.doesNotMatch(student,/localStorage|sessionStorage|indexedDB|fetch\(|getUserMedia|MediaRecorder/));

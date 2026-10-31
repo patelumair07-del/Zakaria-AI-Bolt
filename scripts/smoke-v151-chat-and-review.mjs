@@ -34,7 +34,7 @@ test("empty review array fails safely",()=>assert.equal(nextSelfReviewIndex([],0
 test("out of range review index fails safely",()=>{assert.equal(nextSelfReviewIndex([null,null,null],-1),-1);assert.equal(nextSelfReviewIndex([null,null,null],3),-1)});
 test("non-integer review index fails safely",()=>assert.equal(nextSelfReviewIndex([null,null,null],Number.NaN),-1));
 test("student UI uses new local review deck",()=>assert.match(ui,/const reviewDeck = getSelfReviewCards\(track\)/));
-test("student UI tracks confidence in session only",()=>assert.match(ui,/useState<\(ReviewDecision \| null\)\[]>\(\[null, null, null\]\)/));
+test("student UI tracks confidence independently per course in session only",()=>{assert.match(ui,/cardDecisions:\(ReviewDecision\|null\)\[\]/);assert.match(ui,/const \[courses,setCourses\]=useState/);});
 test("student UI never submits subjective grades to server",()=>assert.doesNotMatch(ui,/fetch\(|navigator\.mediaDevices|localStorage|saveGrade|scoreUpload/));
 test("teacher-led framing and no recitation certification remain",()=>{assert.match(ui,/Teacher first, AI second/);assert.match(ui,/certify Hifz/);});
 test("user must reveal guidance before marking confidence",()=>{assert.match(ui,/\{flashcardVisible && \(/);assert.match(ui,/markCard\("again"\)/);assert.match(ui,/markCard\("comfortable"\)/)});
