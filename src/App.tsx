@@ -316,7 +316,6 @@ export default function App() {
                 {activeSection === "hadith-guide" && <HadithStudyGuide onNavigate={handleNavigate} />}
                 {activeSection === "help" && <HelpAndPrivacy onNavigate={handleNavigate} />}
                 {activeSection === "how-it-works" && <HowItWorks onNavigate={handleNavigate} />}
-                {activeSection === "chat" && <QuestionBuilder onUse={question => setInput(question)} />}
                 {activeSection === "chat" && <ChatSection
                   messages={messages}
                   language={interfaceLanguage}
@@ -338,6 +337,7 @@ export default function App() {
                   onSaveAnswer={handleSaveAnswer}
                   savedAnswerIds={bookmarks.map((item) => item.id)}
                 />}
+                {activeSection === "chat" && <QuestionBuilder onUse={question => setInput(question)} />}
                 {activeSection === "daily-deen" && <DailyDeen ageCategory={ageCategory} reflection={reflectionDraft} onReflectionChange={setReflectionDraft} />}
                 {activeSection === "duas" && <DailyDua />}
                 {activeSection === "deen-tools" && <DeenPracticeTools />}
