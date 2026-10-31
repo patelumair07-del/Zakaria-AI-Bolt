@@ -28,7 +28,7 @@ await check('negative and nonfinite timeouts rejected',()=>{
 const hook=await readFile(new URL('../src/features/chat/use-zakaria-chat.ts',import.meta.url),'utf8');
 const provider=await readFile(new URL('../src/zakaria-ai/provider/live.ts',import.meta.url),'utf8');
 await check('hook passes cancellation signal to live provider',()=>assert.match(hook,/signal: requestAbort\.signal/));
-await check('clearing and replacing chat abort prior network request',()=>assert.equal((hook.match(/activeAbortRef\.current\?\.abort\(\)/g)||[]).length,2));
+await check('stopping, clearing and replacing chat abort prior network request',()=>assert.equal((hook.match(/activeAbortRef\.current\?\.abort\(\)/g)||[]).length,3));
 await check('hook releases finished request controller',()=>assert.match(hook,/activeAbortRef\.current = null;\s*setIsLoading\(false\)/));
 await check('provider binds deadline to caller abort signal',()=>assert.match(provider,/createAbortDeadline\(request\.signal, REQUEST_TIMEOUT_MS\)/));
 await check('provider closes abort deadline after response consumption',()=>assert.match(provider,/finally \{\s*deadline\.cleanup\(\);/));
