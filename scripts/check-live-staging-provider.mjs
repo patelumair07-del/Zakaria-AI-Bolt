@@ -24,8 +24,11 @@ export function validateStagingProviderConfig(rawUrl, rawKey) {
   // staging secrets or canary payloads be redirected to a user-supplied host.
   if (parsed.protocol !== 'https:' || parsed.port || parsed.pathname !== '/' || parsed.search || parsed.hash || parsed.username || parsed.password ||
       !/^[a-z0-9]{20,}\.supabase\.(?:co|in)$/.test(parsed.hostname)) return null;
-  let publicKey = /^sb_publishable_[A-Za-z0-9_-]{6,}$/.test(rawKey);
-  if (!publicKey && rawKey.split('.').length === 3) {
+  // The currently deployed staging function enforces verify_jwt=true.
+  // A modern sb_publishable_ key cannot pass its JWT gateway; reject BEFORE
+  // the first (otherwise potentially billable) network request.
+  let publicKey = false;
+  if (rawKey.split('.').length === 3) {
     try {
       const payload = JSON.parse(Buffer.from(rawKey.split('.')[1], 'base64url').toString('utf8'));
       publicKey = payload && typeof payload === 'object' && payload.role === 'anon';
@@ -75,12 +78,9 @@ export async function runLiveStagingCanary(rawUrl, rawKey, fetcher = fetch) {
   if (!config) throw new Error(ERROR);
   const endpoint = config.origin + EDGE_PATH;
   // With Supabase Edge verify_jwt=true, a legacy PUBLIC anon JWT must also
-  // appear in Authorization. A modern sb_publishable_ key is NOT a JWT and
-  // must NEVER be sent as Bearer. The deployed function must explicitly
-  // support publishable-key authorization before that transport can work.
-  const gatewayHeaders = config.key.startsWith('sb_publishable_')
-    ? { apikey: config.key }
-    : { apikey: config.key, Authorization: `Bearer ${config.key}` };
+  // appear in Authorization. A modern sb_publishable_ key is NOT a JWT;
+  // this canary refuses it at preflight rather than issuing a doomed request.
+  const gatewayHeaders = { apikey: config.key, Authorization: `Bearer ${config.key}` };
   const call = async (message, timeoutMs, phase) => {
     let response;
     try {
