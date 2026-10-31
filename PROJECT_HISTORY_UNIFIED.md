@@ -36,3 +36,12 @@
 5. Plan account-bound cross-device progress persistence after RLS and parental safeguarding review.
 
 This ledger documents known code and artifact evidence, not every unseen message from every historical chat. Preserve and append at each release.
+
+## v156 — Separate course progress and account privacy (draft)
+- Correct v155 offline aggregate count from 1 to 7 and update legacy v150, v151, v154, v155 tests to assert the *improved* experience instead of the old component layout.
+- Hifz, Alimiyyah, Sanatayn, and Foundations/Naazirah/Arabic each now own independent in-memory checkbox, lesson reminder, and self-review state. Switching courses or existing React tabs does not erase another course's work.
+- Add four visible accessible practice-step progress bars. They do not measure faith or educational competence and are not certified by a scholar/teacher.
+- Key the private Student Study Hub **and** manually entered Salah reminder setup to the active authenticated user id (or guest) so changing account remounts the components and clears private state.
+- Clear study state on document exit and BFCache pagehide via the existing privacy lifecycle. No storage, cross-device sync, provider calls, account write or new Supabase migration.
+- The four per-course bars are not saved through a refresh, and are not a production delivery KPI. IP and LPR remain undefined and shown as Not measured.
+- Adds 12 v156 offline tests plus existing regression suites, Node 22/24 React build and browser CI gates. Confirm tests before marking complete.

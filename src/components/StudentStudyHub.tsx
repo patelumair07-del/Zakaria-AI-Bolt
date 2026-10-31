@@ -1,36 +1,53 @@
-import { useState } from "react";
+import { useEffect, useState, type SetStateAction } from "react";
+import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
+
+type CourseSession = {
+ completed:boolean[]; reference:string; flashcardVisible:boolean; cardIndex:number;
+ cardDecisions:(ReviewDecision|null)[]; reviewFinished:boolean;
+};
+function emptyCourse():CourseSession{
+ return {completed:[false,false,false],reference:"",flashcardVisible:false,cardIndex:0,cardDecisions:[null,null,null],reviewFinished:false};
+}
+function initialCourses():Record<StudentTrack,CourseSession>{
+ return {hifz:emptyCourse(),alim:emptyCourse(),sanatayn:emptyCourse(),foundations:emptyCourse()};
+}
 
 /**
  * Private-by-default study workspace. Nothing is sent to any server until
  * the user deliberately opens chat, reviews the prepared text, and presses Send.
- * Changes are held in React memory; switching tabs keeps them in this open session; reloading clears them.
+ * Each course stays independent in React memory across page navigation. Account changes,
+ * document exit and reload clear the private state; no storage or remote upload.
  */
 export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: string) => void }) {
-  const [track, setTrack] = useState<StudentTrack>("hifz");
-  const [completed, setCompleted] = useState<boolean[]>([false, false, false]);
-  const [reference, setReference] = useState("");
-  const [flashcardVisible, setFlashcardVisible] = useState(false);
-  const [cardIndex, setCardIndex] = useState(0);
-  const [cardDecisions, setCardDecisions] = useState<(ReviewDecision | null)[]>([null, null, null]);
-  const [reviewFinished, setReviewFinished] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [track,setTrack]=useState<StudentTrack>("hifz");
+  const [courses,setCourses]=useState<Record<StudentTrack,CourseSession>>(initialCourses);
+  const [notice,setNotice]=useState("");
+  const {completed,reference,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
+  const updateCourse=<K extends keyof CourseSession,>(field:K,action:SetStateAction<CourseSession[K]>)=>{
+    setCourses(previous=>{
+      const course=previous[track];
+      const updated=typeof action==="function"?(action as (v:CourseSession[K])=>CourseSession[K])(course[field]):action;
+      return {...previous,[track]:{...course,[field]:updated}};
+    });
+  };
+  const setCompleted=(value:SetStateAction<boolean[]>)=>updateCourse("completed",value);
+  const setReference=(value:SetStateAction<string>)=>updateCourse("reference",value);
+  const setFlashcardVisible=(value:SetStateAction<boolean>)=>updateCourse("flashcardVisible",value);
+  const setCardIndex=(value:SetStateAction<number>)=>updateCourse("cardIndex",value);
+  const setCardDecisions=(value:SetStateAction<(ReviewDecision|null)[]>)=>updateCourse("cardDecisions",value);
+  const setReviewFinished=(value:SetStateAction<boolean>)=>updateCourse("reviewFinished",value);
+  useEffect(()=>attachPrivatePageLifecycle(window,()=>{
+    setCourses(initialCourses());setTrack("hifz");setNotice("");
+  }),[]);
   const selected = getStudentTrack(track);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
   const morePracticeCount = cardDecisions.filter(item => item === "again").length;
 
-  const changeTrack = (next: StudentTrack) => {
-    // Reselecting the active tab must not silently erase the learner's work.
-    if (next === track) return;
-    setTrack(next);
-    setCompleted([false, false, false]);
-    setReference("");
-    setFlashcardVisible(false);
-    setCardIndex(0);
-    setCardDecisions([null, null, null]);
-    setReviewFinished(false);
-    setNotice("");
+  const changeTrack=(next:StudentTrack)=>{
+    // Preserve each course's checklist, reminder and self-review independently.
+    if(next===track)return;setTrack(next);setNotice("");
   };
   const markCard = (decision: ReviewDecision) => {
     // Personal confidence labels only; no answers are graded or submitted.
@@ -71,6 +88,19 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
         ))}
       </div>
 
+      <section className="v156-course-overview" aria-label="Independent course progress">
+        <h3>Your four separate study progress bars</h3>
+        <p>These show self-ticked practice steps only, never grades, rank or religious merit.</p>
+        <div className="v156-course-bars">{STUDENT_TRACKS.map(item=>{
+          const done=courses[item.id].completed.filter(Boolean).length;
+          return <div className="v156-course-bar" key={item.id}>
+            <div className="v156-course-bar-heading"><strong>{item.title}</strong><span>{done} of {item.tasks.length}</span></div>
+            <div role="progressbar" className="v156-course-track" aria-label={`${item.title} personal practice progress`} aria-valuenow={done} aria-valuemin={0} aria-valuemax={item.tasks.length}>
+              <div style={{width:`${100*done/item.tasks.length}%`}}/>
+            </div>
+          </div>;
+        })}</div>
+      </section>
       <div className="v150-study-grid">
         <section className="v150-study-panel" aria-labelledby="v150-plan-title">
           <p className="full-page-kicker">YOUR PLAN</p>

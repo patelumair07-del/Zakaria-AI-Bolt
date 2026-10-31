@@ -29,7 +29,7 @@ test("community remains existing hub plus network",()=>{assert.match(community,/
 test("old Explore directory adjacency preserved",()=>assert.match(app,/<ExploreHighlights onNavigate=\{handleNavigate\} \/><FeatureDirectory/));
 test("history is supplementary not replacement",()=>{assert.match(app,/<OriginalVisionLibrary onNavigate=\{handleNavigate\} \/><UnifiedProjectHistory/);assert.match(history,/Standalone prototype/)});
 test("IP and LPR remain on Home",()=>{assert.match(app,/<VisionIndicators onNavigate=\{handleNavigate\} \/>/);assert.match(read("src/components/VisionIndicators.tsx"),/Not measured/)});
-test("student study course is preserved",()=>assert.match(app,/<StudentStudyHub onPrepareChat=\{handlePrepareStudentQuestion\}/));
+test("student study course is preserved",()=>assert.match(app,/<StudentStudyHub key=\{authSession\?\.user\.id \?\? "guest"\} onPrepareChat=\{handlePrepareStudentQuestion\}/));
 test("Salah planner persists across tab changes without backend",()=>{assert.match(app,/className="v154-reminder-preserved" hidden=\{activeSection !== "home"\}/);assert.match(reminder,/window\.setInterval\(tick,20_000\)/);assert.doesNotMatch(reminder,/localStorage|fetch\(/)});
 test("v154 CSS imported and mobile rules present",()=>{assert.match(main,/v154-consolidation.css/);assert.match(css,/@media\(max-width:680px\)/)});
 let passed=0;for(const [name,fn] of checks){fn();console.log("PASS v154 "+(++passed)+": "+name)}
