@@ -87,15 +87,18 @@ check('strictly OPTIONS then GET; never POST or user body', async () => {
     assert.equal(init.redirect,'error');
   }
 });
-check('both probes carry public anon JWT in correct gateway headers', async () => {
+check('browser OPTIONS has no credentials; GET carries public anon JWT', async () => {
   const m=mock(); await runZeroSpendStagingGatewayPreflight(full,m.fetcher);
-  for(const {init} of m.calls) {
-    assert.equal(init.headers.apikey,anon);
-    assert.equal(init.headers.Authorization,'Bearer '+anon);
-    assert.equal(init.headers.Origin,allowedOrigin);
-  }
-  assert.equal(m.calls[0].init.headers['Access-Control-Request-Method'],'POST');
-  assert.match(m.calls[0].init.headers['Access-Control-Request-Headers'], /authorization/);
+  const preflight=m.calls[0].init.headers;
+  assert.equal(preflight.Origin,allowedOrigin);
+  assert.equal('Authorization' in preflight,false);
+  assert.equal('apikey' in preflight,false);
+  assert.equal(preflight['Access-Control-Request-Method'],'POST');
+  assert.match(preflight['Access-Control-Request-Headers'], /authorization/);
+  const request=m.calls[1].init.headers;
+  assert.equal(request.apikey,anon);
+  assert.equal(request.Authorization,'Bearer '+anon);
+  assert.equal(request.Origin,allowedOrigin);
 });
 check('successful response reports gateway only, never chat/paid-model success', async () => {
   const result=await runZeroSpendStagingGatewayPreflight(full,mock().fetcher);
