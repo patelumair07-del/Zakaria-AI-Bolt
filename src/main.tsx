@@ -7,6 +7,7 @@ import "./styles/v149-simple.css";
 import "./styles/v150-students.css";
 import "./styles/v151-chat-review.css";
 import "./styles/v153-original-vision.css";
+import "./styles/v154-consolidation.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

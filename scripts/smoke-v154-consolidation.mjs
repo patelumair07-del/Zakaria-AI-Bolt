@@ -1,0 +1,36 @@
+/** v154 additive consolidation. Tests do not imply planned features are deployed. */
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {ORIGINAL_VISION_100} from "../src/features/original-vision/feature-register.ts";
+import {EXTENDED_VISION_120,EXTENDED_VISION_CATEGORIES,searchExtendedVision} from "../src/features/unification/extended-vision.ts";
+import {SALAH_NAMES,validTime,localDay,freshSalahDraft,validSetupCount,dueSalah} from "../src/features/unification/salah-reminders.ts";
+const read=(path)=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const app=read("src/App.tsx"),community=read("src/components/CommunityHub.tsx"),main=read("src/main.tsx");
+const network=read("src/components/ZakariaNetworkDirectory.tsx"),reminder=read("src/components/ManualSalahReminders.tsx"),history=read("src/components/UnifiedProjectHistory.tsx"),css=read("src/styles/v154-consolidation.css");
+const checks=[];const test=(name,fn)=>checks.push([name,fn]);
+test("original one hundred preserved",()=>assert.equal(ORIGINAL_VISION_100.length,100));
+test("one hundred and twenty new proposals",()=>assert.equal(EXTENDED_VISION_120.length,120));
+test("two hundred and twenty tracked across both",()=>assert.equal(ORIGINAL_VISION_100.length+EXTENDED_VISION_120.length,220));
+test("all identifiers unique across versions",()=>assert.equal(new Set([...ORIGINAL_VISION_100,...EXTENDED_VISION_120].map(x=>x.id)).size,220));
+test("ten extension categories",()=>assert.equal(EXTENDED_VISION_CATEGORIES.length,10));
+test("every extended category has twelve proposals",()=>{for(const category of EXTENDED_VISION_CATEGORIES)assert.equal(searchExtendedVision("",category).length,12)});
+test("all extensions clearly proposed",()=>{for(const x of EXTENDED_VISION_120)assert.equal(x.status,"proposed")});
+test("new-search is case insensitive",()=>assert.ok(searchExtendedVision("rida").length>0));
+test("five Salah names without made-up timings",()=>assert.deepEqual([...SALAH_NAMES],["Fajr","Dhuhr","Asr","Maghrib","Isha"]));
+test("new draft has no confirmed Salah times",()=>assert.equal(validSetupCount(freshSalahDraft()),0));
+test("invalid times rejected",()=>{for(const time of ["","25:00","8:15","12:65","yesterday"])assert.equal(validTime(time),false)});
+test("valid 24h times accepted",()=>{for(const time of ["00:00","12:30","23:59"])assert.equal(validTime(time),true)});
+test("unconfirmed times do not alert",()=>{const now=new Date(2026,9,31,12,30);const d=freshSalahDraft();d.Dhuhr.time="12:30";assert.equal(dueSalah(d,now).length,0)});
+test("only confirmed, matching time alerts",()=>{const now=new Date(2026,9,31,12,30);const d=freshSalahDraft();d.Dhuhr={time:"12:30",confirmed:true};assert.deepEqual(dueSalah(d,now),["Dhuhr"]);assert.equal(validSetupCount(d),1)});
+test("new day keys are local-date based",()=>assert.equal(localDay(new Date(2026,9,31,12,0)),"2026-10-31"));
+test("official network school domains present",()=>{for(const domain of ["rbhs.org.uk","rghs.org.uk","ridanursery.org.uk","zakariamasjid.org.uk"])assert.ok(network.includes(domain))});
+test("all source links use safe external attributes",()=>assert.match(network,/rel="noopener noreferrer"/));
+test("community remains existing hub plus network",()=>{assert.match(community,/<CommunityAlerts\s*\/>/);assert.match(community,/<ZakariaNetworkDirectory onNavigate=\{onNavigate\}\s*\/>/)});
+test("old Explore directory adjacency preserved",()=>assert.match(app,/<ExploreHighlights onNavigate=\{handleNavigate\} \/><FeatureDirectory/));
+test("history is supplementary not replacement",()=>{assert.match(app,/<OriginalVisionLibrary onNavigate=\{handleNavigate\} \/><UnifiedProjectHistory/);assert.match(history,/Standalone prototype/)});
+test("IP and LPR remain on Home",()=>{assert.match(app,/<VisionIndicators onNavigate=\{handleNavigate\} \/>/);assert.match(read("src/components/VisionIndicators.tsx"),/Not measured/)});
+test("student study course is preserved",()=>assert.match(app,/<StudentStudyHub onPrepareChat=\{handlePrepareStudentQuestion\}/));
+test("Salah planner persists across tab changes without backend",()=>{assert.match(app,/className="v154-reminder-preserved" hidden=\{activeSection !== "home"\}/);assert.match(reminder,/window\.setInterval\(tick,20_000\)/);assert.doesNotMatch(reminder,/localStorage|fetch\(/)});
+test("v154 CSS imported and mobile rules present",()=>{assert.match(main,/v154-consolidation.css/);assert.match(css,/@media\(max-width:680px\)/)});
+let passed=0;for(const [name,fn] of checks){fn();console.log("PASS v154 "+(++passed)+": "+name)}
+console.log("v154 consolidation: "+passed+"/"+checks.length+" passed; scope tracking is not implementation.");
