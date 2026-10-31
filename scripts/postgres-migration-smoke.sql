@@ -181,6 +181,8 @@ $$;
 
 -- Verify RLS isolation as an authenticated user.
 SET LOCAL ROLE authenticated;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
 DO $$
 DECLARE
@@ -214,6 +216,8 @@ RESET ROLE;
 -- User A already owns two test conversations. Concurrent inserts are serialized
 -- by the database trigger, so even parallel requests must not exceed the cap.
 SET LOCAL ROLE authenticated;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
 DO $$
 DECLARE i integer;
@@ -243,6 +247,8 @@ RESET ROLE;
 -- Persistent answer-review workflow: private submitter rows, restricted reviewer
 -- membership, and append-only editorial decisions that do not publish content.
 SET LOCAL ROLE service_role;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
 SELECT set_config('request.jwt.claim.sub', '', true);
 SELECT set_config('request.jwt.claim.role', 'service_role', true);
 INSERT INTO public.answer_reviewers (user_id, active, granted_by)
@@ -268,6 +274,8 @@ RESET ROLE;
 -- A non-reviewer can submit and read their own reports but cannot enumerate
 -- another user's report or append an editorial decision.
 SET LOCAL ROLE authenticated;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
 INSERT INTO public.answer_review_proposals (submitted_by, category, answer_excerpt, created_at)
 VALUES ('00000000-0000-4000-8000-000000000001', 'other', 'Submitted by authenticated user A.', '2000-01-01T00:00:00Z');
@@ -328,6 +336,8 @@ RESET ROLE;
 -- disposition. UPDATE/DELETE permissions are absent so submitted rows/actions
 -- remain an append-only audit trail.
 SET LOCAL ROLE authenticated;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', true);
 DO $$
 DECLARE visible_count integer;
@@ -388,6 +398,8 @@ RESET ROLE;
 
 -- Submitters can see decisions on their own reports, but not other accounts' rows.
 SET LOCAL ROLE authenticated;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
 DO $$
 DECLARE proposal_count integer;
@@ -406,6 +418,8 @@ RESET ROLE;
 
 -- The server-only rate-limit RPC must reject raw IPs and increment valid keys.
 SET LOCAL ROLE service_role;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
 DO $$
 DECLARE
   rejected boolean := false;
@@ -430,6 +444,8 @@ RESET ROLE;
 
 -- Community alerts are visible only when published, current and source-verified.
 SET LOCAL ROLE service_role;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
 INSERT INTO public.community_alerts (
   id, alert_type, title, body, status, source_label,
   source_verified_at, published_at, starts_at, expires_at
@@ -458,6 +474,8 @@ $$;
 RESET ROLE;
 
 SET LOCAL ROLE anon;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'anon', true);
 DO $$
 DECLARE visible_count integer;
 DECLARE rejected boolean := false;
@@ -521,6 +539,8 @@ BEGIN
 END;
 $$;
 SET LOCAL ROLE service_role;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
 DO $$
 DECLARE
   n integer;
@@ -561,6 +581,8 @@ $$;
 INSERT INTO auth.users (id, raw_user_meta_data) VALUES
   ('00000000-0000-4000-8000-000000000003', '{"display_name":"Test User C","age_category":"adults"}'::jsonb);
 SET LOCAL ROLE service_role;
+-- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
+SELECT set_config('request.jwt.claim.role', 'service_role', true);
 DO $$
 DECLARE
   i integer;
