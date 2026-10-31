@@ -40,7 +40,7 @@ test("teacher-led framing and no recitation certification remain",()=>{assert.ma
 test("user must reveal guidance before marking confidence",()=>{assert.match(ui,/\{flashcardVisible && \(/);assert.match(ui,/markCard\("again"\)/);assert.match(ui,/markCard\("comfortable"\)/)});
 test("study completion only after all cards feel comfortable",()=>assert.match(ui,/if \(next === -1\) setReviewFinished\(true\)/));
 test("changing courses resets old course review decisions",()=>{assert.match(ui,/setCardDecisions\(\[null, null, null\]\)/);assert.match(ui,/setCardIndex\(0\)/)});
-test("clear this session also resets the review",()=>assert.match(ui,/setReference\(""); restartReview\(\)/));
+test("clear this session also resets the review",()=>assert.ok(ui.includes('setReference(""); restartReview();')));
 test("student questions are still prepared, never auto-submitted",()=>{assert.match(ui,/onPrepareChat\(question\)/);assert.doesNotMatch(ui,/sendMessage\(/)});
 test("chat Stop action connected through App",()=>{assert.match(app,/stopResponse, clearChat/);assert.match(app,/onStop=\{stopResponse\}/)});
 test("stop invalidates async request before response append",()=>{const p=hook.slice(hook.indexOf("const stopResponse ="),hook.indexOf("const clearChat ="));assert.match(p,/requestGenerationRef\.current \+= 1/);assert.match(p,/activeAbortRef\.current\?\.abort\(\)/);assert.match(p,/setIsLoading\(false\)/)});
