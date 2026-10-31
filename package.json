@@ -30,6 +30,7 @@
     "smoke:v149-simple-website": "node scripts/smoke-v149-simpler-website.mjs",
     "smoke:v150-student-hub": "node --experimental-strip-types scripts/smoke-v150-student-hub.mjs",
     "smoke:v151-study-sessions": "node --experimental-strip-types scripts/smoke-v151-study-sessions.mjs",
+    "smoke:v152-chat-first": "node --experimental-strip-types scripts/smoke-v152-chat-first.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
     "verify:release-config": "node scripts/verify-v94-release-config.mjs",
     "smoke:v90-request-bounds": "node --experimental-strip-types scripts/smoke-v90-bounded-http-request.mjs",
