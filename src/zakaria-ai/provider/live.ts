@@ -14,10 +14,10 @@ import type { AiProvider, AiProviderRequest, AiProviderResponse } from "./types"
 import { prepareChatHistoryForTransport } from "../../features/chat/transport-history.ts";
 import { parseEdgeFunctionResponse } from "./response-validation.ts";
 import { publicRestConfig } from "../../features/public-rest-client.ts";
+import { resolveChatGateway } from "./chat-gateway";
 import { createAbortDeadline } from "../../features/chat/abort-deadline.ts";
 import { findChatPrivacyFlags, CHAT_PRIVACY_BLOCK_REPLY } from "../../../supabase/functions/_shared/chat-privacy-guard.ts";
 
-const EDGE_FUNCTION_PATH = "/functions/v1/zakaria-ai-chat";
 const REQUEST_TIMEOUT_MS = 35_000;
 const MAX_EDGE_BODY_BYTES = 96 * 1024;
 
@@ -36,22 +36,17 @@ export class ProviderUnavailableError extends Error {
 }
 
 /** Resolve the exact same HTTPS/public-key restrictions as account REST calls. */
-function getEdgeConnection(rawUrl: unknown, rawKey: unknown, dev: boolean): { url: string; headers: Record<string, string> } {
+function getEdgeConnection(rawUrl: unknown, rawKey: unknown, dev: boolean, gatewayMode: unknown): { url: string; headers: Record<string, string> } {
   try {
     const { url, key } = publicRestConfig(
       rawUrl,
       rawKey,
       dev,
     );
+    const gateway = resolveChatGateway(url, key, gatewayMode);
     return {
-      url: `${url}${EDGE_FUNCTION_PATH}`,
-      headers: {
-        "Content-Type": "application/json",
-        // The public Edge Function has verify_jwt=false. Publishable API keys
-        // are not user JWTs: send only `apikey`, not a fake Bearer token.
-        // Authenticated account endpoints use actual session JWTs separately.
-        apikey: key,
-      },
+      url: `${url}${gateway.path}`,
+      headers: { "Content-Type": "application/json", ...gateway.headers },
     };
   } catch {
     throw new ProviderNotConfiguredError();
@@ -99,6 +94,7 @@ export async function generateLiveWithConfig(
   rawUrl: unknown,
   rawKey: unknown,
   dev: boolean,
+  gatewayMode: unknown = "public",
 ): Promise<AiProviderResponse> {
     // This gate is independent of the Chat UI and hook. A caller invoking
     // the provider directly must not serialize recognised private input.
@@ -106,7 +102,7 @@ export async function generateLiveWithConfig(
     if (findChatPrivacyFlags(request.message).length > 0) {
       return { content: CHAT_PRIVACY_BLOCK_REPLY, mode: "demo" };
     }
-    const { url, headers } = getEdgeConnection(rawUrl, rawKey, dev);
+    const { url, headers } = getEdgeConnection(rawUrl, rawKey, dev, gatewayMode);
     // Private details from saved/imported prior turns must not leave the
     // browser again just because someone asked another Deen question.
     const safeHistory = prepareChatHistoryForTransport(request.history ?? []);
@@ -198,6 +194,7 @@ export const liveProvider: AiProvider = {
       import.meta.env.VITE_SUPABASE_URL,
       import.meta.env.VITE_SUPABASE_ANON_KEY,
       import.meta.env.DEV === true,
+      import.meta.env.VITE_ZAKARIA_CHAT_GATEWAY,
     );
   },
 };
