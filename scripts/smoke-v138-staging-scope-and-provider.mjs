@@ -60,7 +60,7 @@ check('live citation-safety fallback cannot mark complete staging pass',async()=
 check('truncated non-JSON live response fails',async()=>{const a=defaultMock({second:()=>new Response('{"mode":"live"',{headers})});await assert.rejects(runLiveStagingCanary(url,key,a.fetcher),/JSON/)});
 check('live body over 64KiB fails',async()=>{const a=defaultMock({second:()=>json({...live,content:live.content+'x'.repeat(68000)})});await assert.rejects(runLiveStagingCanary(url,key,a.fetcher),/too large|invalid/)});
 check('invalid UTF-8 response bytes fail closed',async()=>{const a=defaultMock({second:()=>new Response(new Uint8Array([0xff,0xfe]),{headers})});await assert.rejects(runLiveStagingCanary(url,key,a.fetcher),/JSON/)});
-check('safe endpoint URL and no redirects used on every request',async()=>{const a=defaultMock();await runLiveStagingCanary(url,key,a.fetcher);for(const {endpoint,options} of a.seen){assert.equal(endpoint,'https://abcdefghijklmnopqrst.supabase.co/functions/v1/zakaria-ai-chat');assert.equal(options.redirect,'error')}});
+check('safe endpoint URL and no redirects used on every request',async()=>{const a=defaultMock();await runLiveStagingCanary(url,key,a.fetcher);for(const {endpoint,options} of a.seen){assert.equal(endpoint,'https://abcdefghijklmnopqrst.supabase.co/functions/v1/zakaria-ai-chat-staging');assert.equal(options.redirect,'error')}});
 for (let i=0;i<checks.length;i++){
   await checks[i].fn();
   console.log(`PASS v138 ${i+1}: ${checks[i].name}`);
