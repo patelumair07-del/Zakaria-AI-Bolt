@@ -1,0 +1,44 @@
+name: Zakaria AI - Real React build diagnostic
+on:
+  push:
+    branches:
+      - zakaria-build-diagnostics-20261031
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Report tooling and repository identity
+        run: |
+          node --version
+          npm --version
+          git rev-parse --short HEAD
+          cat package.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check TypeScript
+        run: npm run typecheck
+      - name: Run Vitest
+        run: npm test -- --run
+      - name: Build Vite
+        run: npm run build
+      - name: Verify built output
+        run: |
+          test -s dist/index.html
+          find dist -maxdepth 2 -type f | sort
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: zakaria-bolt-build-node-${{ matrix.node }}
+          path: dist
+          if-no-files-found: error
