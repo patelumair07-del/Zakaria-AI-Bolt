@@ -1,5 +1,6 @@
 import { CommunityAlerts } from "./CommunityAlerts";
 import { OfficialContactCard } from "./OfficialContactCard";
+import { ZakariaNetworkDirectory } from "./ZakariaNetworkDirectory";
 import type { NavSection } from "../features/navigation/full-tabs";
 const links: ReadonlyArray<{ id: NavSection; title: string; desc: string; icon: string }> = [
   { id: "jamaat", title: "Salah & jamaat", desc: "Check dated timetable information only when a verified official source is available.", icon: "◷" },
@@ -21,5 +22,6 @@ export function CommunityHub({ onNavigate }: { onNavigate: (id: NavSection) => v
     <section className="v104-community-status page-content" aria-labelledby="v104-local-status"><h2 id="v104-local-status">Before making a visit</h2><p>Prayer/jamaat times, events and contact arrangements can change. Only treat a local update as current if its official source and date have been verified. This independent app does not publish assumed live times.</p><div className="page-actions"><button type="button" className="page-outline-btn" onClick={() => onNavigate("jamaat")}>Check prayer information ↗</button><button type="button" className="page-outline-btn" onClick={() => onNavigate("visitor")}>Visiting information ↗</button></div></section>
     <OfficialContactCard />
     <CommunityAlerts />
+    <ZakariaNetworkDirectory onNavigate={onNavigate} />
   </div>;
 }
