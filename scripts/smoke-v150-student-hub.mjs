@@ -1,0 +1,61 @@
+/**
+ * v150 Islamic student helpers: deterministic, privacy-conscious local tests.
+ * No remote calls, Quran audio scoring, mosque syllabus, Groq or user data.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt } from "../src/features/student/study-hub.ts";
+const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const view=read("src/components/StudentStudyHub.tsx");
+const app=read("src/App.tsx");
+const routes=read("src/features/navigation/full-tabs.ts");
+const header=read("src/components/Header.tsx");
+const home=read("src/components/HomeQuickStart.tsx");
+const css=read("src/styles/v150-students.css");
+const main=read("src/main.tsx");
+const start=read("src/components/StartHere.tsx");
+const checks=[];
+function check(title,action){checks.push({title,action});}
+
+check("four relevant independent study tracks",()=>assert.deepEqual(STUDENT_TRACKS.map(t=>t.id),["hifz","alim","sanatayn","foundations"]));
+check("each track has descriptive text and subject",()=>assert.ok(STUDENT_TRACKS.every(t=>t.title.length>3&&t.description.length>18&&t.topic.length>8)));
+check("all track names are unique",()=>assert.equal(new Set(STUDENT_TRACKS.map(t=>t.title)).size,4));
+check("only known course IDs are valid",()=>{for(const t of STUDENT_TRACKS)assert.ok(isStudentTrack(t.id));assert.equal(isStudentTrack("biology"),false);assert.equal(isStudentTrack("__proto__"),false);});
+check("student track lookup matches fixed registry",()=>{for(const t of STUDENT_TRACKS)assert.equal(getStudentTrack(t.id),t);});
+check("Hifz includes sabaq/sabqi/manzil as planning, not grades",()=>assert.deepEqual(getStudentTrack("hifz").tasks.map(t=>t.split(":")[0]),["Sabaq","Sabqi","Manzil"]));
+check("Alim includes Arabic and teacher/source checks",()=>assert.match(JSON.stringify(getStudentTrack("alim")),/Arabic.*Hadith|Arabic grammar/));
+check("Sanatayn covers foundation subjects",()=>{for(const subject of ["Tafsir","Seerah","Aqeedah","Fiqh"])assert.match(JSON.stringify(getStudentTrack("sanatayn")),new RegExp(subject));});
+check("Naazirah / Tajweed / Arabic beginners have an accessible course",()=>assert.match(getStudentTrack("foundations").description,/Naazirah, Tajweed, Arabic/));
+check("exactly three fixed practice tasks per track",()=>assert.ok(STUDENT_TRACKS.every(t=>t.tasks.length===3&&new Set(t.tasks).size===3)));
+check("all flashcards have visible question and guided answer",()=>assert.ok(STUDENT_TRACKS.every(t=>t.flashcard.front.length>25&&t.flashcard.back.length>65)));
+check("every track has three prewritten safe study prompts",()=>assert.ok(STUDENT_TRACKS.every(t=>t.prompts.length===3&&t.prompts.every(p=>p.length>75))));
+check("study prompts never ask AI to claim recitation certification",()=>{for(const t of STUDENT_TRACKS)for(const q of t.prompts)assert.doesNotMatch(q,/certify my recitation|issue a fatwa|grade me automatically/i)});
+check("all 12 prompt variants map deterministically to fixed text",()=>{for(const t of STUDENT_TRACKS){assert.equal(buildStudentStudyPrompt(t.id,"explain"),t.prompts[0]);assert.equal(buildStudentStudyPrompt(t.id,"quiz"),t.prompts[1]);assert.equal(buildStudentStudyPrompt(t.id,"plan"),t.prompts[2]);}});
+check("prompts contain no personal notes or data substitution",()=>assert.doesNotMatch(read("src/features/student/study-hub.ts"),/\$\{reference\}|\$\{notes\}|fetch\(|localStorage|navigator\.mediaDevices/));
+check("course interface includes four real selectable buttons",()=>assert.match(view,/STUDENT_TRACKS\.map\(item =>/));
+check("selected course is exposed by pressed accessibility state",()=>assert.match(view,/aria-pressed=\{track === item\.id\}/));
+check("course switch resets session checklist and reminder",()=>assert.match(view,/const changeTrack = [\s\S]*?setCompleted\(\[false, false, false\]\);[\s\S]*?setReference\("")/));
+check("revision checklist is interactive and self-marked only",()=>assert.match(view,/onChange=\{event => \{\s*setCompleted/));
+check("no permanent study progress, server upload or grading claims",()=>{assert.doesNotMatch(view,/fetch\(|localStorage|indexedDB|MediaRecorder|speechRecognition|getUserMedia|audioContext/i);assert.match(view,/not grades, attendance records or a teacher/);});
+check("reminder length limited and autocompletion disabled",()=>assert.match(view,/maxLength=\{90\} autoComplete="off"/));
+check("the optional lesson reminder is never part of AI prompts",()=>assert.match(view,/const question = buildStudentStudyPrompt\(track, action\);/));
+check("flashcard reveal is keyboard accessible and controlled",()=>{assert.match(view,/aria-expanded=\{flashcardVisible\}/);assert.match(view,/aria-controls="v150-flashcard-answer"/);assert.match(view,/hidden=\{!flashcardVisible\}/);});
+check("prepared study prompts are not silently sent",()=>{assert.match(view,/onPrepareChat\(question\)/);assert.doesNotMatch(view, /sendMessage\(|onSend\(|generateWithSafeDemoFallback/);});
+check("chat integration puts prompt in composer, never calls sendMessage",()=>{const region=app.slice(app.indexOf("const handlePrepareStudentQuestion"),app.indexOf("const handlePromptClick"));assert.match(region,/setAnswerMode\("study"\)/);assert.match(region,/setInput\(prompt\)/);assert.match(region,/handleNavigate\("chat"\)/);assert.doesNotMatch(region,/sendMessage\(|fetch\(/);});
+check("chat history-sharing consent resets OFF when preparing a study question",()=>{const region=app.slice(app.indexOf("const handlePrepareStudentQuestion"),app.indexOf("const handlePromptClick"));assert.match(region,/setIncludeChatHistory\(false\)/);});
+check("Student Study Hub is a real populated dedicated existing route",()=>{assert.match(app,/activeSection === "learning-goals" && <>\<StudentStudyHub/);assert.match(routes, /id: "learning-goals", label: "Student Study Hub"/);});
+check("prior individual goals remain available behind an optional disclosure",()=>assert.match(app,/<details className="v150-optional-goals">[\s\S]*?<DeenLearningGoals \/>/));
+check("Home has a fourth low-emphasis student entry, not another huge card",()=>{assert.match(home,/v150-student-link/);assert.match(home,/onNavigate\("learning-goals"\)/);});
+check("main desktop More menu contains a direct student shortcut",()=>assert.match(header,/>Student Study Hub<\/a>/));
+check("start page includes students without claiming official classes",()=>assert.match(start,/I’m studying Hifz, Alimiyyah or Sanatayn/));
+check("course is discoverable through existing 24-tool Explore directory",()=>assert.match(routes,/Student Study Hub[\s\S]*icon: "✓"/));
+check("styling is loaded after previous v149 navigation",()=>assert.match(main,/v149-simple\.css";\s*import "\.\/styles\/v150-students\.css"/));
+check("student study plan works on mobile with one column",()=>assert.match(css,/@media\(max-width:650px\)[^{]*\{\.v150-study-grid\{grid-template-columns:1fr\}/));
+check("mobile study tracks are easy one-column targets",()=>assert.match(css,/\.v150-study-tracks\{grid-template-columns:1fr\}/));
+check("dark reading theme and clear keyboard focus are supported",()=>{assert.match(css,/data-zakaria-theme="forest"/);assert.match(css,/\.v150-study-tracks button:focus-visible/);});
+check("all user-facing support remains careful about teachers and fatwas",()=>{assert.match(view,/Teacher first, AI second/);assert.match(view,/does not hear recitation/);assert.match(view,/certify Hifz/);});
+check("none of the study hub is represented as official mosque data",()=>assert.doesNotMatch(view,/official programme schedule|official Zakaria course|guaranteed certification|automatic tajweed accuracy/));
+
+let passed=0;
+for(const t of checks){t.action(); console.log("PASS v150 "+(++passed)+": "+t.title)}
+console.log("v150 Islamic Student Study Hub: "+passed+"/"+checks.length+" passed; local only, no AI provider call.");
