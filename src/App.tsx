@@ -4,7 +4,7 @@ import { Header, type NavSection } from "./components/Header";
 import { QuestionBuilder } from "./components/QuestionBuilder";
 import { ExploreHighlights } from "./components/ExploreHighlights";
 import { toggleWeeklyStudy, type WeeklyStudyId } from "./features/navigation/study-rhythm";
-import { getTabFromHash, tabForId, tabPath } from "./features/navigation/full-tabs";
+import { getTabFromHash, isMainPage, tabForId, tabPath } from "./features/navigation/full-tabs";
 import { FeatureDirectory } from "./components/FeatureDirectory";
 import { StartHere } from "./components/StartHere";
 import { JourneyDashboard } from "./components/JourneyDashboard";
@@ -15,6 +15,7 @@ import { HowItWorks } from "./components/HowItWorks";
 import { RelatedPages } from "./components/RelatedPages";
 import { toggleJourneyStep, type JourneyStepId } from "./features/navigation/journey-plan";
 import { Hero } from "./components/Hero";
+import { HomeQuickStart } from "./components/HomeQuickStart";
 import { StudyNotebook } from "./components/StudyNotebook";
 import type { ChatMessage } from "./features/chat/types";
 import { STUDY_NOTEBOOK_KEY, studyNotebookKeyForAccount, parseStudyBookmarks, serializeStudyBookmarks, makeStudyBookmark, addStudyBookmark, updateStudyCheck, type StudyBookmark, parseStudyBackup, mergeStudyBackup } from "./features/study-notebook/notebook";
@@ -290,7 +291,11 @@ export default function App() {
             {activeSection === "home" ? (
               <>
                 <Hero language={interfaceLanguage} />
-                <FeatureDirectory onNavigate={handleNavigate} />
+                <HomeQuickStart onNavigate={handleNavigate} />
+                <details className="v149-tools-disclosure">
+                  <summary><span>Looking for something else?</span><strong>See all tools <span aria-hidden="true">↓</span></strong></summary>
+                  <FeatureDirectory onNavigate={handleNavigate} />
+                </details>
               </>
             ) : (
               <>
@@ -344,8 +349,18 @@ export default function App() {
                 {activeSection === "about" && <About />}
               </>
             )}
-          <SevenPageDepth current={activeSection} onNavigate={handleNavigate} />
-          {activeSection !== "home" && <RelatedPages current={activeSection} onNavigate={handleNavigate} />}
+          {isMainPage(activeSection) ? (
+            <details className="v149-page-more">
+              <summary><span>Want to go deeper?</span><strong>More guides and next steps <span aria-hidden="true">↓</span></strong></summary>
+              <SevenPageDepth current={activeSection} onNavigate={handleNavigate} />
+              <RelatedPages current={activeSection} onNavigate={handleNavigate} />
+            </details>
+          ) : (
+            <>
+              <SevenPageDepth current={activeSection} onNavigate={handleNavigate} />
+              {activeSection !== "home" && <RelatedPages current={activeSection} onNavigate={handleNavigate} />}
+            </>
+          )}
           </section>
         )}
         <section
