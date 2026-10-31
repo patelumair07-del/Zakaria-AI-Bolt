@@ -352,7 +352,7 @@ export default function App() {
                 {activeSection === "learning-goals" && <><StudentStudyHub onPrepareChat={handlePrepareStudentQuestion} /><details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details></>}
                 {activeSection === "activities" && <DeenActivityHub />}
                 {activeSection === "notebook" && <StudyNotebook bookmarks={bookmarks} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
-                {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><details className="v153-vision-disclosure"><summary>All 100 original-vision requirements and roadmap</summary><OriginalVisionLibrary onNavigate={handleNavigate} /></details><FeatureDirectory onNavigate={handleNavigate} /><Pathways
+                {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><FeatureDirectory onNavigate={handleNavigate} /><details className="v153-vision-disclosure"><summary>All 100 original-vision requirements and roadmap</summary><OriginalVisionLibrary onNavigate={handleNavigate} /></details><Pathways
                   activePathway={activePathway}
                   onPathwayClick={handlePathwayClick}
                   onPromptClick={handlePromptClick}
