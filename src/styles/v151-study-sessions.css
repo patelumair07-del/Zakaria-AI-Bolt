@@ -1,0 +1,22 @@
+/* v151: calm time-budgeted study sessions and multi-card review. */
+.v151-duration-options{border:0;margin:14px 0 4px;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.v151-duration-options legend{font-weight:750;color:#1c4530;font-size:.9rem;margin:0 0 10px}
+.v151-duration-options label{cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 13px;border:1px solid #abbcaf;border-radius:9px;color:#235238;background:#f7faf5}
+.v151-duration-options label.selected{border:2px solid #317754;background:#e8f3e8;padding:7px 12px;font-weight:750}
+.v151-duration-options input{accent-color:#236b48;width:16px;height:16px}
+.v151-session-time{font-size:.88rem;font-weight:720;color:#26563e;margin:13px 0 12px}
+.v150-study-checklist small{display:block;font-size:.78rem;line-height:1.55;color:#537461;margin-top:5px;font-weight:650}
+.v151-card-count{color:#436c50;font-size:.86rem;font-weight:750;margin:12px 0}
+.v151-card-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 6px}
+.v151-card-actions .v150-card-reveal{margin-top:0}
+.v151-card-actions button[aria-pressed="true"]{border-color:#2f6d46;background:#e0eee0;color:#154831}
+.v151-card-review-summary{font-size:.86rem;color:#3a7250;line-height:1.5;margin-top:12px}
+:root[data-zakaria-theme="forest"] .v151-duration-options legend,
+:root[data-zakaria-theme="forest"] .v151-session-time,
+:root[data-zakaria-theme="forest"] .v151-card-count,
+:root[data-zakaria-theme="forest"] .v151-card-review-summary,
+:root[data-zakaria-theme="forest"] .v150-study-checklist small{color:#e7eac6}
+:root[data-zakaria-theme="forest"] .v151-duration-options label{background:#1d3b2e;color:#f6f6e8;border-color:#8ba494}
+:root[data-zakaria-theme="forest"] .v151-duration-options label.selected{background:#41634d}
+:root[data-zakaria-theme="forest"] .v151-card-actions button[aria-pressed="true"]{background:#41634d;color:#fdf1cc}
+@media(max-width:410px){.v151-duration-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.v151-card-actions{display:grid}.v151-card-actions button{width:100%}}

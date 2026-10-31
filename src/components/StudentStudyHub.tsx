@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { buildStudySession, getStudyReviewCards, nextReviewCardIndex, STUDY_DURATIONS, type StudyDuration } from "../features/student/study-session";
+import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { buildStudentStudyPrompt, getStudentTrack, STUDENT_TRACKS, type StudentTrack, type StudyAction } from "../features/student/study-hub";
 
 /**
@@ -11,14 +13,33 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
   const [completed, setCompleted] = useState<boolean[]>([false, false, false]);
   const [reference, setReference] = useState("");
   const [flashcardVisible, setFlashcardVisible] = useState(false);
+  const [duration, setDuration] = useState<StudyDuration>(30);
+  const [cardIndex, setCardIndex] = useState(0);
+  const [reviewAgain, setReviewAgain] = useState<boolean[]>([false, false, false]);
   const [notice, setNotice] = useState("");
   const selected = getStudentTrack(track);
+  const cards = getStudyReviewCards(track);
+  const studyBlocks = buildStudySession(track, duration);
+  const currentCard = cards[cardIndex];
+
+  // Clear private study notes and progress on document exit / BFCache restore.
+  // In-app route switches already unmount the Study Hub.
+  useEffect(() => attachPrivatePageLifecycle(window, () => {
+    setCompleted([false, false, false]);
+    setReference("");
+    setCardIndex(0);
+    setReviewAgain([false, false, false]);
+    setFlashcardVisible(false);
+    setNotice("");
+  }), []);
 
   const changeTrack = (next: StudentTrack) => {
     setTrack(next);
     setCompleted([false, false, false]);
     setReference("");
     setFlashcardVisible(false);
+    setCardIndex(0);
+    setReviewAgain([false, false, false]);
     setNotice("");
   };
   const prepare = (action: StudyAction) => {
@@ -48,16 +69,27 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
         <section className="v150-study-panel" aria-labelledby="v150-plan-title">
           <p className="full-page-kicker">YOUR PLAN</p>
           <h3 id="v150-plan-title">Today's {selected.title} session</h3>
-          <p>Tick what you have practised. These are suggestions, not grades, attendance records or a teacher's assessment.</p>
+          <p>Choose your available time, then tick each practice block. These are suggestions, not grades, attendance records or a teacher's assessment.</p>
+          <fieldset className="v151-duration-options">
+            <legend>Time available for study</legend>
+            {STUDY_DURATIONS.map(minutes => (
+              <label key={minutes} className={duration === minutes ? "selected" : ""}>
+                <input type="radio" name="study-duration" value={minutes}
+                  checked={duration === minutes} onChange={() => setDuration(minutes)} />
+                <span>{minutes} min</span>
+              </label>
+            ))}
+          </fieldset>
+          <p className="v151-session-time" role="status">Your {duration}-minute study plan — adjust the portions to your teacher's guidance.</p>
           <div className="v150-study-checklist">
-            {selected.tasks.map((task, index) => (
-              <label key={task} className={completed[index] ? "completed" : ""}>
+            {studyBlocks.map((block, index) => (
+              <label key={block.label} className={completed[index] ? "completed" : ""}>
                 <input type="checkbox" checked={completed[index]}
                   onChange={event => {
                     setCompleted(previous => previous.map((done, i) => i === index ? event.target.checked : done));
                     setNotice("");
                   }} />
-                <span>{task}</span>
+                <span>{block.label} <small>{block.minutes} min suggested</small></span>
               </label>
             ))}
           </div>
@@ -69,22 +101,36 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
           <p className="v150-study-hint">Your reminder stays on this open page only. It isn't added to an AI question or uploaded.</p>
           <button type="button" className="v150-reset-btn" onClick={() => {
             setCompleted([false, false, false]); setReference(""); setFlashcardVisible(false);
-            setNotice("Session checklist and reminder cleared.");
+            setCardIndex(0); setReviewAgain([false, false, false]); setDuration(30);
+            setNotice("Session checklist, review cards and reminder cleared.");
           }}>Clear this session</button>
           <p role="status" aria-live="polite">{notice}</p>
         </section>
 
         <section className="v150-study-panel" aria-labelledby="v150-card-title">
           <p className="full-page-kicker">SELF-QUIZ</p>
-          <h3 id="v150-card-title">Revision flashcard</h3>
-          <p className="v150-flashcard-question">{selected.flashcard.front}</p>
+          <h3 id="v150-card-title">Revision flashcards</h3>
+          <p className="v151-card-count" aria-live="polite">Card {cardIndex + 1} of {cards.length}</p>
+          <p className="v150-flashcard-question">{currentCard.front}</p>
           <button type="button" className="v150-card-reveal" aria-expanded={flashcardVisible}
             aria-controls="v150-flashcard-answer" onClick={() => setFlashcardVisible(current => !current)}>
             {flashcardVisible ? "Hide guidance" : "Reveal guidance"}
           </button>
           <div id="v150-flashcard-answer" hidden={!flashcardVisible} className="v150-card-answer">
-            <p>{selected.flashcard.back}</p>
+            <p>{currentCard.back}</p>
           </div>
+          <div className="v151-card-actions">
+            <button type="button" className="v150-card-reveal"
+              aria-pressed={reviewAgain[cardIndex]}
+              onClick={() => setReviewAgain(previous => previous.map((flag, i) => i === cardIndex ? !flag : flag))}>
+              {reviewAgain[cardIndex] ? "Remove from practice list" : "Practise this again"}
+            </button>
+            <button type="button" className="v150-card-reveal" onClick={() => {
+              setCardIndex(previous => nextReviewCardIndex(previous, cards.length));
+              setFlashcardVisible(false);
+            }}>Next card →</button>
+          </div>
+          <p className="v151-card-review-summary" role="status">{reviewAgain.filter(Boolean).length} of {cards.length} cards marked for more practice, only on this page.</p>
           <p className="v150-study-hint">Guidance is about study skills, not a religious ruling or an assessment of your recitation.</p>
         </section>
       </div>
