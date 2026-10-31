@@ -1,5 +1,5 @@
 /** v155 — independent, private-in-memory course sessions. Never synced or graded. */
-import {STUDENT_TRACKS, type ReviewDecision, type StudentTrack} from "./study-hub";
+import {STUDENT_TRACKS, type ReviewDecision, type StudentTrack} from "./study-hub.ts";
 export type StudentSession = {
   completed: boolean[];
   reference: string;
