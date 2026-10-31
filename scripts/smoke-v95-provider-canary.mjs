@@ -4,14 +4,16 @@ import { validateStagingProviderConfig, runLiveStagingCanary, OFF_TOPIC_CANARY, 
 let n = 0;
 const test = async (name, cb) => { await cb(); n++; console.log('PASS', name); };
 const validUrl = 'https://abcdefghijklmnopqrst.supabase.co/';
-const key = 'sb_publishable_' + 'a'.repeat(30);
+const publishable = 'sb_publishable_' + 'a'.repeat(30);
+const key = 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from('{"role":"anon"}').toString('base64url') + '.fixture-signature';
 const headers = { 'content-type': 'application/json', 'cache-control': 'no-store, max-age=0', 'x-content-type-options': 'nosniff' };
 const response = (mode='live', customHeaders={}, status=200) => new Response(JSON.stringify({ mode, content: mode==='scope-blocked' ? "I'm here to help with Islam, the Deen, Islamic practice, and verified Zakaria Masjid/community information—not general worldly topics." : 'Wudu is ritual purification required before prayer.' }),{status,headers:{...headers,...customHeaders}});
 const safeFetcher = (liveResponse=()=>response()) => async (_url, options) => {
   const {message}=JSON.parse(options.body);
   return message===OFF_TOPIC_CANARY ? response('scope-blocked') : liveResponse();
 };
-await test('valid project hostname and publishable key accepted',()=>assert.ok(validateStagingProviderConfig(validUrl,key)));
+await test('valid project hostname and legacy anon JWT accepted',()=>assert.ok(validateStagingProviderConfig(validUrl,key)));
+await test('publishable-only staging key refused before any request',async()=>{let count=0;await assert.rejects(runLiveStagingCanary(validUrl,publishable,()=>{count++;return response()}),/BLOCKED/);assert.equal(count,0)});
 await test('public anon JWT accepted',()=>assert.ok(validateStagingProviderConfig(validUrl, 'eyJhbGciOiJub25lIn0.'+Buffer.from('{"role":"anon"}').toString('base64url')+'.sig')));
 await test('service-role JWT rejected',()=>assert.equal(validateStagingProviderConfig(validUrl,'eyJhbGciOiJub25lIn0.'+Buffer.from('{"role":"service_role"}').toString('base64url')+'.sig'),null));
 await test('secret key rejected',()=>assert.equal(validateStagingProviderConfig(validUrl,'sb_secret_'+'a'.repeat(32)),null));
@@ -27,7 +29,7 @@ await test('canary sends first a blocked worldly question then one benign Deen q
     count++; assert.equal(url,validUrl.slice(0,-1)+'/functions/v1/zakaria-ai-chat-staging');
     assert.deepEqual(JSON.parse(options.body),{message:count===1?OFF_TOPIC_CANARY:DEEN_CANARY,history:[]});
     assert.equal(options.redirect,'error');assert.equal(options.credentials,'omit');
-    assert.equal(options.headers.apikey,key);assert.equal(options.headers.Authorization,undefined);
+    assert.equal(options.headers.apikey,key);assert.equal(options.headers.Authorization,'Bearer '+key);
     return count===1 ? response('scope-blocked') : response();
   });assert.equal(count,2);
 });
