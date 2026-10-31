@@ -4,7 +4,7 @@ import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfR
 /**
  * Private-by-default study workspace. Nothing is sent to any server until
  * the user deliberately opens chat, reviews the prepared text, and presses Send.
- * Changes are held in React memory; leaving this page clears them.
+ * Changes are held in React memory; switching tabs keeps them in this open session; reloading clears them.
  */
 export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: string) => void }) {
   const [track, setTrack] = useState<StudentTrack>("hifz");

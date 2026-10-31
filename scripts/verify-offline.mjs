@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const suites = [
+  { file: "scripts/smoke-v155-preserve-study.mjs", expected: 1 },
   { file: "scripts/smoke-v154-consolidation.mjs", expected: 24 },
   { file: "scripts/smoke-v153-original-vision.mjs", expected: 19 },
   { file: "scripts/smoke-v151-chat-and-review.mjs", expected: 47 },
