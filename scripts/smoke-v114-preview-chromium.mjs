@@ -51,7 +51,7 @@ async function run(){
   let checks=0;
   const check=async(name,fn)=>{await fn();checks++;console.log('PASS '+name);};
   await check('preview has exactly seven distinct primary links',async()=>assert.deepEqual(await js('Array.from(document.querySelectorAll("nav.nav a")).map(a=>a.textContent)'),['Daily reflection','Your journey','Ask Zakaria AI','Explore','How it works','Community','Start here ↗']));
-  await check('preview visibly discloses non-live status',async()=>assert.match(await js('document.querySelector(".preview-note").textContent'),/not the deployed React app|not a deployed chatbot|not the deployed React app or a live chatbot/i));
+  await check('preview visibly discloses non-live status',async()=>assert.match(await js('document.querySelector(".preview-note").textContent'),/not the deployed React app|not a deployed chatbot|not the deployed React app or a live chatbot|NO live AI chat/i));
   for(const [route,label] of labels){
    await check(`click through ${label}`,async()=>{
     await js(`document.querySelector('nav.nav a[data-go="${route}"]').click();true`);

@@ -199,7 +199,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: zakaria-ai-reviewed-static-pwa
-          path: artifacts/Zakaria-AI-v129-STATIC-WEBSITE.zip
+          path: artifacts/Zakaria-AI-v132-STATIC-WEBSITE.zip
           if-no-files-found: error
           retention-days: 14
 
