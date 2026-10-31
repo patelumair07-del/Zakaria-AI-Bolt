@@ -111,7 +111,14 @@ async function main() {
     });
     const home = await loadDom(url);
     if (home.code !== 0 || !verifyRenderedDom(home.stdout)) {
-      throw new Error(`Browser smoke failed on Home (exit ${home.code}); compiled feature directory did not mount. stderr length ${home.stderr.length}.`);
+      // Only report bounded, structural diagnostics; never dump page contents,
+      // raw URLs, authenticated responses, or environment/config values.
+      const title = /<title>([^<]{0,100})<\/title>/i.exec(home.stdout)?.[1] ?? '(no title)';
+      const hasRoot = /id=["']root["']/.test(home.stdout);
+      const hasMain = /id=["']main-content["']/.test(home.stdout);
+      const hasFeatures = home.stdout.includes('id="features-title"');
+      const chromeNetworkError = /chrome-error|ERR_CONNECTION|ERR_PROXY|ERR_TUNNEL|ERR_BLOCKED|ERR_FAILED/.test(home.stdout + home.stderr);
+      throw new Error(`Browser smoke failed on Home (exit ${home.code}); title=${JSON.stringify(title)}; root=${hasRoot}; main=${hasMain}; features=${hasFeatures}; chromeNetworkError=${chromeNetworkError}; htmlBytes=${home.stdout.length}; stderrBytes=${home.stderr.length}.`);
     }
     const chat = await loadDom(`${url}#/tab/chat`);
     if (chat.code !== 0 || !verifyChatDom(chat.stdout)) {
