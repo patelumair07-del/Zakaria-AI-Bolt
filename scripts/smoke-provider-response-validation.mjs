@@ -13,6 +13,7 @@ const source = {
   verificationScope: 'retrieval-only',
 };
 const liveProviderSource = await readFile(new URL('../src/zakaria-ai/provider/live.ts', import.meta.url), 'utf8');
+const chatGatewaySource = await readFile(new URL('../src/zakaria-ai/provider/chat-gateway.ts', import.meta.url), 'utf8');
 const chatHookSource = await readFile(new URL('../src/features/chat/use-zakaria-chat.ts', import.meta.url), 'utf8');
 const savedConversationApiSource = await readFile(new URL('../src/features/saved-conversations-api.ts', import.meta.url), 'utf8');
 let passed = 0;
@@ -128,7 +129,9 @@ check('request timeout remains active during body consumption', () => {
 });
 check('live AI endpoint uses the shared strict Supabase configuration', () => {
   assert.match(liveProviderSource, /publicRestConfig\(/);
-  assert.match(liveProviderSource, /apikey: key/);
+  assert.match(liveProviderSource, /resolveChatGateway\(url, key, gatewayMode\)/);
+  assert.match(chatGatewaySource, /headers: \{ apikey: key \}/);
+  assert.match(chatGatewaySource, /Authorization: \\`Bearer/);
   assert.match(liveProviderSource, /VITE_SUPABASE_ANON_KEY/);
 });
 check('live provider forbids redirect forwarding, cookies, and caching', () => {
