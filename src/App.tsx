@@ -75,7 +75,7 @@ export default function App() {
   const activeNotebookKeyRef = useRef(STUDY_NOTEBOOK_KEY);
   const activeAccountIdRef = useRef<string | null>(null);
 
-  const { messages, isLoading, sendMessage, clearChat, retryLastMessage, replaceConversation } = useZakariaChat(ageCategory, answerMode, includeChatHistory);
+  const { messages, isLoading, sendMessage, clearChat, stopGenerating, retryLastMessage, replaceConversation } = useZakariaChat(ageCategory, answerMode, includeChatHistory);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -260,8 +260,11 @@ export default function App() {
   }, [persistNotebook]);
 
   const handleExampleClick = useCallback((prompt: string) => {
-    sendMessage(prompt);
-  }, [sendMessage]);
+    // Example chips only prepare an editable draft. Never bypass the
+    // visible privacy preflight or incur a provider call on a single click.
+    setInput(prompt);
+    document.getElementById("chat-input")?.focus();
+  }, []);
 
   const handlePathwayClick = useCallback((pathway: Pathway) => {
     setActivePathway((prev) => (prev === pathway.id ? null : pathway.id));
@@ -329,6 +332,7 @@ export default function App() {
                   onInputChange={setInput}
                   onSend={handleSend}
                   onRetry={retryLastMessage}
+                  onStop={stopGenerating}
                   onClearChat={handleClearChat}
                   onExampleClick={handleExampleClick}
                   messagesEndRef={messagesEndRef}
