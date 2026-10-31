@@ -163,6 +163,24 @@ export function useZakariaChat(ageCategory: AgeCategory | null = null, answerMod
     setIsLoading(false);
   }, []);
 
+  /**
+   * Explicit user interruption: stop pending network work and invalidate
+   * its generation before aborting, so a late provider response cannot appear
+   * after the user has stopped the request. Keep the question for retry.
+   * This cannot guarantee the remote provider did not already process bytes.
+   */
+  const stopGenerating = useCallback(() => {
+    if (!inFlightRef.current) return;
+    requestGenerationRef.current += 1;
+    activeAbortRef.current?.abort();
+    activeAbortRef.current = null;
+    inFlightRef.current = false;
+    setIsLoading(false);
+    setMessages((prev) => prev.map((message) => message.status === "loading"
+      ? createErrorMessage("Response stopped. You can retry this question.")
+      : message));
+  }, []);
+
   const retryLastMessage = useCallback(() => {
     if (inFlightRef.current || !lastMessageRef.current) return;
     runMessage(lastMessageRef.current, true, lastScopeDecisionRef.current ?? undefined);
@@ -181,5 +199,5 @@ export function useZakariaChat(ageCategory: AgeCategory | null = null, answerMod
     setIsLoading(false);
   }, []);
 
-  return { messages, isLoading, sendMessage, clearChat, retryLastMessage, replaceConversation };
+  return { messages, isLoading, sendMessage, clearChat, stopGenerating, retryLastMessage, replaceConversation };
 }
