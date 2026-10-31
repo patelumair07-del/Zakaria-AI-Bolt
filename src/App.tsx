@@ -381,11 +381,11 @@ export default function App() {
         )}
         {/* Keep the private study workspace mounted during page navigation. */}
         <section className="v155-study-preserved" hidden={activeSection !== "learning-goals"} aria-label="Student Study Hub workspace">
-          <StudentStudyHub onPrepareChat={handlePrepareStudentQuestion} />
+          <StudentStudyHub key={authSession?.user.id ?? "guest"} onPrepareChat={handlePrepareStudentQuestion} />
         </section>
         {/* Retain user-confirmed prayer setup when switching between existing tabs. */}
         <section className="v154-reminder-preserved" hidden={activeSection !== "home"}>
-          <ManualSalahReminders />
+          <ManualSalahReminders key={authSession?.user.id ?? "guest"} />
         </section>
         <section
           id="tab-panel-account"

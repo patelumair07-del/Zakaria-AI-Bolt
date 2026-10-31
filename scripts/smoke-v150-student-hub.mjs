@@ -34,7 +34,7 @@ check("all 12 prompt variants map deterministically to fixed text",()=>{for(cons
 check("prompts contain no personal notes or data substitution",()=>assert.doesNotMatch(read("src/features/student/study-hub.ts"),/\$\{reference\}|\$\{notes\}|fetch\(|localStorage|navigator\.mediaDevices/));
 check("course interface includes four real selectable buttons",()=>assert.match(view,/STUDENT_TRACKS\.map\(item =>/));
 check("selected course is exposed by pressed accessibility state",()=>assert.match(view,/aria-pressed=\{track === item\.id\}/));
-check("course switch resets session checklist and reminder",()=>{assert.match(view,/const changeTrack = [\s\S]*?setCompleted\(\[false, false, false\]\)/);assert.match(view,/setReference\(""\)/);});
+check("course switch preserves per-course checklist and reminder",()=>{assert.match(view,/setCourses\(previous=>/);assert.match(view,/const changeTrack=\(next:StudentTrack\)=>/);assert.match(view,/setTrack\(next\)/);});
 check("revision checklist is interactive and self-marked only",()=>assert.match(view,/onChange=\{event => \{\s*setCompleted/));
 check("no permanent study progress, server upload or grading claims",()=>{assert.doesNotMatch(view,/fetch\(|localStorage|indexedDB|MediaRecorder|speechRecognition|getUserMedia|audioContext/i);assert.match(view,/not grades, attendance records or a teacher/);});
 check("reminder length limited and autocompletion disabled",()=>assert.match(view,/maxLength=\{90\} autoComplete="off"/));
@@ -43,7 +43,7 @@ check("flashcard reveal is keyboard accessible and controlled",()=>{assert.match
 check("prepared study prompts are not silently sent",()=>{assert.match(view,/onPrepareChat\(question\)/);assert.doesNotMatch(view, /sendMessage\(|onSend\(|generateWithSafeDemoFallback/);});
 check("chat integration puts prompt in composer, never calls sendMessage",()=>{const region=app.slice(app.indexOf("const handlePrepareStudentQuestion"),app.indexOf("const handlePromptClick"));assert.match(region,/setAnswerMode\("study"\)/);assert.match(region,/setInput\(prompt\)/);assert.match(region,/handleNavigate\("chat"\)/);assert.doesNotMatch(region,/sendMessage\(|fetch\(/);});
 check("chat history-sharing consent resets OFF when preparing a study question",()=>{const region=app.slice(app.indexOf("const handlePrepareStudentQuestion"),app.indexOf("const handlePromptClick"));assert.match(region,/setIncludeChatHistory\(false\)/);});
-check("Student Study Hub is a real populated dedicated existing route",()=>{assert.match(app,/activeSection === "learning-goals" && <>\<StudentStudyHub/);assert.match(routes, /id: "learning-goals", label: "Student Study Hub"/);});
+check("Student Study Hub is a real populated dedicated existing route",()=>{assert.match(app,/className="v155-study-preserved" hidden=\{activeSection !== "learning-goals"\}/);assert.match(app,/<StudentStudyHub key=\{authSession\?\.user\.id \?\? "guest"\}/);assert.match(routes, /id: "learning-goals", label: "Student Study Hub"/);});
 check("prior individual goals remain available behind an optional disclosure",()=>assert.match(app,/<details className="v150-optional-goals">[\s\S]*?<DeenLearningGoals \/>/));
 check("Home has a fourth low-emphasis student entry, not another huge card",()=>{assert.match(home,/v150-student-link/);assert.match(home,/onNavigate\("learning-goals"\)/);});
 check("main desktop More menu contains a direct student shortcut",()=>assert.match(header,/>Student Study Hub<\/a>/));
