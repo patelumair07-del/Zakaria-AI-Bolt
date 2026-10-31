@@ -34,10 +34,12 @@ async function main(){
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const origin=`http://127.0.0.1:${server.address().port}`;
  profile=await mkdtemp(join(tmpdir(),'zakaria-v121-real-pwa-'));
- child=spawn(browser(),['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-default-browser-check','--no-proxy-server','--remote-allow-origins=*','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore'});
+ child=spawn(browser(),['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-default-browser-check','--no-proxy-server','--remote-allow-origins=*','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe']});
+ let browserStderr='';
+ child.stderr.on('data',chunk=>{browserStderr=(browserStderr+String(chunk)).slice(-2400)});
  let port=0;
  for(let i=0;i<90;i++){try{const data=await readFile(join(profile,'DevToolsActivePort'),'utf8');port=Number(data.split('\n')[0]);if(port)break;}catch{}if(child.exitCode!==null)throw Error('Chromium process exited');await delay(100);}
- if(!port)throw Error('Chromium DevTools startup timeout');
+ if(!port)throw Error('Chromium DevTools startup timeout; exit='+child.exitCode+'; stderr='+browserStderr.slice(-1200));
  const tabs=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
  const tab=tabs.find(t=>t.type==='page');assert.ok(tab?.webSocketDebuggerUrl);
  ws=new WebSocket(tab.webSocketDebuggerUrl);

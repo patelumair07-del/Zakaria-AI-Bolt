@@ -9,8 +9,8 @@ const workflow = fs.readFileSync(path.join(root, '.github/workflows/zakaria-ai-c
 const diagnostics = fs.readFileSync(path.join(root, 'scripts/diagnose-blockers.mjs'), 'utf8');
 let checks = 0;
 function check(label, fn) { fn(); checks++; console.log(`PASS ${label}`); }
-check('dependency-free suite runs before install and TS syntax scan follows install', () => {
-  assert.ok(workflow.indexOf('run: npm run verify:offline') < workflow.indexOf('run: npm run setup:deps'));
+check('locked TypeScript is installed before VM Edge transpile suite and TS syntax scan', () => {
+  assert.ok(workflow.indexOf('run: npm run verify:offline') > workflow.indexOf('run: npm run setup:deps'));
   assert.ok(workflow.indexOf('run: npm run syntax:scan') > workflow.indexOf('run: npm run setup:deps')); // Syntax scanner requires TypeScript, which clean runners lack before npm ci
 });
 check('CI uploads diagnostic artifacts even after app gate failures', () => {

@@ -74,6 +74,18 @@ zakaria_confirm_disposable_pg_target() {
       done < <(docker inspect --format '{{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}}' "$container" 2>/dev/null)
     done < <(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' 2>/dev/null)
   fi
+  # Debug only the validated test DB name and server network address; never
+  # print URI, username, password, environment or credentials.
+  if [[ "${GITHUB_ACTIONS:-}" == 'true' ]]; then
+    printf 'CI disposable PostgreSQL diagnostic: connected=%s, expected=local Docker postgres:16 on port %s\\n' "$identity" "$PGPORT" >&2
+    docker ps --filter 'ancestor=postgres:16' --format 'CI local Docker container: {{.ID}} {{.Image}} {{.Ports}}' >&2 || true
+    local debug_container
+    while IFS= read -r debug_container; do
+      [[ -n "$debug_container" ]] || continue
+      docker inspect --format 'CI Docker network address: {{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$debug_container" >&2 || true
+      docker port "$debug_container" 5432/tcp >&2 || true
+    done < <(docker ps --filter 'ancestor=postgres:16' --format '{{.ID}}' 2>/dev/null)
+  fi
   echo 'REFUSED: connected PostgreSQL database or server address does not match the disposable local target.' >&2
   return 2
 }
