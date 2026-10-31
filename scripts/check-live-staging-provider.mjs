@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { paidStagingApprovalIssues } from './check-paid-staging-approval.mjs';
 
 const ERROR = 'BLOCKED: private staging Supabase URL and valid public anon/publishable key must be supplied; no AI canary was run.';
-const EDGE_PATH = '/functions/v1/zakaria-ai-chat';
+// This probe MUST target the isolated staging function, not a production slug.
+// The connected project currently deploys zakaria-ai-chat-staging.
+const EDGE_PATH = '/functions/v1/zakaria-ai-chat-staging';
 const MAX_RESPONSE_BYTES = 64 * 1024;
 export const OFF_TOPIC_CANARY = 'What is the best graphics card for gaming?';
 export const DEEN_CANARY = 'What is wudu?';
@@ -72,12 +74,19 @@ export async function runLiveStagingCanary(rawUrl, rawKey, fetcher = fetch) {
   const config = validateStagingProviderConfig(rawUrl, rawKey);
   if (!config) throw new Error(ERROR);
   const endpoint = config.origin + EDGE_PATH;
+  // With Supabase Edge verify_jwt=true, a legacy PUBLIC anon JWT must also
+  // appear in Authorization. A modern sb_publishable_ key is NOT a JWT and
+  // must NEVER be sent as Bearer. The deployed function must explicitly
+  // support publishable-key authorization before that transport can work.
+  const gatewayHeaders = config.key.startsWith('sb_publishable_')
+    ? { apikey: config.key }
+    : { apikey: config.key, Authorization: `Bearer ${config.key}` };
   const call = async (message, timeoutMs, phase) => {
     let response;
     try {
       response = await fetcher(endpoint, {
         method: 'POST', redirect: 'error', credentials: 'omit', cache: 'no-store',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', apikey: config.key },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...gatewayHeaders },
         body: JSON.stringify({ message, history: [] }),
         signal: AbortSignal.timeout(timeoutMs),
       });
