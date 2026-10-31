@@ -75,7 +75,7 @@ export default function App() {
   const activeNotebookKeyRef = useRef(STUDY_NOTEBOOK_KEY);
   const activeAccountIdRef = useRef<string | null>(null);
 
-  const { messages, isLoading, sendMessage, clearChat, retryLastMessage, replaceConversation } = useZakariaChat(ageCategory, answerMode, includeChatHistory);
+  const { messages, isLoading, sendMessage, stopResponse, clearChat, retryLastMessage, replaceConversation } = useZakariaChat(ageCategory, answerMode, includeChatHistory);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -329,6 +329,7 @@ export default function App() {
                   onInputChange={setInput}
                   onSend={handleSend}
                   onRetry={retryLastMessage}
+                  onStop={stopResponse}
                   onClearChat={handleClearChat}
                   onExampleClick={handleExampleClick}
                   messagesEndRef={messagesEndRef}
