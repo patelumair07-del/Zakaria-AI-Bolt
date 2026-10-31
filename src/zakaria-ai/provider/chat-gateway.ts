@@ -3,7 +3,7 @@
  * production path: the deployed staging function currently verifies JWTs.
  * A publishable key is public but is not a JWT. Refuse it before any fetch.
  */
-import { isPublicSupabaseKey } from "../../features/auth-client-security";
+import { isPublicSupabaseKey } from "../../features/auth-client-security.ts";
 
 export type ChatGatewayMode = "public" | "staging-jwt";
 
