@@ -12,7 +12,7 @@ export const TAB_GROUPS = [
     { id: "duas", label: "Duas", description: "Explore Qur’anic supplications and their sources.", icon: "♡" },
     { id: "surah", label: "Surah Practice", description: "Practise recognising surah numbers.", icon: "◈" },
     { id: "explore", label: "Explore", description: "Discover guided Islamic-learning topics.", icon: "◇" },
-    { id: "learning-goals", label: "My Learning Goals", description: "Set private goals for your Deen journey.", icon: "✓" },
+    { id: "learning-goals", label: "Student Study Hub", description: "Hifz, Alimiyyah, Sanatayn, Qur’an and Arabic revision with teacher-aware study tools.", icon: "✓" },
     { id: "activities", label: "Guided Activities", description: "Try 50 reflective learning activities.", icon: "✎" },
     { id: "source-review", label: "Source Checker", description: "Organise source checks before sharing an answer.", icon: "⌕" },
   ] },

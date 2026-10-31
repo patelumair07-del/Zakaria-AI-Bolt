@@ -4,6 +4,7 @@ import App from "./App";
 import "./styles/global.css";
 import "./styles/v128-editorial.css";
 import "./styles/v149-simple.css";
+import "./styles/v150-students.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

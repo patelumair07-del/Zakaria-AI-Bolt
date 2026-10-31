@@ -54,6 +54,7 @@ export function HomeQuickStart({ onNavigate }: { onNavigate: (page: NavSection) 
           </button>
         ))}
       </div>
+      <button type="button" className="v150-student-link" onClick={() => onNavigate("learning-goals")}>Studying Hifz, Alimiyyah or Sanatayn? <strong>Open the Student Study Hub →</strong></button>
     </section>
   );
 }
