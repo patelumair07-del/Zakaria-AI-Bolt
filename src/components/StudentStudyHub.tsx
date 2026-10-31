@@ -1,4 +1,5 @@
-import { useEffect, useState, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type SetStateAction } from "react";
+import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
 
@@ -16,12 +17,23 @@ function initialCourses():Record<StudentTrack,CourseSession>{
 /**
  * Private-by-default study workspace. Nothing is sent to any server until
  * the user deliberately opens chat, reviews the prepared text, and presses Send.
- * Each course stays independent in React memory across page navigation. Account changes,
- * document exit and reload clear the private state; no storage or remote upload.
+ * Each course stays independent in React memory across page navigation. Account
+ * switches and page exit erase transient data. Only 12 explicit checkmarks can
+ * optionally be stored unencrypted on this browser, never private notes or chats.
  */
-export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: string) => void }) {
+function restoredCourses(accountId: string | null): Record<StudentTrack, CourseSession> {
+  const courses = initialCourses();
+  const saved = readPracticeProgress(getPracticeStorage(), accountId);
+  if (saved) {
+    for (const track of STUDENT_TRACKS) courses[track.id].completed = saved.courses[track.id].slice();
+  }
+  return courses;
+}
+export function StudentStudyHub({ onPrepareChat, accountId = null }: { onPrepareChat: (prompt: string) => void; accountId?: string | null }) {
   const [track,setTrack]=useState<StudentTrack>("hifz");
-  const [courses,setCourses]=useState<Record<StudentTrack,CourseSession>>(initialCourses);
+  const [courses,setCourses]=useState<Record<StudentTrack,CourseSession>>(() => restoredCourses(accountId));
+  const [saveCheckmarks,setSaveCheckmarks]=useState(() => readPracticeProgress(getPracticeStorage(),accountId) !== null);
+  const leavingRef=useRef(false);
   const [notice,setNotice]=useState("");
   const {completed,reference,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
   const updateCourse=<K extends keyof CourseSession,>(field:K,action:SetStateAction<CourseSession[K]>)=>{
@@ -37,9 +49,46 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
   const setCardIndex=(value:SetStateAction<number>)=>updateCourse("cardIndex",value);
   const setCardDecisions=(value:SetStateAction<(ReviewDecision|null)[]>)=>updateCourse("cardDecisions",value);
   const setReviewFinished=(value:SetStateAction<boolean>)=>updateCourse("reviewFinished",value);
+  useEffect(() => {
+    if (!saveCheckmarks || leavingRef.current) return;
+    if (!savePracticeProgress(getPracticeStorage(), accountId, checksFromCourses(courses), Date.now())) {
+      setSaveCheckmarks(false);
+      setNotice("Browser storage is unavailable. Checkmarks remain only in this open session; any older saved copy may still exist.");
+    }
+  }, [courses, saveCheckmarks, accountId]);
   useEffect(()=>attachPrivatePageLifecycle(window,()=>{
-    setCourses(initialCourses());setTrack("hifz");setNotice("");
+    // A BFCache exit must never replace an opted-in saved record with empty progress.
+    leavingRef.current=true;
+    setSaveCheckmarks(false);
+    setCourses(initialCourses());setTrack("hifz");
+    setNotice("Private in-session study work cleared. If you saved checkmarks earlier, reload this page to restore them.");
   }),[]);
+  const toggleDeviceSave = (enabled:boolean) => {
+    // A user can opt back in after BFCache restoration without reloading.
+    leavingRef.current=false;
+    if (!enabled) {
+      const removed=forgetPracticeProgress(getPracticeStorage(),accountId);
+      setSaveCheckmarks(false);
+      setNotice(removed ? "Device saving OFF. Saved checkmarks erased; current practice remains in this open page."
+        : "Device saving OFF, but the stored copy could not be erased. Clear this site's browser data if necessary.");
+      return;
+    }
+    const saved=savePracticeProgress(getPracticeStorage(),accountId,checksFromCourses(courses),Date.now());
+    if (saved) {
+      setSaveCheckmarks(true);
+      setNotice("Checkmarks can now be restored after a refresh on this browser. No notes, chat or Salah times were saved.");
+    } else {
+      setSaveCheckmarks(false);
+      setNotice("Could not save to this browser. Your work is still available in this open session.");
+    }
+  };
+  const clearStoredCopy = () => {
+    const removed=forgetPracticeProgress(getPracticeStorage(),accountId);
+    setSaveCheckmarks(false);
+    setNotice(removed ? "Saved checkmarks permanently removed from this browser. Current session work remains."
+      : "Could not erase the browser copy. Clear this site's browser data to remove it.");
+  };
+  const savedCount=Object.values(courses).reduce((total,course)=>total+course.completed.filter(Boolean).length,0);
   const selected = getStudentTrack(track);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
@@ -78,6 +127,21 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
         <h2 id="student-study-heading">Study with Zakaria AI</h2>
         <p>Hifz revision, Islamic studies, quizzes and guided explanations — one manageable step at a time. No account needed.</p>
       </div>
+      <section className="v157-save-controls" aria-labelledby="v157-save-title">
+        <h3 id="v157-save-title">Keep practice progress on this device (optional)</h3>
+        <label htmlFor="v157-device-save">
+          <input id="v157-device-save" type="checkbox" checked={saveCheckmarks}
+            onChange={event=>toggleDeviceSave(event.target.checked)} />
+          Save my 12 course checkmarks on this browser
+        </label>
+        <p>Saving starts <strong>OFF</strong> unless you previously chose it on this browser for this account.
+          Only the checkmarks are saved. Lesson reminders, private notes, flashcard decisions,
+          chat messages, Salah times and religious answers are never included.</p>
+        <p>Current checkmarks: {savedCount} of 12 self-ticked. Storage is <strong>not encrypted</strong>;
+          others using this browser profile may be able to read it. It is never synced to another device or uploaded.</p>
+        <button type="button" className="v157-forget-saved" onClick={clearStoredCopy}>Forget saved checkmarks on this device</button>
+        <p role="status" aria-live="polite">{notice}</p>
+      </section>
       <div className="v150-study-tracks" role="group" aria-label="Choose a study course">
         {STUDENT_TRACKS.map(item => (
           <button key={item.id} type="button" className={track === item.id ? "selected" : ""}
@@ -128,8 +192,7 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
             setCompleted([false, false, false]); setReference(""); restartReview();
             setNotice("Session checklist, reminder and self-review cleared.");
           }}>Clear this session</button>
-          <p role="status" aria-live="polite">{notice}</p>
-        </section>
+          </section>
 
         <section className="v150-study-panel" aria-labelledby="v150-card-title">
           <p className="full-page-kicker">SELF-REVIEW CARDS</p>

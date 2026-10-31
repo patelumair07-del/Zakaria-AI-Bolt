@@ -36,7 +36,7 @@ check("course interface includes four real selectable buttons",()=>assert.match(
 check("selected course is exposed by pressed accessibility state",()=>assert.match(view,/aria-pressed=\{track === item\.id\}/));
 check("course switch preserves per-course checklist and reminder",()=>{assert.match(view,/setCourses\(previous=>/);assert.match(view,/const changeTrack=\(next:StudentTrack\)=>/);assert.match(view,/setTrack\(next\)/);});
 check("revision checklist is interactive and self-marked only",()=>assert.match(view,/onChange=\{event => \{\s*setCompleted/));
-check("no permanent study progress, server upload or grading claims",()=>{assert.doesNotMatch(view,/fetch\(|localStorage|indexedDB|MediaRecorder|speechRecognition|getUserMedia|audioContext/i);assert.match(view,/not grades, attendance records or a teacher/);});
+check("device saving is opt-in and study prompts remain private",()=>{assert.doesNotMatch(view,/fetch\(|localStorage|indexedDB|MediaRecorder|speechRecognition|getUserMedia|audioContext/i);assert.match(view,/not grades, attendance records or a teacher/);assert.match(view,/toggleDeviceSave/);});
 check("reminder length limited and autocompletion disabled",()=>assert.match(view,/maxLength=\{90\} autoComplete="off"/));
 check("the optional lesson reminder is never part of AI prompts",()=>assert.match(view,/const question = buildStudentStudyPrompt\(track, action\);/));
 check("flashcard reveal is keyboard accessible and controlled",()=>{assert.match(view,/aria-expanded=\{flashcardVisible\}/);assert.match(view,/aria-controls="v150-flashcard-answer"/);assert.match(view,/hidden=\{!flashcardVisible\}/);});

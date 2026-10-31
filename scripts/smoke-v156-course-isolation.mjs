@@ -17,7 +17,7 @@ check("track switch has no clearing side effect",()=>{const s=student.slice(stud
 check("session clear targets active course only",()=>assert.ok(student.includes('setCompleted([false, false, false]); setReference(""); restartReview();')));
 check("private study data cleared on document exit",()=>assert.match(student,/attachPrivatePageLifecycle\(window,\(\)=>\{\s*setCourses\(initialCourses\(\)\)/));
 check("four accessible progressbars are source driven",()=>{assert.match(student,/STUDENT_TRACKS\.map\(item=>/);assert.match(student,/role="progressbar"/);assert.match(student,/aria-valuenow=\{done\}/);});
-check("no persistent storage or network in study hub",()=>assert.doesNotMatch(student,/localStorage|sessionStorage|indexedDB|fetch\(|getUserMedia|MediaRecorder/));
+check("no direct storage or network calls from student view",()=>assert.doesNotMatch(student,/localStorage|sessionStorage|indexedDB|fetch\(|getUserMedia|MediaRecorder/));
 check("mobile indicators and forest theme supported",()=>{assert.match(css,/\.v156-course-bars\{grid-template-columns:1fr\}/);assert.match(css,/data-zakaria-theme="forest".*v156-course-overview/);});
 check("older student regression updated rather than skipped",()=>{assert.match(older,/course switch preserves per-course checklist and reminder/);assert.match(older,/Student Study Hub is a real populated dedicated existing route/);});
 let n=0;for(const t of tests){t.run();console.log("PASS v156 "+(++n)+": "+t.name)}

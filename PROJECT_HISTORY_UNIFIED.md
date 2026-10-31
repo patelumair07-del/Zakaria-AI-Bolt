@@ -45,3 +45,13 @@ This ledger documents known code and artifact evidence, not every unseen message
 - Clear study state on document exit and BFCache pagehide via the existing privacy lifecycle. No storage, cross-device sync, provider calls, account write or new Supabase migration.
 - The four per-course bars are not saved through a refresh, and are not a production delivery KPI. IP and LPR remain undefined and shown as Not measured.
 - Adds 12 v156 offline tests plus existing regression suites, Node 22/24 React build and browser CI gates. Confirm tests before marking complete.
+
+## v157 — Optional device-only course checkmark saving (draft)
+- Explicit opt-in for saving **12 boolean checkmarks only** across Hifz, Alimiyyah, Sanatayn, and Foundations. Default stays OFF on fresh devices. Optional retention survives a browser refresh when previously enabled.
+- Per-account UUID-scoped browser slots and separate guest slot; the existing key-based mount resets memory on account changes. This is NOT encrypted, server-backed data isolation and must not be described as secure cross-device syncing.
+- Strict v1 record validation: consent flag, timestamp, exactly four course arrays of exactly three booleans, bounded length; malformed/extra/oversized records rejected without loading.
+- No saving of teacher lesson references, private reflections, flashcard decisions, conversations, identity metadata, Salah times, religious text, or arbitrary strings. No network request triggered by saving.
+- Clear/deactivate control attempts to remove local saved records, and explains when browser storage prevents deletion; clearing stored copies need not erase the user's current open-page work.
+- BFCache page exit clears transient memory but avoids overwriting consented saved checkmarks with empty data. Opting back in after restoration works.
+- Feature ledger remains original 100 + 120 clearly proposed additions; IP/LPR Not measured, seven main routes, Rida/masjid and community stay.
+- Add v157 strict storage and privacy tests; preserve historic v150-v156 suites. No Supabase schema or staging function changes.
