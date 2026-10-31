@@ -15,7 +15,7 @@ const suites = [
   { file: "scripts/smoke-v141-deployed-chunk-graph.mjs", expected: 26 },
   { file: "scripts/smoke-v140-deployed-backend-binding.mjs", expected: 20 },
   { file: "scripts/smoke-v139-paid-canary-gate.mjs", expected: 24 },
-  { file: "scripts/smoke-v138-staging-scope-and-provider.mjs", expected: 32 },
+  { file: "scripts/smoke-v138-staging-scope-and-provider.mjs", expected: 33 },
   { file: "scripts/smoke-v137-forwarding-chain.mjs", expected: 20 },
   { file: "scripts/smoke-v136-proxy-identifiers.mjs", expected: 22 },
   { file: "scripts/smoke-v135-ci-evidence.mjs", expected: 20 },
