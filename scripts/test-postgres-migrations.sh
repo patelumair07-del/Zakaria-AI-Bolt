@@ -30,7 +30,7 @@ SQL
 echo "Applying migrations in lexical order..."
 for migration in supabase/migrations/*.sql; do
   echo "Applying ${migration}"
-  psql -v ON_ERROR_STOP=1 -X -f "$migration"
+  psql -v ON_ERROR_STOP=1 -X --single-transaction -f "$migration"
 done
 
 echo "Running adversarial migration, RLS, source-metadata and rate-limit checks..."
@@ -38,3 +38,4 @@ psql -v ON_ERROR_STOP=1 -X -f scripts/postgres-migration-smoke.sql
 echo "Running concurrent saved-chat quota test on disposable PostgreSQL..."
 bash scripts/test-saved-chat-quota-race.sh
 echo "PASS: PostgreSQL migration/RLS and concurrent quota smoke tests completed."
+
