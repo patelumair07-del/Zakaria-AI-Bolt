@@ -64,3 +64,53 @@ export function buildStudentStudyPrompt(trackId: StudentTrack, action: StudyActi
   const track = getStudentTrack(trackId);
   return track.prompts[action === "explain" ? 0 : action === "quiz" ? 1 : 2];
 }
+
+/**
+ * A small session-only, deterministic self-review deck. These cards assess
+ * study habits only: nobody's recitation, religious correctness, or grade.
+ */
+export type SelfReviewCard = { front: string; back: string };
+export type ReviewDecision = "again" | "comfortable";
+const EXTRA_REVIEW_CARDS: Record<StudentTrack, readonly [SelfReviewCard, SelfReviewCard]> = {
+  hifz: [
+    { front: "Why revisit portions you learnt last week?", back: "Previously learned material can fade without revision. Put it in your teacher-approved sabqi/manzil routine and ask them to listen when possible." },
+    { front: "What should you do after finding a difficult memorisation passage?", back: "Note the portion for another practice session. Do not assume a text chatbot can hear mistakes in pronunciation or memorisation." },
+  ],
+  alim: [
+    { front: "How could you approach a difficult Arabic grammar lesson?", back: "Find the exact rule in your course materials, work through a small example, and ask your teacher where your reasoning differs." },
+    { front: "What is a safe way to prepare a fiqh question for class?", back: "Record the relevant context, your course text, and the point you do not understand. Ask a qualified scholar or teacher rather than guessing a ruling." },
+  ],
+  sanatayn: [
+    { front: "How can you prepare for a Seerah lesson?", back: "Read the assigned material, note where and when the account comes from, and bring uncertain details to your teacher." },
+    { front: "Why separate Qur'an translation from tafsir in revision notes?", back: "Translation conveys an interpretation of wording; tafsir provides wider explanation and scholarly context. Verify the edition and commentary you use." },
+  ],
+  foundations: [
+    { front: "What should you practise after an Arabic vocabulary lesson?", back: "Revisit a small teacher-assigned set of words, check meanings from the lesson material, then practise using them in context." },
+    { front: "Who can assess your tajweed pronunciation?", back: "A qualified teacher who listens to your recitation and corrects it. A text-only chatbot cannot certify pronunciation." },
+  ],
+};
+
+export function getSelfReviewCards(track: StudentTrack): readonly SelfReviewCard[] {
+  return [getStudentTrack(track).flashcard, ...EXTRA_REVIEW_CARDS[track]];
+}
+
+/**
+ * Select the next unseen card first, then a card marked "again".
+ * -1 means every card was marked "comfortable". This is a learner's subjective
+ * self-report, never an accuracy or memorisation score.
+ */
+export function nextSelfReviewIndex(
+  decisions: readonly (ReviewDecision | null)[],
+  currentIndex: number,
+): number {
+  if (decisions.length === 0 || !Number.isInteger(currentIndex) || currentIndex < 0 || currentIndex >= decisions.length) return -1;
+  for (let offset = 1; offset <= decisions.length; offset++) {
+    const i = (currentIndex + offset) % decisions.length;
+    if (decisions[i] === null) return i;
+  }
+  for (let offset = 1; offset <= decisions.length; offset++) {
+    const i = (currentIndex + offset) % decisions.length;
+    if (decisions[i] === "again") return i;
+  }
+  return -1;
+}

@@ -1,0 +1,37 @@
+/* v151 — chat-first usability and manually rated revision cards. */
+.v151-conversation:empty{display:none}
+.v151-conversation:has(.chat-messages){padding:12px 0 18px}
+.v151-conversation .chat-messages{margin-top:16px;gap:16px}
+.v151-conversation .msg{max-width:94%}
+.v151-conversation .msg-bubble{max-width:100%;overflow-wrap:anywhere}
+.v151-response-status{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;padding:10px 14px;background:#eaf2ea;border:1px solid #a9c7af;border-radius:12px;color:#205b3c;font-weight:720;font-size:.9rem}
+.v151-response-status button{min-height:44px;background:#24583c;color:#fff;border-radius:9px;padding:9px 14px;font-weight:720}
+.v151-response-status button:hover{background:#17432d}
+.v151-response-status button:focus-visible{outline:3px solid #cead63;outline-offset:3px}
+.v151-loading-label{margin-left:10px;color:#355d44;font-size:.9rem;font-weight:720}
+.v151-chat-settings{border:1px solid #d8e0d6;border-radius:13px;background:#fdfbf5;margin-top:22px}
+.v151-chat-settings>summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;min-height:58px;padding:12px 18px;list-style:none;color:#24543b;font-weight:780}
+.v151-chat-settings>summary::-webkit-details-marker{display:none}
+.v151-chat-settings>summary span{color:#5b6f61;font-size:.83rem;font-weight:650}
+.v151-chat-settings[open]>summary{border-bottom:1px solid #d8e0d6}
+.v151-chat-settings>summary:focus-visible{outline:3px solid #368458;outline-offset:2px;border-radius:10px}
+.v151-settings-inside{padding:18px}
+.v151-settings-inside .chat-guidance{line-height:1.7}
+.v151-settings-inside .chat-history-choice{margin-bottom:0}
+.v151-review-count{font-size:.82rem;color:#4d7b58;font-weight:720;margin:8px 0 14px}
+.v151-review-decisions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.v151-review-decisions button{min-height:44px;border:1px solid #568569;color:#194e32;background:#f1f6ec;font-weight:700;border-radius:9px;padding:10px 13px}
+.v151-review-decisions button:last-child{color:#fff;background:#276345}
+.v151-review-decisions button:focus-visible,.v151-review-finished button:focus-visible{outline:3px solid #378455;outline-offset:3px}
+.v151-review-finished{padding:18px;border:1px solid #c7d8c9;border-radius:12px;background:#eff5ec;line-height:1.6}
+.v151-review-finished p{margin-bottom:10px}
+:root[data-zakaria-theme="forest"] .v151-chat-settings,
+:root[data-zakaria-theme="forest"] .v151-review-finished{background:#244636;border-color:#6b8a6d}
+:root[data-zakaria-theme="forest"] .v151-chat-settings>summary,
+:root[data-zakaria-theme="forest"] .v151-review-finished p{color:#eef4e9}
+:root[data-zakaria-theme="forest"] .v151-chat-settings>summary span,
+:root[data-zakaria-theme="forest"] .v151-review-count{color:#e2d09c}
+:root[data-zakaria-theme="forest"] .v151-review-decisions button{color:#1c4933;background:#f0ead7}
+:root[data-zakaria-theme="forest"] .v151-response-status{background:#294c39;color:#f5f5e9;border-color:#85a18c}
+@media(max-width:650px){.v151-chat-settings>summary{flex-direction:column;align-items:flex-start;gap:2px}.v151-settings-inside{padding:13px}.v151-review-decisions{flex-direction:column}.v151-review-decisions button{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){.v151-response-status,.v151-review-decisions button{transition:none}}

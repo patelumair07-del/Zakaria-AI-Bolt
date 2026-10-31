@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { buildStudentStudyPrompt, getStudentTrack, STUDENT_TRACKS, type StudentTrack, type StudyAction } from "../features/student/study-hub";
+import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
 
 /**
  * Private-by-default study workspace. Nothing is sent to any server until
@@ -11,15 +11,40 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
   const [completed, setCompleted] = useState<boolean[]>([false, false, false]);
   const [reference, setReference] = useState("");
   const [flashcardVisible, setFlashcardVisible] = useState(false);
+  const [cardIndex, setCardIndex] = useState(0);
+  const [cardDecisions, setCardDecisions] = useState<(ReviewDecision | null)[]>([null, null, null]);
+  const [reviewFinished, setReviewFinished] = useState(false);
   const [notice, setNotice] = useState("");
   const selected = getStudentTrack(track);
+  const reviewDeck = getSelfReviewCards(track);
+  const reviewedCount = cardDecisions.filter(item => item !== null).length;
+  const morePracticeCount = cardDecisions.filter(item => item === "again").length;
 
   const changeTrack = (next: StudentTrack) => {
     setTrack(next);
     setCompleted([false, false, false]);
     setReference("");
     setFlashcardVisible(false);
+    setCardIndex(0);
+    setCardDecisions([null, null, null]);
+    setReviewFinished(false);
     setNotice("");
+  };
+  const markCard = (decision: ReviewDecision) => {
+    // Personal confidence labels only; no answers are graded or submitted.
+    const nextDecisions = [...cardDecisions];
+    nextDecisions[cardIndex] = decision;
+    setCardDecisions(nextDecisions);
+    const next = nextSelfReviewIndex(nextDecisions, cardIndex);
+    setFlashcardVisible(false);
+    if (next === -1) setReviewFinished(true);
+    else setCardIndex(next);
+  };
+  const restartReview = () => {
+    setCardDecisions([null, null, null]);
+    setCardIndex(0);
+    setFlashcardVisible(false);
+    setReviewFinished(false);
   };
   const prepare = (action: StudyAction) => {
     // Never inject free-form notes, names or reference strings into the model
@@ -68,24 +93,43 @@ export function StudentStudyHub({ onPrepareChat }: { onPrepareChat: (prompt: str
             maxLength={90} autoComplete="off" placeholder="e.g. teacher-assigned lesson or surah reference" />
           <p className="v150-study-hint">Your reminder stays on this open page only. It isn't added to an AI question or uploaded.</p>
           <button type="button" className="v150-reset-btn" onClick={() => {
-            setCompleted([false, false, false]); setReference(""); setFlashcardVisible(false);
-            setNotice("Session checklist and reminder cleared.");
+            setCompleted([false, false, false]); setReference(""); restartReview();
+            setNotice("Session checklist, reminder and self-review cleared.");
           }}>Clear this session</button>
           <p role="status" aria-live="polite">{notice}</p>
         </section>
 
         <section className="v150-study-panel" aria-labelledby="v150-card-title">
-          <p className="full-page-kicker">SELF-QUIZ</p>
-          <h3 id="v150-card-title">Revision flashcard</h3>
-          <p className="v150-flashcard-question">{selected.flashcard.front}</p>
-          <button type="button" className="v150-card-reveal" aria-expanded={flashcardVisible}
-            aria-controls="v150-flashcard-answer" onClick={() => setFlashcardVisible(current => !current)}>
-            {flashcardVisible ? "Hide guidance" : "Reveal guidance"}
-          </button>
-          <div id="v150-flashcard-answer" hidden={!flashcardVisible} className="v150-card-answer">
-            <p>{selected.flashcard.back}</p>
-          </div>
-          <p className="v150-study-hint">Guidance is about study skills, not a religious ruling or an assessment of your recitation.</p>
+          <p className="full-page-kicker">SELF-REVIEW CARDS</p>
+          <h3 id="v150-card-title">Practice, then check the guidance</h3>
+          <p role="status" className="v151-review-count">Card {Math.min(cardIndex + 1, reviewDeck.length)} of {reviewDeck.length} · {reviewedCount} reviewed</p>
+          {reviewFinished ? (
+            <div className="v151-review-finished">
+              <p><strong>Review complete for now.</strong> You marked all {reviewDeck.length} cards comfortable.</p>
+              <p>These are your self-reported study feelings, not a test of Qur'an recitation or religious accuracy.</p>
+              <button type="button" className="v150-card-reveal" onClick={restartReview}>Review cards again</button>
+            </div>
+          ) : (
+            <>
+              <p className="v150-flashcard-question">{reviewDeck[cardIndex].front}</p>
+              <button type="button" className="v150-card-reveal" aria-expanded={flashcardVisible}
+                aria-controls="v150-flashcard-answer" onClick={() => setFlashcardVisible(current => !current)}>
+                {flashcardVisible ? "Hide guidance" : "Reveal guidance"}
+              </button>
+              <div id="v150-flashcard-answer" hidden={!flashcardVisible} className="v150-card-answer">
+                <p>{reviewDeck[cardIndex].back}</p>
+              </div>
+              {flashcardVisible && (
+                <div className="v151-review-decisions" role="group" aria-label="How confident do you feel about this study topic?">
+                  <button type="button" onClick={() => markCard("again")}>Needs more practice</button>
+                  <button type="button" onClick={() => markCard("comfortable")}>Comfortable for now</button>
+                </div>
+              )}
+            </>
+          )}
+          <p className="v150-study-hint" role="status">{morePracticeCount > 0
+            ? `${morePracticeCount} topic${morePracticeCount === 1 ? "" : "s"} marked for more practice. You'll revisit these after unseen cards.`
+            : "Reveal each card and choose how confident you feel. These are study prompts, not graded religious answers."}</p>
         </section>
       </div>
 

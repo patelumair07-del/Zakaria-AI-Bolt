@@ -151,6 +151,24 @@ export function useZakariaChat(ageCategory: AgeCategory | null = null, answerMod
 
   const sendMessage = useCallback((text: string) => runMessage(text, false), [runMessage]);
 
+  /**
+   * Cancel only the current request without destroying the conversation.
+   * Generation invalidation wins over any delayed provider response, even if
+   * the remote transport ignores AbortSignal. User may retry deliberately.
+   */
+  const stopResponse = useCallback(() => {
+    if (!inFlightRef.current) return;
+    requestGenerationRef.current += 1;
+    activeAbortRef.current?.abort();
+    activeAbortRef.current = null;
+    inFlightRef.current = false;
+    setIsLoading(false);
+    setMessages(previous => [
+      ...previous.filter(message => message.status !== "loading"),
+      createErrorMessage("Response stopped. Your question remains above; you can retry if you choose."),
+    ]);
+  }, []);
+
   const clearChat = useCallback(() => {
     // Invalidates any request still in flight; its eventual result is ignored.
     requestGenerationRef.current += 1;
@@ -181,5 +199,5 @@ export function useZakariaChat(ageCategory: AgeCategory | null = null, answerMod
     setIsLoading(false);
   }, []);
 
-  return { messages, isLoading, sendMessage, clearChat, retryLastMessage, replaceConversation };
+  return { messages, isLoading, sendMessage, stopResponse, clearChat, retryLastMessage, replaceConversation };
 }

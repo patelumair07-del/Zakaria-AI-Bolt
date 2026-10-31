@@ -50,6 +50,30 @@ export function verifyChatDom(html) {
     html.includes('Off by default.');
 }
 
+/** v151 checks that the mounted real chat is conversation-first and settings are optional. */
+export function verifySimplerChatDom(html) {
+  if (!verifyChatDom(html)) return false;
+  const conversationAt = html.indexOf('class="v151-conversation"');
+  const composerAt = html.indexOf('id="chat-input"');
+  return conversationAt >= 0 && composerAt > conversationAt &&
+    html.includes('class="v151-chat-settings"') &&
+    html.includes('Context sharing OFF') &&
+    html.includes('Answer style, context &amp; privacy');
+}
+
+/** v151 opens the actual non-main student page, not a simulated HTML fixture. */
+export function verifyStudentStudyDom(html) {
+  return typeof html === 'string' && html.length > 100 &&
+    html.includes('id="tab-panel-learning-goals"') &&
+    html.includes('id="student-study-heading"') &&
+    html.includes('Hifz') && html.includes('Alim / Alimiyyah') &&
+    html.includes('Sanatayn') && html.includes('Qur') &&
+    html.includes('Card 1 of 3') &&
+    html.includes('Reveal guidance') &&
+    html.includes('Explain step by step') &&
+    html.includes('Quiz me, one question at a time');
+}
+
 /**
  * All seven user-requested pages must mount their own React panel and selected
  * navigation link. This checks COMPILED output, never the offline HTML preview.
@@ -158,7 +182,7 @@ async function main() {
       throw new Error(`Browser smoke failed on Home (exit ${home.code}); title=${JSON.stringify(title)}; root=${hasRoot}; main=${hasMain}; features=${hasFeatures}; chromeNetworkError=${chromeNetworkError}; htmlBytes=${home.stdout.length}; stderrBytes=${home.stderr.length}.`);
     }
     const chat = await loadDom(`${url}#/tab/chat`);
-    if (chat.code !== 0 || !verifyChatDom(chat.stdout)) {
+    if (chat.code !== 0 || !verifyChatDom(chat.stdout) || !verifySimplerChatDom(chat.stdout)) {
       throw new Error(`Browser smoke failed on Chat (exit ${chat.code}); the separate chat composer or opt-in control did not mount. stderr length ${chat.stderr.length}.`);
     }
     for (const [route, label] of MAIN_BROWSER_ROUTES) {
@@ -168,6 +192,11 @@ async function main() {
       }
       console.log(`PASS: compiled React route ${label} mounted in Chromium.`);
     }
+    const student = await loadDom(`${url}#/tab/learning-goals`);
+    if (student.code !== 0 || !verifyStudentStudyDom(student.stdout)) {
+      throw new Error(`Browser smoke failed on Student Study Hub (exit ${student.code}); v151 self-review panel did not mount.`);
+    }
+    console.log('PASS: Real v151 student study hub mounted in compiled React Chromium.');
     console.log('PASS: Compiled React v149 simplified Home and all seven requested main pages mounted in Chromium.');
     console.log('LIMITS: Browser mounting does not verify taps, real mobile usability, Supabase, provider answers, or Islamic facts.');
   } finally {

@@ -75,7 +75,7 @@ export default function App() {
   const activeNotebookKeyRef = useRef(STUDY_NOTEBOOK_KEY);
   const activeAccountIdRef = useRef<string | null>(null);
 
-  const { messages, isLoading, sendMessage, clearChat, retryLastMessage, replaceConversation } = useZakariaChat(ageCategory, answerMode, includeChatHistory);
+  const { messages, isLoading, sendMessage, stopResponse, clearChat, retryLastMessage, replaceConversation } = useZakariaChat(ageCategory, answerMode, includeChatHistory);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -316,7 +316,6 @@ export default function App() {
                 {activeSection === "hadith-guide" && <HadithStudyGuide onNavigate={handleNavigate} />}
                 {activeSection === "help" && <HelpAndPrivacy onNavigate={handleNavigate} />}
                 {activeSection === "how-it-works" && <HowItWorks onNavigate={handleNavigate} />}
-                {activeSection === "chat" && <QuestionBuilder onUse={question => setInput(question)} />}
                 {activeSection === "chat" && <ChatSection
                   messages={messages}
                   language={interfaceLanguage}
@@ -329,6 +328,7 @@ export default function App() {
                   onInputChange={setInput}
                   onSend={handleSend}
                   onRetry={retryLastMessage}
+                  onStop={stopResponse}
                   onClearChat={handleClearChat}
                   onExampleClick={handleExampleClick}
                   messagesEndRef={messagesEndRef}
@@ -337,6 +337,7 @@ export default function App() {
                   onSaveAnswer={handleSaveAnswer}
                   savedAnswerIds={bookmarks.map((item) => item.id)}
                 />}
+                {activeSection === "chat" && <QuestionBuilder onUse={question => setInput(question)} />}
                 {activeSection === "daily-deen" && <DailyDeen ageCategory={ageCategory} reflection={reflectionDraft} onReflectionChange={setReflectionDraft} />}
                 {activeSection === "duas" && <DailyDua />}
                 {activeSection === "deen-tools" && <DeenPracticeTools />}
