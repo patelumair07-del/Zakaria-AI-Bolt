@@ -15,6 +15,7 @@ interface HeaderProps {
 
 /** Exact primary labels from the project owner's header reference. */
 const QUICK_LINKS = MAIN_PAGES;
+const PRIMARY_QUICK_LINK_IDS = new Set<NavSection>(["chat", "daily-deen", "explore"]);
 export function Header({ active, onNavigate, language, onLanguageChange }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"cream" | "forest">(() => {
@@ -23,6 +24,8 @@ export function Header({ active, onNavigate, language, onLanguageChange }: Heade
   });
   const mobileNavRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const moreNavRef = useRef<HTMLDetailsElement>(null);
+  const moreSummaryRef = useRef<HTMLElement>(null);
   useEffect(() => {
     document.documentElement.dataset.zakariaTheme = theme;
     try { window.localStorage.setItem("zakaria-ai-theme", theme); } catch { /* session theme still works */ }
@@ -54,6 +57,27 @@ export function Header({ active, onNavigate, language, onLanguageChange }: Heade
     };
   }, [mobileMenuOpen]);
   useEffect(() => { setMobileMenuOpen(false); }, [active]);
+  useEffect(() => {
+    if (moreNavRef.current) moreNavRef.current.open = false;
+  }, [active]);
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      const more = moreNavRef.current;
+      if (more?.open && !more.contains(event.target as Node)) more.open = false;
+    };
+    const closeEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && moreNavRef.current?.open) {
+        moreNavRef.current.open = false;
+        moreSummaryRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeEscape);
+    };
+  }, []);
   const navigateFromMenu = (section: NavSection) => {
     setMobileMenuOpen(current => nextMobileMenuOpen(current, "navigate"));
     onNavigate(section);
@@ -65,13 +89,30 @@ export function Header({ active, onNavigate, language, onLanguageChange }: Heade
         <span className="header-wordmark"><span className="header-title">Zakaria AI</span><span className="header-subtitle">A companion for the Deen</span></span>
       </a>
       <nav className="quick-links-nav" aria-label="Seven main pages">
-        {QUICK_LINKS.map(({id, label, urdu}) => <a key={id} href={tabPath(id)}
+        <a className={`quick-link ${active === "home" ? "selected" : ""}`} href={tabPath("home")}
+          aria-current={active === "home" ? "page" : undefined}
+          onClick={event => { event.preventDefault(); onNavigate("home"); }}>Home</a>
+        {QUICK_LINKS.filter(({ id }) => PRIMARY_QUICK_LINK_IDS.has(id)).map(({id, label, urdu}) => <a key={id} href={tabPath(id)}
           aria-current={active === id ? "page" : undefined}
-          className={`quick-link ${active === id ? "selected" : ""} ${id === "start-here" ? "quick-link-start" : ""}`}
+          className={`quick-link ${active === id ? "selected" : ""} ${id === "chat" ? "v149-chat-link" : ""}`}
           lang={language === "ur" ? "ur" : "en"}
           onClick={event => { event.preventDefault(); onNavigate(id); }}>
           {language === "ur" ? urdu : label}
         </a>)}
+        <details className="v149-more-nav" ref={moreNavRef}>
+          <summary ref={moreSummaryRef}>More <span aria-hidden="true">⌄</span></summary>
+          <div className="v149-more-links">
+            {QUICK_LINKS.filter(({ id }) => !PRIMARY_QUICK_LINK_IDS.has(id)).map(({id, label, urdu}) =>
+              <a key={id} href={tabPath(id)} aria-current={active === id ? "page" : undefined}
+                className={active === id ? "selected" : ""}
+                lang={language === "ur" ? "ur" : "en"}
+                onClick={event => { event.preventDefault(); onNavigate(id); moreNavRef.current!.open = false; }}>
+                {language === "ur" ? urdu : label}
+              </a>)}
+            <a href={tabPath("account")} aria-current={active === "account" ? "page" : undefined}
+              onClick={event => { event.preventDefault(); onNavigate("account"); moreNavRef.current!.open = false; }}>My Account</a>
+          </div>
+        </details>
       </nav>
       <div className="zakaria-header-actions">
         <button type="button" className="zakaria-language-btn" lang={language === "ur" ? "en" : "ur"}
@@ -95,17 +136,20 @@ export function Header({ active, onNavigate, language, onLanguageChange }: Heade
             className={`mobile-page-link ${active === id ? "active" : ""}`}
             onClick={event => { event.preventDefault(); navigateFromMenu(id); }}>{language === "ur" ? urdu : label}</a>)}
         </div>
-        <p className="mobile-pages-hint zakaria-more-tools-hint">More Deen tools</p>
-        {TAB_GROUPS.map(group => <section className="mobile-pages-group" key={group.id} aria-labelledby={`mobile-group-${group.id}`}>
-          <h2 id={`mobile-group-${group.id}`}>{group.label}</h2>
-          <div className="mobile-pages-list">
-            {group.tabs.map(tab => <a key={tab.id} href={tabPath(tab.id)}
-              aria-current={active === tab.id ? "page" : undefined}
-              className={`mobile-page-link ${active === tab.id ? "active" : ""}`}
-              onClick={event => { event.preventDefault(); navigateFromMenu(tab.id); }}>
-              <span aria-hidden="true">{tab.icon}</span><span>{tab.label}</span></a>)}
-          </div>
-        </section>)}
+        <details className="v149-mobile-more">
+          <summary>All tools and resources <span aria-hidden="true">⌄</span></summary>
+          <p className="mobile-pages-hint zakaria-more-tools-hint">More Deen tools</p>
+          {TAB_GROUPS.map(group => <section className="mobile-pages-group" key={group.id} aria-labelledby={`mobile-group-${group.id}`}>
+            <h2 id={`mobile-group-${group.id}`}>{group.label}</h2>
+            <div className="mobile-pages-list">
+              {group.tabs.map(tab => <a key={tab.id} href={tabPath(tab.id)}
+                aria-current={active === tab.id ? "page" : undefined}
+                className={`mobile-page-link ${active === tab.id ? "active" : ""}`}
+                onClick={event => { event.preventDefault(); navigateFromMenu(tab.id); }}>
+                <span aria-hidden="true">{tab.icon}</span><span>{tab.label}</span></a>)}
+            </div>
+          </section>)}
+        </details>
       </div>
     </nav>
   </header>;
