@@ -46,8 +46,7 @@ export function HomeQuickStart({ onNavigate }: { onNavigate: (page: NavSection) 
       <div className="v149-choice-grid">
         {FIRST_STEPS.map(step => (
           <button key={step.id} type="button" className="v149-choice-card"
-            onClick={() => onNavigate(step.id)}
-            aria-label={step.action}>
+            onClick={() => onNavigate(step.id)}>
             <span className="v149-choice-num" aria-hidden="true">{step.number}</span>
             <strong>{step.title}</strong>
             <span className="v149-choice-description">{step.description}</span>
