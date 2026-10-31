@@ -40,6 +40,25 @@ export function verifySimpleHomeDom(html) {
     html.includes('href="#/tab/chat"');
 }
 
+/**
+ * v151 real compiled student-route contract. Checks mounted Hifz controls
+ * against the browser DOM, not a static design mock. Does not simulate clicks.
+ */
+export function verifyStudentStudyDom(html) {
+  if (typeof html !== 'string' || html.length < 200) return false;
+  return html.includes('id="tab-panel-learning-goals"') &&
+    html.includes('id="student-study-heading"') &&
+    html.includes('class="v151-duration-options"') &&
+    html.includes('name="study-duration"') &&
+    html.includes('Your 30-minute study plan') &&
+    html.includes('Sabaq: practise') &&
+    html.includes('Card 1 of 3') &&
+    html.includes('id="v150-flashcard-answer"') &&
+    html.includes('Practise this again') &&
+    html.includes('Next card') &&
+    html.includes('Teacher first, AI second.');
+}
+
 /** Chat must exist on its OWN route, not be required on the Home screen. */
 export function verifyChatDom(html) {
   if (typeof html !== 'string' || html.length < 100) return false;
@@ -161,6 +180,11 @@ async function main() {
     if (chat.code !== 0 || !verifyChatDom(chat.stdout)) {
       throw new Error(`Browser smoke failed on Chat (exit ${chat.code}); the separate chat composer or opt-in control did not mount. stderr length ${chat.stderr.length}.`);
     }
+    const student = await loadDom(`${url}#/tab/learning-goals`);
+    if (student.code !== 0 || !verifyStudentStudyDom(student.stdout)) {
+      throw new Error(`Browser smoke failed on Student Study Hub (exit ${student.code}); the real timed plan or review-card controls did not mount.`);
+    }
+    console.log('PASS: Compiled React v151 Hifz study session and 3-card review mounted in Chromium.');
     for (const [route, label] of MAIN_BROWSER_ROUTES) {
       const page = route === 'chat' ? chat : await loadDom(`${url}#/tab/${route}`);
       if (page.code !== 0 || !verifyPrimaryPageDom(page.stdout, route, label)) {
