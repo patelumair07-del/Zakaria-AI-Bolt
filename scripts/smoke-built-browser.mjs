@@ -35,7 +35,7 @@ export function verifySimpleHomeDom(html) {
     html.includes('Explore &amp; learn') &&
     html.includes('Reflect today') &&
     html.includes('class="v149-tools-disclosure"') &&
-    !/<details class="v149-tools-disclosure"[^>]*\\sopen(?:=|>|\\s)/i.test(html) &&
+    !/<details class="v149-tools-disclosure"[^>]*\sopen(?:=|>|\s)/i.test(html) &&
     html.includes('See all tools') &&
     html.includes('href="#/tab/chat"');
 }
