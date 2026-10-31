@@ -1,0 +1,42 @@
+name: Zakaria AI - Supabase protected staging gateway proof
+on:
+  push:
+    branches: [zakaria-v143-source-build]
+    paths: [.github/workflows/zakaria-supabase-gateway-proof.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  anonymous-denial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify protected staging endpoints reject unauthenticated access
+        env:
+          SUPABASE_STAGING_URL: https://xuibdmkeuuildziobylk.supabase.co
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const endpoints = [
+            { path: '/functions/v1/zakaria-timetable-staging', method: 'GET' },
+            { path: '/functions/v1/zakaria-ai-chat-staging', method: 'POST' }
+          ];
+          for (const { path, method } of endpoints) {
+            const response = await fetch(process.env.SUPABASE_STAGING_URL + path, {
+              method,
+              headers: method === 'POST' ? { 'Content-Type': 'application/json' } : {},
+              body: method === 'POST' ? JSON.stringify({ message: 'What is wudu?' }) : undefined,
+              redirect: 'error',
+              signal: AbortSignal.timeout(12000)
+            });
+            console.log(path, 'unauthenticated HTTP status:', response.status);
+            assert.equal(response.status, 401, 'JWT gate must reject a caller with no authorization');
+            await response.body?.cancel();
+          }
+          console.log('PASS: Both real Supabase staging gateways require a JWT.');
+          NODE
