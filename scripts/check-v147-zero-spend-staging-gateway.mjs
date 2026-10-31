@@ -79,8 +79,11 @@ export async function runZeroSpendStagingGatewayPreflight(options, fetcher = fet
     }
   };
 
+  // A REAL browser preflight contains the Origin and requested header NAMES,
+  // not the JWT or apikey values. Never add credentials to OPTIONS here:
+  // doing so could hide a genuine browser-only 401 at verify_jwt=true.
   const optionsResponse = await fetchSafe('OPTIONS', {
-    ...baseHeaders,
+    Origin: config.origin,
     'Access-Control-Request-Method': 'POST',
     'Access-Control-Request-Headers': 'authorization,apikey,content-type',
   });
