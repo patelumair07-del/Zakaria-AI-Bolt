@@ -1,0 +1,60 @@
+name: Zakaria AI - Real React Build Proof
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/zakaria-ai-real-build.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "src/**"
+      - "index.html"
+      - "vite.config.ts"
+      - "tsconfig.json"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  react-build:
+    name: Node ${{ matrix.node }} / npm + React
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Show tool versions
+        run: |
+          node --version
+          npm --version
+      - name: Install exact lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Run unit tests
+        run: npm test -- --passWithNoTests
+      - name: Typecheck React
+        run: npm run typecheck
+      - name: Build Vite production assets
+        run: npm run build
+      - name: Confirm compiled website exists
+        run: |
+          test -s dist/index.html
+          find dist -type f -maxdepth 3 | sort
+      - name: Upload compiled React build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-bolt-react-node-${{ matrix.node }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
