@@ -31,5 +31,30 @@ test("Screenshots are captured from compiled dist, not static mock",()=>{assert.
 test("Visual audit includes desktop and mobile guest screens",()=>{assert.match(script,/\["desktop-home"/);assert.match(script,/\["mobile-home"/);assert.match(script,/\["mobile-community"/);});
 test("Screenshot capture uses no credential or account pages",()=>{assert.doesNotMatch(script,/authSession|access_token/);assert.ok(!script.includes("#/tab/account"));assert.ok(!script.includes("#/tab/notebook"));});
 test("Real screenshots are archived by general CI",()=>{assert.match(ci,/node scripts\/capture-v163-visual-qa.mjs/);assert.match(ci,/name: zakaria-v163-guest-visual-qa/);});
+test("Start Here puts the interactive guide before duplicated route introductions",()=>{
+  assert.ok(start.indexOf("<GuidedStart onNavigate={onNavigate} />")<start.indexOf('className="feature-banner"'));
+  assert.match(start,/Browse all starting paths/);
+});
+test("Community page mounts practical enquiry helper",()=>assert.match(read("src/components/CommunityHub.tsx"),/<CommunityEnquiryPrep \/>/));
+test("Community enquiries offer six institutions and six safe topics",()=>{
+  const source=read("src/features/community/enquiry-builder.ts");
+  assert.match(source,/Rida Boys High School/);assert.match(source,/Rida Girls High School/);
+  assert.match(source,/Rida Early Years Nursery/);assert.match(source,/Accessibility and additional support/);
+});
+test("Community enquiry UI uses real local forms without sending data",()=>{
+  const src=read("src/components/CommunityEnquiryPrep.tsx");
+  assert.match(src,/id="zd-enquiry-institution"/);assert.match(src,/id="zd-enquiry-topic"/);
+  assert.match(src,/await navigator.clipboard.writeText\(prepared.message\)/);
+  assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|sendBeacon|submitReviewProposal/);
+});
+test("Community enquiry provides manual-copy fallback and verified-source caveat",()=>{
+  const src=read("src/components/CommunityEnquiryPrep.tsx");
+  assert.match(src,/readOnly/);assert.match(src,/before sending/);
+  assert.match(src,/role="status" aria-live="polite"/);
+});
+test("Visual captures include deep mobile school and community content",()=>{
+  assert.match(script,/mobile-community-tall/);assert.match(script,/desktop-community/);
+  assert.match(script,/mobile-start-here-tall/);
+});
 let n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
 console.log("v163 guided onboarding, community directory and screenshot QA: "+n+"/"+tests.length+" passed.");
