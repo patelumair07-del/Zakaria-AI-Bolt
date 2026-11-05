@@ -17,10 +17,17 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
   const [backupStatus, setBackupStatus] = useState("");
   const [search, setSearch] = useState("");
   const [sourcedOnly, setSourcedOnly] = useState(false);
+  const [uncheckedOnly, setUncheckedOnly] = useState(false);
+  const [sort, setSort] = useState<"newest" | "oldest" | "needs-review">("newest");
   const [exportError, setExportError] = useState("");
   const [backupPassword, setBackupPassword] = useState("");
   const [backupBusy, setBackupBusy] = useState(false);
-  const matches = searchStudyBookmarks(sourcedOnly ? sourcedStudyBookmarks(bookmarks) : bookmarks, search);
+  // Work from a copy; sorting must never mutate the App-owned account notebook.
+  const matches = [...searchStudyBookmarks(sourcedOnly ? sourcedStudyBookmarks(bookmarks) : bookmarks, search)]
+    .filter(item => !uncheckedOnly || !item.checkedByUser)
+    .sort((a, b) => sort === "oldest" ? a.addedAt - b.addedAt
+      : sort === "needs-review" ? Number(a.checkedByUser) - Number(b.checkedByUser) || b.addedAt - a.addedAt
+      : b.addedAt - a.addedAt);
   const checked = bookmarks.filter((item) => item.checkedByUser).length;
   const sourced = sourcedStudyBookmarks(bookmarks).length;
 
@@ -109,6 +116,16 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
         <label htmlFor="study-notebook-search">Search saved answers</label>
         <input id="study-notebook-search" className="study-notebook-search" value={search} onChange={(event) => setSearch(event.target.value)} maxLength={100} placeholder="Search words or references…" />
         <label className="study-notebook-check"><input type="checkbox" checked={sourcedOnly} onChange={(event) => setSourcedOnly(event.target.checked)} /> Show only notes with validated retrieval links</label>
+        <label className="study-notebook-check"><input type="checkbox" checked={uncheckedOnly} onChange={(event) => setUncheckedOnly(event.target.checked)} /> Show only notes I have not personally checked</label>
+        <label htmlFor="study-notebook-sort">Sort saved answers</label>
+        <select id="study-notebook-sort" value={sort} onChange={(event) => setSort(event.target.value as "newest" | "oldest" | "needs-review")}>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="needs-review">Needs review first</option>
+        </select>
+        <button type="button" onClick={() => { setSearch(""); setSourcedOnly(false); setUncheckedOnly(false); setSort("newest"); }}
+          disabled={!search && !sourcedOnly && !uncheckedOnly && sort === "newest"}>Clear notebook filters</button>
+        <p className="study-notebook-meta" role="status">Showing {matches.length} of {bookmarks.length} saved answers. Filters never change or transmit your notes.</p>
         <div className="study-notebook-actions">
           <button type="button" onClick={exportNotes} disabled={bookmarks.length === 0}>Export notes (.txt)</button>
           <button type="button" onClick={downloadBackup} disabled={bookmarks.length === 0 || backupBusy}>Unencrypted backup (.json)</button>
