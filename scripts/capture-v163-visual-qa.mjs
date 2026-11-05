@@ -19,7 +19,10 @@ const captures=[
  ["mobile-home","home",390,844],
  ["desktop-start-here","start-here",1365,900],
  ["mobile-start-here","start-here",390,844],
- ["mobile-community","updates",390,844]
+ ["mobile-start-here-tall","start-here",390,2100],
+ ["mobile-community","updates",390,844],
+ ["mobile-community-tall","updates",390,2500],
+ ["desktop-community","updates",1365,1500]
 ];
 function browserExe() {
  for(const name of [process.env.ZAKARIA_TEST_BROWSER,"chromium","chromium-browser","google-chrome"]){
