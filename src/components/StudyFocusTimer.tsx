@@ -1,0 +1,73 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { clockLabel, durationMs, elapsedMs, FOCUS_MINUTES, remainingMs, type FocusMinutes } from "../features/student/focus-timer";
+
+/** Optional focus timer, local to this mounted workspace. Nothing is saved,
+ * synced, notified, scored or submitted to an AI provider. */
+export function StudyFocusTimer() {
+  const [minutes, setMinutes] = useState<FocusMinutes>(10);
+  const [spent, setSpent] = useState(0);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const begin = useCallback(() => { setNow(Date.now()); setStartedAt(Date.now()); }, []);
+  const pause = useCallback(() => {
+    if (startedAt === null) return;
+    setSpent(old => Math.min(durationMs(minutes),old + elapsedMs(startedAt,Date.now())));
+    setStartedAt(null);
+  },[minutes,startedAt]);
+  const reset = useCallback(() => { setStartedAt(null); setSpent(0); setNow(Date.now()); }, []);
+  const runningElapsed = startedAt === null ? 0 : elapsedMs(startedAt,now);
+  const left = remainingMs(durationMs(minutes),spent,runningElapsed);
+  const finished = left === 0;
+  const running = startedAt !== null && !finished;
+  const progress = Math.max(0,Math.min(100,100*(1-left/durationMs(minutes))));
+  const finishedRef = useRef(false);
+
+  useEffect(() => {
+    if (startedAt === null) return;
+    const tick=() => setNow(Date.now());
+    const interval=window.setInterval(tick,1000);
+    // Pausing when the tab becomes hidden avoids misleading silent 'study
+    // sessions' while the student does something else.
+    const onVisibility=() => { if (document.hidden) pause(); };
+    document.addEventListener("visibilitychange",onVisibility);
+    return () => { window.clearInterval(interval); document.removeEventListener("visibilitychange",onVisibility); };
+  },[startedAt,pause]);
+
+  useEffect(() => {
+    if (finished && startedAt !== null) {
+      // Stop counting automatically; no sound, badge or notification.
+      setSpent(durationMs(minutes));
+      setStartedAt(null);
+    }
+    finishedRef.current = finished;
+  },[finished,startedAt,minutes]);
+
+  return (
+    <section className="zd-focus" aria-labelledby="zd-focus-title">
+      <div className="zd-focus-head"><div>
+        <p className="full-page-kicker">OPTIONAL · PRIVATE · NO STREAKS</p>
+        <h3 id="zd-focus-title">Quiet study focus</h3>
+        <p>Choose a short study period, pause whenever you need, or reset. We don't measure your faith or send activity anywhere.</p>
+      </div>
+      <strong className="zd-focus-clock" role="timer" aria-live="off">{clockLabel(left)}</strong></div>
+      <div className="zd-focus-modes" role="group" aria-label="Focus session length">
+        {FOCUS_MINUTES.map(value=><button type="button" key={value}
+          disabled={running} aria-pressed={minutes===value}
+          onClick={()=>{setMinutes(value);reset();}}>{value} minutes</button>)}
+      </div>
+      <div className="zd-focus-progress" role="progressbar" aria-label="Time in this focus session"
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+        <span style={{width:progress+"%"}}/>
+      </div>
+      <div className="zd-focus-actions">
+        {!running ? <button type="button" onClick={begin} disabled={finished}>{spent > 0 ? "Resume" : "Start focus"}</button>
+          : <button type="button" onClick={pause}>Pause</button>}
+        <button type="button" onClick={reset} disabled={startedAt===null && spent===0 && !finished}>Reset</button>
+      </div>
+      <p className="zd-focus-status" role="status">{finished
+        ? "Your focus period ended. You can take a break or reset to begin another session."
+        : running ? "Focus running. Switching tabs pauses the timer."
+          : spent > 0 ? "Paused. Resume whenever you're ready." : "Ready when you are. Study at your own pace."}</p>
+    </section>
+  );
+}
