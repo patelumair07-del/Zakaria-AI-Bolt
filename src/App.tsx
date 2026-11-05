@@ -236,7 +236,13 @@ export default function App() {
     persistNotebook(updated, "Saved on this browser only. Check the answer before relying on it.");
   }, [persistNotebook]);
 
-  const handleImportNotebook = useCallback((raw: string) => {
+  const handleImportNotebook = useCallback((raw: string, expectedAccountId: string | null) => {
+    // A backup can take time to read or decrypt. Reject it if the session
+    // changed while the old account's import was in flight.
+    if (activeAccountIdRef.current !== expectedAccountId) {
+      setNotebookStatus("Account changed during backup import. No notes were imported.");
+      return;
+    }
     const imported = parseStudyBackup(raw);
     const merge = mergeStudyBackup(notebookRef.current, imported);
     if (merge.added === 0) {
@@ -358,7 +364,7 @@ export default function App() {
                 {activeSection === "surah" && <SurahPractice />}
                 {activeSection === "learning-goals" && <details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details>}
                 {activeSection === "activities" && <DeenActivityHub />}
-                {activeSection === "notebook" && <StudyNotebook bookmarks={bookmarks} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
+                {activeSection === "notebook" && <StudyNotebook key={authSession?.user.id ?? "guest"} accountId={authSession?.user.id ?? null} bookmarks={bookmarks} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
                 {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><FeatureDirectory onNavigate={handleNavigate} /><details className="v153-vision-disclosure"><summary>All 100 original-vision requirements and roadmap</summary><OriginalVisionLibrary onNavigate={handleNavigate} /><UnifiedProjectHistory /></details><Pathways
                   activePathway={activePathway}
                   onPathwayClick={handlePathwayClick}
