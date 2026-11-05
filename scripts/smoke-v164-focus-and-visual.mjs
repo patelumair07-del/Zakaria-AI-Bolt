@@ -13,6 +13,8 @@ const checks=[
 ["countdown clamps to zero",()=>assert.equal(remainingMs(3000,900,2500),0)],
 ["00:00 state is consistent",()=>assert.equal(clockLabel(0),"00:00")],
 ["focus timer mounted in genuine Student Study Hub",()=>assert.match(study,/<StudyFocusTimer \/>/)],
+["timer receives active study page state",()=>{assert.match(study,/<StudyFocusTimer active=\{isPageActive\} \/>/);assert.match(read("src/App.tsx"),/isPageActive=\{activeSection === "learning-goals"\}/);}],
+["navigating away pauses focus timer",()=>assert.match(ui,/if \(!active && startedAt !== null\) pause\(\)/)],
 ["focus timer deliberately avoids local storage",()=>assert.doesNotMatch(ui,/localStorage|sessionStorage|indexedDB/)],
 ["focus timer deliberately avoids network tracking",()=>assert.doesNotMatch(ui,/fetch\(|sendBeacon|notification\.requestPermission|WebSocket/)],
 ["focus timer offers independent reset",()=>assert.match(ui,/const reset = useCallback/)],
