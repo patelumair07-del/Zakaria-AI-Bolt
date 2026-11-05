@@ -3,7 +3,7 @@ import { clockLabel, durationMs, elapsedMs, FOCUS_MINUTES, remainingMs, type Foc
 
 /** Optional focus timer, local to this mounted workspace. Nothing is saved,
  * synced, notified, scored or submitted to an AI provider. */
-export function StudyFocusTimer() {
+export function StudyFocusTimer({ active }: { active: boolean }) {
   const [minutes, setMinutes] = useState<FocusMinutes>(10);
   const [spent, setSpent] = useState(0);
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -15,6 +15,7 @@ export function StudyFocusTimer() {
     setStartedAt(null);
   },[minutes,startedAt]);
   const reset = useCallback(() => { setStartedAt(null); setSpent(0); setNow(Date.now()); }, []);
+  useEffect(() => { if (!active && startedAt !== null) pause(); }, [active,startedAt,pause]);
   const runningElapsed = startedAt === null ? 0 : elapsedMs(startedAt,now);
   const left = remainingMs(durationMs(minutes),spent,runningElapsed);
   const finished = left === 0;
@@ -22,7 +23,7 @@ export function StudyFocusTimer() {
   const progress = Math.max(0,Math.min(100,100*(1-left/durationMs(minutes))));
 
   useEffect(() => {
-    if (startedAt === null) return;
+    if (startedAt === null || !active) return;
     const tick=() => setNow(Date.now());
     const interval=window.setInterval(tick,1000);
     // Pausing when the tab becomes hidden avoids misleading silent 'study
@@ -30,7 +31,7 @@ export function StudyFocusTimer() {
     const onVisibility=() => { if (document.hidden) pause(); };
     document.addEventListener("visibilitychange",onVisibility);
     return () => { window.clearInterval(interval); document.removeEventListener("visibilitychange",onVisibility); };
-  },[startedAt,pause]);
+  },[startedAt,pause,active]);
 
   useEffect(() => {
     if (finished && startedAt !== null) {
@@ -58,7 +59,7 @@ export function StudyFocusTimer() {
         <span style={{width:progress+"%"}}/>
       </div>
       <div className="zd-focus-actions">
-        {!running ? <button type="button" onClick={begin} disabled={finished}>{spent > 0 ? "Resume" : "Start focus"}</button>
+        {!running ? <button type="button" onClick={begin} disabled={finished || !active}>{spent > 0 ? "Resume" : "Start focus"}</button>
           : <button type="button" onClick={pause}>Pause</button>}
         <button type="button" onClick={reset} disabled={startedAt===null && spent===0 && !finished}>Reset</button>
       </div>
