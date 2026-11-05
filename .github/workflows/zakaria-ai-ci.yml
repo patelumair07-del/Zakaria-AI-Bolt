@@ -163,6 +163,17 @@ jobs:
         run: npm run build
       - name: Audit compiled deployment files for privacy and asset integrity
         run: npm run verify:dist
+      - name: Measure initial JavaScript savings and dynamic page chunk sizes
+        run: npm run perf:bundle
+      - name: Archive developer-only bundle-performance evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-v162-internal-bundle-audit
+          path: |
+            artifacts/zakaria-bundle-v162.json
+            artifacts/zakaria-bundle-v162.md
+          if-no-files-found: error
+          retention-days: 14
       - name: Require real Chrome or Chromium browser executable
         run: node scripts/check-browser-available.mjs
       - name: Chromium browser smoke test of real React build
