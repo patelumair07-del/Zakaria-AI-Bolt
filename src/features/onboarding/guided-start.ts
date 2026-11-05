@@ -63,7 +63,11 @@ export function guidedStartRecommendations(role: VisitorRole, goal: VisitorGoal)
     throw new Error("Unsupported role or goal");
   }
   const keys = [
-    ...GOAL_FIRST[goal],
+    GOAL_FIRST[goal][0],
+    ROLE_FALLBACK[role][0],
+    GOAL_FIRST[goal][1],
+    ROLE_FALLBACK[role][1],
+    GOAL_FIRST[goal][2],
     ...ROLE_FALLBACK[role],
   ];
   const unique = keys.filter((item, i) => keys.indexOf(item) === i).slice(0, 3);
