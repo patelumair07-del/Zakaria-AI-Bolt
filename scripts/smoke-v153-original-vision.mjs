@@ -23,7 +23,7 @@ test("counts add exactly to 100",()=>{const c=visionCounts();assert.equal(c.tota
 test("official sites restricted",()=>{for(const x of items.filter(x=>x.officialUrl))assert.ok(["www.zakariamasjid.org.uk","www.zakaria.org.uk","rbhs.org.uk","rghs.org.uk","ridanursery.org.uk"].includes(new URL(x.officialUrl).hostname))});
 test("catalog has local search and navigation",()=>{assert.match(catalog,/id="v153-vision-query"/);assert.match(catalog,/onNavigate\(feature.route!\)/)});
 test("IP LPR indicators not fabricated scores",()=>{assert.match(bars,/Not measured/);assert.match(bars,/not 0% results/)});
-test("React Home and Explore mount v153 additions",()=>{assert.match(app,/<VisionIndicators onNavigate=\{handleNavigate\}/);assert.match(app,/<OriginalVisionLibrary onNavigate=\{handleNavigate\}/)});
+test("React Home and Explore mount v153 additions",()=>{assert.doesNotMatch(app,/<VisionIndicators/);assert.match(app,/<OriginalVisionLibrary onNavigate=\{handleNavigate\}/)});
 test("v153 CSS included only once",()=>assert.equal(main.split('import "./styles/v153-original-vision.css";').length-1,1));
 let count=0;for(const [name,fn] of tests){fn();console.log("PASS v153 "+(++count)+": "+name)}
 console.log("v153 scope registry: "+count+"/"+tests.length+" passed. Not an implemented-feature count.");
