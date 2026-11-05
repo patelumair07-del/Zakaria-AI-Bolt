@@ -33,7 +33,7 @@ export function getShareableDemoUrl(rawUrl: string): ShareableDemoResult {
   let parsed: URL;
   try { parsed = new URL(rawUrl); } catch { return { ok: false, reason: "invalid-url" }; }
   if (parsed.protocol !== "https:") return { ok: false, reason: "non-https" };
-  if (parsed.username || parsed.password || parsed.port || isPrivateHost(parsed.hostname.toLowerCase().replace(/\\.$/, ""))) {
+  if (parsed.username || parsed.password || parsed.port || isPrivateHost(parsed.hostname.toLowerCase().replace(/\.$/, ""))) {
     return { ok: false, reason: "private-preview" };
   }
   // React's page selections use hash/fragment; strip any tracking or private state.
