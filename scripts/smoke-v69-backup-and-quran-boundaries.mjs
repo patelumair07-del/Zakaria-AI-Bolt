@@ -78,7 +78,7 @@ const chat=fs.readFileSync('src/components/ChatSection.tsx','utf8');
 ok(app.includes('mergeStudyBackup(notebookRef.current, imported)'),'import wired into live app');
 ok(app.includes('window.addEventListener("storage", onStorage)'),'cross-tab sync wired');
 ok(ui.includes('file.text()') && ui.includes('window.confirm('),'explicit consent before import');
-ok(ui.includes('onImport(raw)') && ui.includes('Unencrypted backup (.json)') && ui.includes('Encrypt &amp; download backup'),'backups downloadable and restored');
+ok(ui.includes('onImport(raw, expectedAccountId)') && ui.includes('Unencrypted backup (.json)') && ui.includes('Encrypt &amp; download backup'),'backups downloadable and restored');
 ok(ui.includes('not encrypted') || ui.includes('unencrypted'),'backup privacy disclosure');
 ok(chat.includes('!e.nativeEvent.isComposing'),'Enter respects IME composition');
 console.log(`v69 notebook-backup/Quran-boundary checks passed: ${count}/${count}`);
