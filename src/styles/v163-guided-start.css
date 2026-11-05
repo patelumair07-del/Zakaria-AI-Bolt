@@ -44,3 +44,25 @@
   .zd-guide-card button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .zd-guide * { animation: none !important; transition: none !important; } }
+
+/* v163: local-only Rida/masjid directory filtering; never a live admissions feed. */
+.zd-community-finder { margin: 1.25rem 0; border: 1px solid #c5ddcc; border-radius: 14px; background: #eff7ef; padding: 1rem; color: #183d2a; }
+.zd-community-finder-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: .55rem .7rem; align-items: end; }
+.zd-community-finder-controls label { font-size: .84rem; font-weight: 750; grid-row: 1; }
+.zd-community-finder-controls label:first-child { grid-column: 1; }
+.zd-community-finder-controls label:nth-of-type(2) { grid-column: 2; }
+.zd-community-finder-controls :is(input, select) { min-width: 0; width: 100%; min-height: 44px; border: 1px solid #9dbfa9; background: #fff; color: #1d4933; padding: .65rem .8rem; border-radius: 9px; font: inherit; grid-row: 2; }
+.zd-community-finder-controls input { grid-column: 1; }
+.zd-community-finder-controls select { grid-column: 2; }
+.zd-community-finder-controls button { grid-row: 2; grid-column: 3; min-height: 44px; padding: .7rem 1rem; border: 1px solid #357254; background: #e0f0e5; color: #205039; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; }
+.zd-community-finder-controls button:disabled { opacity: .55; cursor: not-allowed; }
+.zd-community-finder-controls :is(input,select,button):focus-visible { outline: 3px solid #1e7fbe; outline-offset: 3px; }
+.zd-community-finder p { font-size: .88rem; margin-bottom: 0; color: #3b614b; }
+.zd-network-empty { border: 1px solid #c4d6cc; padding: 1rem; background: #f8faf7; border-radius: 9px; }
+:root[data-zakaria-theme="forest"] .zd-community-finder { background: #244c37; color: #f6f7ed; border-color: #6d9778; }
+:root[data-zakaria-theme="forest"] .zd-community-finder p { color: #d5e6d9; }
+@media(max-width:720px) {
+  .zd-community-finder-controls { grid-template-columns: 1fr; gap: .35rem; }
+  .zd-community-finder-controls :is(label,input,select,button) { grid-column: 1 !important; grid-row: auto !important; }
+  .zd-community-finder-controls button { margin-top: .3rem; }
+}
