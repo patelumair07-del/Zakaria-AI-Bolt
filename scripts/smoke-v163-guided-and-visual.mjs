@@ -1,0 +1,35 @@
+/** v163 guided onboarding, source directory and real screenshot pipeline guards. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const first=read("src/components/GuidedStart.tsx"),start=read("src/components/StartHere.tsx");
+const logic=read("src/features/onboarding/guided-start.ts");
+const directory=read("src/components/ZakariaNetworkDirectory.tsx");
+const css=read("src/styles/v163-guided-start.css");
+const main=read("src/main.tsx"),script=read("scripts/capture-v163-visual-qa.mjs");
+const ci=read(".github/workflows/zakaria-ai-ci.yml");
+const tests=[];
+const test=(label,fn)=>tests.push({label,fn});
+test("Start Here includes guided recommendations",()=>assert.match(start,/<GuidedStart onNavigate=\{onNavigate\}/));
+test("Existing six static start paths remain",()=>assert.match(start,/PATHS\.map/));
+test("Guided recommendations are optional and collapsed initially",()=>assert.match(first,/useState\(false\)/));
+test("Two labelled choice controls exist",()=>{assert.match(first,/htmlFor="zd-guide-role"/);assert.match(first,/htmlFor="zd-guide-goal"/);});
+test("Guide opens actual app pages",()=>assert.match(first,/onClick=\{\(\) => onNavigate\(item.page\)\}/));
+test("Guided results are announced as a list",()=>assert.match(first,/role="listitem"/));
+test("Guide reset is functional",()=>assert.match(first,/setRole\("new"\); setGoal\("learn"\)/));
+test("Guide makes no account calls or saved profiles",()=>assert.doesNotMatch(first+logic,/localStorage|sessionStorage|fetch\(|navigator\.sendBeacon|supabase/));
+test("Source directory search stays client side",()=>{assert.match(directory,/setSearch/);assert.match(directory,/toLocaleLowerCase/);assert.doesNotMatch(directory,/fetch\(|axios/);});
+test("Rida Boys and Rida Girls remain present",()=>{assert.match(directory,/Rida Boys High School/);assert.match(directory,/Rida Girls High School/);});
+test("Rida Nursery and Zakaria Madrasah remain present",()=>{assert.match(directory,/Rida Early Years Nursery/);assert.match(directory,/Zakaria Madrasah/);});
+test("Source links keep new-tab isolation",()=>assert.match(directory,/rel="noopener noreferrer"/));
+test("Directory filters reset both category and search",()=>assert.match(directory,/setSearch\(""\);setKind\("all"\)/));
+test("Directory announces result totals",()=>assert.match(directory,/role="status" aria-live="polite"/));
+test("Mobile onboarding is single-column",()=>assert.match(css,/@media \(max-width: 760px\)/));
+test("Mobile directory search is single-column",()=>assert.match(css,/@media\(max-width:720px\)/));
+test("Guide styling is imported into the actual React entry",()=>assert.match(main,/v163-guided-start.css/));
+test("Screenshots are captured from compiled dist, not static mock",()=>{assert.match(script,/join\(root,"dist"\)/);assert.match(script,/"--screenshot="\+destination/);});
+test("Visual audit includes desktop and mobile guest screens",()=>{assert.match(script,/\["desktop-home"/);assert.match(script,/\["mobile-home"/);assert.match(script,/\["mobile-community"/);});
+test("Screenshot capture uses no credential or account pages",()=>assert.doesNotMatch(script,/authSession|access_token|#/tab/account|#/tab/notebook/));
+test("Real screenshots are archived by general CI",()=>{assert.match(ci,/node scripts\/capture-v163-visual-qa.mjs/);assert.match(ci,/name: zakaria-v163-guest-visual-qa/);});
+let n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
+console.log("v163 guided onboarding, community directory and screenshot QA: "+n+"/"+tests.length+" passed.");
