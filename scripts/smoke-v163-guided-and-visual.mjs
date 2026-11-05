@@ -56,5 +56,17 @@ test("Visual captures include deep mobile school and community content",()=>{
   assert.match(script,/mobile-community-tall/);assert.match(script,/desktop-community/);
   assert.match(script,/mobile-start-here-tall/);
 });
+test("Community offers an accessible jump to Rida and nursery links",()=>{
+  const src=read("src/components/CommunityHub.tsx");
+  assert.match(src,/className="zd-community-jump"/);
+  assert.match(src,/getElementById\("v154-network-heading"\)/);
+  assert.match(src,/prefers-reduced-motion: reduce/);
+});
+test("Official contact details have a mobile legible source card",()=>{
+  const src=read("src/components/OfficialContactCard.tsx");
+  assert.match(src,/page-content zd-official-contact/);
+  assert.match(css,/\.zd-official-contact strong/);
+  assert.match(css,/scroll-margin-top: 105px/);
+});
 let n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
 console.log("v163 guided onboarding, community directory and screenshot QA: "+n+"/"+tests.length+" passed.");
