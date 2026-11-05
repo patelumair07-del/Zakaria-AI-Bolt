@@ -13,6 +13,7 @@ export function CommunityHub({ onNavigate }: { onNavigate: (id: NavSection) => v
     <section className="zakaria-community-intro page-content">
       <p className="full-page-kicker">Local connection</p><h2>Community & the masjid</h2>
       <p>Explore local services and verified updates. Zakaria AI is an independent learning project, not the masjid's official noticeboard.</p>
+      <button type="button" className="zd-community-jump" onClick={() => document.getElementById("v154-network-heading")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Find Rida schools, nursery &amp; Zakaria Madrasah links <span aria-hidden="true">↓</span></button>
       <div className="zakaria-community-links">{links.map(link => <button type="button" key={link.id}
         className="zakaria-community-card" onClick={() => onNavigate(link.id)}>
         <span className="zakaria-community-icon" aria-hidden="true">{link.icon}</span><strong>{link.title}</strong><span>{link.desc}</span><b aria-hidden="true">↗</b>
