@@ -75,15 +75,24 @@ export function readPracticeProgress(storage: ProgressStore | null, accountId: s
 export function savePracticeProgress(storage: ProgressStore | null, accountId: string | null,
   checks: PracticeChecks, savedAt: number): boolean {
   if (!storage) return false;
-  try { const raw = serializePracticeProgress(checks, savedAt);
-    storage.setItem(progressKeyForAccount(accountId), raw);
-    return true;
+  try {
+    const key = progressKeyForAccount(accountId);
+    const raw = serializePracticeProgress(checks, savedAt);
+    storage.setItem(key, raw);
+    // Storage implementations can silently ignore writes. Never tell a student
+    // saving succeeded unless the exact bounded, consent-bearing record exists.
+    return storage.getItem(key) === raw;
   } catch { return false; }
 }
 export function forgetPracticeProgress(storage: ProgressStore | null, accountId: string | null): boolean {
   if (!storage) return false;
-  try { storage.removeItem(progressKeyForAccount(accountId)); return true; }
-  catch { return false; }
+  try {
+    const key = progressKeyForAccount(accountId);
+    storage.removeItem(key);
+    // This also catches storage shims which silently ignore removal, and
+    // avoids falsely telling students that consent withdrawal erased data.
+    return storage.getItem(key) === null;
+  } catch { return false; }
 }
 /** Return only explicitly approved practice checkmarks, never private notes. */
 export function checksFromCourses(courses: Record<StudentTrack, { completed: boolean[] }>): PracticeChecks {
