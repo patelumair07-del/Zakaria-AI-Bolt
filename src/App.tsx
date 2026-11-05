@@ -1,10 +1,10 @@
-import { useCallback, useRef, useState, useEffect, type MouseEvent } from "react";
+import { lazy, Suspense, useCallback, useRef, useState, useEffect, type MouseEvent } from "react";
 import { getInitialInterfaceLanguage, saveInterfaceLanguage, type InterfaceLanguage } from "./features/interface-language";
 import { Header, type NavSection } from "./components/Header";
 import { QuestionBuilder } from "./components/QuestionBuilder";
 import { ExploreHighlights } from "./components/ExploreHighlights";
-import { OriginalVisionLibrary } from "./components/OriginalVisionLibrary";
-import { UnifiedProjectHistory } from "./components/UnifiedProjectHistory";
+
+
 import { ManualSalahReminders } from "./components/ManualSalahReminders";
 import { toggleWeeklyStudy, type WeeklyStudyId } from "./features/navigation/study-rhythm";
 import { getTabFromHash, tabForId, tabPath } from "./features/navigation/full-tabs";
@@ -20,11 +20,11 @@ import { RelatedPages } from "./components/RelatedPages";
 import { toggleJourneyStep, type JourneyStepId } from "./features/navigation/journey-plan";
 import { Hero } from "./components/Hero";
 import { HomeQuickStart } from "./components/HomeQuickStart";
-import { StudyNotebook } from "./components/StudyNotebook";
+
 import { mayApplyNotebookImport } from "./features/study-notebook/import-guard";
 import type { ChatMessage } from "./features/chat/types";
 import { STUDY_NOTEBOOK_KEY, studyNotebookKeyForAccount, parseStudyBookmarks, serializeStudyBookmarks, makeStudyBookmark, addStudyBookmark, updateStudyCheck, type StudyBookmark, parseStudyBackup, mergeStudyBackup } from "./features/study-notebook/notebook";
-import { ChatSection } from "./components/ChatSection";
+
 import { AccountPanel } from "./components/AccountPanel";
 import { DailyDeen } from "./components/DailyDeen";
 import { EMPTY_REFLECTION, type ReflectionDraft } from "./features/daily-deen/reflection-draft";
@@ -37,14 +37,14 @@ import { Pathways } from "./components/Pathways";
 import { About } from "./components/About";
 import { Footer } from "./components/Footer";
 import { AccessibilityControls } from "./components/AccessibilityControls";
-import { CommunityHub } from "./components/CommunityHub";
-import { JamaatDashboard } from "./components/JamaatDashboard";
+
+
 import { ScholarQuestionPrep } from "./components/ScholarQuestionPrep";
 import { SourceReviewDesk } from "./components/SourceReviewDesk";
 import { DeenActivityHub } from "./components/DeenActivityHub";
 import { DeenLearningGoals } from "./components/DeenLearningGoals";
 import { StudentStudyHub } from "./components/StudentStudyHub";
-import { SurahPractice } from "./components/SurahPractice";
+
 import { VisitorGuide } from "./components/VisitorGuide";
 import { SevenPageDepth } from "./components/SevenPageDepth";
 import { PageMasthead } from "./components/PageMasthead";
@@ -54,6 +54,15 @@ import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
 import type { AuthSession } from "./features/account-api";
 import { submitReviewProposal, type ReviewProposalDraft } from "./features/review-proposals-api";
+
+// Load secondary pages on demand. Persistent auth and student workspaces stay mounted.
+const OriginalVisionLibrary = lazy(() => import("./components/OriginalVisionLibrary").then(module => ({ default: module.OriginalVisionLibrary })));
+const UnifiedProjectHistory = lazy(() => import("./components/UnifiedProjectHistory").then(module => ({ default: module.UnifiedProjectHistory })));
+const ChatSection = lazy(() => import("./components/ChatSection").then(module => ({ default: module.ChatSection })));
+const StudyNotebook = lazy(() => import("./components/StudyNotebook").then(module => ({ default: module.StudyNotebook })));
+const CommunityHub = lazy(() => import("./components/CommunityHub").then(module => ({ default: module.CommunityHub })));
+const JamaatDashboard = lazy(() => import("./components/JamaatDashboard").then(module => ({ default: module.JamaatDashboard })));
+const SurahPractice = lazy(() => import("./components/SurahPractice").then(module => ({ default: module.SurahPractice })));
 
 export default function App() {
   const [interfaceLanguage, setInterfaceLanguage] = useState<InterfaceLanguage>(getInitialInterfaceLanguage);
@@ -315,6 +324,7 @@ export default function App() {
             aria-label={`${tabForId(activeSection).label} page`}
             tabIndex={0}
           >
+            <Suspense fallback={<div className="zakaria-page-loading" role="status" aria-live="polite">Loading requested page…</div>}>
             {activeSection === "home" ? (
               <>
                 <Hero language={interfaceLanguage} />
@@ -389,6 +399,7 @@ export default function App() {
               {activeSection !== "home" && <RelatedPages current={activeSection} onNavigate={handleNavigate} />}
             </>
           )}
+            </Suspense>
           </section>
         )}
         {/* Keep the private study workspace mounted during page navigation. */}
