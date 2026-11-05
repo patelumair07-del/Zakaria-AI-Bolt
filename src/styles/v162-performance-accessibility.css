@@ -43,3 +43,32 @@
   .zakaria-page-error { margin: 1rem; padding: 1.2rem; }
   .zakaria-page-loading { margin: 1rem; }
 }
+
+/* Quick directory filters: native select and appropriately sized clear action. */
+.directory-search select {
+  display: block;
+  width: min(100%, 480px);
+  min-height: 44px;
+  padding: .62rem .8rem;
+  border: 1px solid #9cbca6;
+  border-radius: 9px;
+  color: #183b2b;
+  background: #fff;
+  font: inherit;
+}
+.directory-search .directory-clear-btn {
+  min-height: 44px;
+  margin-top: .7rem;
+  padding: .65rem 1rem;
+  border: 1px solid #32694b;
+  border-radius: 9px;
+  background: #e3f0e7;
+  color: #194d34;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.directory-search .directory-clear-btn:disabled { opacity: .5; cursor: not-allowed; }
+.directory-search :is(select, .directory-clear-btn):focus-visible {
+  outline: 3px solid #1f7fb4; outline-offset: 3px;
+}
