@@ -56,5 +56,10 @@ test("Mobile fallback layout exists",()=>assert.match(css,/@media \(max-width: 6
 test("Loading stylesheet imported in real app",()=>assert.match(main,/v162-performance-accessibility\.css/));
 test("Old seven main page navigation stays unchanged",()=>assert.match(read("src/features/navigation/main-pages.ts"),/MAIN_PAGES/));
 test("Existing privacy source remains mounted in App shell",()=>assert.match(app,/attachPrivatePageLifecycle/));
+test("directory supports a native topic filter",()=>{const d=read("src/components/FeatureDirectory.tsx");assert.match(d,/id="feature-group-filter"/);assert.match(d,/value=\{selectedGroup\}/);assert.match(d,/TAB_GROUPS\.map/);});
+test("directory search and category filters combine without sending data",()=>{const d=read("src/components/FeatureDirectory.tsx");assert.match(d,/selectedGroup === "all" \|\| selectedGroup === group\.id/);assert.match(d,/toLocaleLowerCase/);assert.doesNotMatch(d,/fetch\(|navigator\.sendBeacon/);});
+test("directory filters can be cleared and reset",()=>{const d=read("src/components/FeatureDirectory.tsx");assert.match(d,/Clear filters/);assert.match(d,/setQuery\(""\); setSelectedGroup\("all"\)/);});
+test("feature directory announces when nothing matches",()=>assert.match(read("src/components/FeatureDirectory.tsx"),/className="directory-empty" role="status"/));
+test("directory's filter controls meet touch and keyboard needs",()=>{assert.match(css,/\.directory-search select/);assert.match(css,/min-height: 44px/);assert.match(css,/directory-clear-btn:focus-visible/);});
 let n=0;for(const item of checks){item.fn();console.log("PASS v162 "+(++n)+": "+item.label);}
 console.log("v162 route splitting and error recovery: "+n+"/"+checks.length+" passed. Actual chunk-size and browser behavior require compiled tests.");
