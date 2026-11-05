@@ -45,8 +45,18 @@ jobs:
         run: npm run setup:deps
       - name: Offline and mocked safety verification suite (with TypeScript available)
         run: npm run verify:offline
-      - name: Generate developer-only source-derived advanced progress bars
-        run: npm run stats:advanced
+      - name: Generate developer-only v160 stats and interactive-style static graphs (not public web app)
+        run: npm run stats:advanced -- --write
+      - name: Save standalone internal dashboard and machine-readable statistics
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-internal-engineering-dashboard-v160
+          path: |
+            artifacts/zakaria-advanced-dashboard-v160.html
+            artifacts/zakaria-advanced-stats-v160.json
+            artifacts/zakaria-advanced-stats-v160.md
+          if-no-files-found: error
+          retention-days: 14
       - name: Enforce 100 individual privacy, accessibility, offline and release contracts
         run: npm run smoke:v124-release-100
       - name: Reject unapproved static preview deployment configs
