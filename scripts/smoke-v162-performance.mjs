@@ -60,6 +60,6 @@ test("directory supports a native topic filter",()=>{const d=read("src/component
 test("directory search and category filters combine without sending data",()=>{const d=read("src/components/FeatureDirectory.tsx");assert.match(d,/selectedGroup === "all" \|\| selectedGroup === group\.id/);assert.match(d,/toLocaleLowerCase/);assert.doesNotMatch(d,/fetch\(|navigator\.sendBeacon/);});
 test("directory filters can be cleared and reset",()=>{const d=read("src/components/FeatureDirectory.tsx");assert.match(d,/Clear filters/);assert.match(d,/setQuery\(""\); setSelectedGroup\("all"\)/);});
 test("feature directory announces when nothing matches",()=>assert.match(read("src/components/FeatureDirectory.tsx"),/className="directory-empty" role="status"/));
-test("directory's filter controls meet touch and keyboard needs",()=>{assert.match(css,/\.directory-search select/);assert.match(css,/min-height: 44px/);assert.match(css,/directory-clear-btn:focus-visible/);});
+test("directory's filter controls meet touch and keyboard needs",()=>{assert.match(css,/\.directory-search select/);assert.match(css,/min-height: 44px/);assert.match(css,/directory-clear-btn\):focus-visible/);});
 let n=0;for(const item of checks){item.fn();console.log("PASS v162 "+(++n)+": "+item.label);}
 console.log("v162 route splitting and error recovery: "+n+"/"+checks.length+" passed. Actual chunk-size and browser behavior require compiled tests.");
