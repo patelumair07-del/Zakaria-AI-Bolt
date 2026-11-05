@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { clockLabel, durationMs, elapsedMs, FOCUS_MINUTES, remainingMs, type FocusMinutes } from "../features/student/focus-timer";
 
 /** Optional focus timer, local to this mounted workspace. Nothing is saved,
@@ -20,7 +20,6 @@ export function StudyFocusTimer() {
   const finished = left === 0;
   const running = startedAt !== null && !finished;
   const progress = Math.max(0,Math.min(100,100*(1-left/durationMs(minutes))));
-  const finishedRef = useRef(false);
 
   useEffect(() => {
     if (startedAt === null) return;
@@ -39,7 +38,6 @@ export function StudyFocusTimer() {
       setSpent(durationMs(minutes));
       setStartedAt(null);
     }
-    finishedRef.current = finished;
   },[finished,startedAt,minutes]);
 
   return (
