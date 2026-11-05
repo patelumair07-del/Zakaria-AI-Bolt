@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progressKeyForAccount, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
+import { StudyFocusTimer } from "./StudyFocusTimer";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
 
 type CourseSession = {
@@ -167,6 +168,8 @@ export function StudentStudyHub({ onPrepareChat, accountId = null }: { onPrepare
           </button>
         ))}
       </div>
+
+      <StudyFocusTimer />
 
       <section className="v156-course-overview" aria-label="Independent course progress">
         <h3>Your four separate study progress bars</h3>
