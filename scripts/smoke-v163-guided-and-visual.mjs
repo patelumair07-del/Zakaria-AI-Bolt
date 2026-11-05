@@ -29,7 +29,7 @@ test("Mobile directory search is single-column",()=>assert.match(css,/@media\(ma
 test("Guide styling is imported into the actual React entry",()=>assert.match(main,/v163-guided-start.css/));
 test("Screenshots are captured from compiled dist, not static mock",()=>{assert.match(script,/join\(root,"dist"\)/);assert.match(script,/"--screenshot="\+destination/);});
 test("Visual audit includes desktop and mobile guest screens",()=>{assert.match(script,/\["desktop-home"/);assert.match(script,/\["mobile-home"/);assert.match(script,/\["mobile-community"/);});
-test("Screenshot capture uses no credential or account pages",()=>assert.doesNotMatch(script,/authSession|access_token|#/tab/account|#/tab/notebook/));
+test("Screenshot capture uses no credential or account pages",()=>{assert.doesNotMatch(script,/authSession|access_token/);assert.ok(!script.includes("#/tab/account"));assert.ok(!script.includes("#/tab/notebook"));});
 test("Real screenshots are archived by general CI",()=>{assert.match(ci,/node scripts\/capture-v163-visual-qa.mjs/);assert.match(ci,/name: zakaria-v163-guest-visual-qa/);});
 let n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
 console.log("v163 guided onboarding, community directory and screenshot QA: "+n+"/"+tests.length+" passed.");
