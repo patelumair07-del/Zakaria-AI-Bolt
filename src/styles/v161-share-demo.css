@@ -1,0 +1,41 @@
+/* v161: Public demonstration sharing panel. Only appears in Start Here.
+   It never calls hosting APIs or guesses that a private site is accessible. */
+.zd-share {
+  margin: 2rem auto;
+  padding: clamp(1.1rem, 3vw, 2rem);
+  max-width: 1040px;
+  background: linear-gradient(140deg, #f4faf6 0%, #e8f5ed 100%);
+  border: 1px solid #bcd8c8;
+  border-radius: 22px;
+  color: #153b2c;
+}
+.zd-share-heading { display: flex; align-items: flex-start; gap: 1rem; }
+.zd-share-icon { display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px; border-radius: 14px; background: #205d44; color: #fff; font-weight: 800; font-size: 1.5rem; }
+.zd-share h2 { margin: 0 0 0.35rem; color: #163f2e; font-size: clamp(1.2rem, 2.4vw, 1.75rem); }
+.zd-share p { margin: 0.45rem 0 0.8rem; line-height: 1.6; }
+.zd-share-eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .11em; color: #2e7055; }
+.zd-share-warning { padding: 1rem; margin-top: 1.2rem; background: #fff9e9; border: 1px solid #c6a666; border-left: 4px solid #a57d32; border-radius: 12px; color: #574522; }
+.zd-share-warning strong { display: block; color: #63491e; }
+.zd-share-warning code, .zd-share-url code { overflow-wrap: anywhere; white-space: normal; }
+.zd-share-body { margin-top: 1rem; }
+.zd-share-url { background: #fff; border: 1px solid #bcd4c5; border-radius: 10px; padding: .8rem; overflow-wrap: anywhere; }
+.zd-share-url code { color: #175a40; font-size: .92rem; }
+.zd-share-note { color: #48695a; font-size: .9rem; }
+.zd-share-confirm { display: flex; gap: .7rem; align-items: flex-start; background: #fff; border-radius: 12px; border: 1px solid #b6d8c3; padding: .9rem 1rem; margin: 1.1rem 0; cursor: pointer; }
+.zd-share-confirm input { width: 1.1rem; height: 1.1rem; accent-color: #20724e; flex-shrink: 0; margin-top: .2rem; }
+.zd-share-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.zd-share-actions button { border: 1px solid #18553b; border-radius: 10px; background: #1a6745; color: #fff; font: inherit; font-weight: 700; padding: .7rem 1rem; cursor: pointer; min-height: 44px; }
+.zd-share-actions button:disabled { background: #d6e1da; border-color: #bccfc2; color: #5a7162; cursor: not-allowed; }
+.zd-share-actions button:not(:disabled):hover { background: #144c35; }
+.zd-share :is(button,input,textarea):focus-visible { outline: 3px solid #217bba; outline-offset: 3px; }
+.zd-share-status { min-height: 1.45em; font-weight: 650; }
+.zd-share-fallback { margin-top: .8rem; display: grid; gap: .5rem; }
+.zd-share-fallback label { font-weight: 700; }
+.zd-share-fallback textarea { width: 100%; border: 1px solid #a9c9b7; padding: .8rem; border-radius: 10px; background: #fff; color: #173a2b; font: inherit; }
+@media (max-width: 620px) {
+  .zd-share { margin: 1.25rem 0; padding: 1rem; }
+  .zd-share-heading { gap: .6rem; }
+  .zd-share-icon { flex-basis: 38px; width: 38px; height: 38px; }
+  .zd-share-actions { flex-direction: column; }
+  .zd-share-actions button { width: 100%; }
+}
