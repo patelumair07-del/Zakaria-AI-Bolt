@@ -21,6 +21,7 @@ import { toggleJourneyStep, type JourneyStepId } from "./features/navigation/jou
 import { Hero } from "./components/Hero";
 import { HomeQuickStart } from "./components/HomeQuickStart";
 import { StudyNotebook } from "./components/StudyNotebook";
+import { mayApplyNotebookImport } from "./features/study-notebook/import-guard";
 import type { ChatMessage } from "./features/chat/types";
 import { STUDY_NOTEBOOK_KEY, studyNotebookKeyForAccount, parseStudyBookmarks, serializeStudyBookmarks, makeStudyBookmark, addStudyBookmark, updateStudyCheck, type StudyBookmark, parseStudyBackup, mergeStudyBackup } from "./features/study-notebook/notebook";
 import { ChatSection } from "./components/ChatSection";
@@ -239,7 +240,7 @@ export default function App() {
   const handleImportNotebook = useCallback((raw: string, expectedAccountId: string | null) => {
     // A backup can take time to read or decrypt. Reject it if the session
     // changed while the old account's import was in flight.
-    if (activeAccountIdRef.current !== expectedAccountId) {
+    if (!mayApplyNotebookImport(expectedAccountId, activeAccountIdRef.current)) {
       setNotebookStatus("Account changed during backup import. No notes were imported.");
       return;
     }
