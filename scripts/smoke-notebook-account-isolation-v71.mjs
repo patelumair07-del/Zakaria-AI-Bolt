@@ -19,7 +19,7 @@ const privacy=await readFile(new URL('../src/components/PrivacyNotice.tsx',impor
 check('app changes notebook key upon account switch',()=>assert.match(app,/activeNotebookKeyRef\.current = nextKey/));
 check('app reloads account-specific notebook after switch',()=>assert.match(app,/parseStudyBookmarks\(window\.localStorage\.getItem\(nextKey\)\)/));
 check('app does not keep visible previous account notes',()=>assert.match(app,/notebookRef\.current = nextNotes;\s*setBookmarks\(nextNotes\)/));
-check('notebook updates persist to active account slot',()=>assert.match(app,/const key = activeNotebookKeyRef\.current/);assert.match(app,/localStorage\.setItem\(key, serialized\)/);assert.match(app,/localStorage\.getItem\(key\) !== serialized/));
+check('notebook updates persist to active account slot',()=>{assert.match(app,/const key = activeNotebookKeyRef\.current/);assert.match(app,/localStorage\.setItem\(key, serialized\)/);assert.match(app,/localStorage\.getItem\(key\) !== serialized/);});
 check('storage events ignore other accounts',()=>assert.match(app,/event\.key !== activeNotebookKeyRef\.current/));
 check('UI explains separate guest and signed-in note slots',()=>assert.match(ui,/Guest notes and each signed-in account’s notes are stored separately/));
 check('privacy notice explains account notes remain unencrypted',()=>assert.match(privacy,/Account sign-out does not delete those notes/));
