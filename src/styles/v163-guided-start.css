@@ -101,3 +101,31 @@
   .zd-enquiry-controls :is(label,select) { grid-column: 1 !important; grid-row: auto !important; }
   .zd-enquiry-result button { width: 100%; }
 }
+
+/* v163 visual QA improvements: put Rida source links within easy reach. */
+.zd-community-jump {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  margin: .45rem 0 .9rem; min-height: 44px; padding: .7rem 1rem;
+  border-radius: 10px; background: #e1efe5; color: #174e33;
+  border: 1px solid #8cb99c; font: inherit; font-weight: 760;
+  text-align: left; cursor: pointer;
+}
+.zd-community-jump:hover { background: #cde7d6; }
+.zd-community-jump:focus-visible { outline: 3px solid #167bb8; outline-offset: 3px; }
+#v154-network-heading { scroll-margin-top: 105px; }
+.zd-official-contact {
+  max-width: 1080px; margin: 1.4rem auto; padding: clamp(1rem, 2.5vw, 1.6rem);
+  border: 1px solid #bcd8c5; background: #f9fbf8; border-radius: 16px; color: #23412d;
+}
+.zd-official-contact h3 { margin: 0 0 .75rem; font-size: 1.22rem; color: #194c34; }
+.zd-official-contact p { line-height: 1.65; overflow-wrap: anywhere; margin: .7rem 0; }
+.zd-official-contact a { font-weight: 750; color: #175a42; text-decoration: underline; text-underline-offset: 3px; }
+.zd-official-contact a:focus-visible { outline: 3px solid #167bb8; outline-offset: 3px; }
+:root[data-zakaria-theme="forest"] .zd-official-contact { background: #234835; border-color: #75917c; color: #f5f9f0; }
+:root[data-zakaria-theme="forest"] .zd-official-contact h3,
+:root[data-zakaria-theme="forest"] .zd-official-contact a { color: #e4f5e8; }
+@media (max-width: 720px) {
+  .zd-community-jump { width: 100%; }
+  .zd-official-contact { margin: 1rem 7px; padding: 1rem; }
+  .zd-official-contact strong { display: block; margin-bottom: .15rem; }
+}
