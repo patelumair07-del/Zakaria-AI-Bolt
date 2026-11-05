@@ -12,13 +12,13 @@ export function ShareDemo() {
   const [manualCopy, setManualCopy] = useState("");
   const manualRef = useRef<HTMLTextAreaElement>(null);
 
-  const copy = async (message: string, label: string) => {
-    if (!candidate.ok || !verified) return;
+  const copy = async (message: string, label: string, testingOnly = false) => {
+    if (!candidate.ok || (!verified && !testingOnly)) return;
     setManualCopy("");
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(message);
-      setStatus(label + " copied. Paste it into WhatsApp when ready.");
+      setStatus(testingOnly ? "Link copied for testing only. Open it in a private/incognito window and check access before sharing." : label + " copied. Paste it into WhatsApp when ready.");
     } catch {
       setManualCopy(message);
       setStatus("Automatic copying is unavailable. Select and copy the text shown below instead.");
@@ -50,7 +50,11 @@ export function ShareDemo() {
       ) : (
         <div className="zd-share-body">
           <p className="zd-share-url-label"><strong>Demo address to test</strong></p>
-          <div className="zd-share-url"><code>{candidate.url}</code></div>
+<div className="zd-share-url"><code>{candidate.url}</code></div>
+          <button className="zd-share-test-btn" type="button"
+            onClick={() => void copy(candidate.url, "Test URL", true)}>
+            Copy URL to test in an incognito window
+          </button>
           <p className="zd-share-note">A valid HTTPS address can still display “This site is private.” Test this exact URL in a private/incognito browser window while signed out before sharing.</p>
           <label className="zd-share-confirm">
             <input type="checkbox" checked={verified} onChange={event => {
