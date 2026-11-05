@@ -178,6 +178,15 @@ jobs:
         run: node scripts/check-browser-available.mjs
       - name: Chromium browser smoke test of real React build
         run: npm run smoke:browser
+      - name: Capture guest-only desktop/mobile React screenshots for design review
+        run: node scripts/capture-v163-visual-qa.mjs
+      - name: Archive private design-review screenshots (no account data)
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-v163-guest-visual-qa
+          path: artifacts/v163-visual-qa/*.png
+          if-no-files-found: error
+          retention-days: 7
       - name: Chromium interaction checks for standalone design preview (not React)
         run: npm run smoke:v114-preview-chromium
       - name: Retain validated compiled artifact for maintainer inspection
