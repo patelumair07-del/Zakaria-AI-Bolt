@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useRef, useState, useEffect, type MouseEvent } from "react";
 import { getInitialInterfaceLanguage, saveInterfaceLanguage, type InterfaceLanguage } from "./features/interface-language";
 import { Header, type NavSection } from "./components/Header";
+import { PageLoadBoundary } from "./components/PageLoadBoundary";
 import { QuestionBuilder } from "./components/QuestionBuilder";
 import { ExploreHighlights } from "./components/ExploreHighlights";
 
@@ -324,6 +325,7 @@ export default function App() {
             aria-label={`${tabForId(activeSection).label} page`}
             tabIndex={0}
           >
+            <PageLoadBoundary key={activeSection} onReturnHome={() => handleNavigate("home")}>
             <Suspense fallback={<div className="zakaria-page-loading" role="status" aria-live="polite">Loading requested page…</div>}>
             {activeSection === "home" ? (
               <>
@@ -400,6 +402,7 @@ export default function App() {
             </>
           )}
             </Suspense>
+            </PageLoadBoundary>
           </section>
         )}
         {/* Keep the private study workspace mounted during page navigation. */}
