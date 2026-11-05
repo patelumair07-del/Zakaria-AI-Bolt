@@ -18,8 +18,11 @@ const PRIVATE_HOSTS = new Set([
 function isPrivateHost(host: string): boolean {
   if (PRIVATE_HOSTS.has(host)) return true;
   if (host.endsWith(".bolt.new") || host.endsWith(".replit.com")
+    || host.endsWith(".replit.dev") || host.endsWith(".webcontainer.io")
+    || host.endsWith(".webcontainer-api.io") || host.endsWith(".codesandbox.io")
     || host.endsWith(".github.com") || host.endsWith(".stackblitz.com")) return true;
-  if (host.endsWith(".local") || host.endsWith(".internal")
+  if (host.endsWith(".local") || host.endsWith(".localhost")
+    || host.endsWith(".lan") || host.endsWith(".internal")
     || host.endsWith(".test") || host.endsWith(".invalid") || host.endsWith(".example")) return true;
   if (host === "example.com" || host === "example.org" || host === "example.net") return true;
   // IP addresses and one-label hosts are usually development/LAN endpoints.
@@ -30,7 +33,7 @@ export function getShareableDemoUrl(rawUrl: string): ShareableDemoResult {
   let parsed: URL;
   try { parsed = new URL(rawUrl); } catch { return { ok: false, reason: "invalid-url" }; }
   if (parsed.protocol !== "https:") return { ok: false, reason: "non-https" };
-  if (parsed.username || parsed.password || parsed.port || isPrivateHost(parsed.hostname.toLowerCase())) {
+  if (parsed.username || parsed.password || parsed.port || isPrivateHost(parsed.hostname.toLowerCase().replace(/\\.$/, ""))) {
     return { ok: false, reason: "private-preview" };
   }
   // React's page selections use hash/fragment; strip any tracking or private state.
