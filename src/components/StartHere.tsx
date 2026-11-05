@@ -11,8 +11,8 @@ const PATHS: { title: string; text: string; pages: { page: NavSection; label: st
 ];
 export function StartHere({ onNavigate }: { onNavigate: (page: NavSection) => void }) {
   return <section className="page-content" aria-labelledby="start-title">
-    <div className="feature-banner"><span className="feature-banner-icon" aria-hidden="true">↗</span><div><h2 id="start-title">Choose your starting point</h2><p>Everything below opens its own full page. You can explore without creating an account.</p></div></div>
     <GuidedStart onNavigate={onNavigate} />
+    <div className="feature-banner"><span className="feature-banner-icon" aria-hidden="true">↗</span><div><h2 id="start-title">Browse all starting paths</h2><p>Prefer to choose directly? Every option below opens its own full page. No account required.</p></div></div>
     <div className="start-path-grid">{PATHS.map((path) => <article key={path.title} className="start-path-card"><h3>{path.title}</h3><p>{path.text}</p><div className="start-path-links">{path.pages.map(item => <button type="button" key={item.page} onClick={() => onNavigate(item.page)}>{item.label} <span aria-hidden="true">↗</span></button>)}</div></article>)}</div>
     <ShareDemo />
     <div className="page-bottom-note"><h3>Before you begin</h3><p>Zakaria AI is an independent educational prototype. It is not a scholar or an official mosque channel. Avoid entering sensitive information. Local times and announcements are not displayed as verified until the configured source passes validation.</p><button type="button" className="page-outline-btn" onClick={() => onNavigate('help')}>Read Help & Privacy</button></div>
