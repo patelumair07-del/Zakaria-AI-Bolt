@@ -30,7 +30,7 @@ function restoredCourses(accountId: string | null): Record<StudentTrack, CourseS
   }
   return courses;
 }
-export function StudentStudyHub({ onPrepareChat, accountId = null }: { onPrepareChat: (prompt: string) => void; accountId?: string | null }) {
+export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive = false }: { onPrepareChat: (prompt: string) => void; accountId?: string | null; isPageActive?: boolean }) {
   const [track,setTrack]=useState<StudentTrack>("hifz");
   const [courses,setCourses]=useState<Record<StudentTrack,CourseSession>>(() => restoredCourses(accountId));
   const [saveCheckmarks,setSaveCheckmarks]=useState(() => readPracticeProgress(getPracticeStorage(),accountId) !== null);
@@ -169,7 +169,7 @@ export function StudentStudyHub({ onPrepareChat, accountId = null }: { onPrepare
         ))}
       </div>
 
-      <StudyFocusTimer />
+      <StudyFocusTimer active={isPageActive} />
 
       <section className="v156-course-overview" aria-label="Independent course progress">
         <h3>Your four separate study progress bars</h3>
