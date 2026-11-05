@@ -45,6 +45,8 @@ jobs:
         run: npm run setup:deps
       - name: Offline and mocked safety verification suite (with TypeScript available)
         run: npm run verify:offline
+      - name: Generate developer-only source-derived advanced progress bars
+        run: npm run stats:advanced
       - name: Enforce 100 individual privacy, accessibility, offline and release contracts
         run: npm run smoke:v124-release-100
       - name: Reject unapproved static preview deployment configs
