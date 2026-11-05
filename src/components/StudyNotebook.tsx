@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { encryptBackup, decryptBackup, isEncryptedBackup, MAX_ENCRYPTED_BACKUP_CHARS } from "../features/private-backup-crypto";
 import { exportStudyNotebook, exportStudyBackup, searchStudyBookmarks, sourcedStudyBookmarks, MAX_NOTEBOOK_BACKUP_BYTES, MAX_STUDY_BOOKMARKS, type StudyBookmark } from "../features/study-notebook/notebook";
 
@@ -7,13 +7,18 @@ interface Props {
   onRemove: (id: string) => void;
   onToggleChecked: (id: string, checked: boolean) => void;
   onClear: () => void;
-  onImport: (raw: string) => void;
+  onImport: (raw: string, expectedAccountId: string | null) => void;
+  accountId: string | null;
   status: string;
 }
 
 /** This view does not contact the backend and never marks source material as authenticated. */
-export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, onImport, status }: Props) {
+export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, onImport, accountId, status }: Props) {
   const backupFileRef = useRef<HTMLInputElement>(null);
+  // If sign-out or account switching unmounts this workspace while reading or
+  // decrypting a backup, discard the old asynchronous continuation.
+  const accountTaskEpochRef = useRef(0);
+  useEffect(() => () => { accountTaskEpochRef.current += 1; }, [accountId]);
   const [backupStatus, setBackupStatus] = useState("");
   const [search, setSearch] = useState("");
   const [sourcedOnly, setSourcedOnly] = useState(false);
@@ -67,10 +72,12 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
 
   const downloadEncryptedBackup = async () => {
     if (backupBusy) return;
+    const taskEpoch = accountTaskEpochRef.current;
     setBackupBusy(true);
     try {
       const raw = exportStudyBackup(bookmarks, Date.now());
       const encrypted = await encryptBackup(raw, backupPassword, "study-notebook");
+      if (taskEpoch !== accountTaskEpochRef.current) return;
       const file = new Blob([encrypted], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(file);
       const anchor = document.createElement("a");
@@ -86,6 +93,8 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
 
   const importBackup = async (file?: File) => {
     if (!file) return;
+    const taskEpoch = accountTaskEpochRef.current;
+    const expectedAccountId = accountId;
     try {
       if (file.size > MAX_ENCRYPTED_BACKUP_CHARS) throw new Error("The selected file is too large.");
       let raw = await file.text();
@@ -93,9 +102,13 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
       if (isEncryptedBackup(raw)) {
         raw = await decryptBackup(raw, backupPassword, "study-notebook");
       }
+      if (taskEpoch !== accountTaskEpochRef.current) return;
       if (raw.length > MAX_NOTEBOOK_BACKUP_BYTES) throw new Error("The decrypted backup is too large.");
       if (!window.confirm("Merge notes from this file into this browser? Existing notes will be kept. Files may contain private or incorrect AI answers.")) return;
-      onImport(raw);
+      if (taskEpoch !== accountTaskEpochRef.current) return;
+      // The parent must separately compare expectedAccountId with its *current*
+      // auth session before modifying a different account's notebook.
+      onImport(raw, expectedAccountId);
       setBackupStatus("");
     } catch (error) {
       setBackupStatus(error instanceof Error ? error.message : "The backup could not be read.");
