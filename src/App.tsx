@@ -4,7 +4,6 @@ import { Header, type NavSection } from "./components/Header";
 import { QuestionBuilder } from "./components/QuestionBuilder";
 import { ExploreHighlights } from "./components/ExploreHighlights";
 import { OriginalVisionLibrary } from "./components/OriginalVisionLibrary";
-import { VisionIndicators } from "./components/VisionIndicators";
 import { UnifiedProjectHistory } from "./components/UnifiedProjectHistory";
 import { ManualSalahReminders } from "./components/ManualSalahReminders";
 import { toggleWeeklyStudy, type WeeklyStudyId } from "./features/navigation/study-rhythm";
@@ -210,7 +209,14 @@ export default function App() {
 
   const persistNotebook = useCallback((next: StudyBookmark[], confirmation: string) => {
     try {
-      window.localStorage.setItem(activeNotebookKeyRef.current, serializeStudyBookmarks(next));
+      const key = activeNotebookKeyRef.current;
+      const serialized = serializeStudyBookmarks(next);
+      window.localStorage.setItem(key, serialized);
+      // Do not report a note as saved/deleted if the browser silently rejected
+      // the change. Keep the previous visible notebook unchanged on failure.
+      if (window.localStorage.getItem(key) !== serialized) {
+        throw new Error("Notebook storage did not confirm the change.");
+      }
       notebookRef.current = next;
       setBookmarks(next);
       setNotebookStatus(confirmation);
@@ -306,7 +312,6 @@ export default function App() {
               <>
                 <Hero language={interfaceLanguage} />
                 <HomeQuickStart onNavigate={handleNavigate} />
-                <VisionIndicators onNavigate={handleNavigate} />
                 <details className="v149-tools-disclosure">
                   <summary><span>Looking for something else?</span><strong>See all tools <span aria-hidden="true">↓</span></strong></summary>
                   <FeatureDirectory onNavigate={handleNavigate} />
