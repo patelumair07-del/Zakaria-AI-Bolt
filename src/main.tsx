@@ -9,6 +9,7 @@ import "./styles/v151-chat-review.css";
 import "./styles/v153-original-vision.css";
 import "./styles/v154-consolidation.css";
 import "./styles/v161-share-demo.css";
+import "./styles/v162-performance-accessibility.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
