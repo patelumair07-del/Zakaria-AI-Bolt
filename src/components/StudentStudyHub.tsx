@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SetStateAction } from "react";
-import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
+import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progressKeyForAccount, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
 
@@ -34,6 +34,7 @@ export function StudentStudyHub({ onPrepareChat, accountId = null }: { onPrepare
   const [courses,setCourses]=useState<Record<StudentTrack,CourseSession>>(() => restoredCourses(accountId));
   const [saveCheckmarks,setSaveCheckmarks]=useState(() => readPracticeProgress(getPracticeStorage(),accountId) !== null);
   const leavingRef=useRef(false);
+  const crossTabPausedRef=useRef(false);
   const [notice,setNotice]=useState("");
   const {completed,reference,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
   const updateCourse=<K extends keyof CourseSession,>(field:K,action:SetStateAction<CourseSession[K]>)=>{
@@ -50,12 +51,25 @@ export function StudentStudyHub({ onPrepareChat, accountId = null }: { onPrepare
   const setCardDecisions=(value:SetStateAction<(ReviewDecision|null)[]>)=>updateCourse("cardDecisions",value);
   const setReviewFinished=(value:SetStateAction<boolean>)=>updateCourse("reviewFinished",value);
   useEffect(() => {
-    if (!saveCheckmarks || leavingRef.current) return;
+    if (!saveCheckmarks || leavingRef.current || crossTabPausedRef.current) return;
     if (!savePracticeProgress(getPracticeStorage(), accountId, checksFromCourses(courses), Date.now())) {
       setSaveCheckmarks(false);
       setNotice("Browser storage is unavailable. Checkmarks remain only in this open session; any older saved copy may still exist.");
     }
   }, [courses, saveCheckmarks, accountId]);
+  // Storage events fire in *other* tabs only. A revocation in one tab must
+  // immediately prevent this tab from silently recreating the deleted record.
+  useEffect(() => {
+    const key = progressKeyForAccount(accountId);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== key) return;
+      crossTabPausedRef.current = true;
+      setSaveCheckmarks(false);
+      setNotice("Saved practice changed in another tab. Device saving is paused here to protect that choice. Review your checkmarks before choosing to save again.");
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [accountId]);
   useEffect(()=>attachPrivatePageLifecycle(window,()=>{
     // A BFCache exit must never replace an opted-in saved record with empty progress.
     leavingRef.current=true;
@@ -66,6 +80,7 @@ export function StudentStudyHub({ onPrepareChat, accountId = null }: { onPrepare
   const toggleDeviceSave = (enabled:boolean) => {
     // A user can opt back in after BFCache restoration without reloading.
     leavingRef.current=false;
+    crossTabPausedRef.current = !enabled;
     if (!enabled) {
       const removed=forgetPracticeProgress(getPracticeStorage(),accountId);
       setSaveCheckmarks(false);
@@ -83,6 +98,7 @@ export function StudentStudyHub({ onPrepareChat, accountId = null }: { onPrepare
     }
   };
   const clearStoredCopy = () => {
+    crossTabPausedRef.current = true;
     const removed=forgetPracticeProgress(getPracticeStorage(),accountId);
     setSaveCheckmarks(false);
     setNotice(removed ? "Saved checkmarks permanently removed from this browser. Current session work remains."
