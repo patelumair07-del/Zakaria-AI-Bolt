@@ -13,7 +13,7 @@ export function StartHere({ onNavigate }: { onNavigate: (page: NavSection) => vo
   return <section className="page-content" aria-labelledby="start-title">
     <GuidedStart onNavigate={onNavigate} />
     <details className="zd-start-paths">
-      <summary>Browse all starting paths <span aria-hidden="true">＋</span></summary>
+      <summary>Browse all starting paths <span aria-hidden="true">Show</span></summary>
       <div className="feature-banner"><span className="feature-banner-icon" aria-hidden="true">↗</span><div><h2 id="start-title">Choose a path directly</h2><p>Every option opens its own full page. No account required.</p></div></div>
     <div className="start-path-grid">{PATHS.map((path) => <article key={path.title} className="start-path-card"><h3>{path.title}</h3><p>{path.text}</p><div className="start-path-links">{path.pages.map(item => <button type="button" key={item.page} onClick={() => onNavigate(item.page)}>{item.label} <span aria-hidden="true">↗</span></button>)}</div></article>)}</div>
     </details>
