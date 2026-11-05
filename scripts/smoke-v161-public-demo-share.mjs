@@ -24,7 +24,8 @@ check("WhatsApp message refuses private links",()=>assert.throws(()=>makeWhatsAp
 check("WhatsApp message refuses query and hash secrets",()=>assert.throws(()=>makeWhatsAppDemoMessage("https://site.bolt.host/?token=123")));
 check("Start Here mounts real Share Demo component",()=>{assert.match(start,/import \{ ShareDemo \}/);assert.match(start,/<ShareDemo \/>/);});
 check("confirmation checkbox is explicit before copy",()=>{assert.match(ui,/checked=\{verified\}/);assert.match(ui,/setVerified\(event.target.checked\)/);});
-check("copy actions fail closed while unverified",()=>{assert.match(ui,/if \(!candidate.ok \|\| !verified\) return;/);assert.equal((ui.match(/disabled=\{!verified\}/g)||[]).length,2);});
+check("copy actions fail closed while unverified",()=>{assert.match(ui,/if \(!candidate.ok \|\| \(!verified && !testingOnly\)\) return;/);assert.equal((ui.match(/disabled=\{!verified\}/g)||[]).length,2);});
+check("test-only link copy is available before confirmation",()=>{assert.match(ui,/copy\(candidate.url, "Test URL", true\)/);assert.match(ui,/testing only\. Open it in a private\/incognito window/);});
 check("private preview links receive warning",()=>{assert.match(ui,/!candidate.ok/);assert.match(ui,/This is not a share-ready public website link/);});
 check("copying uses real async clipboard outcome",()=>{assert.match(ui,/await navigator.clipboard.writeText\(message\)/);assert.match(ui,/Automatic copying is unavailable/);});
 check("manual-copy fallback is accessible",()=>{assert.match(ui,/readOnly value=\{manualCopy\}/);assert.match(ui,/aria-live="polite"/);});
