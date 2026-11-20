@@ -7,10 +7,12 @@ export function elapsedMs(startedAt: number, now: number): number {
   return Math.max(0, now - startedAt);
 }
 export function remainingMs(duration: number, alreadyElapsed: number, runningElapsed = 0): number {
-  return Math.max(0, Math.round(duration) - Math.max(0, alreadyElapsed) - Math.max(0, runningElapsed));
+  // Malformed state must fail closed to a bounded countdown rather than NaN.
+  const safe = (value: number) => Number.isFinite(value) ? Math.max(0, value) : 0;
+  return Math.max(0, Math.round(safe(duration)) - safe(alreadyElapsed) - safe(runningElapsed));
 }
 export function clockLabel(ms: number): string {
-  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  const seconds = Math.max(0, Math.ceil((Number.isFinite(ms) ? ms : 0) / 1000));
   const minutes = Math.floor(seconds / 60), rest = seconds % 60;
   return String(minutes).padStart(2,"0")+":"+String(rest).padStart(2,"0");
 }
