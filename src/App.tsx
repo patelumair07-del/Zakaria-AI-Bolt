@@ -23,6 +23,7 @@ import { Hero } from "./components/Hero";
 import { HomeQuickStart } from "./components/HomeQuickStart";
 
 import { mayApplyNotebookImport } from "./features/study-notebook/import-guard";
+import { affectsNotebookStorageKey } from "./features/study-notebook/storage-sync";
 import type { ChatMessage } from "./features/chat/types";
 import { STUDY_NOTEBOOK_KEY, studyNotebookKeyForAccount, parseStudyBookmarks, serializeStudyBookmarks, makeStudyBookmark, addStudyBookmark, updateStudyCheck, type StudyBookmark, parseStudyBackup, mergeStudyBackup } from "./features/study-notebook/notebook";
 
@@ -266,11 +267,20 @@ export default function App() {
   // Updates from another tab must not leave this tab displaying stale notes.
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== activeNotebookKeyRef.current) return;
+      // A storage event can also originate from another storage area/frame.
+      // Only react to changes in this origin's localStorage notebook.
+      try {
+        if (event.storageArea !== window.localStorage) return;
+      } catch { return; }
+      // localStorage.clear() emits a null key. Ignoring it would leave deleted
+      // private notes visible and permit a later edit to recreate them.
+      if (!affectsNotebookStorageKey(event.key, activeNotebookKeyRef.current)) return;
       const next = parseStudyBookmarks(event.newValue);
       notebookRef.current = next;
       setBookmarks(next);
-      setNotebookStatus("Saved notes changed in another tab. Review before relying on them.");
+      setNotebookStatus(event.key === null
+        ? "Site storage was cleared in another tab. The private notebook here was cleared too, so deleted notes cannot be restored by a later edit."
+        : "Saved notes changed in another tab. Review before relying on them.");
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
