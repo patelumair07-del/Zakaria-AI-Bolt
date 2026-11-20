@@ -120,11 +120,11 @@ check('accepts fixed non-live server responses for scope, safeguarding, and scho
 });
 check('live provider bounds response bytes before JSON parsing', () => {
   assert.match(liveProviderSource, /MAX_EDGE_BODY_BYTES = 96 \* 1024/);
-  assert.match(liveProviderSource, /totalBytes > MAX_EDGE_BODY_BYTES/);
-  assert.match(liveProviderSource, /readBoundedJson\(response\)/);
+  assert.match(liveProviderSource, /import \{ readBoundedJsonResponse \} from/);
+  assert.match(liveProviderSource, /readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES\)/);
 });
 check('request timeout remains active during body consumption', () => {
-  assert.match(liveProviderSource, /rawData = await readBoundedJson\(response\);[\s\S]{0,500}finally \{\s*deadline\.cleanup\(\);/);
+  assert.match(liveProviderSource, /rawData = await readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES\);[\s\S]{0,500}finally \{\s*deadline\.cleanup\(\);/);
   assert.match(liveProviderSource, /deadline\.signal\.aborted/);
 });
 check('live AI endpoint uses the shared strict Supabase configuration', () => {
