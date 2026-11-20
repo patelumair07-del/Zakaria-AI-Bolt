@@ -377,7 +377,8 @@ export function asksForNonTodayPrayerDate(question: string, now: Date): boolean 
       new RegExp("\\b(?:next|last|previous|coming|following)\\s+" + weekdayPattern + "\\b", "i").test(q) ||
       new RegExp("\\b" + weekdayPattern + "\\s+(?:next|last)\\s+week\\b", "i").test(q) ||
       /\b(?:in|after|within)\s+(?:\d+|one|two|three|four|five|six|seven)\s+(?:days?|weeks?|months?|years?)\b/i.test(q) ||
-      /\b(?:\d+|one|two|three|four|five|six|seven)\s+(?:days?|weeks?|months?|years?)\s+ago\b/i.test(q)) return true;
+      /\b(?:\d+|one|two|three|four|five|six|seven)\s+(?:days?|weeks?|months?|years?)\s+ago\b/i.test(q) ||
+      /\b(?:this|next|last|previous|coming|following)\s+(?:(?:\d+|one|two|three|four|five|six|seven)\s+)?(?:days?|weeks?|months?|years?|weekends?)\b/i.test(q)) return true;
 
   const validISO = (year: number, month: number, day: number): string | null => {
     if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day) ||
@@ -416,7 +417,11 @@ export function asksForNonTodayPrayerDate(question: string, now: Date): boolean 
     explicitNamedDate = true;
     if (!matchesToday(Number(match[3] ?? todayYear), monthNumber(match[1]), Number(match[2]))) return true;
   }
-  if (!explicitNamedDate && new RegExp("\\b" + months + "\\s+20\\d{2}\\b", "i").test(q)) return true;
+  // A whole-month or whole-year question is not asking for *today's*
+  // timetable. Avoid treating the modal verb "may" as a calendar month.
+  if (!explicitNamedDate && (
+      /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i.test(q) ||
+      /\b(?:in|during|for|next|last|this)\s+may\b/i.test(q))) return true;
 
   for (const match of q.matchAll(/\b(20\d{2})\b/g)) {
     if (Number(match[1]) !== todayYear) return true;
