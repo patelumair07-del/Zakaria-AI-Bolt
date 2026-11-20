@@ -59,7 +59,9 @@ export function prepareLoadedChatMessages(value: unknown): ChatMessage[] {
         item.content.length > (item.role === "user" ? CHAT_HISTORY_TURN_LIMIT : LOADED_ASSISTANT_LENGTH_LIMIT)) {
       continue;
     }
-    const source = item.role === "assistant" ? parseChatSourceMeta(item.source) : undefined;
+    // Demo/fixed safety and scope replies are not retrieval evidence.
+    const source = item.role === "assistant" && item.status === "live"
+      ? parseChatSourceMeta(item.source) : undefined;
     const citationSafetyFallback = item.role === "assistant" && item.citationSafetyFallback === true;
     cleaned.push({
       id: item.id,
