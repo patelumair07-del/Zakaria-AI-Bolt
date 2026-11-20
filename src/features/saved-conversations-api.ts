@@ -129,6 +129,15 @@ export async function listSavedConversations(session: AuthSession): Promise<Save
 }
 
 export async function saveConversation(session: AuthSession, inputMessages: ChatMessage[]): Promise<SavedConversation> {
+  // Do not silently omit a completed AI answer and report the conversation as
+  // saved. The persisted archive currently caps EVERY turn at 2,000 chars;
+  // transient error/loading entries are intentionally not persisted.
+  if (Array.isArray(inputMessages) && inputMessages.some((message) =>
+    message && (message.role === "user" || message.role === "assistant") &&
+    (message.status === "demo" || message.status === "live") &&
+    typeof message.content === "string" && message.content.length > MAX_MESSAGE_LENGTH)) {
+    throw new Error("This conversation contains a completed message that exceeds the 2,000-character saved-chat limit. Nothing was saved; shorten or copy the answer before trying again.");
+  }
   const messages = sanitizeSavedMessages(inputMessages);
   if (messages.length === 0) throw new Error("Send at least one message before saving a conversation.");
   const { url } = config();
