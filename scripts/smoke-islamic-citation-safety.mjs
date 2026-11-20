@@ -42,7 +42,7 @@ check('flags fabricated references even when another legitimate verse was retrie
   assert.match(result.findings[0].reason, /outside the canonical verse boundaries/);
   assert.equal(buildCitationFallbackResponse(result.findings, null).includes("999:999"), false);
 });
-check('does not misclassify clocks or valid retrieved Qur'an references', () => {
+check("does not misclassify clocks or valid retrieved Qur\u2019an references", () => {
   assert.deepEqual(findInvalidQuranReferences("Study at 3:15 PM after Qur'an class. Surah 1:7 is on the board."), []);
 });
 check('detects explicit hadith numbers', () => {
