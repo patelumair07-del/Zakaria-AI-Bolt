@@ -3,18 +3,21 @@ import { clockLabel, durationMs, elapsedMs, FOCUS_MINUTES, remainingMs, type Foc
 
 /** Optional focus timer, local to this mounted workspace. Nothing is saved,
  * synced, notified, scored or submitted to an AI provider. */
+// A monotonic clock is not affected by manual clock changes or NTP corrections.
+const focusNow = () => performance.now();
+
 export function StudyFocusTimer({ active }: { active: boolean }) {
   const [minutes, setMinutes] = useState<FocusMinutes>(10);
   const [spent, setSpent] = useState(0);
   const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-  const begin = useCallback(() => { setNow(Date.now()); setStartedAt(Date.now()); }, []);
+  const [now, setNow] = useState(focusNow);
+  const begin = useCallback(() => { const instant = focusNow(); setNow(instant); setStartedAt(instant); }, []);
   const pause = useCallback(() => {
     if (startedAt === null) return;
-    setSpent(old => Math.min(durationMs(minutes),old + elapsedMs(startedAt,Date.now())));
+    setSpent(old => Math.min(durationMs(minutes),old + elapsedMs(startedAt,focusNow())));
     setStartedAt(null);
   },[minutes,startedAt]);
-  const reset = useCallback(() => { setStartedAt(null); setSpent(0); setNow(Date.now()); }, []);
+  const reset = useCallback(() => { setStartedAt(null); setSpent(0); setNow(focusNow()); }, []);
   useEffect(() => { if (!active && startedAt !== null) pause(); }, [active,startedAt,pause]);
   const runningElapsed = startedAt === null ? 0 : elapsedMs(startedAt,now);
   const left = remainingMs(durationMs(minutes),spent,runningElapsed);
@@ -24,7 +27,7 @@ export function StudyFocusTimer({ active }: { active: boolean }) {
 
   useEffect(() => {
     if (startedAt === null || !active) return;
-    const tick=() => setNow(Date.now());
+    const tick=() => setNow(focusNow());
     const interval=window.setInterval(tick,1000);
     // Pausing when the tab becomes hidden avoids misleading silent 'study
     // sessions' while the student does something else.
