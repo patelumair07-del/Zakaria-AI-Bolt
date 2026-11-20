@@ -1,0 +1,95 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { generateLiveWithConfig, ProviderUnavailableError } from "./live";
+import { readBoundedJsonResponse } from "../../../supabase/functions/_shared/bounded-json-response.ts";
+
+// Fully synthetic responses. These tests never call a real Supabase project,
+// incur model costs, authenticate users, or make claims about religious facts.
+const origin = "https://abcdefghijklmnopqrst.supabase.co";
+const publishableKey = "sb_publishable_test_public_only_123456";
+const request = { message: "What is wudu?" };
+const call = () => generateLiveWithConfig(request, origin, publishableKey, false);
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("AI transport: strict server response and cancellation boundaries", () => {
+  it("accepts a bounded structured Edge response without forwarding credentials", async () => {
+    const mockFetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      Response.json({ mode: "live", content: "A synthetic test answer." }));
+    vi.stubGlobal("fetch", mockFetch);
+    await expect(call()).resolves.toEqual({ content: "A synthetic test answer.", mode: "live" });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const [endpoint, init] = mockFetch.mock.calls[0];
+    expect(String(endpoint)).toBe(origin + "/functions/v1/zakaria-ai-chat");
+    expect(init?.credentials).toBe("omit");
+    expect(init?.redirect).toBe("error");
+    expect(init?.cache).toBe("no-store");
+  });
+
+  it("rejects fake or oversized Content-Length rather than relying on its claim", async () => {
+    for (const claimed of ["not-a-number", "999999999", "-1"]) {
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({mode:"live",content:"test"}), {
+        headers: { "content-length": claimed },
+      })));
+      await expect(call()).rejects.toBeInstanceOf(ProviderUnavailableError);
+    }
+  });
+
+  it("rejects a streaming body that exceeds the 96 KiB maximum", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array(96 * 1024 + 1))));
+    await expect(call()).rejects.toThrow("invalid response");
+  });
+
+  it("rejects malformed UTF-8 rather than silently repairing the server response", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array([0xc3, 0x28]))));
+    await expect(call()).rejects.toThrow("invalid response");
+  });
+
+  it("rejects invalid JSON and malformed response envelopes", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{broken")));
+    await expect(call()).rejects.toThrow("invalid response");
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ mode: "live", content: "" })));
+    await expect(call()).rejects.toThrow("invalid response");
+  });
+
+  it("preserves a valid Unicode JSON response split between stream chunks", async () => {
+    const bytes = new TextEncoder().encode(JSON.stringify({ mode: "live", content: "آية" }));
+    const split = bytes.indexOf(0xd8) + 1;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(bytes.slice(0, split));
+        controller.enqueue(bytes.slice(split));
+        controller.close();
+      },
+    });
+    const data = await readBoundedJsonResponse(new Response(body), 1024);
+    expect(data).toEqual({ mode: "live", content: "آية" });
+  });
+
+  it("makes no request when cancellation is already signalled", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const mockFetch = vi.fn();
+    vi.stubGlobal("fetch", mockFetch);
+    await expect(generateLiveWithConfig({ ...request, signal: controller.signal },
+      origin, publishableKey, false)).rejects.toBeInstanceOf(ProviderUnavailableError);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects a late response when a transport ignores cancellation", async () => {
+    const controller = new AbortController();
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      controller.abort();
+      return Response.json({ mode: "live", content: "This late response must never be accepted." });
+    }));
+    await expect(generateLiveWithConfig({ ...request, signal: controller.signal },
+      origin, publishableKey, false)).rejects.toBeInstanceOf(ProviderUnavailableError);
+  });
+
+  it("does not upgrade malformed citation metadata to a verified retrieval link", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      mode: "live", content: "Generic explanation for testing.",
+      source: { reference: "Surah 2:287", sourceUrl: "https://evil.invalid/fake" },
+    })));
+    await expect(call()).resolves.toEqual({ mode: "live", content: "Generic explanation for testing." });
+  });
+});
