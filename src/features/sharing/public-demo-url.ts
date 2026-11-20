@@ -17,6 +17,13 @@ const PRIVATE_HOSTS = new Set([
 ]);
 function isPrivateHost(host: string): boolean {
   if (PRIVATE_HOSTS.has(host)) return true;
+  // A Vercel READY deployment can still be a protected, unapproved preview.
+  // Never turn the Zakaria preview lab or a draft/staging deployment into a
+  // copyable WhatsApp invite merely because the hostname uses HTTPS.
+  if (host.endsWith(".vercel.app")) {
+    const name = host.slice(0, -".vercel.app".length);
+    if (/(?:^|[-.])(preview|staging|draft)(?:[-.]|$)/.test(name) || name.includes("--")) return true;
+  }
   if (host.endsWith(".bolt.new") || host.endsWith(".replit.com")
     || host.endsWith(".replit.dev") || host.endsWith(".webcontainer.io")
     || host.endsWith(".webcontainer-api.io") || host.endsWith(".codesandbox.io")
