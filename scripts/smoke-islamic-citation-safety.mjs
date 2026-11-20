@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   findQuranReferences,
+  findInvalidQuranReferences,
   findHadithReferenceMentions,
   findHadithAttributionClaims,
   scanCitations,
@@ -28,6 +29,21 @@ check('does not mistake a clock time for a verse reference in religious context'
 });
 check('allows a retrieved Qur’an reference through the scanner', () => {
   assert.equal(scanCitations('See 2:255.', [{ surah: 2, ayah: 255 }]).hasFindings, false);
+});
+check('detects impossible surah/ayah references instead of silently overlooking them', () => {
+  assert.deepEqual(findInvalidQuranReferences("Surah 2:287 and Qur'an 115:1."), [
+    { surah: 2, ayah: 287 }, { surah: 115, ayah: 1 },
+  ]);
+  assert.equal(scanCitations("Surah 2:287 appears in the Qur'an.").findings.some(f => f.type === 'quran-reference'), true);
+});
+check('flags fabricated references even when another legitimate verse was retrieved', () => {
+  const result = scanCitations("The Qur'an 2:255 and Qur'an 999:999 both support this.", [{ surah: 2, ayah: 255 }]);
+  assert.equal(result.findings.length, 1);
+  assert.match(result.findings[0].reason, /outside the canonical verse boundaries/);
+  assert.equal(buildCitationFallbackResponse(result.findings, null).includes("999:999"), false);
+});
+check('does not misclassify clocks or valid retrieved Qur'an references', () => {
+  assert.deepEqual(findInvalidQuranReferences("Study at 3:15 PM after Qur'an class. Surah 1:7 is on the board."), []);
 });
 check('detects explicit hadith numbers', () => {
   assert.deepEqual(findHadithReferenceMentions('See hadith no. 1234.'), ['hadith no. 1234']);
