@@ -28,6 +28,7 @@ const sameDay = [
   "Prayer times Friday",
   "Prayer time at 12:30 today",
   "Prayer times 20.11.2026",
+  "May I ask about Zakaria prayer times today?",
 ];
 const otherDay = [
   "Zakaria prayer times for 2026-11-21",
@@ -50,6 +51,12 @@ const otherDay = [
   "Zakaria prayer times July 2027",
   "Zakaria prayer times 31 Feb 2026",
   "Zakaria prayer times 2026-11-21 and 2026-11-20",
+  "Zakaria prayer times this week",
+  "Zakaria prayer times this month",
+  "Zakaria prayer times for December",
+  "Zakaria prayer times for November 2026",
+  "Zakaria prayer times for next 7 days",
+  "Zakaria prayer times during May",
 ];
 check("test fixture Friday is anchored to Europe/London", getLondonDateISO(friday) === "2026-11-20");
 for (const question of sameDay) {
