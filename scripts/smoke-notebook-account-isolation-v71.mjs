@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { studyNotebookKeyForAccount, STUDY_NOTEBOOK_KEY } from '../src/features/study-notebook/notebook.ts';
+import { affectsNotebookStorageKey } from '../src/features/study-notebook/storage-sync.ts';
 let n=0;
 function check(name, fn){fn();n++;console.log('PASS '+name);}
 const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -20,7 +21,7 @@ check('app changes notebook key upon account switch',()=>assert.match(app,/activ
 check('app reloads account-specific notebook after switch',()=>assert.match(app,/parseStudyBookmarks\(window\.localStorage\.getItem\(nextKey\)\)/));
 check('app does not keep visible previous account notes',()=>assert.match(app,/notebookRef\.current = nextNotes;\s*setBookmarks\(nextNotes\)/));
 check('notebook updates persist to active account slot',()=>{assert.match(app,/const key = activeNotebookKeyRef\.current/);assert.match(app,/localStorage\.setItem\(key, serialized\)/);assert.match(app,/localStorage\.getItem\(key\) !== serialized/);});
-check('storage events ignore other accounts',()=>assert.match(app,/event\.key !== activeNotebookKeyRef\.current/));
+check('storage events isolate accounts while handling full site clears',()=>{assert.match(app,/event\.storageArea !== window\.localStorage/);assert.match(app,/affectsNotebookStorageKey\(event\.key, activeNotebookKeyRef\.current\)/);assert.equal(affectsNotebookStorageKey(STUDY_NOTEBOOK_KEY,studyNotebookKeyForAccount(a)),false);assert.equal(affectsNotebookStorageKey(null,studyNotebookKeyForAccount(a)),true);});
 check('UI explains separate guest and signed-in note slots',()=>assert.match(ui,/Guest notes and each signed-in account’s notes are stored separately/));
 check('privacy notice explains account notes remain unencrypted',()=>assert.match(privacy,/Account sign-out does not delete those notes/));
 console.log(`Browser notebook account isolation checks: ${n}/${n} passed`);
