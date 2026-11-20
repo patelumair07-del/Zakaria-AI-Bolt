@@ -22,7 +22,7 @@ test("encrypted backup export checks epoch before creating file",()=>{assert.mat
 test("account switch cleanup invalidates running import and export tasks",()=>{assert.match(ui,/useEffect\(\(\) => \(\) => \{ accountTaskEpochRef\.current \+= 1; \}, \[accountId\]\)/);});
 test("another-tab notebook changes invalidate pending file reads and decryptions",()=>{assert.match(ui,/event\.storageArea !== window\.localStorage/);assert.match(ui,/affectsNotebookStorageKey\(event\.key, key\)/);assert.match(ui,/accountTaskEpochRef\.current \+= 1/);});
 test("backup import and export use one synchronous operation lock",()=>{assert.match(ui,/const backupInFlightRef = useRef\(false\)/);assert.match(ui,/if \(backupInFlightRef\.current\) return false/);assert.match(ui,/if \(!startBackupOperation\(\)\) return/);assert.match(ui,/if \(!file \|\| !startBackupOperation\(\)\) return/);});
-test("backup operation completion releases lock and clears password",()=>{assert.match(ui,/backupInFlightRef\.current = false/);assert.match(ui,/setBackupPassword\("":?\)/);});
+test("backup operation completion releases lock and clears password",()=>{assert.match(ui,/backupInFlightRef\.current = false/);assert.match(ui,/setBackupPassword\(""\)/);});
 test("import selection and backup password cannot change during a backup",()=>{assert.match(ui,/id="study-notebook-import"[^>]*disabled=\{backupBusy\}/);assert.match(ui,/id="study-notebook-backup-password"[^>]*disabled=\{backupBusy\}/);});
 test("invalid notebook identity cannot install an unsafe cross-tab listener",()=>{assert.match(ui,/try \{ key = studyNotebookKeyForAccount\(accountId\); \} catch \{ return; \}/);});
 test("notebook workspace never claims encrypted browser storage",()=>{assert.match(ui,/neither is encrypted or synced/);});
