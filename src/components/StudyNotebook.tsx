@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { encryptBackup, decryptBackup, isEncryptedBackup, MAX_ENCRYPTED_BACKUP_CHARS } from "../features/private-backup-crypto";
-import { exportStudyNotebook, exportStudyBackup, searchStudyBookmarks, sourcedStudyBookmarks, MAX_NOTEBOOK_BACKUP_BYTES, MAX_STUDY_BOOKMARKS, type StudyBookmark } from "../features/study-notebook/notebook";
+import { exportStudyNotebook, exportStudyBackup, searchStudyBookmarks, sourcedStudyBookmarks, studyNotebookKeyForAccount, MAX_NOTEBOOK_BACKUP_BYTES, MAX_STUDY_BOOKMARKS, type StudyBookmark } from "../features/study-notebook/notebook";
+import { affectsNotebookStorageKey } from "../features/study-notebook/storage-sync";
 
 interface Props {
   bookmarks: StudyBookmark[];
@@ -27,6 +28,36 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
   const [exportError, setExportError] = useState("");
   const [backupPassword, setBackupPassword] = useState("");
   const [backupBusy, setBackupBusy] = useState(false);
+  // A ref locks synchronously. React's state update may not commit before a
+  // second file-selection/export event, so state alone is not a race guard.
+  const backupInFlightRef = useRef(false);
+  const startBackupOperation = () => {
+    if (backupInFlightRef.current) return false;
+    backupInFlightRef.current = true;
+    setBackupBusy(true);
+    return true;
+  };
+  const finishBackupOperation = () => {
+    backupInFlightRef.current = false;
+    setBackupBusy(false);
+    setBackupPassword("");
+    if (backupFileRef.current) backupFileRef.current.value = "";
+  };
+  useEffect(() => {
+    const key = studyNotebookKeyForAccount(accountId);
+    const onStorage = (event: StorageEvent) => {
+      try {
+        if (event.storageArea !== window.localStorage) return;
+      } catch { return; }
+      if (!affectsNotebookStorageKey(event.key, key)) return;
+      // Another tab may have deleted/replaced the notes *during* file read or
+      // PBKDF2 decryption. Invalidate that operation so it cannot reimport stale
+      // private notes after a user's change elsewhere.
+      accountTaskEpochRef.current += 1;
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [accountId]);
   // Work from a copy; sorting must never mutate the App-owned account notebook.
   const matches = [...searchStudyBookmarks(sourcedOnly ? sourcedStudyBookmarks(bookmarks) : bookmarks, search)]
     .filter(item => !uncheckedOnly || !item.checkedByUser)
@@ -71,9 +102,8 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
   };
 
   const downloadEncryptedBackup = async () => {
-    if (backupBusy) return;
+    if (!startBackupOperation()) return;
     const taskEpoch = accountTaskEpochRef.current;
-    setBackupBusy(true);
     try {
       const raw = exportStudyBackup(bookmarks, Date.now());
       const encrypted = await encryptBackup(raw, backupPassword, "study-notebook");
@@ -87,12 +117,12 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
       try { anchor.click(); } finally { anchor.remove(); URL.revokeObjectURL(url); }
       setBackupStatus("Encrypted backup saved locally. Keep the password safe: it cannot be recovered.");
     } catch (error) {
-      setBackupStatus(error instanceof Error ? error.message : "Could not encrypt this backup.");
-    } finally { setBackupPassword(""); setBackupBusy(false); }
+      if (taskEpoch === accountTaskEpochRef.current) setBackupStatus(error instanceof Error ? error.message : "Could not encrypt this backup.");
+    } finally { finishBackupOperation(); }
   };
 
   const importBackup = async (file?: File) => {
-    if (!file) return;
+    if (!file || !startBackupOperation()) return;
     const taskEpoch = accountTaskEpochRef.current;
     const expectedAccountId = accountId;
     try {
@@ -111,11 +141,8 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
       onImport(raw, expectedAccountId);
       setBackupStatus("");
     } catch (error) {
-      setBackupStatus(error instanceof Error ? error.message : "The backup could not be read.");
-    } finally {
-      setBackupPassword("");
-      if (backupFileRef.current) backupFileRef.current.value = "";
-    }
+      if (taskEpoch === accountTaskEpochRef.current) setBackupStatus(error instanceof Error ? error.message : "The backup could not be read.");
+    } finally { finishBackupOperation(); }
   };
 
   return (
@@ -140,14 +167,14 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
           disabled={!search && !sourcedOnly && !uncheckedOnly && sort === "newest"}>Clear notebook filters</button>
         <p className="study-notebook-meta" role="status">Showing {matches.length} of {bookmarks.length} saved answers. Filters never change or transmit your notes.</p>
         <div className="study-notebook-actions">
-          <button type="button" onClick={exportNotes} disabled={bookmarks.length === 0}>Export notes (.txt)</button>
+          <button type="button" onClick={exportNotes} disabled={bookmarks.length === 0 || backupBusy}>Export notes (.txt)</button>
           <button type="button" onClick={downloadBackup} disabled={bookmarks.length === 0 || backupBusy}>Unencrypted backup (.json)</button>
           <label htmlFor="study-notebook-backup-password">Backup password (12–256 characters)</label>
           <input id="study-notebook-backup-password" type="password" autoComplete="new-password" value={backupPassword} minLength={12} maxLength={256} onChange={(event) => setBackupPassword(event.target.value)} placeholder="Password for encrypted backup/restore" aria-describedby="study-notebook-backup-disclosure" />
           <button type="button" onClick={() => void downloadEncryptedBackup()} disabled={backupBusy || bookmarks.length === 0 || backupPassword.length < 12}>Encrypt &amp; download backup</button>
           <label htmlFor="study-notebook-import" className="study-notebook-import-label">Restore/merge a backup</label>
-          <input id="study-notebook-import" ref={backupFileRef} type="file" accept="application/json,.json" onChange={(event) => { void importBackup(event.target.files?.[0]); }} aria-describedby="study-notebook-backup-disclosure" />
-          <button type="button" onClick={() => { if (window.confirm("Delete all locally saved study answers from this browser? This cannot be undone.")) onClear(); }} disabled={bookmarks.length === 0}>Delete all notes</button>
+          <input id="study-notebook-import" ref={backupFileRef} type="file" disabled={backupBusy} accept="application/json,.json" onChange={(event) => { void importBackup(event.target.files?.[0]); }} aria-describedby="study-notebook-backup-disclosure" />
+          <button type="button" onClick={() => { if (window.confirm("Delete all locally saved study answers from this browser? This cannot be undone.")) onClear(); }} disabled={bookmarks.length === 0 || backupBusy}>Delete all notes</button>
         </div>
         <p id="study-notebook-backup-disclosure" className="study-notebook-warning">Plain JSON/text backups are readable; encrypted JSON backups use an on-device password. Your browser's saved notes themselves remain unencrypted. Use the password field above to unlock encrypted backups. Losing the password makes encrypted backups unrecoverable. Importing never sends data to the mosque or AI provider, never replaces existing notes and never authenticates references. The 30-note limit still applies.</p>
         <p role="status" aria-live="polite">{[backupStatus, status, exportError].filter(Boolean).join(" ")}</p>
