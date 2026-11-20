@@ -14,7 +14,7 @@ const suites = [
   { file: "scripts/smoke-v162-performance.mjs", expected: 29 },
   { file: "scripts/smoke-v161-public-demo-share.mjs", expected: 27 },
   { file: "scripts/smoke-v160-stats-dashboard.mjs", expected: 43 },
-  { file: "scripts/smoke-v159-notebook-import-guard.mjs", expected: 15 },
+  { file: "scripts/smoke-v159-notebook-import-guard.mjs", expected: 20 },
   { file: "scripts/smoke-v157-opt-in-progress.mjs", expected: 44 },
   { file: "scripts/smoke-v156-course-isolation.mjs", expected: 12 },
   { file: "scripts/smoke-v155-preserve-study.mjs", expected: 7 },
