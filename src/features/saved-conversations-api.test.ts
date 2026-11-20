@@ -111,6 +111,29 @@ describe("saved conversations API", () => {
     expect(requestBody.messages).toHaveLength(2);
   });
 
+  it("refuses to silently discard older completed turns when an archive exceeds 100 messages", async () => {
+    const tooMany = Array.from({ length: 101 }, (_, index): ChatMessage => ({
+      id: "turn" + index, role: index % 2 ? "assistant" : "user",
+      content: "Completed test turn " + index, status: "live", timestamp: index + 1,
+    }));
+    await expect(saveConversation(session, tooMany)).rejects.toThrow("Nothing was saved");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not count loading/error placeholders toward the 100 completed-message limit", async () => {
+    const exactly100 = Array.from({ length: 100 }, (_, index): ChatMessage => ({
+      id: "turn" + index, role: "user", content: "Completed test turn " + index, status: "demo", timestamp: index + 1,
+    }));
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await saveConversation(session, [
+      ...exactly100,
+      { id: "loading", role: "assistant", content: "", status: "loading", timestamp: 300 },
+      { id: "error", role: "assistant", content: "Temporary failure", status: "error", timestamp: 301 },
+    ]);
+    const body = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(body.messages).toHaveLength(100);
+  });
+
   it("refuses to save an empty conversation before making a request", async () => {
     await expect(saveConversation(session, [])).rejects.toThrow("at least one message");
     expect(fetch).not.toHaveBeenCalled();
