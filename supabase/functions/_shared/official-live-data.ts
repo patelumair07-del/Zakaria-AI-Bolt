@@ -360,28 +360,70 @@ export async function fetchTodayPrayerTimetable(now = new Date()): Promise<LiveP
   return null;
 }
 
+/**
+ * An explicit non-today request cannot use today's official jamaat timetable.
+ * Conservatively fail closed on other dates and ambiguous relative dates.
+ * Interpret dates using the mosque's Europe/London calendar day.
+ */
 export function asksForNonTodayPrayerDate(question: string, now: Date): boolean {
+  if (typeof question !== "string" || !Number.isFinite(now.getTime())) return true;
   const q = question.toLowerCase();
-  if (/\b(tomorrow|day after tomorrow|yesterday|next week|next month|next year)\b/.test(q)) return true;
-  // Do not return today's timetable for an explicit date unless it really is today.
   const todayISO = getLondonDateISO(now);
-  const numericDate = q.match(/\b(?:on\s+)?(\d{1,2})[\/. -](\d{1,2})(?:[\/. -](20\d{2}))?\b/);
-  if (numericDate) {
-    const day = Number(numericDate[1]);
-    const month = Number(numericDate[2]);
-    const year = Number(numericDate[3] ?? todayISO.slice(0, 4));
-    const candidate = new Date(Date.UTC(year, month - 1, day));
-    const valid = candidate.getUTCFullYear() === year && candidate.getUTCMonth() === month - 1 && candidate.getUTCDate() === day;
-    const targetISO = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    if (!valid || targetISO !== todayISO) return true;
+  const todayYear = Number(todayISO.slice(0, 4));
+  const weekdayPattern = "(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)";
+
+  // "Next Friday" is not today even when today itself is Friday.
+  if (/\b(?:tomorrow|yesterday|day after tomorrow|next week|last week|previous week|next month|last month|next year|last year|this weekend|next weekend)\b/i.test(q) ||
+      new RegExp("\\b(?:next|last|previous|coming|following)\\s+" + weekdayPattern + "\\b", "i").test(q) ||
+      new RegExp("\\b" + weekdayPattern + "\\s+(?:next|last)\\s+week\\b", "i").test(q) ||
+      /\b(?:in|after|within)\s+(?:\d+|one|two|three|four|five|six|seven)\s+(?:days?|weeks?|months?|years?)\b/i.test(q) ||
+      /\b(?:\d+|one|two|three|four|five|six|seven)\s+(?:days?|weeks?|months?|years?)\s+ago\b/i.test(q)) return true;
+
+  const validISO = (year: number, month: number, day: number): string | null => {
+    if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day) ||
+        year < 2000 || year > 2099 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 ||
+        date.getUTCDate() !== day) return null;
+    return String(year) + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+  };
+  const matchesToday = (year: number, month: number, day: number) =>
+    validISO(year, month, day) === todayISO;
+
+  // ISO dates previously fell through and could return today's timetable.
+  const isoPattern = /\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g;
+  for (const match of q.matchAll(isoPattern)) {
+    if (!matchesToday(Number(match[1]), Number(match[2]), Number(match[3]))) return true;
   }
-  if (/\b(?:on\s+)?\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+20\d{2})?\b/.test(q)) {
-    const targetISO = parseDateISO(question);
-    if (!targetISO || targetISO !== todayISO) return true;
+  // An ISO date includes "MM-DD"; don't treat that tail as a second UK date.
+  const withoutISO = q.replace(isoPattern, " ");
+  for (const match of withoutISO.matchAll(/\b(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](20\d{2}))?\b/g)) {
+    if (!matchesToday(Number(match[3] ?? todayYear), Number(match[2]), Number(match[1]))) return true;
+  }
+
+  // Full and abbreviated month names, with optional ordinal suffix/year.
+  const months = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+  const monthNumber = (name: string) =>
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(name.slice(0, 3)) + 1;
+  const british = new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(" + months + ")(?:\\s+(20\\d{2}))?\\b", "gi");
+  const american = new RegExp("\\b(" + months + ")\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,\\s*|\\s+)?(20\\d{2})?\\b", "gi");
+  let explicitNamedDate = false;
+  for (const match of q.matchAll(british)) {
+    explicitNamedDate = true;
+    if (!matchesToday(Number(match[3] ?? todayYear), monthNumber(match[2]), Number(match[1]))) return true;
+  }
+  for (const match of q.matchAll(american)) {
+    explicitNamedDate = true;
+    if (!matchesToday(Number(match[3] ?? todayYear), monthNumber(match[1]), Number(match[2]))) return true;
+  }
+  if (!explicitNamedDate && new RegExp("\\b" + months + "\\s+20\\d{2}\\b", "i").test(q)) return true;
+
+  for (const match of q.matchAll(/\b(20\d{2})\b/g)) {
+    if (Number(match[1]) !== todayYear) return true;
   }
   const weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
   const today = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long" }).format(now).toLowerCase();
-  const mentioned = weekdays.find((day) => new RegExp(`\\b${day}\\b`, "i").test(q));
+  const mentioned = weekdays.find((day) => new RegExp("\\b" + day + "\\b", "i").test(q));
   return Boolean(mentioned && mentioned !== today);
 }
 
