@@ -138,6 +138,27 @@ describe("saved conversations API", () => {
     expect(result[0].messages[1].source?.hadithGrade).toBe("Source grade — grader");
   });
 
+  it("drops forged source metadata from a demo/fixed safety reply on database read", async () => {
+    const source = { reference: "Surah 2:255", sourceUrl: "https://api.alquran.cloud/v1/ayah/2:255/en.sahih", sourceKind: "quran-translation", language: "English", translation: "Saheeh International", retrievalProvider: "alquran.cloud", verificationScope: "retrieval-only" };
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([{ ...row, messages: [
+      row.messages[0], { ...row.messages[1], status: "demo", source },
+    ] }]));
+    const loaded = await listSavedConversations(session);
+    expect(loaded[0].messages[1].status).toBe("demo");
+    expect(loaded[0].messages[1].source).toBeUndefined();
+  });
+
+  it("does not persist fabricated source metadata on demo replies", async () => {
+    const source = { reference: "Surah 2:255", sourceUrl: "https://api.alquran.cloud/v1/ayah/2:255/en.sahih", sourceKind: "quran-translation", language: "English", translation: "Saheeh International", retrievalProvider: "alquran.cloud", verificationScope: "retrieval-only" } as const;
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await saveConversation(session, [...conversation, {
+      id: "fixed1", role: "assistant", content: "Fixed local safety guidance", status: "demo", timestamp: 300, source,
+    }]);
+    const serialized = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(serialized.messages).toHaveLength(3);
+    expect(serialized.messages[2].source).toBeUndefined();
+  });
+
   it("deletes only a syntactically valid conversation ID with the signed-in token", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
     await deleteSavedConversation(session, savedId);
