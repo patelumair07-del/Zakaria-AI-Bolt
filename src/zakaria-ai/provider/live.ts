@@ -17,6 +17,7 @@ import { publicRestConfig } from "../../features/public-rest-client.ts";
 import { resolveChatGateway } from "./chat-gateway.ts";
 import { createAbortDeadline } from "../../features/chat/abort-deadline.ts";
 import { findChatPrivacyFlags, CHAT_PRIVACY_BLOCK_REPLY } from "../../../supabase/functions/_shared/chat-privacy-guard.ts";
+import { readBoundedJsonResponse } from "../../../supabase/functions/_shared/bounded-json-response.ts";
 
 const REQUEST_TIMEOUT_MS = 35_000;
 const MAX_EDGE_BODY_BYTES = 96 * 1024;
@@ -51,41 +52,6 @@ function getEdgeConnection(rawUrl: unknown, rawKey: unknown, dev: boolean, gatew
   } catch {
     throw new ProviderNotConfiguredError();
   }
-}
-
-async function readBoundedJson(response: Response): Promise<unknown> {
-  const declaredLength = response.headers.get("content-length");
-  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_EDGE_BODY_BYTES) {
-    throw new Error("Response body too large");
-  }
-  if (!response.body) throw new Error("Response body is missing");
-
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (!value) continue;
-      totalBytes += value.byteLength;
-      if (totalBytes > MAX_EDGE_BODY_BYTES) {
-        void reader.cancel().catch(() => undefined);
-        throw new Error("Response body too large");
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-
-  const body = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return JSON.parse(new TextDecoder().decode(body)) as unknown;
 }
 
 /** Separately injectable configuration allows real mocked fetch tests without Vite. */
@@ -151,7 +117,7 @@ export async function generateLiveWithConfig(
     let rawData: unknown;
     try {
       // Keep the timeout active while consuming the body, and cap bytes before JSON parsing.
-      rawData = await readBoundedJson(response);
+      rawData = await readBoundedJsonResponse(response, MAX_EDGE_BODY_BYTES);
     } catch {
       if (deadline.signal.aborted) {
         throw new ProviderUnavailableError("The request timed out. Please try again.");
