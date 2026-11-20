@@ -161,7 +161,7 @@ check('shared source validator rejects normalized, ambiguous, or hostile URL inp
 check('fresh responses and reloaded saved chats use the same source validator', () => {
   assert.match(liveProviderSource, /parseEdgeFunctionResponse/);
   assert.match(savedConversationApiSource, /parseChatSourceMeta.*source-validation\.ts/);
-  assert.match(savedConversationApiSource, /safeSource = item\.role === "assistant" && item\.source \? parseSource\(item\.source\)/);
+  assert.match(savedConversationApiSource, /safeSource = item\.role === "assistant" && item\.status === "live" && item\.source \? parseSource\(item\.source\)/);
   assert.match(savedConversationApiSource, /safeSource && item.citationSafetyFallback !== true \? \{ source: safeSource \}/);
 });
 console.log(`\n${passed}/${passed} provider response validation smoke assertions passed.`);
