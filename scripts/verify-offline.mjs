@@ -101,7 +101,7 @@ const suites = [
   { file: "scripts/smoke-v82-surah-practice.mjs", expected: 473 },
   { file: "scripts/smoke-v82-source-review.mjs", expected: 34 },
   { file: "scripts/smoke-v82-timetable-truth.mjs", expected: 23 },
-  { file: "scripts/smoke-v165-local-date-request-boundaries.mjs", expected: 40 },
+  { file: "scripts/smoke-v165-local-date-request-boundaries.mjs", expected: 47 },
   { file: "scripts/smoke-v81-encrypted-salah-backup.mjs", expected: 25 },
   { file: "scripts/smoke-v81-salah-privacy.mjs", expected: 67 },
   { file: "scripts/smoke-v81-private-archive-race.mjs", expected: 22 },
