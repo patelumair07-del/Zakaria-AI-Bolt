@@ -68,6 +68,8 @@ export async function generateLiveWithConfig(
     if (findChatPrivacyFlags(request.message).length > 0) {
       return { content: CHAT_PRIVACY_BLOCK_REPLY, mode: "demo" };
     }
+    // Do not even construct a network request for a cancelled chat turn.
+    if (request.signal?.aborted) throw new ProviderUnavailableError("This request was cancelled.");
     const { url, headers } = getEdgeConnection(rawUrl, rawKey, dev, gatewayMode);
     // Private details from saved/imported prior turns must not leave the
     // browser again just because someone asked another Deen question.
@@ -118,6 +120,9 @@ export async function generateLiveWithConfig(
     try {
       // Keep the timeout active while consuming the body, and cap bytes before JSON parsing.
       rawData = await readBoundedJsonResponse(response, MAX_EDGE_BODY_BYTES);
+      // An abort may be ignored by a mock/service worker/transport; a late
+      // body must not become a successful AI response after cancellation.
+      if (deadline.signal.aborted) throw new Error("Response arrived after cancellation.");
     } catch {
       if (deadline.signal.aborted) {
         throw new ProviderUnavailableError("The request timed out. Please try again.");
