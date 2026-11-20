@@ -107,6 +107,34 @@ export function findQuranReferences(text: string): QuranRef[] {
   return refs;
 }
 
+/**
+ * Fail closed for impossible *explicit* Qur'an references in AI-generated
+ * answers. The normal verse extractor returns valid references only, so a
+ * fabricated "Surah 2:999" used to escape the citation scanner.
+ *
+ * Require an explicit Qur'an/surah prefix to avoid treating clock times,
+ * ratios and lesson numbers as religious citations.
+ */
+export function findInvalidQuranReferences(text: string): QuranRef[] {
+  const patterns = [
+    /\b(?:qur['’]?an|koran|surah)\s*(\d{1,6})\s*[:.]\s*(\d{1,6})\b/gi,
+    /\b(?:qur['’]?an|koran|surah)\s*(\d{1,6})\s+(?:verse|ayah|ayat|v\.?)\s*(\d{1,6})\b/gi,
+  ];
+  const seen = new Set<string>();
+  const invalid: QuranRef[] = [];
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) {
+      const surah = Number(match[1]), ayah = Number(match[2]);
+      if (isValidQuranRef(surah, ayah)) continue;
+      const key = `${surah}:${ayah}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      invalid.push({ surah, ayah });
+    }
+  }
+  return invalid;
+}
+
 function hadithCollectionPatterns(): RegExp[] {
   return [
     new RegExp(`${WORD_BOUNDARY}(sahih|sunan|jami(?:'|’)?\\s+)?\\s*(bukhari|muslim|abu\\s+dawud|abu\\s+daawud|tirmidhi|tirmidhiy|an[-\\s]?nasa['’]?i|nasai|ibn\\s+majah|malik['’]?s?\\s+muwatta|muwatta\\s+malik|ahmad|ibn\\s+hanbal|bayhaqi|ibn\\s+hibban|tabarani|abu\\s+nu['’]?aym)${WORD_BOUNDARY}`, "gi"),
@@ -209,6 +237,16 @@ export function scanCitations(
 ): ScanResult {
   const findings: CitationFinding[] = [];
   const retrievedKeys = new Set(retrievedQuranRefs.map((r) => `${r.surah}:${r.ayah}`));
+
+  // A model must not be able to invent impossible scripture references and
+  // slip past the normal extractor's valid-chapter/verse range check.
+  for (const ref of findInvalidQuranReferences(text)) {
+    findings.push({
+      type: "quran-reference",
+      snippet: excerpt(text, `${ref.surah}:${ref.ayah}`),
+      reason: `Qur'an reference ${ref.surah}:${ref.ayah} is outside the canonical verse boundaries.`,
+    });
+  }
 
   for (const ref of findQuranReferences(text)) {
     const key = `${ref.surah}:${ref.ayah}`;
