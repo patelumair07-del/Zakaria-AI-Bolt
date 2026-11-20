@@ -24,7 +24,7 @@ const projectUrl = 'https://abcdefghijklmnopqrst.supabase.co';
 const publicKey = 'sb_publishable_' + 'a'.repeat(35);
 const allowedOrigin = 'https://staging.example.test';
 function reset() {
-  state = { providers: 0, requests: [], rpcCalls: [], rate: 1, budget: 1, providerKey: 'synthetic-not-a-real-key', origin: allowedOrigin, proxyTrust: true, injectForwardedFor: true, badGroq: false, finish: 'stop', contentType:'application/json' };
+  state = { providers: 0, requests: [], rpcCalls: [], rate: 1, budget: 1, providerKey: 'synthetic-not-a-real-key', origin: allowedOrigin, proxyTrust: true, injectForwardedFor: true, badGroq: false, finish: 'stop', contentType:'application/json', syntheticAnswer:'Wudu is ritual purification before prayer. This is a simulated answer, not religious guidance.' };
 }
 reset();
 function serverEnv(key) {
@@ -60,7 +60,7 @@ async function intercept(url, init={}) {
     assert.ok(payload.messages.at(-1).content.length > 4);
     assert.equal(init.headers.Authorization, `Bearer ${state.providerKey}`);
     if (state.badGroq) return Response.json({ error:'service unavailable' }, {status:503});
-    return new Response(JSON.stringify({ choices: [{ finish_reason: state.finish, message: { content: 'Wudu is ritual purification before prayer. This is a simulated answer, not religious guidance.' } }] }), {headers: {'Content-Type':state.contentType}});
+    return new Response(JSON.stringify({ choices: [{ finish_reason: state.finish, message: { content: state.syntheticAnswer } }] }), {headers: {'Content-Type':state.contentType}});
   }
   throw new Error('Mock network denied unexpected request: '+String(value).split('?')[0]);
 }
@@ -95,6 +95,16 @@ try {
     reset(); const result = await call(); assert.equal(result.mode,'live'); assert.match(result.content,/simulated answer/);
     assert.equal(state.providers,1); assert.deepEqual(state.rpcCalls,['increment_rate_limit','reserve_ai_provider_daily_call']);
     assert.equal(state.requests.filter(url=>url.startsWith('https://api.groq.com')).length,1);
+  });
+  await check('real Edge citation fallback removes an impossible verse reference from synthetic model output', async () => {
+    reset();
+    state.syntheticAnswer = "Surah 2:999 promises this result. This is an entirely fabricated fixture.";
+    const result = await call("Explain the importance of wudu in Islam.");
+    assert.equal(state.providers, 1);
+    assert.equal(result.mode, "live");
+    assert.equal(result.citationSafetyFallback, true);
+    assert.doesNotMatch(result.content, /2:999|fabricated fixture/);
+    assert.match(result.content, /verify|confirm|source/i);
   });
   await check('actual Edge handler blocks a plainly worldly hardware question before any paid Groq quota', async () => {
     reset();
