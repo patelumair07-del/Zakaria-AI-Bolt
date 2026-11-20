@@ -20,6 +20,11 @@ test("import records account identity before asynchronous file reading",()=>{ass
 test("import checks account task epoch before merging",()=>{assert.match(ui,/if \(taskEpoch !== accountTaskEpochRef\.current\) return;[\s\S]*?onImport\(raw, expectedAccountId\)/);});
 test("encrypted backup export checks epoch before creating file",()=>{assert.match(ui,/await encryptBackup\(raw, backupPassword, "study-notebook"\);\s*if \(taskEpoch !== accountTaskEpochRef\.current\) return;/);});
 test("account switch cleanup invalidates running import and export tasks",()=>{assert.match(ui,/useEffect\(\(\) => \(\) => \{ accountTaskEpochRef\.current \+= 1; \}, \[accountId\]\)/);});
+test("another-tab notebook changes invalidate pending file reads and decryptions",()=>{assert.match(ui,/event\.storageArea !== window\.localStorage/);assert.match(ui,/affectsNotebookStorageKey\(event\.key, key\)/);assert.match(ui,/accountTaskEpochRef\.current \+= 1/);});
+test("backup import and export use one synchronous operation lock",()=>{assert.match(ui,/const backupInFlightRef = useRef\(false\)/);assert.match(ui,/if \(backupInFlightRef\.current\) return false/);assert.match(ui,/if \(!startBackupOperation\(\)\) return/);assert.match(ui,/if \(!file \|\| !startBackupOperation\(\)\) return/);});
+test("backup operation completion releases lock and clears password",()=>{assert.match(ui,/backupInFlightRef\.current = false/);assert.match(ui,/setBackupPassword\("":?\)/);});
+test("import selection and backup password cannot change during a backup",()=>{assert.match(ui,/id="study-notebook-import"[^>]*disabled=\{backupBusy\}/);assert.match(ui,/id="study-notebook-backup-password"[^>]*disabled=\{backupBusy\}/);});
+test("invalid notebook identity cannot install an unsafe cross-tab listener",()=>{assert.match(ui,/try \{ key = studyNotebookKeyForAccount\(accountId\); \} catch \{ return; \}/);});
 test("notebook workspace never claims encrypted browser storage",()=>{assert.match(ui,/neither is encrypted or synced/);});
 let passed=0;for(const t of tests){t.check();console.log("PASS v159 "+(++passed)+": "+t.label)}
 console.log("v159 account-bound notebook imports: "+passed+"/"+tests.length+" passed; static contracts and pure guard tests, not live authentication.");
