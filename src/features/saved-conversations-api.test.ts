@@ -94,6 +94,23 @@ describe("saved conversations API", () => {
     expect(body.messages.some((message: { status: string }) => message.status === "loading" || message.status === "error")).toBe(false);
   });
 
+  it("refuses to claim a complete save if a finished AI answer exceeds the archive limit", async () => {
+    const overlong: ChatMessage = { id: "long", role: "assistant", content: "A".repeat(2001), status: "live", timestamp: 300 };
+    await expect(saveConversation(session, [...conversation, overlong])).rejects.toThrow("Nothing was saved");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("still excludes intentionally transient loading/error messages while saving", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await saveConversation(session, [
+      ...conversation,
+      { id: "loading", role: "assistant", content: "L".repeat(2001), status: "loading", timestamp: 300 },
+      { id: "error", role: "assistant", content: "E".repeat(2001), status: "error", timestamp: 400 },
+    ]);
+    const requestBody = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(requestBody.messages).toHaveLength(2);
+  });
+
   it("refuses to save an empty conversation before making a request", async () => {
     await expect(saveConversation(session, [])).rejects.toThrow("at least one message");
     expect(fetch).not.toHaveBeenCalled();
