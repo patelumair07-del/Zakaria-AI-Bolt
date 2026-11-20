@@ -136,7 +136,7 @@ export async function saveConversation(session: AuthSession, inputMessages: Chat
     message && (message.role === "user" || message.role === "assistant") &&
     (message.status === "demo" || message.status === "live") &&
     typeof message.content === "string" && message.content.length > MAX_MESSAGE_LENGTH)) {
-    throw new Error("This conversation contains a completed message that exceeds the 2,000-character saved-chat limit. Nothing was saved; shorten or copy the answer before trying again.");
+    throw new Error("This conversation contains a completed message that exceeds the 2,000-character saved-chat limit. Nothing was saved. You can copy the long answer separately, but this archive cannot store it.");
   }
   const messages = sanitizeSavedMessages(inputMessages);
   if (messages.length === 0) throw new Error("Send at least one message before saving a conversation.");
