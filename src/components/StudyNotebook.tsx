@@ -44,7 +44,8 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
     if (backupFileRef.current) backupFileRef.current.value = "";
   };
   useEffect(() => {
-    const key = studyNotebookKeyForAccount(accountId);
+    let key: string;
+    try { key = studyNotebookKeyForAccount(accountId); } catch { return; }
     const onStorage = (event: StorageEvent) => {
       try {
         if (event.storageArea !== window.localStorage) return;
@@ -170,7 +171,7 @@ export function StudyNotebook({ bookmarks, onRemove, onToggleChecked, onClear, o
           <button type="button" onClick={exportNotes} disabled={bookmarks.length === 0 || backupBusy}>Export notes (.txt)</button>
           <button type="button" onClick={downloadBackup} disabled={bookmarks.length === 0 || backupBusy}>Unencrypted backup (.json)</button>
           <label htmlFor="study-notebook-backup-password">Backup password (12–256 characters)</label>
-          <input id="study-notebook-backup-password" type="password" autoComplete="new-password" value={backupPassword} minLength={12} maxLength={256} onChange={(event) => setBackupPassword(event.target.value)} placeholder="Password for encrypted backup/restore" aria-describedby="study-notebook-backup-disclosure" />
+          <input id="study-notebook-backup-password" type="password" autoComplete="new-password" value={backupPassword} disabled={backupBusy} minLength={12} maxLength={256} onChange={(event) => setBackupPassword(event.target.value)} placeholder="Password for encrypted backup/restore" aria-describedby="study-notebook-backup-disclosure" />
           <button type="button" onClick={() => void downloadEncryptedBackup()} disabled={backupBusy || bookmarks.length === 0 || backupPassword.length < 12}>Encrypt &amp; download backup</button>
           <label htmlFor="study-notebook-import" className="study-notebook-import-label">Restore/merge a backup</label>
           <input id="study-notebook-import" ref={backupFileRef} type="file" disabled={backupBusy} accept="application/json,.json" onChange={(event) => { void importBackup(event.target.files?.[0]); }} aria-describedby="study-notebook-backup-disclosure" />
