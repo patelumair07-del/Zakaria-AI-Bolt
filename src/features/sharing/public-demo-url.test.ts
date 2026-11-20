@@ -19,6 +19,10 @@ describe("public demo sharing", () => {
     "https://example.com",
     "https://user:secret@myapp.bolt.host/",
     "https://myapp.bolt.host:4443/",
+    "https://zakaria-ai-preview-lab.vercel.app/",
+    "https://zakaria-ai-preview-cl4xlbx37-chat-7df1.vercel.app/",
+    "https://zakaria--draft-team.vercel.app/",
+    "https://my-staging-site.vercel.app/",
   ])("rejects editor/private or placeholder URL: %s", url => {
     expect(getShareableDemoUrl(url).ok).toBe(false);
   });
@@ -34,6 +38,7 @@ describe("public demo sharing", () => {
     ["https://zakaria-demo.replit.app/#chat", "https://zakaria-demo.replit.app/"],
     ["https://zakaria.netlify.app/#start-here", "https://zakaria.netlify.app/"],
     ["https://zakaria.vercel.app/?session=123", "https://zakaria.vercel.app/"],
+    ["https://zakaria-ai.vercel.app/#chat", "https://zakaria-ai.vercel.app/"],
     ["https://zakaria-example.org/app?private=1#account", "https://zakaria-example.org/"],
   ])("keeps only HTTPS public site origin: %s", (input, expected) => {
     expect(getShareableDemoUrl(input)).toEqual({ ok: true, url: expected });
