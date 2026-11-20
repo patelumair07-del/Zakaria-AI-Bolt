@@ -18,6 +18,13 @@ describe("private focus timer", () => {
     expect(clockLabel(999)).toBe("00:01");
     expect(clockLabel(0)).toBe("00:00");
   });
+  it("never renders non-finite durations or clock labels", () => {
+    expect(remainingMs(Number.NaN, 0)).toBe(0);
+    expect(remainingMs(60_000, Number.NaN)).toBe(60_000);
+    expect(remainingMs(60_000, 0, Number.POSITIVE_INFINITY)).toBe(60_000);
+    expect(clockLabel(Number.NaN)).toBe("00:00");
+    expect(clockLabel(Number.POSITIVE_INFINITY)).toBe("00:00");
+  });
   it("does not infer study success from elapsed time", () => {
     expect(remainingMs(durationMs(5),durationMs(5))).toBe(0);
   });
