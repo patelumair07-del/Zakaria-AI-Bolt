@@ -31,6 +31,11 @@ describe("restored chat trust boundary", () => {
     expect(prepareLoadedChatMessages([item])).toEqual([{ ...assistant, source }]);
   });
 
+  it("never labels a restored demo or fixed safety reply as sourced", () => {
+    const reply = { ...assistant, status: "demo", source };
+    expect(prepareLoadedChatMessages([reply])).toEqual([{ ...assistant, status: "demo" }]);
+  });
+
   it("never carries unsafe source links into the chat view", () => {
     const invalid = { ...assistant, source: { ...source, sourceUrl: "https://evil.example/v1/ayah/2:255/en.sahih" } };
     expect(prepareLoadedChatMessages([invalid])).toEqual([assistant]);
