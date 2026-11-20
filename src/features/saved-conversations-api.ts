@@ -53,7 +53,7 @@ function parseMessages(value: unknown): ChatMessage[] | null {
       typeof item.timestamp !== "number" || !Number.isFinite(item.timestamp)
     ) return null;
 
-    const safeSource = item.role === "assistant" && item.source ? parseSource(item.source) : null;
+    const safeSource = item.role === "assistant" && item.status === "live" && item.source ? parseSource(item.source) : null;
     messages.push({
       id: item.id,
       role: item.role,
@@ -104,7 +104,7 @@ export function sanitizeSavedMessages(messages: ChatMessage[]): ChatMessage[] {
       message.content.length <= MAX_MESSAGE_LENGTH)
     .slice(-MAX_SAVED_MESSAGES)
     .map((message) => {
-      const source = message.role === "assistant" && message.source ? parseSource(message.source) : null;
+      const source = message.role === "assistant" && message.status === "live" && message.source ? parseSource(message.source) : null;
       return {
         id: message.id, role: message.role, content: message.content,
         status: message.status, timestamp: message.timestamp,
