@@ -3,11 +3,13 @@
  * The caller owns the AbortController and must keep its deadline active
  * throughout this function, not just during the initial fetch().
  */
-export async function readBoundedJsonResponse(
+import { discardResponseBody } from './operation-deadline.ts';
+
+export async function readBoundedTextResponse(
   response: Response,
   maxBytes = 128 * 1024,
   signal?: AbortSignal,
-): Promise<unknown> {
+): Promise<string> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {
     throw new Error('Invalid response byte limit');
   }
@@ -16,6 +18,7 @@ export async function readBoundedJsonResponse(
   if (declared !== null) {
     const trimmed = declared.trim();
     if (!/^\d+$/.test(trimmed) || !Number.isSafeInteger(Number(trimmed)) || Number(trimmed) > maxBytes) {
+      discardResponseBody(response);
       throw new Error('Provider response exceeds allowed size');
     }
   }
@@ -51,10 +54,19 @@ export async function readBoundedJsonResponse(
     assertActive();
     text += decoder.decode();
     if (!text.trim()) throw new Error('Provider response is empty');
-    return JSON.parse(text) as unknown;
+    return text;
   } finally {
     signal?.removeEventListener('abort', cancelReader);
     cancelReader();
     reader.releaseLock();
   }
+}
+
+/** The shared byte and cancellation boundary precedes all JSON parsing. */
+export async function readBoundedJsonResponse(
+  response: Response,
+  maxBytes = 128 * 1024,
+  signal?: AbortSignal,
+): Promise<unknown> {
+  return JSON.parse(await readBoundedTextResponse(response, maxBytes, signal)) as unknown;
 }
