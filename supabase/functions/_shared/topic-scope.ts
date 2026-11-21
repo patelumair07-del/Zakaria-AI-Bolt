@@ -1,5 +1,5 @@
 import { FIRST_PERSON, triageDisclosure, type TriageCategory } from "./safeguarding-triage.ts";
-import { normaliseScriptureReferenceText } from "./quran-reference.ts";
+import { normaliseScriptureReferenceText, isStandaloneQuranReferenceRequest } from "./quran-reference.ts";
 
 /**
  * Conservative topic boundary for Zakaria AI.
@@ -212,7 +212,7 @@ function hasRecentIslamicContext(history: unknown): boolean {
       typeof (item as { content?: unknown }).content === "string"
     );
   return recentUserMessages.some((item) =>
-    ISLAMIC_TOPIC_PATTERNS.some((pattern) => pattern.test(normaliseScriptureReferenceText(item.content))) &&
+    (ISLAMIC_TOPIC_PATTERNS.some((pattern) => pattern.test(normaliseScriptureReferenceText(item.content))) || isStandaloneQuranReferenceRequest(item.content)) &&
     !EXPLICIT_WORLDLY_PATTERN.test(item.content)
   );
 }
@@ -252,7 +252,7 @@ export function classifyTopicScope(message: string, history?: unknown): TopicSco
   if (triage.possibleDisclosure && triage.category) {
     return { allowed: true, reason: "safety", safetyCategory: triageToSafetyCategory(triage.category) };
   }
-  if (islamicTopic || islamicFraming) {
+  if (islamicTopic || islamicFraming || isStandaloneQuranReferenceRequest(text)) {
     return { allowed: true, reason: "islamic-topic" };
   }
   if ((SHORT_FOLLOW_UP_PATTERN.test(text) || SAFETY_FOLLOW_UP.test(text)) && hasRecentIslamicContext(history)) {
