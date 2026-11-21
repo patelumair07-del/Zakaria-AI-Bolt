@@ -20,6 +20,7 @@ import { readBoundedJsonRequest } from '../supabase/functions/_shared/bounded-js
 import { withOperationDeadline } from '../supabase/functions/_shared/operation-deadline.ts';
 import { directPrayerAnswerFromContext } from '../supabase/functions/_shared/official-live-data.ts';
 import { fixedUnverifiedLocalAnswer } from '../supabase/functions/_shared/local-source-gate.ts';
+import { rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, isExplicitRidaQuery } from '../supabase/functions/_shared/knowledge-selection.ts';
 import { findChatPrivacyFlags, omitSensitiveChatHistory, CHAT_PRIVACY_BLOCK_REPLY } from '../supabase/functions/_shared/chat-privacy-guard.ts';
 import { evaluateChatOrigin } from '../supabase/functions/_shared/chat-origin-policy.ts';
 
@@ -66,6 +67,7 @@ const sandbox={
   }}),
   getClientIdentifier:()=> 'mock-IP', hashClientIdentifier:async()=> 'MOCKED-HASH',
   VERIFIED_ZAKARIA_KNOWLEDGE:[],
+  rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, isExplicitRidaQuery,
   fetchLiveZakariaContext:async()=>state.liveSourceText,directPrayerAnswerFromContext,fixedUnverifiedLocalAnswer,
   readBoundedJsonResponse,readBoundedJsonRequest,withOperationDeadline,scanCitations,buildCitationFallbackResponse,
   findChatPrivacyFlags,omitSensitiveChatHistory,CHAT_PRIVACY_BLOCK_REPLY,evaluateChatOrigin,
