@@ -46,7 +46,7 @@ export function inspectQuranReferenceIssue(
       const reversed = pattern === INVERTED_VERSE;
       const surah = Number(reversed ? match[2] : match[1]);
       const ayah = Number(reversed ? match[1] : match[2]);
-      if (!valid(surah, ayah)) invalid = true;
+      if (match[1].length > 3 || match[2].length > 3 || !valid(surah, ayah)) invalid = true;
       else refs.add(`${surah}:${ayah}`);
     }
   }
