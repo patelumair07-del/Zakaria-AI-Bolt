@@ -115,7 +115,10 @@ self.addEventListener("install", (event) => {
       decodedHeaders.delete("transfer-encoding");
       await cache.put(asset, new Response(bytes, { status: 200, headers: decodedHeaders }));
     }
-    await self.skipWaiting();
+    // New release caches have their own names. Do not force an update while
+    // older tabs may still need lazy assets from the previous application.
+    // A first install can activate immediately; upgrades wait for old clients.
+    if (!self.registration?.active) await self.skipWaiting();
   })());
 });
 
