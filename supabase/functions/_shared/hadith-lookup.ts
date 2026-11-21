@@ -1,4 +1,5 @@
 import { readBoundedJsonResponse } from "./bounded-json-response.ts";
+import { normaliseScriptureReferenceText } from "./quran-reference.ts";
 import { fetchUntilAborted, discardResponseBody } from "./operation-deadline.ts";
 
 /**
@@ -56,6 +57,7 @@ const MAX_GRADE_FIELD_LENGTH = 120;
 
 /** Return true for an explicitly numbered hadith citation, even if ambiguous/unsupported. */
 export function hasExplicitHadithReference(message: string): boolean {
+  message = normaliseScriptureReferenceText(message);
   GENERIC_REFERENCE_PATTERN.lastIndex = 0;
   const genericMatch = GENERIC_REFERENCE_PATTERN.test(message);
   GENERIC_REFERENCE_PATTERN.lastIndex = 0;
@@ -68,12 +70,13 @@ export function hasExplicitHadithReference(message: string): boolean {
 
 /** Only one supported, explicit collection + number is safe to look up. */
 export function parseExplicitHadithReference(message: string): ExplicitHadithReference | null {
+  message = normaliseScriptureReferenceText(message);
   const matches: ExplicitHadithReference[] = [];
   for (const definition of COLLECTIONS) {
     definition.pattern.lastIndex = 0;
     for (const match of message.matchAll(definition.pattern)) {
       const hadithNumber = match[1];
-      if (!hadithNumber || !/^[1-9]\d{0,5}$/.test(hadithNumber)) continue;
+      if (!hadithNumber || !/^[1-9]\d{0,5}$/.test(hadithNumber)) return null;
       matches.push({
         collectionSlug: definition.slug,
         collectionName: definition.label,
@@ -161,7 +164,7 @@ export async function lookupHadithByReference(
   // values at an Edge Function boundary or from future JavaScript callers.
   const allowedCollection = COLLECTIONS.find((item) => item.slug === reference?.collectionSlug);
   const safeNumber = canonicalNumber(reference?.hadithNumber);
-  if (!allowedCollection || reference.collectionName !== allowedCollection.label || !safeNumber || safeNumber !== reference.hadithNumber) {
+  if (!allowedCollection || reference.collectionName !== allowedCollection.label || !safeNumber || safeNumber === "0" || safeNumber !== reference.hadithNumber) {
     return { ok: false, reason: "invalid-response" };
   }
   if (!apiKey?.trim()) return { ok: false, reason: "not-configured" };
