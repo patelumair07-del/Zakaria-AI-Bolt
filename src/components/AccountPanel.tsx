@@ -7,7 +7,7 @@ import { PrivacyNotice } from "./PrivacyNotice";
 import { ACCOUNT_DELETION_WARNING, ACCOUNT_DELETION_SUCCESS } from "../features/account-deletion-messages";
 import { ReviewerQueue } from "./ReviewerQueue";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
-import { affectsStoredSession } from "../features/session-storage-validation";
+import { affectsStoredSession, mayApplyAccountResult, sameSessionCredentials } from "../features/session-storage-validation";
 
 type Mode = "signin" | "signup";
 interface AccountPanelProps {
@@ -22,8 +22,10 @@ export function AccountPanel({ messages, onLoadConversation, onAgeCategoryChange
   const [session, setSession] = useState<AuthSession | null>(null);
   // A late profile/refresh result must not re-identify a signed-out browser.
   const sessionGenerationRef = useRef(0);
+  const currentSessionRef = useRef<AuthSession | null>(null);
   const applySession = useCallback((next: AuthSession | null) => {
     sessionGenerationRef.current += 1;
+    currentSessionRef.current = next;
     setSession(next);
     onAuthSessionChange(next);
   }, [onAuthSessionChange]);
@@ -75,19 +77,22 @@ export function AccountPanel({ messages, onLoadConversation, onAgeCategoryChange
         // A delayed refresh must NEVER restore credentials after sign-out or
         // another tab has replaced the session. Check before writing storage.
         if (!active || sessionGenerationRef.current !== startingGeneration ||
-            readStoredSession()?.refresh_token !== stored.refresh_token) return;
+            readStoredSession()?.refresh_token !== stored.refresh_token ||
+            !sameSessionCredentials(stored, readStoredSession())) return;
         storeSession(current);
         applySession(current);
         const appliedGeneration = sessionGenerationRef.current;
         setEmail(current.user.email ?? "");
         const savedName = await getProfile(current).catch(() => null);
-        if (active && sessionGenerationRef.current === appliedGeneration && savedName) {
+        if (active && sessionGenerationRef.current === appliedGeneration && savedName &&
+            sameSessionCredentials(current, readStoredSession())) {
           if (savedName.displayName) setDisplayName(savedName.displayName);
           setAgeCategory(savedName.ageCategory);
           onAgeCategoryChange(savedName.ageCategory);
         }
       } catch {
-        if (active && sessionGenerationRef.current === startingGeneration) {
+        if (active && sessionGenerationRef.current === startingGeneration &&
+            sameSessionCredentials(stored, readStoredSession())) {
           try { clearStoredSession(); }
           catch { setError("Browser storage could not be cleared. Close this tab and clear website data before signing in elsewhere."); }
           applySession(null);
@@ -109,16 +114,23 @@ export function AccountPanel({ messages, onLoadConversation, onAgeCategoryChange
       if (!affectsStoredSession(event.key, SESSION_KEY)) return;
       const latest = readStoredSession();
       const nextId = latest?.user.id ?? null;
-      const currentId = session?.user.id ?? null;
-      if (nextId === currentId) {
-        if (latest && session?.access_token !== latest.access_token) applySession(latest);
+      const current = currentSessionRef.current;
+      const currentId = current?.user.id ?? null;
+      if (latest && nextId === currentId) {
+        if (!sameSessionCredentials(latest, current)) applySession(latest);
         return;
       }
+      // A clear/removal while already a guest still invalidates pending
+      // sign-in and recovery completions. The ref reflects the last applied
+      // identity even before React commits the next render.
       applySession(latest);
       setEmail(latest?.user.email ?? "");
       setDisplayName("");
       setPassword("");
       setAgeCategory(null);
+      setAge(""); setProfileAge("");
+      setDeletePassword(""); setDeleteConfirmation(""); setShowDeleteConfirmation(false);
+      setRecoveryToken(null); setNewPassword(""); setConfirmNewPassword("");
       onAgeCategoryChange(null);
       setNotice("Account changed in another tab. Your previous account's private content is no longer shown here.");
       setError("");
@@ -126,6 +138,7 @@ export function AccountPanel({ messages, onLoadConversation, onAgeCategoryChange
         const generation = sessionGenerationRef.current;
         void getProfile(latest).then((profile) => {
           if (sessionGenerationRef.current !== generation) return;
+          if (!sameSessionCredentials(latest, readStoredSession())) return;
           if (profile?.displayName) setDisplayName(profile.displayName);
           setAgeCategory(profile?.ageCategory ?? null);
           onAgeCategoryChange(profile?.ageCategory ?? null);
@@ -139,6 +152,10 @@ export function AccountPanel({ messages, onLoadConversation, onAgeCategoryChange
   const submit = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     const generationAtSubmit = sessionGenerationRef.current;
+    const storageAtSubmit = readStoredSession();
+    let ownedGeneration = generationAtSubmit;
+    let expectedStorage = storageAtSubmit;
+    const stillOwnsResult = () => mayApplyAccountResult(ownedGeneration, sessionGenerationRef.current, expectedStorage, readStoredSession());
     try {
       if (mode === "signup") {
         if (!displayName.trim()) throw new Error("Please enter a display name.");
@@ -146,38 +163,44 @@ export function AccountPanel({ messages, onLoadConversation, onAgeCategoryChange
         if (!selectedCategory) throw new Error("Enter an age between 5 and 120.");
         if (Number(age) < 13) throw new Error("Accounts for under-13s are paused until a verified guardian process is in place. Use public learning tools with an adult instead.");
         const created = await signUp(email.trim(), password, displayName, selectedCategory);
-        if (generationAtSubmit !== sessionGenerationRef.current) return;
+        if (generationAtSubmit !== sessionGenerationRef.current || !stillOwnsResult()) return;
         setAgeCategory(selectedCategory); onAgeCategoryChange(selectedCategory);
         if (!created) setNotice("Account request received. Check your email to confirm the account, then sign in.");
         else {
           storeSession(created); applySession(created); setPassword("");
-          try { await updateProfile(created, displayName, selectedCategory); setNotice("Account created and profile saved."); }
-          catch { setNotice("Account created and signed in, but profile storage is not ready. Apply the included Supabase migration before saving profile details."); }
+          ownedGeneration = sessionGenerationRef.current; expectedStorage = created;
+          try { await updateProfile(created, displayName, selectedCategory); if (stillOwnsResult()) setNotice("Account created and profile saved."); }
+          catch { if (stillOwnsResult()) setNotice("Account created and signed in, but profile storage is not ready. Apply the included Supabase migration before saving profile details."); }
         }
       } else {
         const loggedIn = await signIn(email.trim(), password);
-        if (generationAtSubmit !== sessionGenerationRef.current) return;
+        if (generationAtSubmit !== sessionGenerationRef.current || !stillOwnsResult()) return;
         storeSession(loggedIn); applySession(loggedIn); setPassword("");
         const signedInGeneration = sessionGenerationRef.current;
+        ownedGeneration = signedInGeneration; expectedStorage = loggedIn;
         const savedName = await getProfile(loggedIn).catch(() => null);
         if (sessionGenerationRef.current !== signedInGeneration) return;
+        if (!stillOwnsResult()) return;
         if (savedName?.displayName) setDisplayName(savedName.displayName);
         const selectedCategory = savedName?.ageCategory ?? null;
         setAgeCategory(selectedCategory); onAgeCategoryChange(selectedCategory);
         setNotice("Signed in successfully.");
       }
-    } catch (err) { setError(err instanceof Error ? err.message : "Something went wrong. Please try again."); }
+    } catch (err) { if (stillOwnsResult()) setError(err instanceof Error ? err.message : "Something went wrong. Please try again."); }
     finally { setBusy(false); }
   }, [mode, displayName, email, password, age, onAgeCategoryChange, applySession]);
 
   const handleProfileSave = useCallback(async () => {
     if (!session) return;
+    const generation = sessionGenerationRef.current;
+    const stillOwnsResult = () => mayApplyAccountResult(generation, sessionGenerationRef.current, session, readStoredSession());
+    if (!stillOwnsResult()) return;
     setBusy(true); setError(""); setNotice("");
     try {
       if (!ageCategory) throw new Error("Your age category is missing. Enter your age in the Update your age group field first.");
-      await updateProfile(session, displayName, ageCategory); setNotice("Profile updated.");
+      await updateProfile(session, displayName, ageCategory); if (stillOwnsResult()) setNotice("Profile updated.");
     }
-    catch (err) { setError(err instanceof Error ? err.message : "Could not update the profile."); }
+    catch (err) { if (stillOwnsResult()) setError(err instanceof Error ? err.message : "Could not update the profile."); }
     finally { setBusy(false); }
   }, [session, displayName, ageCategory]);
 
@@ -186,12 +209,16 @@ export function AccountPanel({ messages, onLoadConversation, onAgeCategoryChange
     const selectedCategory = getAgeCategory(Number(profileAge));
     if (!selectedCategory) { setError("Enter an age between 5 and 120."); return; }
     if (selectedCategory === "kids") { setError("Under-13 account profiles are paused pending verified guardian safeguards."); return; }
+    const generation = sessionGenerationRef.current;
+    const stillOwnsResult = () => mayApplyAccountResult(generation, sessionGenerationRef.current, session, readStoredSession());
+    if (!stillOwnsResult()) return;
     setBusy(true); setError(""); setNotice("");
     try {
       await updateProfile(session, displayName, selectedCategory);
+      if (!stillOwnsResult()) return;
       setAgeCategory(selectedCategory); onAgeCategoryChange(selectedCategory); setProfileAge("");
       setNotice(`Age group updated to ${AGE_CATEGORY_LABELS[selectedCategory]}. Your exact age was not saved.`);
-    } catch (err) { setError(err instanceof Error ? err.message : "Could not update your age group."); }
+    } catch (err) { if (stillOwnsResult()) setError(err instanceof Error ? err.message : "Could not update your age group."); }
     finally { setBusy(false); }
   }, [session, profileAge, displayName, onAgeCategoryChange]);
 
