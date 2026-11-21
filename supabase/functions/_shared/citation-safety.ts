@@ -84,7 +84,7 @@ function citationText(text: string): string {
 }
 
 function explicitQuranRefPatterns(): RegExp[] {
-  const label = "(?:\\b(?:qur'?an|koran|surah|surat)\\b|سور[هةۃ]|القرآن|قرآن|قران)";
+  const label = "(?:\\b(?:qur'?an|koran|surah|surat)(?=\\s|\\d)|سور[هةۃ]|القرآن|قرآن|قران)";
   return [
     new RegExp(label + "\\s*(\\d{1,6})\\s*[:.]\\s*(\\d{1,6})\\b", "gi"),
     new RegExp(label + "\\s*(\\d{1,6})\\s+(?:verse|ayah|ayat|v\\.?|آی[هةۃت]|آي[هةت]|آیت)\\s*(\\d{1,6})\\b", "gi"),
