@@ -85,7 +85,7 @@ function rig({ html = fakeHtml(), missing = [], broken = {} } = {}) {
 const normal = rig();
 await pass('first install precaches Vite entry script and stylesheet before SW controls the page', async () => {
   await normal.dispatch('install').wait();
-  const cache = await normal.caches.open('zakaria-shell-v3');
+  const cache = await normal.caches.open('zakaria-shell-v4');
   for (const path of ['/', '/index.html', '/manifest.webmanifest', '/icons/zakaria-mark.svg', '/assets/index-aB123456.js', '/assets/index-aB123456.css']) {
     assert.ok(await cache.match(path), `not cached: ${path}`);
   }
@@ -93,7 +93,7 @@ await pass('first install precaches Vite entry script and stylesheet before SW c
 });
 await pass('old v2 app cache is removed only during successful activation', async () => {
   await normal.dispatch('activate').wait();
-  assert.deepEqual(await normal.caches.keys(), ['zakaria-shell-v3']);
+  assert.deepEqual(await normal.caches.keys(), ['zakaria-shell-v4']);
   assert.equal(normal.claimed, 1);
 });
 await pass('first-ever offline reload has BOTH cached React JS and CSS', async () => {
@@ -151,7 +151,7 @@ await pass('noncompiled public CSS can be dynamically cached and its write is tr
   const app = rig();
   await app.dispatch('install').wait();
   const url = origin + '/assets/index-aB123456.css';
-  const store = await app.caches.open('zakaria-shell-v3');
+  const store = await app.caches.open('zakaria-shell-v4');
   const response = await app.dispatch('fetch', { url, method: 'GET', mode: 'cors', headers: new Headers() }).answer();
   assert.equal(response.status, 200);
   assert.ok(await store.match('/assets/index-aB123456.css'));
@@ -160,7 +160,7 @@ await pass('Vite modulepreload dependencies are also cached on first install', a
   const html = fakeHtml().replace('<script type="module"', '<link rel="modulepreload" href="/assets/vendor-deadBEAF.js"><script type="module"');
   const app = rig({ html });
   await app.dispatch('install').wait();
-  assert.ok(await (await app.caches.open('zakaria-shell-v3')).match('/assets/vendor-deadBEAF.js'));
+  assert.ok(await (await app.caches.open('zakaria-shell-v4')).match('/assets/vendor-deadBEAF.js'));
 });
 await pass('missing modulepreload bundle fails installation rather than claiming offline support', async () => {
   const html = fakeHtml().replace('<script type="module"', '<link rel="modulepreload" href="/assets/vendor-deadBEAF.js"><script type="module"');
@@ -195,7 +195,7 @@ await pass('decoded gzip response is cached WITHOUT obsolete Content-Encoding or
   Object.defineProperty(asset, 'type', { value: 'basic' });
   const app = rig({ broken: { '/assets/index-aB123456.js': asset } });
   await app.dispatch('install').wait();
-  const script = await (await app.caches.open('zakaria-shell-v3')).match('/assets/index-aB123456.js');
+  const script = await (await app.caches.open('zakaria-shell-v4')).match('/assets/index-aB123456.js');
   assert.equal(script.headers.get('content-encoding'), null);
   assert.equal(script.headers.get('content-length'), null);
   assert.match(await script.text(), /dataset.ok/);
