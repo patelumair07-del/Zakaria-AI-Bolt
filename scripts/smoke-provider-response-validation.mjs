@@ -121,10 +121,10 @@ check('accepts fixed non-live server responses for scope, safeguarding, and scho
 check('live provider bounds response bytes before JSON parsing', () => {
   assert.match(liveProviderSource, /MAX_EDGE_BODY_BYTES = 96 \* 1024/);
   assert.match(liveProviderSource, /import \{ readBoundedJsonResponse \} from/);
-  assert.match(liveProviderSource, /readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES\)/);
+  assert.match(liveProviderSource, /readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES, deadline\.signal\)/);
 });
 check('request timeout remains active during body consumption', () => {
-  assert.match(liveProviderSource, /rawData = await deadline\.run\(\(\) => readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES\)\);[\s\S]{0,800}finally \{\s*deadline\.cleanup\(\);/);
+  assert.match(liveProviderSource, /rawData = await deadline\.run\(\(\) => readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES, deadline\.signal\)\);[\s\S]{0,800}finally \{\s*deadline\.cleanup\(\);/);
   assert.match(liveProviderSource, /deadline\.signal\.aborted/);
   assert.match(liveProviderSource, /response = await deadline\.run\(\(\) => fetch\(url,/);
 });
