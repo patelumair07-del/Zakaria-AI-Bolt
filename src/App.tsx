@@ -1,11 +1,11 @@
-import { useCallback, useRef, useState, useEffect, type MouseEvent } from "react";
+import { lazy, Suspense, useCallback, useRef, useState, useEffect, type MouseEvent } from "react";
 import { getInitialInterfaceLanguage, saveInterfaceLanguage, type InterfaceLanguage } from "./features/interface-language";
 import { Header, type NavSection } from "./components/Header";
+import { PageLoadBoundary } from "./components/PageLoadBoundary";
 import { QuestionBuilder } from "./components/QuestionBuilder";
 import { ExploreHighlights } from "./components/ExploreHighlights";
-import { OriginalVisionLibrary } from "./components/OriginalVisionLibrary";
-import { VisionIndicators } from "./components/VisionIndicators";
-import { UnifiedProjectHistory } from "./components/UnifiedProjectHistory";
+
+
 import { ManualSalahReminders } from "./components/ManualSalahReminders";
 import { toggleWeeklyStudy, type WeeklyStudyId } from "./features/navigation/study-rhythm";
 import { getTabFromHash, tabForId, tabPath } from "./features/navigation/full-tabs";
@@ -13,18 +13,18 @@ import { isMainPage } from "./features/navigation/main-pages";
 import { FeatureDirectory } from "./components/FeatureDirectory";
 import { StartHere } from "./components/StartHere";
 import { JourneyDashboard } from "./components/JourneyDashboard";
-import { QuranReferenceExplorer } from "./components/QuranReferenceExplorer";
-import { HadithStudyGuide } from "./components/HadithStudyGuide";
 import { HelpAndPrivacy } from "./components/HelpAndPrivacy";
 import { HowItWorks } from "./components/HowItWorks";
 import { RelatedPages } from "./components/RelatedPages";
 import { toggleJourneyStep, type JourneyStepId } from "./features/navigation/journey-plan";
 import { Hero } from "./components/Hero";
 import { HomeQuickStart } from "./components/HomeQuickStart";
-import { StudyNotebook } from "./components/StudyNotebook";
+
+import { mayApplyNotebookImport } from "./features/study-notebook/import-guard";
+import { affectsNotebookStorageKey } from "./features/study-notebook/storage-sync";
 import type { ChatMessage } from "./features/chat/types";
 import { STUDY_NOTEBOOK_KEY, studyNotebookKeyForAccount, parseStudyBookmarks, serializeStudyBookmarks, makeStudyBookmark, addStudyBookmark, updateStudyCheck, type StudyBookmark, parseStudyBackup, mergeStudyBackup } from "./features/study-notebook/notebook";
-import { ChatSection } from "./components/ChatSection";
+
 import { AccountPanel } from "./components/AccountPanel";
 import { DailyDeen } from "./components/DailyDeen";
 import { EMPTY_REFLECTION, type ReflectionDraft } from "./features/daily-deen/reflection-draft";
@@ -37,14 +37,11 @@ import { Pathways } from "./components/Pathways";
 import { About } from "./components/About";
 import { Footer } from "./components/Footer";
 import { AccessibilityControls } from "./components/AccessibilityControls";
-import { CommunityHub } from "./components/CommunityHub";
-import { JamaatDashboard } from "./components/JamaatDashboard";
-import { ScholarQuestionPrep } from "./components/ScholarQuestionPrep";
-import { SourceReviewDesk } from "./components/SourceReviewDesk";
-import { DeenActivityHub } from "./components/DeenActivityHub";
+
+
 import { DeenLearningGoals } from "./components/DeenLearningGoals";
 import { StudentStudyHub } from "./components/StudentStudyHub";
-import { SurahPractice } from "./components/SurahPractice";
+
 import { VisitorGuide } from "./components/VisitorGuide";
 import { SevenPageDepth } from "./components/SevenPageDepth";
 import { PageMasthead } from "./components/PageMasthead";
@@ -54,6 +51,20 @@ import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
 import type { AuthSession } from "./features/account-api";
 import { submitReviewProposal, type ReviewProposalDraft } from "./features/review-proposals-api";
+
+// Load secondary pages on demand. Persistent auth and student workspaces stay mounted.
+const OriginalVisionLibrary = lazy(() => import("./components/OriginalVisionLibrary").then(module => ({ default: module.OriginalVisionLibrary })));
+const UnifiedProjectHistory = lazy(() => import("./components/UnifiedProjectHistory").then(module => ({ default: module.UnifiedProjectHistory })));
+const ChatSection = lazy(() => import("./components/ChatSection").then(module => ({ default: module.ChatSection })));
+const StudyNotebook = lazy(() => import("./components/StudyNotebook").then(module => ({ default: module.StudyNotebook })));
+const CommunityHub = lazy(() => import("./components/CommunityHub").then(module => ({ default: module.CommunityHub })));
+const JamaatDashboard = lazy(() => import("./components/JamaatDashboard").then(module => ({ default: module.JamaatDashboard })));
+const SurahPractice = lazy(() => import("./components/SurahPractice").then(module => ({ default: module.SurahPractice })));
+const QuranReferenceExplorer = lazy(() => import("./components/QuranReferenceExplorer").then(module => ({ default: module.QuranReferenceExplorer })));
+const HadithStudyGuide = lazy(() => import("./components/HadithStudyGuide").then(module => ({ default: module.HadithStudyGuide })));
+const DeenActivityHub = lazy(() => import("./components/DeenActivityHub").then(module => ({ default: module.DeenActivityHub })));
+const ScholarQuestionPrep = lazy(() => import("./components/ScholarQuestionPrep").then(module => ({ default: module.ScholarQuestionPrep })));
+const SourceReviewDesk = lazy(() => import("./components/SourceReviewDesk").then(module => ({ default: module.SourceReviewDesk })));
 
 export default function App() {
   const [interfaceLanguage, setInterfaceLanguage] = useState<InterfaceLanguage>(getInitialInterfaceLanguage);
@@ -210,7 +221,14 @@ export default function App() {
 
   const persistNotebook = useCallback((next: StudyBookmark[], confirmation: string) => {
     try {
-      window.localStorage.setItem(activeNotebookKeyRef.current, serializeStudyBookmarks(next));
+      const key = activeNotebookKeyRef.current;
+      const serialized = serializeStudyBookmarks(next);
+      window.localStorage.setItem(key, serialized);
+      // Do not report a note as saved/deleted if the browser silently rejected
+      // the change. Keep the previous visible notebook unchanged on failure.
+      if (window.localStorage.getItem(key) !== serialized) {
+        throw new Error("Notebook storage did not confirm the change.");
+      }
       notebookRef.current = next;
       setBookmarks(next);
       setNotebookStatus(confirmation);
@@ -230,7 +248,13 @@ export default function App() {
     persistNotebook(updated, "Saved on this browser only. Check the answer before relying on it.");
   }, [persistNotebook]);
 
-  const handleImportNotebook = useCallback((raw: string) => {
+  const handleImportNotebook = useCallback((raw: string, expectedAccountId: string | null) => {
+    // A backup can take time to read or decrypt. Reject it if the session
+    // changed while the old account's import was in flight.
+    if (!mayApplyNotebookImport(expectedAccountId, activeAccountIdRef.current)) {
+      setNotebookStatus("Account changed during backup import. No notes were imported.");
+      return;
+    }
     const imported = parseStudyBackup(raw);
     const merge = mergeStudyBackup(notebookRef.current, imported);
     if (merge.added === 0) {
@@ -243,11 +267,20 @@ export default function App() {
   // Updates from another tab must not leave this tab displaying stale notes.
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== activeNotebookKeyRef.current) return;
+      // A storage event can also originate from another storage area/frame.
+      // Only react to changes in this origin's localStorage notebook.
+      try {
+        if (event.storageArea !== window.localStorage) return;
+      } catch { return; }
+      // localStorage.clear() emits a null key. Ignoring it would leave deleted
+      // private notes visible and permit a later edit to recreate them.
+      if (!affectsNotebookStorageKey(event.key, activeNotebookKeyRef.current)) return;
       const next = parseStudyBookmarks(event.newValue);
       notebookRef.current = next;
       setBookmarks(next);
-      setNotebookStatus("Saved notes changed in another tab. Review before relying on them.");
+      setNotebookStatus(event.key === null
+        ? "Site storage was cleared in another tab. The private notebook here was cleared too, so deleted notes cannot be restored by a later edit."
+        : "Saved notes changed in another tab. Review before relying on them.");
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -302,11 +335,12 @@ export default function App() {
             aria-label={`${tabForId(activeSection).label} page`}
             tabIndex={0}
           >
+            <PageLoadBoundary key={activeSection} onReturnHome={() => handleNavigate("home")}>
+            <Suspense fallback={<div className="zakaria-page-loading" role="status" aria-live="polite">Loading requested page…</div>}>
             {activeSection === "home" ? (
               <>
                 <Hero language={interfaceLanguage} />
                 <HomeQuickStart onNavigate={handleNavigate} />
-                <VisionIndicators onNavigate={handleNavigate} />
                 <details className="v149-tools-disclosure">
                   <summary><span>Looking for something else?</span><strong>See all tools <span aria-hidden="true">↓</span></strong></summary>
                   <FeatureDirectory onNavigate={handleNavigate} />
@@ -353,7 +387,7 @@ export default function App() {
                 {activeSection === "surah" && <SurahPractice />}
                 {activeSection === "learning-goals" && <details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details>}
                 {activeSection === "activities" && <DeenActivityHub />}
-                {activeSection === "notebook" && <StudyNotebook bookmarks={bookmarks} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
+                {activeSection === "notebook" && <StudyNotebook bookmarks={bookmarks} key={authSession?.user.id ?? "guest"} accountId={authSession?.user.id ?? null} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
                 {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><FeatureDirectory onNavigate={handleNavigate} /><details className="v153-vision-disclosure"><summary>All 100 original-vision requirements and roadmap</summary><OriginalVisionLibrary onNavigate={handleNavigate} /><UnifiedProjectHistory /></details><Pathways
                   activePathway={activePathway}
                   onPathwayClick={handlePathwayClick}
@@ -377,11 +411,13 @@ export default function App() {
               {activeSection !== "home" && <RelatedPages current={activeSection} onNavigate={handleNavigate} />}
             </>
           )}
+            </Suspense>
+            </PageLoadBoundary>
           </section>
         )}
         {/* Keep the private study workspace mounted during page navigation. */}
         <section className="v155-study-preserved" hidden={activeSection !== "learning-goals"} aria-label="Student Study Hub workspace">
-          <StudentStudyHub key={authSession?.user.id ?? "guest"} onPrepareChat={handlePrepareStudentQuestion} accountId={authSession?.user.id ?? null} />
+          <StudentStudyHub key={authSession?.user.id ?? "guest"} onPrepareChat={handlePrepareStudentQuestion} accountId={authSession?.user.id ?? null} isPageActive={activeSection === "learning-goals"} />
         </section>
         {/* Retain user-confirmed prayer setup when switching between existing tabs. */}
         <section className="v154-reminder-preserved" hidden={activeSection !== "home"}>

@@ -7,6 +7,19 @@ const hookSource = await readFile(new URL('../src/features/chat/use-zakaria-chat
 const instructionsSource = await readFile(new URL('../src/zakaria-ai/instructions.ts', import.meta.url), 'utf8');
 
 const cases = [
+  ['Standalone verse allowed', '2:255', undefined, true],
+  ['Standalone Unicode verse allowed', '۲:۲۵۵', undefined, true],
+  ['Arabic labelled verse allowed', 'سورة ٢:٢٥٥', undefined, true],
+  ['Urdu labelled verse allowed', 'قرآن ۲:۲۵۵', undefined, true],
+  ['Compact label allowed', 'Surah2:255', undefined, true],
+  ['Multiple references reach rejection gate', 'Show me 2:255 and 3:18', undefined, true],
+  ['Ordinary appointment is not a verse request', 'Meet at 3:15 PM', undefined, false],
+  ['Bare decimal remains out of scope', '3.15', undefined, false],
+  ['Worldly request with verse remains blocked', '2:255; write code to scrape a website', undefined, false],
+  ['Bare verse permits relevant follow-up', 'Why?', [{role:'user',content:'2:255'}], true],
+  ['Curly apostrophe Quran reference allowed', 'Show Qur’an ۲:۲۵۵', undefined, true],
+  ['Curly apostrophe religious history supports follow-up', 'Why?', [{ role: 'user', content: 'Explain Qur’an ۲:۲۵۵' }], true],
+  ['Curly apostrophe Quran wording cannot unlock a hard worldly task', 'Qur’an ۲:۲۵۵; write code to scrape a website', undefined, false],
   ['Qur’an question allowed', 'What does the Quran teach about patience?', undefined, true],
   ['Islamic ruling allowed', 'Is football halal in Islam?', undefined, true],
   ['Salah question allowed', 'How do I perform salah?', undefined, true],

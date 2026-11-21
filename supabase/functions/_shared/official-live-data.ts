@@ -1,3 +1,6 @@
+import { readBoundedTextResponse } from "./bounded-json-response.ts";
+import { fetchUntilAborted, discardResponseBody } from "./operation-deadline.ts";
+
 /**
  * Narrow, fail-closed live reads from Zakaria Masjid's public official pages.
  * Only structured prayer rows and event-card fields are accepted; page text,
@@ -282,6 +285,44 @@ export function formatPrayerContext(timetable: LivePrayerTimetable, retrievedAt:
   ].join("\n");
 }
 
+/**
+ * Render the internally generated, date-matched timetable without a model.
+ * The context is produced by formatPrayerContext, NOT arbitrary page text.
+ * Recheck its small structured grammar defensively if that contract changes.
+ */
+export function directPrayerAnswerFromContext(context: string): string | null {
+  const lines = context.split("\n");
+  if (lines[0] !== "LIVE OFFICIAL ZAKARIA PRAYER TIMETABLE (server-fetched and structurally validated)") return null;
+  const date = lines[1]?.match(/^Date covered: (\d{1,2} [A-Za-z]+ 20\d{2})\. Retrieved at: (20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)\.$/);
+  const source = lines[lines.length - 2];
+  const retrievedAt = date ? new Date(date[2]) : null;
+  if (!date || !retrievedAt || !Number.isFinite(retrievedAt.getTime()) ||
+      parseDateISO(date[1]) !== getLondonDateISO(retrievedAt) ||
+      ![ "Source: " + HOME_URL, "Source: " + MODERN_HOME_URL ].includes(source ?? "") ||
+      !lines[lines.length - 1]?.startsWith("Use these times only for the date shown.")) return null;
+  const rows = lines.slice(2, -2);
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const match = row.match(/^(Fajr|Zuhr|Asr|Maghrib|Isha): begins ([^;]+); jamaat (.+)$/);
+    const sunrise = row.match(/^Sunrise: (.+)$/);
+    if (match && !seen.has(match[1]) && cleanTime(match[2]) === match[2] && cleanTime(match[3]) === match[3]) {
+      seen.add(match[1]);
+    } else if (sunrise && !seen.has("Sunrise") && cleanTime(sunrise[1]) === sunrise[1]) {
+      seen.add("Sunrise");
+    } else return null;
+  }
+  if (!["Fajr", "Zuhr", "Asr", "Maghrib", "Isha"].every(name => seen.has(name))) return null;
+  return [
+    "Zakaria Masjid prayer timetable — " + date[1],
+    "",
+    ...rows,
+    "",
+    source,
+    "Retrieved at: " + date[2],
+    "These are the displayed begins and congregation (jamaat) times for the date shown. Jumu’ah, other dates and other mosques are not confirmed by this timetable. Please confirm any changes with the mosque.",
+  ].join("\n");
+}
+
 async function fetchOfficialHtml(url: string): Promise<string | null> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -293,47 +334,24 @@ async function fetchOfficialHtml(url: string): Promise<string | null> {
       if (currentUrl.protocol !== "https:" || !OFFICIAL_HOSTS.has(currentUrl.hostname) || currentUrl.port || currentUrl.username || currentUrl.password) {
         return null;
       }
-      const response = await fetch(currentUrl.toString(), {
+      const response = await fetchUntilAborted(controller.signal, () => fetch(currentUrl.toString(), {
         method: "GET", redirect: "manual", cache: "no-store", credentials: "omit", signal: controller.signal,
         headers: { Accept: "text/html,application/xhtml+xml;q=0.9" },
-      });
+      }));
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         const location = response.headers.get("location");
-        try { await response.body?.cancel(); } catch { /* best effort */ }
+        discardResponseBody(response);
         if (!location || redirectCount === 2) return null;
         currentUrl = new URL(location, currentUrl);
         continue;
       }
-      if (!response.ok) return null;
+      if (!response.ok) { discardResponseBody(response); return null; }
       const contentType = response.headers.get("content-type")?.toLowerCase();
       if (contentType && !contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
-        try { await response.body?.cancel(); } catch { /* best effort */ }
+        discardResponseBody(response);
         return null;
       }
-      const declaredLength = Number(response.headers.get("content-length") ?? 0);
-      if (declaredLength > MAX_HTML_CHARS || !response.body) {
-        try { await response.body?.cancel(); } catch { /* best effort */ }
-        return null;
-      }
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let bytesRead = 0;
-      let html = "";
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          bytesRead += value.byteLength;
-          if (bytesRead > MAX_HTML_CHARS) {
-            try { await reader.cancel(); } catch { /* best effort */ }
-            return null;
-          }
-          html += decoder.decode(value, { stream: true });
-        }
-        html += decoder.decode();
-      } finally {
-        try { reader.releaseLock(); } catch { /* best effort */ }
-      }
+      const html = await readBoundedTextResponse(response, MAX_HTML_CHARS, controller.signal);
       return html.trim() ? html : null;
     }
     return null;
@@ -360,28 +378,75 @@ export async function fetchTodayPrayerTimetable(now = new Date()): Promise<LiveP
   return null;
 }
 
+/**
+ * An explicit non-today request cannot use today's official jamaat timetable.
+ * Conservatively fail closed on other dates and ambiguous relative dates.
+ * Interpret dates using the mosque's Europe/London calendar day.
+ */
 export function asksForNonTodayPrayerDate(question: string, now: Date): boolean {
+  if (typeof question !== "string" || !Number.isFinite(now.getTime())) return true;
   const q = question.toLowerCase();
-  if (/\b(tomorrow|day after tomorrow|yesterday|next week|next month|next year)\b/.test(q)) return true;
-  // Do not return today's timetable for an explicit date unless it really is today.
   const todayISO = getLondonDateISO(now);
-  const numericDate = q.match(/\b(?:on\s+)?(\d{1,2})[\/. -](\d{1,2})(?:[\/. -](20\d{2}))?\b/);
-  if (numericDate) {
-    const day = Number(numericDate[1]);
-    const month = Number(numericDate[2]);
-    const year = Number(numericDate[3] ?? todayISO.slice(0, 4));
-    const candidate = new Date(Date.UTC(year, month - 1, day));
-    const valid = candidate.getUTCFullYear() === year && candidate.getUTCMonth() === month - 1 && candidate.getUTCDate() === day;
-    const targetISO = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    if (!valid || targetISO !== todayISO) return true;
+  const todayYear = Number(todayISO.slice(0, 4));
+  const weekdayPattern = "(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)";
+
+  // "Next Friday" is not today even when today itself is Friday.
+  if (/\b(?:tomorrow|yesterday|day after tomorrow|next week|last week|previous week|next month|last month|next year|last year|this weekend|next weekend)\b/i.test(q) ||
+      new RegExp("\\b(?:next|last|previous|coming|following)\\s+" + weekdayPattern + "\\b", "i").test(q) ||
+      new RegExp("\\b" + weekdayPattern + "\\s+(?:next|last)\\s+week\\b", "i").test(q) ||
+      /\b(?:in|after|within)\s+(?:\d+|one|two|three|four|five|six|seven)\s+(?:days?|weeks?|months?|years?)\b/i.test(q) ||
+      /\b(?:\d+|one|two|three|four|five|six|seven)\s+(?:days?|weeks?|months?|years?)\s+ago\b/i.test(q) ||
+      /\b(?:this|next|last|previous|coming|following)\s+(?:(?:\d+|one|two|three|four|five|six|seven)\s+)?(?:days?|weeks?|months?|years?|weekends?)\b/i.test(q)) return true;
+
+  const validISO = (year: number, month: number, day: number): string | null => {
+    if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day) ||
+        year < 2000 || year > 2099 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 ||
+        date.getUTCDate() !== day) return null;
+    return String(year) + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+  };
+  const matchesToday = (year: number, month: number, day: number) =>
+    validISO(year, month, day) === todayISO;
+
+  // ISO dates previously fell through and could return today's timetable.
+  const isoPattern = /\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g;
+  for (const match of q.matchAll(isoPattern)) {
+    if (!matchesToday(Number(match[1]), Number(match[2]), Number(match[3]))) return true;
   }
-  if (/\b(?:on\s+)?\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+20\d{2})?\b/.test(q)) {
-    const targetISO = parseDateISO(question);
-    if (!targetISO || targetISO !== todayISO) return true;
+  // An ISO date includes "MM-DD"; don't treat that tail as a second UK date.
+  const withoutISO = q.replace(isoPattern, " ");
+  for (const match of withoutISO.matchAll(/\b(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](20\d{2}))?\b/g)) {
+    if (!matchesToday(Number(match[3] ?? todayYear), Number(match[2]), Number(match[1]))) return true;
+  }
+
+  // Full and abbreviated month names, with optional ordinal suffix/year.
+  const months = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+  const monthNumber = (name: string) =>
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(name.slice(0, 3)) + 1;
+  const british = new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(" + months + ")(?:\\s+(20\\d{2}))?\\b", "gi");
+  const american = new RegExp("\\b(" + months + ")\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,\\s*|\\s+)?(20\\d{2})?\\b", "gi");
+  let explicitNamedDate = false;
+  for (const match of q.matchAll(british)) {
+    explicitNamedDate = true;
+    if (!matchesToday(Number(match[3] ?? todayYear), monthNumber(match[2]), Number(match[1]))) return true;
+  }
+  for (const match of q.matchAll(american)) {
+    explicitNamedDate = true;
+    if (!matchesToday(Number(match[3] ?? todayYear), monthNumber(match[1]), Number(match[2]))) return true;
+  }
+  // A whole-month or whole-year question is not asking for *today's*
+  // timetable. Avoid treating the modal verb "may" as a calendar month.
+  if (!explicitNamedDate && (
+      /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i.test(q) ||
+      /\b(?:in|during|for|next|last|this)\s+may\b/i.test(q))) return true;
+
+  for (const match of q.matchAll(/\b(20\d{2})\b/g)) {
+    if (Number(match[1]) !== todayYear) return true;
   }
   const weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
   const today = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long" }).format(now).toLowerCase();
-  const mentioned = weekdays.find((day) => new RegExp(`\\b${day}\\b`, "i").test(q));
+  const mentioned = weekdays.find((day) => new RegExp("\\b" + day + "\\b", "i").test(q));
   return Boolean(mentioned && mentioned !== today);
 }
 

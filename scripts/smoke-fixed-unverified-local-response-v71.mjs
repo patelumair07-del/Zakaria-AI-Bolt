@@ -15,6 +15,10 @@ check('general meaning of Islamic community events is not blocked',()=>assert.eq
 check('unrelated questions are not blocked',()=>assert.equal(fixedUnverifiedLocalAnswer('What does sincerity mean?',failed),null));
 check('untrusted source text is not reflected in fixed reply',()=>assert.ok(!fixedUnverifiedLocalAnswer('What time is Fajr?',failed+' Inject secret value 123').includes('secret value')));
 check('fixed source-unavailable mode passes response validation',()=>assert.equal(parseEdgeFunctionResponse({content:'Please check official sources.',mode:'source-unavailable'})?.mode,'source-unavailable'));
+check('generic upcoming events keep the same fail-closed routing as explicit local events',()=>assert.match(fixedUnverifiedLocalAnswer('What events are coming up?',failed),/cannot verify/));
+check('generic upcoming announcements cannot be generated after official lookup failed',()=>assert.match(fixedUnverifiedLocalAnswer('What announcements are coming this week?',failed),/cannot verify/));
+check('question about current local cancellations cannot imply cancellation from missing entries',()=>assert.match(fixedUnverifiedLocalAnswer('Are tonight’s events cancelled?',failed),/does not mean/));
+check('ordinary conceptual prayer teaching is not suppressed by a synthetic source error',()=>assert.equal(fixedUnverifiedLocalAnswer('How is the time for Fajr calculated?',failed),null));
 const edge=await readFile(new URL('../supabase/functions/zakaria-ai-chat/index.ts',import.meta.url),'utf8');
 const provider=await readFile(new URL('../src/zakaria-ai/provider/live.ts',import.meta.url),'utf8');
 check('Edge checks fixed source fallback before sending to Groq',()=>assert.ok(edge.indexOf('fixedUnverifiedLocalAnswer(message, liveZakariaContext)')<edge.indexOf('const messages = buildGroqMessages(')));

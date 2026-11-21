@@ -135,4 +135,21 @@ await check('Edge Function handles exact hadith references server-side before pr
   assert.ok(edge.indexOf('if (hasExplicitHadithReference(message))') < edge.indexOf('const providerKey = Deno.env.get("ZAKARIA_AI_PROVIDER_KEY")'));
   assert.doesNotMatch(clientProvider, /SUNNAH_COM_API_KEY/);
 });
+await check('recognises the same numbered hadith in Arabic-Indic and fullwidth digits', () => {
+  assert.deepEqual(parseExplicitHadithReference('Sahih Bukhari ١'), bukhari);
+  assert.equal(hasExplicitHadithReference('Hadith １２'), true);
+  assert.equal(parseExplicitHadithReference('Sahih Muslim ۱۲')?.hadithNumber, '12');
+});
+await check('mixed numeral competing and invalid collection references remain ambiguous', () => {
+  assert.equal(parseExplicitHadithReference('Bukhari 1 and Muslim ٢'), null);
+  assert.equal(parseExplicitHadithReference('Bukhari 1 and Muslim ٠'), null);
+  assert.equal(parseExplicitHadithReference('Bukhari 1 and Muslim ٠٢'), null);
+});
+await check('zero hadith identifier is rejected at runtime before any request', async () => {
+  let calls=0;
+  const result=await lookupHadithByReference({...bukhari,hadithNumber:'0'},'synthetic',async()=>{calls++;throw Error('unexpected');});
+  assert.deepEqual(result,{ok:false,reason:'invalid-response'});
+  assert.equal(calls,0);
+});
+
 console.log(`\n${passed}/${passed} hadith lookup smoke assertions passed.`);

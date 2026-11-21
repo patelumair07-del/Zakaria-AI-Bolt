@@ -3,12 +3,14 @@
  * requests. This dependency-free module is shared by the Edge Function and
  * offline behavioural tests; it does not authenticate interpretation or tafsir.
  */
+import { normaliseScriptureReferenceText, isStandaloneQuranReferenceRequest } from "./quran-reference.ts";
+
 export type QuranReferenceIssue = "invalid" | "multiple";
 
-const NUMERIC_REFERENCE = /\b(\d{1,5})\s*[:.]\s*(\d{1,5})\b/g;
-const LABELLED_VERSE = /\b(?:surah|surat|qur'?an|quran)\s*(\d{1,5})\s+(?:verse|ayah|ayat|v\.?)\s*(\d{1,5})\b/gi;
-const INVERTED_VERSE = /\b(?:verse|ayah|ayat)\s+(\d{1,5})\s+(?:of|from|in)\s+(?:surah|surat)\s+(\d{1,5})\b/gi;
-const LABELLED_COLON = /\b(?:surah|surat|qur'?an|quran)\s*(\d{1,5})\s*[:.]\s*(\d{1,5})\b/gi;
+const NUMERIC_REFERENCE = /\b(\d{1,6})\s*[:.]\s*(\d{1,6})\b/g;
+const LABELLED_VERSE = /\b(?:surah|surat|qur'?an|quran)\s*(\d{1,6})\s+(?:verse|ayah|ayat|v\.?)\s*(\d{1,6})\b/gi;
+const INVERTED_VERSE = /\b(?:verse|ayah|ayat)\s+(\d{1,6})\s+(?:of|from|in)\s+(?:surah|surat)\s+(\d{1,6})\b/gi;
+const LABELLED_COLON = /\b(?:surah|surat|qur'?an|quran)\s*(\d{1,6})\s*[:.]\s*(\d{1,6})\b/gi;
 
 function looksLikeClock(message: string, match: RegExpMatchArray): boolean {
   const start = match.index ?? 0;
@@ -27,11 +29,12 @@ export function inspectQuranReferenceIssue(
   message: string,
   valid: (surah: number, ayah: number) => boolean,
 ): QuranReferenceIssue | null {
+  message = normaliseScriptureReferenceText(message);
   const refs = new Set<string>();
   let invalid = false;
   const hasQuranContext = /\b(?:surah|surat|qur'?an|quran|ayah|ayat|verse)\b/i.test(message);
-  const onlyReference = /^\s*(?:\(?\d{1,5}\s*[:.]\s*\d{1,5}\)?)[\s?!.,]*$/i.test(message) ||
-    /^\s*\d{1,5}\s*[:.]\s*\d{1,5}\s*(?:,|and|&)\s*\d{1,5}\s*[:.]\s*\d{1,5}[\s?!.,]*$/i.test(message);
+  const onlyReference = isStandaloneQuranReferenceRequest(message) || /^\s*(?:\(?\d{1,6}\s*[:.]\s*\d{1,6}\)?)[\s?!.,]*$/i.test(message) ||
+    /^\s*\d{1,6}\s*[:.]\s*\d{1,6}\s*(?:,|and|&)\s*\d{1,6}\s*[:.]\s*\d{1,6}[\s?!.,]*$/i.test(message);
   // Prefer labelled references, which are always intentional. Then inspect
   // unlabelled N:N text only if its use as a Qur'an reference is plausible.
   for (const [pattern, labelled] of [
@@ -43,7 +46,7 @@ export function inspectQuranReferenceIssue(
       const reversed = pattern === INVERTED_VERSE;
       const surah = Number(reversed ? match[2] : match[1]);
       const ayah = Number(reversed ? match[1] : match[2]);
-      if (!valid(surah, ayah)) invalid = true;
+      if (match[1].length > 3 || match[2].length > 3 || !valid(surah, ayah)) invalid = true;
       else refs.add(`${surah}:${ayah}`);
     }
   }
@@ -54,11 +57,11 @@ export function inspectQuranReferenceIssue(
 
 /** Only route simple English translation displays around the model. */
 export function wantsExactEnglishTranslation(message: string): boolean {
-  const text = message.trim();
+  const text = normaliseScriptureReferenceText(message).trim();
   if (/\b(?:explain|meaning|interpret|tafsir|context|lesson|compare|reflect|why|how|ruling|fatwa|arabic|transliterat\w*|recit\w*|audio)\b/i.test(text)) {
     return false;
   }
-  if (/^\(?\d{1,3}\s*[:.]\s*\d{1,3}\)?[\s?!.,]*$/.test(text)) return true;
+  if (isStandaloneQuranReferenceRequest(text) || /^\(?\d{1,3}\s*[:.]\s*\d{1,3}\)?[\s?!.,]*$/.test(text)) return true;
   if (/^\s*(?:surah|qur'?an|quran)\s*\d{1,3}\s+(?:verse|ayah|ayat)\s+\d{1,3}\s*[?.!]*$/i.test(text)) return true;
   if (/^\s*(?:surah|qur'?an|quran)\s*\d{1,3}\s*[:.]\s*\d{1,3}\s*[?.!]*$/i.test(text)) return true;
   if (/\b(?:show|quote|display|read|give|provide|write out|text of|english translation|translate|what does(?: the)? (?:qur'?an|quran|verse|ayah)|what (?:is|does) (?:surah|verse))\b/i.test(text)) return true;

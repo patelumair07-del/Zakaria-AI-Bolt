@@ -1,4 +1,15 @@
 /**
+ * A StorageEvent with a null key means another tab called localStorage.clear().
+ * Browser-auth state must be revalidated in that case too, not only when the
+ * dedicated session key is overwritten or removed.
+ *
+ * Callers must separately verify event.storageArea === window.localStorage.
+ */
+export function affectsStoredSession(eventKey: string | null, sessionKey: string): boolean {
+  return eventKey === null || eventKey === sessionKey;
+}
+
+/**
  * Structural validation of an untrusted browser-stored Supabase session.
  * This is NOT authentication: only Supabase Auth can validate a bearer token.
  * It prevents corrupt/stale/oversized storage from being replayed into requests.
@@ -39,4 +50,27 @@ export function parseUntrustedStoredSession(raw: string | null, nowSeconds = Mat
     user: { id: u.id, ...(u.email === undefined ? {} : { email: u.email as string }),
       ...(u.user_metadata === undefined ? {} : { user_metadata: u.user_metadata as Record<string, unknown> }) },
   };
+}
+
+/**
+ * Compare credential snapshots, not just account IDs. An account may have
+ * been signed out and signed back in, or refreshed in another tab. A late
+ * operation must not overwrite that newer state before the storage event is
+ * delivered. This is a browser concurrency check, not token authentication.
+ */
+export function sameSessionCredentials(left: AuthSession | null, right: AuthSession | null): boolean {
+  if (left === null || right === null) return left === right;
+  return left.user.id === right.user.id &&
+    left.access_token === right.access_token &&
+    left.refresh_token === right.refresh_token &&
+    left.expires_at === right.expires_at;
+}
+
+export function mayApplyAccountResult(
+  startedGeneration: number,
+  currentGeneration: number,
+  expectedStorage: AuthSession | null,
+  actualStorage: AuthSession | null,
+): boolean {
+  return startedGeneration === currentGeneration && sameSessionCredentials(expectedStorage, actualStorage);
 }

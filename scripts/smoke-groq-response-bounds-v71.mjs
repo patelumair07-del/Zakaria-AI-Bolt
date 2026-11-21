@@ -26,10 +26,36 @@ await check('invalid UTF-8 fails without replacement',async()=>{
  const body=new ReadableStream({start(c){c.enqueue(new Uint8Array([0xff])); c.close()}});
  await assert.rejects(()=>readBoundedJsonResponse(new Response(body)),TypeError);
 });
+await check('upstream abort cancels a stalled reader without waiting for the upstream cancel callback',async()=>{
+ const controller=new AbortController();
+ let calls=0;
+ const response=new Response(new ReadableStream({cancel(){calls++;return new Promise(()=>{});}}));
+ const result=readBoundedJsonResponse(response,1024,controller.signal);
+ controller.abort();
+ await assert.rejects(result,{name:'AbortError'});
+ assert.equal(calls,1);
+ assert.equal(response.body.locked,false);
+});
+await check('abort must reject even a syntactically complete JSON prefix without EOF',async()=>{
+ const controller=new AbortController();
+ const response=new Response(new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('{"ok":true}'));}}));
+ const result=readBoundedJsonResponse(response,1024,controller.signal);
+ await Promise.resolve();
+ controller.abort();
+ await assert.rejects(result,{name:'AbortError'});
+ assert.equal(response.body.locked,false);
+});
+await check('successful bounded JSON still works with a live deadline signal',async()=>{
+ const controller=new AbortController();
+ const response=Response.json({ok:true});
+ assert.deepEqual(await readBoundedJsonResponse(response,1024,controller.signal),{ok:true});
+ assert.equal(response.body.locked,false);
+ controller.abort();
+});
 const edge=await readFile(new URL('../supabase/functions/zakaria-ai-chat/index.ts',import.meta.url),'utf8');
 await check('Groq rejects upstream redirects', async()=>assert.match(edge,/redirect: "error"/));
 await check('Groq sends no browser credentials', async()=>assert.match(edge,/credentials: "omit"/));
 await check('Groq never caches request content', async()=>assert.match(edge,/cache: "no-store"/));
-await check('Groq uses bounded reader', async()=>assert.match(edge,/groqData = await readBoundedJsonResponse\(groqResponse\)/));
-await check('Groq cancels deadline after JSON read', async()=>assert.match(edge,/groqData = await readBoundedJsonResponse\(groqResponse\);[\s\S]*?finally \{\s*clearTimeout\(timeout\)/));
+await check('Groq uses bounded reader', async()=>assert.match(edge,/groqData = await readBoundedJsonResponse\(groqResponse, 128 \* 1024, controller\.signal\)/));
+await check('Groq cancels deadline after JSON read', async()=>assert.match(edge,/groqData = await readBoundedJsonResponse\(groqResponse, 128 \* 1024, controller\.signal\);[\s\S]*?finally \{\s*clearTimeout\(timeout\)/));
 console.log(`Groq response-bound tests: ${checks}/${checks} passed.`);

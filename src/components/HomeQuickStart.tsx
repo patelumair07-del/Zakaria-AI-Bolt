@@ -55,6 +55,7 @@ export function HomeQuickStart({ onNavigate }: { onNavigate: (page: NavSection) 
         ))}
       </div>
       <button type="button" className="v150-student-link" onClick={() => onNavigate("learning-goals")}>Studying Hifz, Alimiyyah or Sanatayn? <strong>Open the Student Study Hub →</strong></button>
+      <button type="button" className="v150-student-link" onClick={() => onNavigate("start-here")}>Sharing a demo with someone? <strong>Check your public WhatsApp link →</strong></button>
     </section>
   );
 }

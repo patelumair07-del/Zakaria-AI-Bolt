@@ -1,5 +1,6 @@
 import type { SafetyCategory } from "./topic-scope.ts";
 import { readBoundedJsonResponse } from "./bounded-json-response.ts";
+import { fetchUntilAborted, discardResponseBody } from "./operation-deadline.ts";
 
 export const SAFEGUARDING_CLASSIFIER_CATEGORIES: readonly SafetyCategory[] = [
   "suicide",
@@ -43,7 +44,7 @@ export async function classifyPossibleSafeguardingDisclosure(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetcher(endpoint, {
+    const response = await fetchUntilAborted(controller.signal, () => fetcher(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -72,11 +73,11 @@ export async function classifyPossibleSafeguardingDisclosure(
       redirect: "error",
       credentials: "omit",
       cache: "no-store",
-    });
-    if (!response.ok) return null;
+    }));
+    if (!response.ok) { discardResponseBody(response); return null; }
 
     // Bounded and deadline-controlled, including bytes received after headers.
-    const payload: unknown = await readBoundedJsonResponse(response, 16 * 1024);
+    const payload: unknown = await readBoundedJsonResponse(response, 16 * 1024, controller.signal);
     if (typeof payload !== "object" || payload === null) return null;
     const choices = (payload as { choices?: unknown }).choices;
     if (!Array.isArray(choices) || choices.length === 0 || typeof choices[0] !== "object" || choices[0] === null) return null;

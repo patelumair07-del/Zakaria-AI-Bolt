@@ -1,0 +1,38 @@
+/** v161 safe WhatsApp demo publishing UX and link-source regression suite. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { getShareableDemoUrl, makeWhatsAppDemoMessage } from "../src/features/sharing/public-demo-url.ts";
+const read = path => readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const ui=read("src/components/ShareDemo.tsx"), start=read("src/components/StartHere.tsx");
+const styles=read("src/styles/v161-share-demo.css"), main=read("src/main.tsx");
+const cases=[];
+const check=(name,fn)=>cases.push({name,fn});
+check("Bolt editor link refused",()=>assert.equal(getShareableDemoUrl("https://bolt.new/~/sb1-uv1p9hk9").ok,false));
+check("trailing-dot Bolt editor refused",()=>assert.equal(getShareableDemoUrl("https://bolt.new./~/sb1-uv1p9hk9").ok,false));
+check("Replit workspace link refused",()=>assert.equal(getShareableDemoUrl("https://replit.com/@User/Zakaria-AI").ok,false));
+check("StackBlitz editor refused",()=>assert.equal(getShareableDemoUrl("https://stackblitz.com/edit/my-app").ok,false));
+check("localhost refused",()=>assert.equal(getShareableDemoUrl("https://localhost:5173/").ok,false));
+check("HTTP insecure preview refused",()=>assert.equal(getShareableDemoUrl("http://site.bolt.host/").ok,false));
+check("credentials in URL refused",()=>assert.equal(getShareableDemoUrl("https://secret:password@site.bolt.host").ok,false));
+check("nonstandard port refused",()=>assert.equal(getShareableDemoUrl("https://site.bolt.host:1234").ok,false));
+check("invalid URL refused",()=>assert.equal(getShareableDemoUrl("not a url").ok,false));
+check("valid Bolt host canonicalized without sensitive route",()=>assert.deepEqual(getShareableDemoUrl("https://site.bolt.host/#account"),{ok:true,url:"https://site.bolt.host/"}));
+check("valid Netlify host strips query",()=>assert.deepEqual(getShareableDemoUrl("https://my-site.netlify.app/?secret=123"),{ok:true,url:"https://my-site.netlify.app/"}));
+check("valid Replit app host accepted",()=>assert.deepEqual(getShareableDemoUrl("https://demo.replit.app/"),{ok:true,url:"https://demo.replit.app/"}));
+check("WhatsApp message includes independent demo caveat",()=>assert.match(makeWhatsAppDemoMessage("https://site.bolt.host/"),/not an officially approved Zakaria Masjid service/));
+check("WhatsApp message refuses private links",()=>assert.throws(()=>makeWhatsAppDemoMessage("https://bolt.new/~/something")));
+check("WhatsApp message refuses query and hash secrets",()=>assert.throws(()=>makeWhatsAppDemoMessage("https://site.bolt.host/?token=123")));
+check("Start Here mounts real Share Demo component",()=>{assert.match(start,/import \{ ShareDemo \}/);assert.match(start,/<ShareDemo \/>/);});
+check("confirmation checkbox is explicit before copy",()=>{assert.match(ui,/checked=\{verified\}/);assert.match(ui,/setVerified\(event.target.checked\)/);});
+check("copy actions fail closed while unverified",()=>{assert.match(ui,/if \(!candidate.ok \|\| \(!verified && !testingOnly\)\) return;/);assert.equal((ui.match(/disabled=\{!verified\}/g)||[]).length,2);});
+check("test-only link copy is available before confirmation",()=>{assert.match(ui,/copy\(candidate.url, "Test URL", true\)/);assert.match(ui,/testing only\. Open it in a private\/incognito window/);});
+check("private preview links receive warning",()=>{assert.match(ui,/!candidate.ok/);assert.match(ui,/This is not a share-ready public website link/);});
+check("copying uses real async clipboard outcome",()=>{assert.match(ui,/await navigator.clipboard.writeText\(message\)/);assert.match(ui,/Automatic copying is unavailable/);});
+check("manual-copy fallback is accessible",()=>{assert.match(ui,/readOnly value=\{manualCopy\}/);assert.match(ui,/aria-live="polite"/);});
+check("sharing never invokes navigator.share on a preview",()=>assert.doesNotMatch(ui,/navigator\.share\(/));
+check("share helper strips fragment and query",()=>assert.match(read("src/features/sharing/public-demo-url.ts"),/parsed.origin \+ "\/"/));
+check("responsive CSS imported into real app",()=>{assert.match(main,/v161-share-demo.css/);assert.match(styles,/@media \(max-width: 620px\)/);});
+check("accessible focus indication",()=>assert.match(styles,/:focus-visible/));
+check("demo copied text excludes chat, notes and consent values",()=>{const text=makeWhatsAppDemoMessage("https://site.bolt.host/");assert.doesNotMatch(text,/authSession|notes\.v1|checkmarks|access_token|private=1/);});
+let n=0;for(const item of cases){item.fn();console.log("PASS v161 "+(++n)+": "+item.name);}
+console.log("v161 public-demo sharing: "+n+"/"+cases.length+" passed. URL syntax checks cannot certify public deployment.");

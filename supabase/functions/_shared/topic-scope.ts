@@ -1,4 +1,5 @@
 import { FIRST_PERSON, triageDisclosure, type TriageCategory } from "./safeguarding-triage.ts";
+import { normaliseScriptureReferenceText, isStandaloneQuranReferenceRequest } from "./quran-reference.ts";
 
 /**
  * Conservative topic boundary for Zakaria AI.
@@ -178,7 +179,7 @@ const ISLAMIC_NAMES_PATTERN = /\b(?:adam|idris|nuh|noah|hud|salih|saleh|ibrahim|
 
 const ISLAMIC_TOPIC_PATTERNS: RegExp[] = [
   ISLAMIC_NAMES_PATTERN,
-  /\b(islam|islamic|muslim|deen|din|allah|qur'?an|koran|surah|ayah|tafsir|hadith|sunnah|fiqh|aqeedah|aqidah|madhhab|madhab|fatwa|shariah?|shari'ah|halal|haram|makruh|mubah|wajib|fard|salah|salat|namaz|pray|prayer|praying|fasting|pregnan(?:t|cy)|suicide|forced marriage|inheritance|wirasat|miras|meeraas|wudu|wudhu|ablution|ghusl|tayammum|zakat|sadaqah|sadaqa|charity in islam|sawm|siyaam|ramadan|ramadhan|eid|hajj|umrah|dua|du'a|dhikr|zikr|tasbih|tawbah|repentance|jannah|jahannam|akhirah|akhirat|qiyamah|barzakh|prophet muhammad|the prophet|messenger of allah|companions of the prophet|sahaba|seerah|sirah|islamic history|khutbah|khutba|khutbahs|khutbas|prophet|prophets|adam|idris|nuh|noah|hud|salih|saleh|ibrahim|abraham|lut|ismail|ishmael|ishaq|isaac|yaqub|jacob|yusuf|joseph|ayyub|shuayb|shoaib|musa|moses|harun|aaron|dhul kifl|dawud|david|sulayman|solomon|ilyas|elijah|alyasa|elisha|yunus|jonah|zakariya|zechariah|yahya|john the baptist|isa|jesus|jummah|jumu'ah|jumuah|masjid|mosque|imam|nikah|talaq|riba|shahada|shahadah|tabligh|da'wah|dawah|deen|worship|prayer times|islamic ruling|religious ruling|madhab|zakaria|rida|madrasah|madressa|madrasa|sanatain|education centre|education center|rida boys|rida girls|rida nursery|send madrasah|masjid services|shahada|janazah|funeral arrangements|bukhari|abu dawud|abu dawood|abudawud|tirmidhi|nasa['’]?i|ibn majah|ibnmajah|musnad ahmad|muwatta|riyad us salihin|riyadussalihin)\b/i,
+  /\b(islam|islamic|muslim|deen|din|allah|qur'?an|koran|surah|ayah|tafsir|hadith|sunnah|fiqh|aqeedah|aqidah|madhhab|madhab|fatwa|shariah?|shari'ah|halal|haram|makruh|mubah|wajib|fard|salah|salat|namaz|pray|prayer|praying|fasting|pregnan(?:t|cy)|suicide|forced marriage|inheritance|wirasat|miras|meeraas|wudu|wudhu|ablution|ghusl|tayammum|zakat|sadaqah|sadaqa|charity in islam|sawm|siyaam|ramadan|ramadhan|eid|hajj|umrah|dua|du'a|dhikr|zikr|tasbih|tawbah|repentance|jannah|jahannam|akhirah|akhirat|qiyamah|barzakh|prophet muhammad|the prophet|messenger of allah|companions of the prophet|sahaba|seerah|sirah|islamic history|khutbah|khutba|khutbahs|khutbas|prophet|prophets|adam|idris|nuh|noah|hud|salih|saleh|ibrahim|abraham|lut|ismail|ishmael|ishaq|isaac|yaqub|jacob|yusuf|joseph|ayyub|shuayb|shoaib|musa|moses|harun|aaron|dhul kifl|dawud|david|sulayman|solomon|ilyas|elijah|alyasa|elisha|yunus|jonah|zakariya|zechariah|yahya|john the baptist|isa|jesus|jummah|jumu'ah|jumuah|masjid|mosque|imam|nikah|talaq|riba|shahada|shahadah|tabligh|da'wah|dawah|deen|worship|prayer times|islamic ruling|religious ruling|madhab|zakaria|rida|rbhs|rghs|ridanursery|madrasah|madressa|madrasa|sanatain|education centre|education center|rida boys|rida girls|rida nursery|send madrasah|masjid services|shahada|janazah|funeral arrangements|bukhari|abu dawud|abu dawood|abudawud|tirmidhi|nasa['’]?i|ibn majah|ibnmajah|musnad ahmad|muwatta|riyad us salihin|riyadussalihin)\b/i,
   /\b(from|according to|in|within|under) (an? )?(islamic|islam|muslim|religious) (view|perspective|teaching|context|point of view)\b/i,
   /\b(what does|what do|does|do) islam (say|teach|allow|prohibit|believe|think)\b/i,
   /\b(is it|would it be|is this) (halal|haram|permissible|impermissible|allowed|forbidden)\b/i,
@@ -211,7 +212,7 @@ function hasRecentIslamicContext(history: unknown): boolean {
       typeof (item as { content?: unknown }).content === "string"
     );
   return recentUserMessages.some((item) =>
-    ISLAMIC_TOPIC_PATTERNS.some((pattern) => pattern.test(item.content)) &&
+    (ISLAMIC_TOPIC_PATTERNS.some((pattern) => pattern.test(normaliseScriptureReferenceText(item.content))) || isStandaloneQuranReferenceRequest(item.content)) &&
     !EXPLICIT_WORLDLY_PATTERN.test(item.content)
   );
 }
@@ -233,7 +234,7 @@ export function classifyTopicScope(message: string, history?: unknown): TopicSco
   }
 
   const triage = triageDisclosure(text);
-  const islamicTopic = ISLAMIC_TOPIC_PATTERNS.some((pattern) => pattern.test(text));
+  const islamicTopic = ISLAMIC_TOPIC_PATTERNS.some((pattern) => pattern.test(normaliseScriptureReferenceText(text)));
   const explicitWorldly = EXPLICIT_WORLDLY_PATTERN.test(text);
   const hardWorldlyRequest = HARD_WORLDLY_REQUEST_PATTERN.test(text);
   const islamicFraming = ISLAMIC_FRAMING_PATTERN.test(text);
@@ -251,7 +252,7 @@ export function classifyTopicScope(message: string, history?: unknown): TopicSco
   if (triage.possibleDisclosure && triage.category) {
     return { allowed: true, reason: "safety", safetyCategory: triageToSafetyCategory(triage.category) };
   }
-  if (islamicTopic || islamicFraming) {
+  if (islamicTopic || islamicFraming || isStandaloneQuranReferenceRequest(text)) {
     return { allowed: true, reason: "islamic-topic" };
   }
   if ((SHORT_FOLLOW_UP_PATTERN.test(text) || SAFETY_FOLLOW_UP.test(text)) && hasRecentIslamicContext(history)) {

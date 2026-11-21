@@ -1,5 +1,5 @@
 /* Static app-shell cache only. Never cache chat, auth, API, or user-specific responses. */
-const CACHE_NAME = "zakaria-shell-v3";
+const CACHE_NAME = "zakaria-shell-v4";
 const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/zakaria-mark.svg"];
 const PRIVATE_OR_API_PATH = /^\/(?:functions\/v1|rest\/v1|auth\/v1|api)(?:\/|$)/i;
 
@@ -62,7 +62,7 @@ async function readBoundedBytes(response, limit) {
       if (!value) continue;
       total += value.byteLength;
       if (total > limit) {
-        await reader.cancel();
+        void reader.cancel().catch(() => {});
         throw new Error("Compiled shell/asset exceeds offline limit");
       }
       chunks.push(value);
@@ -115,62 +115,103 @@ self.addEventListener("install", (event) => {
       decodedHeaders.delete("transfer-encoding");
       await cache.put(asset, new Response(bytes, { status: 200, headers: decodedHeaders }));
     }
-    await self.skipWaiting();
+    // New release caches have their own names. Do not force an update while
+    // older tabs may still need lazy assets from the previous application.
+    // A first install can activate immediately; upgrades wait for old clients.
+    if (!self.registration?.active) await self.skipWaiting();
   })());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("zakaria-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key))))
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key.startsWith("zakaria-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
+
+// Never search unrelated caches, including a previous installation's shell.
+async function currentCacheMatch(request) {
+  try { return await (await caches.open(CACHE_NAME)).match(request); }
+  catch { return undefined; }
+}
+
+function assetMime(path) {
+  if (path.endsWith(".js")) return /^(?:text|application)\/javascript(?:;|$)/i;
+  if (path.endsWith(".css")) return /^text\/css(?:;|$)/i;
+  if (path.endsWith(".svg")) return /^image\/svg\+xml(?:;|$)/i;
+  if (path.endsWith(".png")) return /^image\/png(?:;|$)/i;
+  if (path.endsWith(".webp")) return /^image\/webp(?:;|$)/i;
+  if (path.endsWith(".ico")) return /^image\/(?:x-icon|vnd\.microsoft\.icon)(?:;|$)/i;
+  if (path.endsWith(".woff2")) return /^font\/woff2(?:;|$)/i;
+  if (path.endsWith(".woff")) return /^font\/woff(?:;|$)/i;
+  if (path === "/manifest.webmanifest") return /^application\/(?:manifest\+json|json)(?:;|$)/i;
+  return null;
+}
+
+async function storePublicAsset(request, response, path) {
+  const mime = assetMime(path);
+  const cacheControl = response.headers.get("cache-control") || "";
+  const vary = response.headers.get("vary") || "";
+  if (response.status !== 200 || response.redirected || response.type !== "basic" ||
+      !mime || !mime.test(response.headers.get("content-type") || "") ||
+      /\b(?:private|no-store)\b/i.test(cacheControl) ||
+      /\b(?:cookie|authorization)\b/i.test(vary) || vary.trim() === "*" ||
+      response.headers.has("content-range")) return;
+  const bytes = await readBoundedBytes(response.clone(), 5 * 1024 * 1024);
+  const headers = new Headers(response.headers);
+  headers.delete("content-encoding");
+  headers.delete("content-length");
+  headers.delete("transfer-encoding");
+  const copy = new Response(bytes, { status: 200, headers });
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(request, copy);
+}
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || PRIVATE_OR_API_PATH.test(url.pathname)) return;
+  if (url.origin !== self.location.origin || PRIVATE_OR_API_PATH.test(url.pathname) ||
+      url.search || request.headers.has("authorization") || request.headers.has("range")) return;
 
   if (request.mode === "navigate") {
+    // All React routes use hashes. Do not substitute the app shell for an
+    // unrelated path, authentication callback, or query-bearing request.
+    if (url.pathname !== "/" && url.pathname !== "/index.html") return;
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
         if (response.status < 500) return response;
-        return (await caches.match("/index.html")) || response;
+        return (await currentCacheMatch("/index.html")) || response;
       } catch {
-        return (await caches.match("/index.html")) || Response.error();
+        return (await currentCacheMatch("/index.html")) || Response.error();
       }
     })());
     return;
   }
 
   // Only Vite's public app bundle and explicit app-shell files qualify.
-  // Do not cache arbitrary same-origin /user/.../private.png or /data/*.js.
   const staticAsset = /^\/assets\/[A-Za-z0-9_.\-]+\.(?:js|css|svg|png|webp|ico|woff2?)$/i.test(url.pathname) ||
     /^\/icons\/[A-Za-z0-9_.\-]+\.(?:svg|png|webp|ico)$/i.test(url.pathname) ||
     url.pathname === "/manifest.webmanifest";
   if (staticAsset && !url.search) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          const cacheControl = response.headers.get("cache-control") || "";
-          const vary = response.headers.get("vary") || "";
-          if (response.ok && response.type === "basic" &&
-              !/\b(?:private|no-store)\b/i.test(cacheControl) &&
-              !/\b(?:cookie|authorization)\b/i.test(vary) &&
-              !request.headers.has("authorization")) {
-            const copy = response.clone();
-            // A fetch event may finish before an untracked asynchronous cache
-            // write. Keep the worker alive until this safe asset is stored.
-            const storing = caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
-            event.waitUntil?.(storing);
-          }
-          return response;
-        });
-      })
-    );
+    let storing = Promise.resolve();
+    const responsePromise = (async () => {
+      const cached = await currentCacheMatch(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      // A 200 HTML fallback, partial body, oversized asset, or wrong MIME
+      // must never poison a content-addressed JavaScript/CSS cache entry.
+      if (response.ok) {
+        storing = storePublicAsset(request, response, url.pathname).catch(() => undefined);
+      }
+      return response;
+    })();
+    event.respondWith(responsePromise);
+    // Register synchronously; waitUntil called after the fetch task has
+    // finished may be rejected by the browser.
+    event.waitUntil?.(responsePromise.then(() => storing, () => undefined));
   }
 });

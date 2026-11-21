@@ -53,7 +53,7 @@ function parseMessages(value: unknown): ChatMessage[] | null {
       typeof item.timestamp !== "number" || !Number.isFinite(item.timestamp)
     ) return null;
 
-    const safeSource = item.role === "assistant" && item.source ? parseSource(item.source) : null;
+    const safeSource = item.role === "assistant" && item.status === "live" && item.source ? parseSource(item.source) : null;
     messages.push({
       id: item.id,
       role: item.role,
@@ -104,7 +104,7 @@ export function sanitizeSavedMessages(messages: ChatMessage[]): ChatMessage[] {
       message.content.length <= MAX_MESSAGE_LENGTH)
     .slice(-MAX_SAVED_MESSAGES)
     .map((message) => {
-      const source = message.role === "assistant" && message.source ? parseSource(message.source) : null;
+      const source = message.role === "assistant" && message.status === "live" && message.source ? parseSource(message.source) : null;
       return {
         id: message.id, role: message.role, content: message.content,
         status: message.status, timestamp: message.timestamp,
@@ -114,7 +114,7 @@ export function sanitizeSavedMessages(messages: ChatMessage[]): ChatMessage[] {
     });
 }
 
-export async function listSavedConversations(session: AuthSession): Promise<SavedConversation[]> {
+export async function listSavedConversations(session: AuthSession, signal?: AbortSignal): Promise<SavedConversation[]> {
   const { url } = config();
   return boundedPublicRest(`${url}/rest/v1/saved_conversations?select=id,title,messages,created_at,updated_at&order=updated_at.desc&limit=${MAX_SAVED_CONVERSATIONS}`, {
     headers: headers(session),
@@ -125,10 +125,24 @@ export async function listSavedConversations(session: AuthSession): Promise<Save
     const parsed = body.map(parseSavedConversation);
     if (parsed.some((item) => item === null)) throw new Error("A saved conversation has invalid data and could not be loaded.");
     return parsed as SavedConversation[];
-  });
+  }, { signal });
 }
 
-export async function saveConversation(session: AuthSession, inputMessages: ChatMessage[]): Promise<SavedConversation> {
+export async function saveConversation(session: AuthSession, inputMessages: ChatMessage[], signal?: AbortSignal): Promise<SavedConversation> {
+  // Do not silently omit a completed AI answer and report the conversation as
+  // saved. The persisted archive currently caps EVERY turn at 2,000 chars;
+  // transient error/loading entries are intentionally not persisted.
+  if (Array.isArray(inputMessages) && inputMessages.some((message) =>
+    message && (message.role === "user" || message.role === "assistant") &&
+    (message.status === "demo" || message.status === "live") &&
+    typeof message.content === "string" && message.content.length > MAX_MESSAGE_LENGTH)) {
+    throw new Error("This conversation contains a completed message that exceeds the 2,000-character saved-chat limit. Nothing was saved. You can copy the long answer separately, but this archive cannot store it.");
+  }
+  if (Array.isArray(inputMessages) && inputMessages.filter((message) =>
+    message && (message.role === "user" || message.role === "assistant") &&
+    (message.status === "live" || message.status === "demo")).length > MAX_SAVED_MESSAGES) {
+    throw new Error("This conversation has more than 100 completed messages. Nothing was saved; the current archive cannot store the full conversation.");
+  }
   const messages = sanitizeSavedMessages(inputMessages);
   if (messages.length === 0) throw new Error("Send at least one message before saving a conversation.");
   const { url } = config();
@@ -143,17 +157,17 @@ export async function saveConversation(session: AuthSession, inputMessages: Chat
     const saved = parseSavedConversation(body[0]);
     if (!saved) throw new Error("The server returned invalid saved-conversation data.");
     return saved;
-  });
+  }, { signal });
 }
 
-export async function deleteSavedConversation(session: AuthSession, id: string): Promise<void> {
+export async function deleteSavedConversation(session: AuthSession, id: string, signal?: AbortSignal): Promise<void> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new Error("Invalid saved conversation ID.");
   const { url } = config();
   return boundedPublicRest(`${url}/rest/v1/saved_conversations?id=eq.${encodeURIComponent(id)}`, {
     method: "DELETE", headers: { ...headers(session), Prefer: "return=minimal" },
   }, async (response) => {
     if (!response.ok) throw new Error("Could not delete this saved conversation. Please try again.");
-  });
+  }, { signal });
 }
 
 /** Portable, private JSON download. It contains messages but NEVER auth tokens. */

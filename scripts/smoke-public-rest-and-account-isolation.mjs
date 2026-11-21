@@ -81,7 +81,7 @@ await check('timeout also guards delayed JSON body consumption', async () => {
   globalThis.fetch = async (_,options) => ({json: () => new Promise((resolve,reject)=> {
     options.signal.addEventListener('abort',()=>reject(new DOMException('Aborted JSON','AbortError')),{once:true});
   })});
-  await assert.rejects(boundedPublicRest(valid,{},r=>r.json(),{timeoutMs:100}), /Aborted JSON/);
+  await assert.rejects(boundedPublicRest(valid,{},r=>r.json(),{timeoutMs:100}), /Aborted JSON|Timed out/);
 });
 await check('invalid too-short timeouts fail before fetch', async () => {
   globalThis.fetch=async()=>{ throw new Error('Called unexpectedly'); };

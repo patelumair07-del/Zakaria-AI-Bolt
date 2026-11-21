@@ -50,10 +50,12 @@ Groq AI provider. It:
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { getClientIdentifier, hashClientIdentifier } from "../_shared/client-identifier.ts";
 import { VERIFIED_ZAKARIA_KNOWLEDGE } from "../_shared/zakaria-knowledge.ts";
-import { fetchLiveZakariaContext } from "../_shared/official-live-data.ts";
+import { rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, isExplicitRidaQuery } from "../_shared/knowledge-selection.ts";
+import { fetchLiveZakariaContext, directPrayerAnswerFromContext } from "../_shared/official-live-data.ts";
 import { fixedUnverifiedLocalAnswer } from "../_shared/local-source-gate.ts";
 import { readBoundedJsonResponse } from "../_shared/bounded-json-response.ts";
 import { readBoundedJsonRequest } from "../_shared/bounded-json-request.ts";
+import { withOperationDeadline } from "../_shared/operation-deadline.ts";
 import { scanCitations, buildCitationFallbackResponse } from "../_shared/citation-safety.ts";
 import { parseNumericQuranReference } from "../_shared/quran-reference.ts";
 import { inspectQuranReferenceIssue, wantsExactEnglishTranslation, formatDirectQuranTranslation, asksForUnsupportedQuranFormat, hasUnsupportedQuranQuotation } from "../_shared/quran-answer-integrity.ts";
@@ -84,6 +86,7 @@ const GROQ_TEMPERATURE = 0.7;
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
 
+const QUOTA_RPC_TIMEOUT_MS = 3_000;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 10;
 
@@ -199,7 +202,7 @@ async function lookupQuranVerse(
 
     let json: unknown;
     try {
-      json = await readBoundedJsonResponse(response, 64 * 1024);
+      json = await readBoundedJsonResponse(response, 64 * 1024, controller.signal);
     } catch {
       return { ok: false };
     }
@@ -486,35 +489,9 @@ interface GroqChatMessage {
   content: string;
 }
 
-const KNOWLEDGE_STOP_WORDS = new Set([
-  "the", "and", "for", "are", "you", "what", "where", "when", "how", "can",
-  "could", "would", "please", "tell", "me", "about", "does", "do", "is", "a",
-  "an", "to", "of", "in", "at", "on", "i", "my", "we", "our", "it", "from",
-  "with", "get", "find", "want", "need", "give", "show", "this", "that", "their",
-]);
-
-function knowledgeTokens(value: string): string[] {
-  return value.toLowerCase().replace(/[^\p{L}\p{N}']/gu, " ").split(/\s+/)
-    .filter((word) => word.length > 2 && !KNOWLEDGE_STOP_WORDS.has(word));
-}
-
-/** Retrieve only source-reviewed, official-site summaries relevant to this turn. */
+/** Retrieve only source-reviewed summaries from the appropriate institution. */
 function buildZakariaKnowledgeContext(question: string): string {
-  const queryTokens = [...new Set(knowledgeTokens(question))];
-  if (queryTokens.length === 0) return "";
-  const ranked = VERIFIED_ZAKARIA_KNOWLEDGE.map((doc) => {
-    const title = new Set(knowledgeTokens(doc.title));
-    const content = new Set(knowledgeTokens(doc.content));
-    const keywords = new Set(doc.keywords.flatMap(knowledgeTokens));
-    let score = 0;
-    for (const token of queryTokens) {
-      if (title.has(token)) score += 4;
-      if (keywords.has(token)) score += 3;
-      if (content.has(token)) score += 1;
-    }
-    if (doc.keywords.some((keyword) => keyword.toLowerCase().includes(question.toLowerCase().trim()))) score += 5;
-    return { doc, score };
-  }).filter((item) => item.score >= 3).sort((a, b) => b.score - a.score).slice(0, 3);
+  const ranked = rankReviewedChatKnowledge(question, VERIFIED_ZAKARIA_KNOWLEDGE);
 
   if (ranked.length === 0) return "";
   const records = ranked.map(({ doc }) => {
@@ -613,10 +590,11 @@ async function checkRateLimit(identifier: string): Promise<{ allowed: boolean; u
   const windowStart = Math.floor(Date.now() / RATE_LIMIT_WINDOW_MS) * RATE_LIMIT_WINDOW_MS;
 
   try {
-    const { data, error } = await supabaseClient.rpc("increment_rate_limit", {
+    const client = supabaseClient;
+    const { data, error } = await withOperationDeadline(() => client.rpc("increment_rate_limit", {
       p_identifier: identifier,
       p_window_start: windowStart,
-    });
+    }), QUOTA_RPC_TIMEOUT_MS);
 
     if (error) {
       return { allowed: false, unavailable: true };
@@ -644,7 +622,8 @@ async function checkRateLimit(identifier: string): Promise<{ allowed: boolean; u
 async function reserveAiProviderCall(): Promise<"allowed" | "exhausted" | "unavailable"> {
   if (!supabaseClient) return "unavailable";
   try {
-    const { data, error } = await supabaseClient.rpc("reserve_ai_provider_daily_call");
+    const client = supabaseClient;
+    const { data, error } = await withOperationDeadline(() => client.rpc("reserve_ai_provider_daily_call"), QUOTA_RPC_TIMEOUT_MS);
     if (error || typeof data !== "number" || !Number.isSafeInteger(data) || data < 1 || data > 501) {
       return "unavailable";
     }
@@ -892,6 +871,30 @@ Deno.serve(async (req: Request) => {
     }, 200);
   }
 
+  // Rida institutions have their own directory sources, not the mosque's
+  // timetable or announcement feed. Never invent changeable school details.
+  const ridaLimitation = fixedUnverifiedRidaAnswer(message, VERIFIED_ZAKARIA_KNOWLEDGE);
+  if (ridaLimitation) {
+    return jsonResponse({ content: ridaLimitation, mode: "source-unavailable" }, 200);
+  }
+  const liveZakariaContext = isExplicitRidaQuery(message) ? "" : await fetchLiveZakariaContext(message);
+  // A failed live verification must never be turned into a guessed local
+  // timetable or event through the language model. Return a fixed answer.
+  const unverifiedLocalAnswer = fixedUnverifiedLocalAnswer(message, liveZakariaContext);
+  if (unverifiedLocalAnswer) {
+    return jsonResponse({ content: unverifiedLocalAnswer, mode: "source-unavailable" }, 200);
+  }
+  // The source parser already validated the date and time columns. Never let
+  // the language model transpose these values or invent Jumu'ah details.
+  if (liveZakariaContext.startsWith("LIVE OFFICIAL ZAKARIA PRAYER TIMETABLE")) {
+    const directAnswer = directPrayerAnswerFromContext(liveZakariaContext);
+    if (directAnswer) return jsonResponse({ content: directAnswer, mode: "live" }, 200);
+    return jsonResponse({
+      content: "I could not safely display the verified Zakaria timetable. Please confirm directly with https://www.zakaria.org.uk/ or https://www.zakariamasjid.org.uk/.",
+      mode: "source-unavailable",
+    }, 200);
+  }
+
   // Non-retrieval chat answers require an actual configured model provider.
   const providerKey = Deno.env.get("ZAKARIA_AI_PROVIDER_KEY");
   if (!providerKey || providerKey.trim().length === 0) {
@@ -903,13 +906,6 @@ Deno.serve(async (req: Request) => {
   const groqModel = Deno.env.get("ZAKARIA_AI_MODEL") || GROQ_DEFAULT_MODEL;
 
   const zakariaContext = buildZakariaKnowledgeContext(message);
-  const liveZakariaContext = await fetchLiveZakariaContext(message);
-  // A failed live verification must never be turned into a guessed local
-  // timetable or event through the language model. Return a fixed answer.
-  const unverifiedLocalAnswer = fixedUnverifiedLocalAnswer(message, liveZakariaContext);
-  if (unverifiedLocalAnswer) {
-    return jsonResponse({ content: unverifiedLocalAnswer, mode: "source-unavailable" }, 200);
-  }
   const audienceContext = audienceCategory ? `\n\n=== AGE-APPROPRIATE PRESENTATION (USER-PROVIDED PREFERENCE) ===\nAdapt vocabulary, examples and practical suggestions for the selected group: ${audienceCategory}. For kids, use simple, gentle, non-frightening explanations and encourage trusted adult support for difficult matters. For teens and youth, use respectful, non-patronising language and relevant life-stage examples. For adults, middle-aged users and elderly users, be respectful and avoid assumptions about health, family, ability, finances or life circumstances. Never change Islamic evidence or rulings based on age, never infer sensitive traits, and refer complex rulings to qualified scholars. This category is a presentation preference, not verified identity or a basis for consequential decisions.` : "";
   const answerModeContext = answerMode === "study"
     ? "\n\n=== DEEN LEARNING MODE: STUDY TOGETHER ===\nTeach patiently in small steps. Define Arabic terms in plain English, separate established points from disputed interpretation, give one practical example where useful, and end with a brief recap or one reflection question. Do not invent or force citations. Keep the Islamic adab of humility and mercy; do not shame the learner."
@@ -988,7 +984,7 @@ Deno.serve(async (req: Request) => {
       throw new Error("Unexpected Groq content type");
     }
     // The upstream deadline must include streamed response bytes, not only headers.
-    groqData = await readBoundedJsonResponse(groqResponse);
+    groqData = await readBoundedJsonResponse(groqResponse, 128 * 1024, controller.signal);
   } catch {
     if (controller.signal.aborted) {
       return jsonResponse({ error: "The request timed out. Please try again." }, 504);

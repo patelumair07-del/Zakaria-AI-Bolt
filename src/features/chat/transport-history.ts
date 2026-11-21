@@ -6,6 +6,7 @@
  */
 import type { ChatMessage } from "./types";
 import { findChatPrivacyFlags } from "../../../supabase/functions/_shared/chat-privacy-guard.ts";
+import { parseChatSourceMeta } from "./source-validation.ts";
 
 export const CHAT_HISTORY_TRANSPORT_LIMIT = 20;
 export const CHAT_HISTORY_TURN_LIMIT = 2_000;
@@ -35,14 +36,42 @@ export function prepareChatHistoryForTransport(history: unknown): WireChatTurn[]
   return result;
 }
 
-/** Bounded, conservative import from an account's old conversation. */
+/**
+ * Reconstruct the ONLY supported display fields when opening a saved or
+ * imported conversation. Archive data is not trusted simply because the
+ * account REST layer parsed it once: alternate callers and future storage
+ * adapters can pass arbitrary objects to replaceConversation().
+ *
+ * Invalid source metadata is dropped, never upgraded to verified evidence.
+ * Kept messages remain visible in order and retain their original IDs.
+ */
 export function prepareLoadedChatMessages(value: unknown): ChatMessage[] {
   if (!Array.isArray(value)) return [];
-  return value.slice(-LOADED_TRANSCRIPT_TURN_LIMIT).filter((candidate): candidate is ChatMessage => {
-    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return false;
-    if (!validRole(candidate.role)) return false;
-    if (candidate.status !== "demo" && candidate.status !== "live") return false;
-    if (typeof candidate.content !== "string" || !candidate.content.trim()) return false;
-    return candidate.content.length <= (candidate.role === "user" ? CHAT_HISTORY_TURN_LIMIT : LOADED_ASSISTANT_LENGTH_LIMIT);
-  });
+  const cleaned: ChatMessage[] = [];
+  for (const candidate of value.slice(-LOADED_TRANSCRIPT_TURN_LIMIT)) {
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) continue;
+    const item = candidate as Record<string, unknown>;
+    if (!validRole(item.role) ||
+        (item.status !== "demo" && item.status !== "live") ||
+        typeof item.id !== "string" || item.id.length < 1 || item.id.length > 120 ||
+        typeof item.timestamp !== "number" || !Number.isFinite(item.timestamp) ||
+        typeof item.content !== "string" || !item.content.trim() ||
+        item.content.length > (item.role === "user" ? CHAT_HISTORY_TURN_LIMIT : LOADED_ASSISTANT_LENGTH_LIMIT)) {
+      continue;
+    }
+    // Demo/fixed safety and scope replies are not retrieval evidence.
+    const source = item.role === "assistant" && item.status === "live"
+      ? parseChatSourceMeta(item.source) : undefined;
+    const citationSafetyFallback = item.role === "assistant" && item.citationSafetyFallback === true;
+    cleaned.push({
+      id: item.id,
+      role: item.role,
+      content: item.content,
+      status: item.status,
+      timestamp: item.timestamp,
+      ...(source && !citationSafetyFallback ? { source } : {}),
+      ...(citationSafetyFallback ? { citationSafetyFallback: true } : {}),
+    });
+  }
+  return cleaned;
 }

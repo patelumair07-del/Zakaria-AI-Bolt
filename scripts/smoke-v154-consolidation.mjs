@@ -28,7 +28,7 @@ test("all source links use safe external attributes",()=>assert.match(network,/r
 test("community remains existing hub plus network",()=>{assert.match(community,/<CommunityAlerts\s*\/>/);assert.match(community,/<ZakariaNetworkDirectory onNavigate=\{onNavigate\}\s*\/>/)});
 test("old Explore directory adjacency preserved",()=>assert.match(app,/<ExploreHighlights onNavigate=\{handleNavigate\} \/><FeatureDirectory/));
 test("history is supplementary not replacement",()=>{assert.match(app,/<OriginalVisionLibrary onNavigate=\{handleNavigate\} \/><UnifiedProjectHistory/);assert.match(history,/Standalone prototype/)});
-test("IP and LPR remain on Home",()=>{assert.match(app,/<VisionIndicators onNavigate=\{handleNavigate\} \/>/);assert.match(read("src/components/VisionIndicators.tsx"),/Not measured/)});
+test("internal IP/LPR indicators are not on public Home",()=>{assert.doesNotMatch(app,/<VisionIndicators/);assert.match(read("src/components/VisionIndicators.tsx"),/Not measured/)});
 test("student study course is preserved",()=>assert.match(app,/<StudentStudyHub key=\{authSession\?\.user\.id \?\? "guest"\} onPrepareChat=\{handlePrepareStudentQuestion\}/));
 test("Salah planner persists across tab changes without backend",()=>{assert.match(app,/className="v154-reminder-preserved" hidden=\{activeSection !== "home"\}/);assert.match(reminder,/window\.setInterval\(tick,20_000\)/);assert.doesNotMatch(reminder,/localStorage|fetch\(/)});
 test("v154 CSS imported and mobile rules present",()=>{assert.match(main,/v154-consolidation.css/);assert.match(css,/@media\(max-width:680px\)/)});

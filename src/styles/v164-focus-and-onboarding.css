@@ -1,0 +1,34 @@
+/* v164: short private study focus and compact mobile onboarding. */
+.zd-focus { max-width:1090px; margin:1.25rem auto; padding:clamp(1rem,3vw,1.5rem); background:#f0f7f0; color:#1b442d; border:1px solid #b7d3bf; border-radius:17px; }
+.zd-focus-head { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
+.zd-focus h3 { margin:.2rem 0 .5rem; font-size:clamp(1.25rem,2.5vw,1.65rem); }
+.zd-focus p { margin:.35rem 0 .8rem; max-width:60ch; line-height:1.6; }
+.zd-focus-clock { font-variant-numeric:tabular-nums; font-size:clamp(1.6rem,4vw,2.4rem); color:#155a3e; padding:.3rem .7rem; background:#fff; border:1px solid #b4d2bc; border-radius:12px; white-space:nowrap; }
+.zd-focus-modes,.zd-focus-actions { display:flex; flex-wrap:wrap; gap:.55rem; margin:.75rem 0; }
+.zd-focus button { min-height:44px; border:1px solid #2b6346; background:#fff; color:#1b4a31; padding:.6rem 1rem; border-radius:9px; cursor:pointer; font:inherit; font-weight:700; }
+.zd-focus button[aria-pressed="true"],.zd-focus-actions button:first-child:not(:disabled) { background:#205f42; color:#fff; }
+.zd-focus button:disabled { opacity:.58; cursor:not-allowed; }
+.zd-focus button:focus-visible { outline:3px solid #147fb9; outline-offset:3px; }
+.zd-focus-progress { height:13px; background:#cee5d3; border-radius:999px; overflow:hidden; border:1px solid #b2c8b8; }
+.zd-focus-progress > span { display:block; height:100%; background:#257d53; transition:width .2s ease; }
+.zd-focus-status { font-size:.89rem; color:#395f47; }
+:root[data-zakaria-theme="forest"] .zd-focus { background:#1c3e2c; color:#f6f8ef; border-color:#769582; }
+:root[data-zakaria-theme="forest"] .zd-focus-clock { background:#244f37; color:#f2f8ef; border-color:#628970; }
+:root[data-zakaria-theme="forest"] .zd-focus-status { color:#d4e9d9; }
+:root[data-zakaria-theme="forest"] .zd-focus button { background:#244f37; color:#fff; border-color:#81a88a; }
+:root[data-zakaria-theme="forest"] .zd-focus button[aria-pressed="true"],
+:root[data-zakaria-theme="forest"] .zd-focus-actions button:first-child:not(:disabled) { background:#a7d8b9; color:#153f2a; }
+.zd-start-paths { margin:1.2rem auto; }
+.zd-start-paths > summary { cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.9rem 1rem; min-height:48px; border:1px solid #a9cbb5; border-radius:12px; color:#195438; font-weight:750; background:#e5f2e8; }
+.zd-start-paths[open] > summary { border-radius:12px 12px 0 0; }
+.zd-start-paths > summary:focus-visible { outline:3px solid #147fb9; outline-offset:3px; }
+.zd-start-paths > .start-path-grid { margin-top:1rem; }
+@media(max-width:680px) {
+ .zd-focus-head { flex-direction:column; }
+ .zd-focus-clock { align-self:flex-start; }
+ .zd-focus-modes button { flex:1 1 100px; }
+ .zd-focus-actions button { flex:1 1 120px; }
+ .zd-start-paths { margin:.9rem auto; }
+ .zd-start-paths > summary { font-size:.92rem; }
+}
+@media(prefers-reduced-motion:reduce) {.zd-focus-progress > span { transition:none; }}

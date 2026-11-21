@@ -1,0 +1,131 @@
+/* v163: accessible, private recommended starting points. No remote content. */
+.zd-guide {
+  max-width: 1120px;
+  margin: clamp(1.2rem, 3vw, 2rem) auto;
+  padding: clamp(1rem, 2.8vw, 1.8rem);
+  border: 1px solid #b9d4c3;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #e7f3ea, #f9fbf7 68%);
+  color: #173c2a;
+}
+.zd-guide-heading h2 { font-size: clamp(1.3rem,2.7vw,1.9rem); margin: .25rem 0 .4rem; color: #153a2a; }
+.zd-guide-heading p { max-width: 72ch; line-height: 1.6; margin: .3rem 0 .85rem; }
+.zd-guide-eyebrow { font-size: .74rem; font-weight: 800; letter-spacing: .1em; color: #276748; }
+.zd-guide-toggle,.zd-guide-card button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; border-radius: 10px; background: #205e42;
+  color: white; border: 1px solid #194d37; padding: .7rem 1rem;
+  font: inherit; font-weight: 700; cursor: pointer; text-align: center;
+}
+.zd-guide-toggle:hover,.zd-guide-card button:hover { background: #144c34; }
+.zd-guide-filters { display: grid; grid-template-columns: 140px 1fr; gap: .75rem 1rem; align-items: center; margin: 1.2rem 0; }
+.zd-guide-filters label { font-weight: 700; }
+.zd-guide-filters select { min-width: 0; width: 100%; min-height: 44px; padding: .7rem .8rem; background: white; border: 1px solid #97b7a3; border-radius: 9px; color: #173e2b; font: inherit; }
+.zd-guide-results-title { margin: 1rem 0 .8rem; font-size: 1.15rem; color: #173e2b; }
+.zd-guide-results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.zd-guide-card { min-width: 0; padding: 1rem; border-radius: 13px; border: 1px solid #bfd5c5; background: #fff; display: flex; flex-direction: column; gap: .5rem; }
+.zd-guide-card-index { font-size: .79rem; font-weight: 800; color: #407d5a; }
+.zd-guide-card h4 { margin: 0; font-size: 1.05rem; color: #1b4730; }
+.zd-guide-card p { margin: 0 0 auto; font-size: .91rem; line-height: 1.55; color: #3c604c; }
+.zd-guide-card button { width: 100%; margin-top: .4rem; }
+.zd-guide-note { margin: 1rem 0; color: #3c5a49; font-size: .89rem; }
+.zd-guide-reset { min-height: 44px; padding: .65rem 1rem; border: 1px solid #337557; border-radius: 9px; background: transparent; color: #1a5b3d; font: inherit; font-weight: 700; cursor: pointer; }
+.zd-guide :is(button,select):focus-visible { outline: 3px solid #1f83c1; outline-offset: 3px; }
+:root[data-zakaria-theme="forest"] .zd-guide { background: #1c3b2e; border-color: #6b8e70; color: #f5f8f0; }
+:root[data-zakaria-theme="forest"] .zd-guide :is(h2,h3) { color: #f5f8f0; }
+:root[data-zakaria-theme="forest"] .zd-guide .zd-guide-eyebrow,
+:root[data-zakaria-theme="forest"] .zd-guide .zd-guide-note { color: #d1eddb; }
+:root[data-zakaria-theme="forest"] .zd-guide-card { background: #254c39; border-color: #659378; }
+:root[data-zakaria-theme="forest"] .zd-guide-card :is(h4,p) { color: #f4f8ef; }
+@media (max-width: 760px) {
+  .zd-guide-results { grid-template-columns: 1fr; }
+  .zd-guide-filters { grid-template-columns: 1fr; gap: .35rem; }
+  .zd-guide { margin: 1rem 7px; padding: 1rem; }
+  .zd-guide-card button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .zd-guide * { animation: none !important; transition: none !important; } }
+
+/* v163: local-only Rida/masjid directory filtering; never a live admissions feed. */
+.zd-community-finder { margin: 1.25rem 0; border: 1px solid #c5ddcc; border-radius: 14px; background: #eff7ef; padding: 1rem; color: #183d2a; }
+.zd-community-finder-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: .55rem .7rem; align-items: end; }
+.zd-community-finder-controls label { font-size: .84rem; font-weight: 750; grid-row: 1; }
+.zd-community-finder-controls label:first-child { grid-column: 1; }
+.zd-community-finder-controls label:nth-of-type(2) { grid-column: 2; }
+.zd-community-finder-controls :is(input, select) { min-width: 0; width: 100%; min-height: 44px; border: 1px solid #9dbfa9; background: #fff; color: #1d4933; padding: .65rem .8rem; border-radius: 9px; font: inherit; grid-row: 2; }
+.zd-community-finder-controls input { grid-column: 1; }
+.zd-community-finder-controls select { grid-column: 2; }
+.zd-community-finder-controls button { grid-row: 2; grid-column: 3; min-height: 44px; padding: .7rem 1rem; border: 1px solid #357254; background: #e0f0e5; color: #205039; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; }
+.zd-community-finder-controls button:disabled { opacity: .55; cursor: not-allowed; }
+.zd-community-finder-controls :is(input,select,button):focus-visible { outline: 3px solid #1e7fbe; outline-offset: 3px; }
+.zd-community-finder p { font-size: .88rem; margin-bottom: 0; color: #3b614b; }
+.zd-network-empty { border: 1px solid #c4d6cc; padding: 1rem; background: #f8faf7; border-radius: 9px; }
+:root[data-zakaria-theme="forest"] .zd-community-finder { background: #244c37; color: #f6f7ed; border-color: #6d9778; }
+:root[data-zakaria-theme="forest"] .zd-community-finder p { color: #d5e6d9; }
+@media(max-width:720px) {
+  .zd-community-finder-controls { grid-template-columns: 1fr; gap: .35rem; }
+  .zd-community-finder-controls :is(label,input,select,button) { grid-column: 1 !important; grid-row: auto !important; }
+  .zd-community-finder-controls button { margin-top: .3rem; }
+}
+
+/* v163: school and mosque enquiry templates (never automatically transmitted). */
+.zd-enquiry { max-width: 1080px; margin: 1.5rem auto; padding: clamp(1rem,2.8vw,1.65rem); border: 1px solid #b8d4c1; border-radius: 17px; background: #f3faf5; color: #1b432f; }
+.zd-enquiry h2 { margin: .2rem 0 .6rem; font-size: clamp(1.25rem,2.8vw,1.7rem); color: #18422c; }
+.zd-enquiry p { line-height: 1.6; }
+.zd-enquiry-controls { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .6rem 1rem; align-items: start; margin: 1.2rem 0; }
+.zd-enquiry-controls label { font-weight: 750; font-size: .91rem; }
+.zd-enquiry-controls select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #97b8a5; border-radius: 9px; padding: .7rem .8rem; background: #fff; color: #20513a; font: inherit; }
+.zd-enquiry-controls label:first-child { grid-column: 1; grid-row: 1; }
+.zd-enquiry-controls label:nth-of-type(2) { grid-column: 2; grid-row: 1; }
+.zd-enquiry-controls select:first-of-type { grid-column: 1; grid-row: 2; }
+.zd-enquiry-controls select:nth-of-type(2) { grid-column: 2; grid-row: 2; }
+.zd-enquiry-result { background: #fff; border: 1px solid #d0e1d4; border-radius: 12px; padding: 1rem 1.2rem; }
+.zd-enquiry-result h3 { margin: 0; color: #19452f; font-size: 1.06rem; }
+.zd-enquiry-result ol { padding-left: 1.45rem; margin: .8rem 0; }
+.zd-enquiry-result li { margin: .55rem 0; line-height: 1.5; }
+.zd-enquiry-caveat,.zd-enquiry-privacy { font-size: .85rem; color: #476751; }
+.zd-enquiry-result button { min-height: 44px; border-radius: 9px; border: 1px solid #205f42; background: #226346; color: #fff; padding: .7rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
+.zd-enquiry-result button:hover { background: #174f37; }
+.zd-enquiry :is(select,button,textarea):focus-visible { outline: 3px solid #2281bc; outline-offset: 3px; }
+.zd-enquiry-fallback { display: grid; gap: .4rem; margin-top: .8rem; }
+.zd-enquiry-fallback textarea { width: 100%; border: 1px solid #93b7a2; border-radius: 9px; background: #fff; padding: .7rem; font: inherit; }
+.zd-enquiry-status { min-height: 1.4em; font-weight: 650; }
+:root[data-zakaria-theme="forest"] .zd-enquiry { background: #204532; color: #f3f7ef; border-color: #6c9375; }
+:root[data-zakaria-theme="forest"] .zd-enquiry h2 { color: #f3f7ef; }
+:root[data-zakaria-theme="forest"] .zd-enquiry-result { background: #28523d; border-color: #72937a; color: #f3f7ef; }
+:root[data-zakaria-theme="forest"] .zd-enquiry-result h3,
+:root[data-zakaria-theme="forest"] .zd-enquiry-caveat,
+:root[data-zakaria-theme="forest"] .zd-enquiry-privacy { color: #e8f3e9; }
+@media (max-width: 700px) {
+  .zd-enquiry { margin: 1rem 7px; padding: 1rem; }
+  .zd-enquiry-controls { grid-template-columns: 1fr; gap: .4rem; }
+  .zd-enquiry-controls :is(label,select) { grid-column: 1 !important; grid-row: auto !important; }
+  .zd-enquiry-result button { width: 100%; }
+}
+
+/* v163 visual QA improvements: put Rida source links within easy reach. */
+.zd-community-jump {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  margin: .45rem 0 .9rem; min-height: 44px; padding: .7rem 1rem;
+  border-radius: 10px; background: #e1efe5; color: #174e33;
+  border: 1px solid #8cb99c; font: inherit; font-weight: 760;
+  text-align: left; cursor: pointer;
+}
+.zd-community-jump:hover { background: #cde7d6; }
+.zd-community-jump:focus-visible { outline: 3px solid #167bb8; outline-offset: 3px; }
+#v154-network-heading { scroll-margin-top: 105px; }
+.zd-official-contact {
+  max-width: 1080px; margin: 1.4rem auto; padding: clamp(1rem, 2.5vw, 1.6rem);
+  border: 1px solid #bcd8c5; background: #f9fbf8; border-radius: 16px; color: #23412d;
+}
+.zd-official-contact h3 { margin: 0 0 .75rem; font-size: 1.22rem; color: #194c34; }
+.zd-official-contact p { line-height: 1.65; overflow-wrap: anywhere; margin: .7rem 0; }
+.zd-official-contact a { font-weight: 750; color: #175a42; text-decoration: underline; text-underline-offset: 3px; }
+.zd-official-contact a:focus-visible { outline: 3px solid #167bb8; outline-offset: 3px; }
+:root[data-zakaria-theme="forest"] .zd-official-contact { background: #234835; border-color: #75917c; color: #f5f9f0; }
+:root[data-zakaria-theme="forest"] .zd-official-contact h3,
+:root[data-zakaria-theme="forest"] .zd-official-contact a { color: #e4f5e8; }
+@media (max-width: 720px) {
+  .zd-community-jump { width: 100%; }
+  .zd-official-contact { margin: 1rem 7px; padding: 1rem; }
+  .zd-official-contact strong { display: block; margin-bottom: .15rem; }
+}

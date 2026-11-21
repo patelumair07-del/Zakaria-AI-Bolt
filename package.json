@@ -96,6 +96,7 @@
     "smoke:v111-staging-reauth": "node --experimental-strip-types scripts/smoke-v111-staging-reauth.mjs",
     "verify:staging:reauth": "node --experimental-strip-types scripts/check-staging-account-reauth.mjs",
     "prebuild": "node scripts/emit-build-info.mjs",
+    "postbuild": "node scripts/stamp-offline-cache.mjs",
     "smoke:v112-technical-release": "node scripts/smoke-v112-technical-release.mjs",
     "smoke:v113-postgres-guards": "node scripts/smoke-v113-postgres-connection-guards.mjs",
     "verify:staging:revision": "node scripts/check-staging-build-revision.mjs",
@@ -157,7 +158,9 @@
     "smoke:v143-react-first-offline": "node scripts/smoke-v143-first-load-react-offline.mjs",
     "smoke:v143-connected-staging": "node --experimental-strip-types scripts/smoke-v143-connected-build.mjs",
     "verify:v143-staging-source": "node --experimental-strip-types scripts/check-v143-connected-build.mjs --source",
-    "verify:v143-staging-dist": "node --experimental-strip-types scripts/check-v143-connected-build.mjs --dist"
+    "verify:v143-staging-dist": "node --experimental-strip-types scripts/check-v143-connected-build.mjs --dist",
+    "stats:advanced": "node scripts/report-advanced-stats.mjs",
+    "perf:bundle": "node scripts/report-v162-bundle.mjs --write"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -168,7 +171,7 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
-    "vite": "^6.0.5",
+    "vite": "6.4.5",
     "vitest": "^5.0.4"
   },
   "engines": {

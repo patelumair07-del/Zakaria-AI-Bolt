@@ -28,6 +28,8 @@
  * so client-side tests and production server behavior cannot silently drift.
  */
 
+import { normaliseScriptureReferenceText } from "./quran-reference.ts";
+
 export interface QuranRef {
   surah: number;
   ayah: number;
@@ -70,41 +72,67 @@ function isValidQuranRef(surah: number, ayah: number): boolean {
 
 const WORD_BOUNDARY = "\\b";
 
-function quranRefPatterns(): RegExp[] {
+/**
+ * Normalise citation typography only for detection, never for display or
+ * quotation comparison. Arabic-Indic, Eastern Arabic-Indic and fullwidth
+ * digits must not evade the same canonical verse-boundary checks.
+ */
+function citationText(text: string): string {
+  return normaliseScriptureReferenceText(text);
+}
+
+function explicitQuranRefPatterns(): RegExp[] {
+  const label = "(?:\\b(?:qur'?an|koran|surah|surat)(?=\\s|\\d)|سور[هةۃ]|القرآن|قرآن|قران)";
   return [
-    new RegExp(`${WORD_BOUNDARY}(?:surah\\s*)?(\\d{1,3})\\s*[:.]\\s*(\\d{1,3})${WORD_BOUNDARY}`, "gi"),
-    new RegExp(`${WORD_BOUNDARY}(?:surah\\s*)(\\d{1,3})\\s+(?:verse|ayah|ayat|v\\.?)\\s+(\\d{1,3})${WORD_BOUNDARY}`, "gi"),
-    new RegExp(`${WORD_BOUNDARY}quran\\s*(\\d{1,3})\\s*[:.]\\s*(\\d{1,3})${WORD_BOUNDARY}`, "gi"),
+    new RegExp(label + "\\s*(\\d{1,6})\\s*[:.]\\s*(\\d{1,6})\\b", "gi"),
+    new RegExp(label + "\\s*(\\d{1,6})\\s+(?:verse|ayah|ayat|v\\.?|آی[هةۃت]|آي[هةت]|آیت)\\s*(\\d{1,6})\\b", "gi"),
   ];
 }
 
 export function findQuranReferences(text: string): QuranRef[] {
   const refs: QuranRef[] = [];
   const seen = new Set<string>();
-  const lower = text.toLowerCase();
-  const hasReligiousContext = /\b(qur'?an|surah|ayah|ayat|verse|hadith|prophet|islam|muslim|sunnah|deen|religion)\b/i.test(lower);
-  for (const pattern of quranRefPatterns()) {
-    for (const match of text.matchAll(pattern)) {
-      const surah = parseInt(match[1], 10);
-      const ayah = parseInt(match[2], 10);
-      if (!isValidQuranRef(surah, ayah)) continue;
-      const key = `${surah}:${ayah}`;
-      if (seen.has(key)) continue;
-      // The bare "N:N" pattern (no surah/quran prefix) is ambiguous — it
-      // could be a time, ratio, or date. Only flag it when the surrounding
-      // text contains a religious-context keyword. Prefixed patterns are
-      // always high-confidence.
-      const isPrefixed = /surah|quran/i.test(match[0]);
-      if (!isPrefixed && !hasReligiousContext) continue;
-      // A clock time such as "3:15 PM" is not a verse reference, even if
-      // the answer also mentions a Qur'an lesson elsewhere.
-      const nearby = text.slice(Math.max(0, (match.index ?? 0) - 12), Math.min(text.length, (match.index ?? 0) + match[0].length + 12));
-      if (/^\s*(?:am|pm)\b/i.test(nearby.slice(match[0].length)) || /\b\d{1,2}\s*:\s*\d{2}\s*(?:am|pm)\b/i.test(nearby)) continue;
-      seen.add(key);
-      refs.push({ surah, ayah });
-    }
+  const canonical = citationText(text);
+  const hasReligiousContext = /\b(qur'?an|koran|surah|surat|ayah|ayat|verse|hadith|prophet|islam|muslim|sunnah|deen|religion)\b/i.test(canonical) ||
+    /(?:قرآن|قران|سور[هةۃ]|آیت|آية)/u.test(canonical);
+  const add = (surah: number, ayah: number) => {
+    const key = surah + ":" + ayah;
+    if (!isValidQuranRef(surah, ayah) || seen.has(key)) return;
+    seen.add(key);
+    refs.push({ surah, ayah });
+  };
+  // Inspect unambiguous, explicitly labelled citations independently of
+  // clocks in neighbouring text. Even a malformed clock suffix does not
+  // convert an explicit named verse into a harmless time.
+  for (const pattern of explicitQuranRefPatterns()) {
+    for (const match of canonical.matchAll(pattern)) add(Number(match[1]), Number(match[2]));
+  }
+  if (!hasReligiousContext) return refs;
+  for (const match of canonical.matchAll(/\b(\d{1,3})\s*[:.]\s*(\d{1,3})\b/g)) {
+    const start = match.index ?? 0;
+    const after = canonical.slice(start + match[0].length, start + match[0].length + 12);
+    if (/^\s*(?:a\.?m\.?|p\.?m\.?)\b/i.test(after)) continue;
+    add(Number(match[1]), Number(match[2]));
   }
   return refs;
+}
+
+/** Detect impossible explicit verse references; do not infer clocks are citations. */
+export function findInvalidQuranReferences(text: string): QuranRef[] {
+  const seen = new Set<string>();
+  const invalid: QuranRef[] = [];
+  const canonical = citationText(text);
+  for (const pattern of explicitQuranRefPatterns()) {
+    for (const match of canonical.matchAll(pattern)) {
+      const surah = Number(match[1]), ayah = Number(match[2]);
+      if (isValidQuranRef(surah, ayah)) continue;
+      const key = surah + ":" + ayah;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      invalid.push({ surah, ayah });
+    }
+  }
+  return invalid;
 }
 
 function hadithCollectionPatterns(): RegExp[] {
@@ -145,6 +173,7 @@ function hadithReferencePatterns(): RegExp[] {
 }
 
 export function findHadithReferenceMentions(text: string): string[] {
+  text = citationText(text);
   const found: string[] = [];
   const seen = new Set<string>();
   for (const pattern of hadithReferencePatterns()) {
@@ -209,6 +238,16 @@ export function scanCitations(
 ): ScanResult {
   const findings: CitationFinding[] = [];
   const retrievedKeys = new Set(retrievedQuranRefs.map((r) => `${r.surah}:${r.ayah}`));
+
+  // A model must not be able to invent impossible scripture references and
+  // slip past the normal extractor's valid-chapter/verse range check.
+  for (const ref of findInvalidQuranReferences(text)) {
+    findings.push({
+      type: "quran-reference",
+      snippet: excerpt(text, `${ref.surah}:${ref.ayah}`),
+      reason: `Qur'an reference ${ref.surah}:${ref.ayah} is outside the canonical verse boundaries.`,
+    });
+  }
 
   for (const ref of findQuranReferences(text)) {
     const key = `${ref.surah}:${ref.ayah}`;

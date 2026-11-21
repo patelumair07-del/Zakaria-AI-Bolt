@@ -15,7 +15,7 @@ const fakeHtml = (js = '/assets/index-aB123456.js', css = '/assets/index-aB12345
 let count = 0;
 async function pass(name, fn) { await fn(); count++; console.log('PASS ' + name); }
 
-function rig({ html = fakeHtml(), missing = [], broken = {} } = {}) {
+function rig({ html = fakeHtml(), missing = [], broken = {}, active = false } = {}) {
   let online = true;
   let skipped = 0;
   let claimed = 0;
@@ -67,7 +67,7 @@ function rig({ html = fakeHtml(), missing = [], broken = {} } = {}) {
     delete: async name => stores.delete(name),
     match: async (item) => { for (const store of stores.values()) { const hit = store.get(pathname(item)); if (hit) return hit.clone(); } },
   };
-  const self = { location: { origin }, addEventListener: (name, listener) => handlers.set(name, listener), skipWaiting: async () => { skipped++; }, clients: { claim: async () => { claimed++; } } };
+  const self = { location: { origin }, registration: { active: active ? {} : null }, addEventListener: (name, listener) => handlers.set(name, listener), skipWaiting: async () => { skipped++; }, clients: { claim: async () => { claimed++; } } };
   runInNewContext(worker, { self, caches, fetch: request, URL, Response, Request, Headers, Promise, TextDecoder, console });
   const dispatch = (name, requestInfo) => {
     let awaited = Promise.resolve();
@@ -85,7 +85,7 @@ function rig({ html = fakeHtml(), missing = [], broken = {} } = {}) {
 const normal = rig();
 await pass('first install precaches Vite entry script and stylesheet before SW controls the page', async () => {
   await normal.dispatch('install').wait();
-  const cache = await normal.caches.open('zakaria-shell-v3');
+  const cache = await normal.caches.open('zakaria-shell-v4');
   for (const path of ['/', '/index.html', '/manifest.webmanifest', '/icons/zakaria-mark.svg', '/assets/index-aB123456.js', '/assets/index-aB123456.css']) {
     assert.ok(await cache.match(path), `not cached: ${path}`);
   }
@@ -93,7 +93,7 @@ await pass('first install precaches Vite entry script and stylesheet before SW c
 });
 await pass('old v2 app cache is removed only during successful activation', async () => {
   await normal.dispatch('activate').wait();
-  assert.deepEqual(await normal.caches.keys(), ['zakaria-shell-v3']);
+  assert.deepEqual(await normal.caches.keys(), ['zakaria-shell-v4']);
   assert.equal(normal.claimed, 1);
 });
 await pass('first-ever offline reload has BOTH cached React JS and CSS', async () => {
@@ -151,7 +151,7 @@ await pass('noncompiled public CSS can be dynamically cached and its write is tr
   const app = rig();
   await app.dispatch('install').wait();
   const url = origin + '/assets/index-aB123456.css';
-  const store = await app.caches.open('zakaria-shell-v3');
+  const store = await app.caches.open('zakaria-shell-v4');
   const response = await app.dispatch('fetch', { url, method: 'GET', mode: 'cors', headers: new Headers() }).answer();
   assert.equal(response.status, 200);
   assert.ok(await store.match('/assets/index-aB123456.css'));
@@ -160,7 +160,7 @@ await pass('Vite modulepreload dependencies are also cached on first install', a
   const html = fakeHtml().replace('<script type="module"', '<link rel="modulepreload" href="/assets/vendor-deadBEAF.js"><script type="module"');
   const app = rig({ html });
   await app.dispatch('install').wait();
-  assert.ok(await (await app.caches.open('zakaria-shell-v3')).match('/assets/vendor-deadBEAF.js'));
+  assert.ok(await (await app.caches.open('zakaria-shell-v4')).match('/assets/vendor-deadBEAF.js'));
 });
 await pass('missing modulepreload bundle fails installation rather than claiming offline support', async () => {
   const html = fakeHtml().replace('<script type="module"', '<link rel="modulepreload" href="/assets/vendor-deadBEAF.js"><script type="module"');
@@ -195,7 +195,7 @@ await pass('decoded gzip response is cached WITHOUT obsolete Content-Encoding or
   Object.defineProperty(asset, 'type', { value: 'basic' });
   const app = rig({ broken: { '/assets/index-aB123456.js': asset } });
   await app.dispatch('install').wait();
-  const script = await (await app.caches.open('zakaria-shell-v3')).match('/assets/index-aB123456.js');
+  const script = await (await app.caches.open('zakaria-shell-v4')).match('/assets/index-aB123456.js');
   assert.equal(script.headers.get('content-encoding'), null);
   assert.equal(script.headers.get('content-length'), null);
   assert.match(await script.text(), /dataset.ok/);
@@ -205,5 +205,34 @@ await pass('assets with query-string tokens bypass SW caching', async () => {
   await app.dispatch('install').wait();
   const answer = app.dispatch('fetch', { url: origin + '/assets/index-aB123456.js?private=token', method: 'GET', mode: 'cors', headers: new Headers() }).answer();
   assert.equal(answer, undefined);
+});
+await pass('a replacement install cannot force activation while an older worker controls clients', async () => {
+  const app = rig({ active: true });
+  await app.dispatch('install').wait();
+  assert.equal(app.skipped, 0);
+  assert.equal(app.claimed, 0);
+  assert.ok(app.stores.has('zakaria-shell-v2'));
+  assert.ok(app.stores.has('zakaria-shell-v4'));
+});
+await pass('a failed replacement leaves the previous generation untouched', async () => {
+  const app = rig({ active: true, missing: ['/assets/index-aB123456.js'] });
+  await assert.rejects(() => app.dispatch('install').wait());
+  assert.equal(app.skipped, 0);
+  assert.equal(app.claimed, 0);
+  assert.equal(await app.stores.get('zakaria-shell-v2').get('/old').text(), 'old');
+});
+await pass('offline lookup cannot return index or JS from an unrelated cache', async () => {
+  const app = rig();
+  await app.dispatch('install').wait();
+  app.stores.set('unrelated-app', new Map([
+    ['/assets/foreign-deadBEAF.js', new Response('unrelated payload')],
+    ['/index.html', new Response('unrelated index')],
+  ]));
+  app.stores.get('zakaria-shell-v4').delete('/index.html');
+  app.offline();
+  const nav = app.dispatch('fetch', { url: origin + '/', method: 'GET', mode: 'navigate', headers: new Headers() });
+  assert.equal((await nav.answer()).type, 'error');
+  const asset = app.dispatch('fetch', { url: origin + '/assets/foreign-deadBEAF.js', method: 'GET', mode: 'cors', headers: new Headers() });
+  await assert.rejects(() => asset.answer());
 });
 console.log(`v143 first-load React PWA simulation: ${count}/${count} passed. Actual Chromium install / React 18 Vite build NOT claimed.`);

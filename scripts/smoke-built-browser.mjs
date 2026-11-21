@@ -5,7 +5,8 @@
  * Run only after `npm run build` in CI or on a developer machine.
  */
 import { createServer } from 'node:http';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { selectBrowserExecutable } from './select-browser-executable.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -113,14 +114,7 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const dist = join(root, 'dist');
 const fileTypes = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
-function resolveBrowser() {
-  for (const binary of [process.env.ZAKARIA_TEST_BROWSER, 'chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable']) {
-    if (!binary) continue;
-    const r = spawnSync(binary, ['--version'], { timeout: 3000, encoding: 'utf8' });
-    if (r.status === 0) return binary;
-  }
-  return null;
-}
+function resolveBrowser() { return selectBrowserExecutable(); }
 
 async function main() {
   if (!existsSync(join(dist, 'index.html')) || !existsSync(join(dist, 'assets'))) {

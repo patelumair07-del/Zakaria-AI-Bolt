@@ -5,6 +5,7 @@
  */
 export {
   findQuranReferences,
+  findInvalidQuranReferences,
   findHadithCollectionMentions,
   findHadithGradeClaims,
   findHadithReferenceMentions,

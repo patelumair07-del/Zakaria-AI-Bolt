@@ -120,12 +120,13 @@ check('accepts fixed non-live server responses for scope, safeguarding, and scho
 });
 check('live provider bounds response bytes before JSON parsing', () => {
   assert.match(liveProviderSource, /MAX_EDGE_BODY_BYTES = 96 \* 1024/);
-  assert.match(liveProviderSource, /totalBytes > MAX_EDGE_BODY_BYTES/);
-  assert.match(liveProviderSource, /readBoundedJson\(response\)/);
+  assert.match(liveProviderSource, /import \{ readBoundedJsonResponse \} from/);
+  assert.match(liveProviderSource, /readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES, deadline\.signal\)/);
 });
 check('request timeout remains active during body consumption', () => {
-  assert.match(liveProviderSource, /rawData = await readBoundedJson\(response\);[\s\S]{0,500}finally \{\s*deadline\.cleanup\(\);/);
+  assert.match(liveProviderSource, /rawData = await deadline\.run\(\(\) => readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES, deadline\.signal\)\);[\s\S]{0,800}finally \{\s*deadline\.cleanup\(\);/);
   assert.match(liveProviderSource, /deadline\.signal\.aborted/);
+  assert.match(liveProviderSource, /response = await deadline\.run\(\(\) => fetch\(url,/);
 });
 check('live AI endpoint uses the shared strict Supabase configuration', () => {
   assert.match(liveProviderSource, /publicRestConfig\(/);
@@ -161,7 +162,7 @@ check('shared source validator rejects normalized, ambiguous, or hostile URL inp
 check('fresh responses and reloaded saved chats use the same source validator', () => {
   assert.match(liveProviderSource, /parseEdgeFunctionResponse/);
   assert.match(savedConversationApiSource, /parseChatSourceMeta.*source-validation\.ts/);
-  assert.match(savedConversationApiSource, /safeSource = item\.role === "assistant" && item\.source \? parseSource\(item\.source\)/);
+  assert.match(savedConversationApiSource, /safeSource = item\.role === "assistant" && item\.status === "live" && item\.source \? parseSource\(item\.source\)/);
   assert.match(savedConversationApiSource, /safeSource && item.citationSafetyFallback !== true \? \{ source: safeSource \}/);
 });
 console.log(`\n${passed}/${passed} provider response validation smoke assertions passed.`);

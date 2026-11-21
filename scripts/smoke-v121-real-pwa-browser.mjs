@@ -7,7 +7,8 @@
  */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {spawn,spawnSync} from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { selectBrowserExecutable } from './select-browser-executable.mjs';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {join,resolve,extname} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -16,7 +17,7 @@ const root=fileURLToPath(new URL('../installable-website/',import.meta.url));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.json':'application/json','.png':'image/png'};
 const allowed=new Set(['/','/index.html','/sw.js','/manifest.webmanifest','/icons/icon-192.png','/icons/icon-512.png']);
 const files=['/index.html','/manifest.webmanifest','/icons/icon-192.png','/icons/icon-512.png'];
-function browser(){for(const binary of [process.env.ZAKARIA_TEST_BROWSER,'chromium','chromium-browser','google-chrome']){if(!binary)continue;const r=spawnSync(binary,['--version'],{encoding:'utf8',timeout:2000});if(r.status===0)return binary;}throw Error('BLOCKED: Chrome/Chromium unavailable');}
+
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 let healthy=true;
 let calls=[];
@@ -39,6 +40,8 @@ async function main(){
  // does not need those session/system bus overrides for this localhost test.
  delete cleanBrowserEnv.DBUS_SESSION_BUS_ADDRESS;
  delete cleanBrowserEnv.DBUS_SYSTEM_BUS_ADDRESS;
+ const binary=selectBrowserExecutable();
+ if(!binary)throw Error('BLOCKED: Chrome/Chromium unavailable');
  let browserStderr='',port=0;
  // Retry STARTUP only, with a new isolated profile. Never retry a failed
  // PWA assertion or fake a successful Chromium verification.
@@ -48,7 +51,7 @@ async function main(){
      profile=await mkdtemp(join(tmpdir(),'zakaria-v121-real-pwa-retry-'));
    }
    browserStderr='';
-   child=spawn(browser(),['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-default-browser-check','--no-proxy-server','--remote-allow-origins=*','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe'],env:cleanBrowserEnv});
+   child=spawn(binary,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--no-default-browser-check','--no-proxy-server','--remote-allow-origins=*','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe'],env:cleanBrowserEnv});
    child.stderr.on('data',chunk=>{browserStderr=(browserStderr+String(chunk)).slice(-2400)});
    for(let i=0;i<145;i++){
      try{const data=await readFile(join(profile,'DevToolsActivePort'),'utf8');port=Number(data.split('\n')[0]);if(port)break;}catch{}

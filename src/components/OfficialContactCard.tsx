@@ -4,7 +4,7 @@
  * Never infer visitor facilities, schedules, permissions or safety features.
  */
 export function OfficialContactCard() {
-  return <section className="page-content" aria-labelledby="official-contact-title">
+  return <section className="page-content zd-official-contact" aria-labelledby="official-contact-title">
     <h3 id="official-contact-title">Contact details from the official website</h3>
     <p><strong>Zakaria Masjid:</strong> 2 Chapel Street, Dewsbury, WF12 9NQ · 01924 461427</p>
     <p><strong>Zakaria Education Centre:</strong> 39 Warren Street, Dewsbury, WF12 9LX · 01924 925915</p>

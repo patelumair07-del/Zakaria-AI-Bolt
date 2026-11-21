@@ -17,6 +17,7 @@ import { publicRestConfig } from "../../features/public-rest-client.ts";
 import { resolveChatGateway } from "./chat-gateway.ts";
 import { createAbortDeadline } from "../../features/chat/abort-deadline.ts";
 import { findChatPrivacyFlags, CHAT_PRIVACY_BLOCK_REPLY } from "../../../supabase/functions/_shared/chat-privacy-guard.ts";
+import { readBoundedJsonResponse } from "../../../supabase/functions/_shared/bounded-json-response.ts";
 
 const REQUEST_TIMEOUT_MS = 35_000;
 const MAX_EDGE_BODY_BYTES = 96 * 1024;
@@ -53,41 +54,6 @@ function getEdgeConnection(rawUrl: unknown, rawKey: unknown, dev: boolean, gatew
   }
 }
 
-async function readBoundedJson(response: Response): Promise<unknown> {
-  const declaredLength = response.headers.get("content-length");
-  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_EDGE_BODY_BYTES) {
-    throw new Error("Response body too large");
-  }
-  if (!response.body) throw new Error("Response body is missing");
-
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (!value) continue;
-      totalBytes += value.byteLength;
-      if (totalBytes > MAX_EDGE_BODY_BYTES) {
-        void reader.cancel().catch(() => undefined);
-        throw new Error("Response body too large");
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-
-  const body = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return JSON.parse(new TextDecoder().decode(body)) as unknown;
-}
-
 /** Separately injectable configuration allows real mocked fetch tests without Vite. */
 export async function generateLiveWithConfig(
   request: AiProviderRequest,
@@ -102,6 +68,8 @@ export async function generateLiveWithConfig(
     if (findChatPrivacyFlags(request.message).length > 0) {
       return { content: CHAT_PRIVACY_BLOCK_REPLY, mode: "demo" };
     }
+    // Do not even construct a network request for a cancelled chat turn.
+    if (request.signal?.aborted) throw new ProviderUnavailableError("This request was cancelled.");
     const { url, headers } = getEdgeConnection(rawUrl, rawKey, dev, gatewayMode);
     // Private details from saved/imported prior turns must not leave the
     // browser again just because someone asked another Deen question.
@@ -111,7 +79,7 @@ export async function generateLiveWithConfig(
 
     let response: Response;
     try {
-      response = await fetch(url, {
+      response = await deadline.run(() => fetch(url, {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -124,11 +92,11 @@ export async function generateLiveWithConfig(
         redirect: "error",
         credentials: "omit",
         cache: "no-store",
-      });
+      }));
     } catch (err) {
       deadline.cleanup();
-      if (err instanceof DOMException && err.name === "AbortError") {
-        throw new ProviderUnavailableError("The request timed out. Please try again.");
+      if (deadline.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
+        throw new ProviderUnavailableError(request.signal?.aborted ? "This request was cancelled." : "The request timed out. Please try again.");
       }
       throw new ProviderUnavailableError("Could not reach the AI service. Please check your connection and try again.");
     }
@@ -151,10 +119,13 @@ export async function generateLiveWithConfig(
     let rawData: unknown;
     try {
       // Keep the timeout active while consuming the body, and cap bytes before JSON parsing.
-      rawData = await readBoundedJson(response);
+      rawData = await deadline.run(() => readBoundedJsonResponse(response, MAX_EDGE_BODY_BYTES, deadline.signal));
+      // An abort may be ignored by a mock/service worker/transport; a late
+      // body must not become a successful AI response after cancellation.
+      if (deadline.signal.aborted) throw new Error("Response arrived after cancellation.");
     } catch {
       if (deadline.signal.aborted) {
-        throw new ProviderUnavailableError("The request timed out. Please try again.");
+        throw new ProviderUnavailableError(request.signal?.aborted ? "This request was cancelled." : "The request timed out. Please try again.");
       }
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
     } finally {

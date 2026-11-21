@@ -47,6 +47,30 @@ describe("saved conversations API", () => {
     );
   });
 
+  it("does not send account requests if the caller session was already cancelled", async () => {
+    const aborted = new AbortController();
+    aborted.abort();
+    await expect(listSavedConversations(session, aborted.signal)).rejects.toMatchObject({ name: "AbortError" });
+    await expect(saveConversation(session, conversation, aborted.signal)).rejects.toMatchObject({ name: "AbortError" });
+    await expect(deleteSavedConversation(session, savedId, aborted.signal)).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("passes account-owner cancellation into the actual REST network signal", async () => {
+    const caller = new AbortController();
+    let provided: AbortSignal | undefined;
+    vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => {
+      provided = init.signal ?? undefined;
+      return new Promise<Response>(() => {});
+    }));
+    const pending = listSavedConversations(session, caller.signal);
+    expect(provided).toBeInstanceOf(AbortSignal);
+    expect(provided?.aborted).toBe(false);
+    caller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    expect(provided?.aborted).toBe(true);
+  });
+
   it("prevents credential forwarding and uncontrolled caching for saved chats", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
     await listSavedConversations(session);
@@ -94,6 +118,46 @@ describe("saved conversations API", () => {
     expect(body.messages.some((message: { status: string }) => message.status === "loading" || message.status === "error")).toBe(false);
   });
 
+  it("refuses to claim a complete save if a finished AI answer exceeds the archive limit", async () => {
+    const overlong: ChatMessage = { id: "long", role: "assistant", content: "A".repeat(2001), status: "live", timestamp: 300 };
+    await expect(saveConversation(session, [...conversation, overlong])).rejects.toThrow("Nothing was saved");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("still excludes intentionally transient loading/error messages while saving", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await saveConversation(session, [
+      ...conversation,
+      { id: "loading", role: "assistant", content: "L".repeat(2001), status: "loading", timestamp: 300 },
+      { id: "error", role: "assistant", content: "E".repeat(2001), status: "error", timestamp: 400 },
+    ]);
+    const requestBody = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(requestBody.messages).toHaveLength(2);
+  });
+
+  it("refuses to silently discard older completed turns when an archive exceeds 100 messages", async () => {
+    const tooMany = Array.from({ length: 101 }, (_, index): ChatMessage => ({
+      id: "turn" + index, role: index % 2 ? "assistant" : "user",
+      content: "Completed test turn " + index, status: "live", timestamp: index + 1,
+    }));
+    await expect(saveConversation(session, tooMany)).rejects.toThrow("Nothing was saved");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not count loading/error placeholders toward the 100 completed-message limit", async () => {
+    const exactly100 = Array.from({ length: 100 }, (_, index): ChatMessage => ({
+      id: "turn" + index, role: "user", content: "Completed test turn " + index, status: "demo", timestamp: index + 1,
+    }));
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await saveConversation(session, [
+      ...exactly100,
+      { id: "loading", role: "assistant", content: "", status: "loading", timestamp: 300 },
+      { id: "error", role: "assistant", content: "Temporary failure", status: "error", timestamp: 301 },
+    ]);
+    const body = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(body.messages).toHaveLength(100);
+  });
+
   it("refuses to save an empty conversation before making a request", async () => {
     await expect(saveConversation(session, [])).rejects.toThrow("at least one message");
     expect(fetch).not.toHaveBeenCalled();
@@ -136,6 +200,27 @@ describe("saved conversations API", () => {
     const result = await listSavedConversations(session);
     expect(result[0].messages[1].source?.sourceKind).toBe("hadith");
     expect(result[0].messages[1].source?.hadithGrade).toBe("Source grade — grader");
+  });
+
+  it("drops forged source metadata from a demo/fixed safety reply on database read", async () => {
+    const source = { reference: "Surah 2:255", sourceUrl: "https://api.alquran.cloud/v1/ayah/2:255/en.sahih", sourceKind: "quran-translation", language: "English", translation: "Saheeh International", retrievalProvider: "alquran.cloud", verificationScope: "retrieval-only" };
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([{ ...row, messages: [
+      row.messages[0], { ...row.messages[1], status: "demo", source },
+    ] }]));
+    const loaded = await listSavedConversations(session);
+    expect(loaded[0].messages[1].status).toBe("demo");
+    expect(loaded[0].messages[1].source).toBeUndefined();
+  });
+
+  it("does not persist fabricated source metadata on demo replies", async () => {
+    const source = { reference: "Surah 2:255", sourceUrl: "https://api.alquran.cloud/v1/ayah/2:255/en.sahih", sourceKind: "quran-translation", language: "English", translation: "Saheeh International", retrievalProvider: "alquran.cloud", verificationScope: "retrieval-only" } as const;
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await saveConversation(session, [...conversation, {
+      id: "fixed1", role: "assistant", content: "Fixed local safety guidance", status: "demo", timestamp: 300, source,
+    }]);
+    const serialized = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(serialized.messages).toHaveLength(3);
+    expect(serialized.messages[2].source).toBeUndefined();
   });
 
   it("deletes only a syntactically valid conversation ID with the signed-in token", async () => {

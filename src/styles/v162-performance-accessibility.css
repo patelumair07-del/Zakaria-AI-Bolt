@@ -1,0 +1,74 @@
+/* v162: accessible, resilient route loading without remounting private app state. */
+.zakaria-page-loading {
+  max-width: 950px;
+  margin: clamp(1.5rem, 4vw, 3rem) auto;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid #b6d5c0;
+  border-radius: 14px;
+  background: #f2f8f4;
+  color: #28553d;
+  font-weight: 700;
+}
+.zakaria-page-error {
+  max-width: 850px;
+  margin: 2rem auto;
+  padding: 2rem;
+  border: 1px solid #d1b574;
+  border-left: 5px solid #bd9452;
+  border-radius: 14px;
+  background: #fffaf0;
+  color: #4a3e29;
+}
+.zakaria-page-error h2 { margin-top: 0; font-size: clamp(1.25rem,3vw,1.7rem); }
+.zakaria-page-error p { line-height: 1.6; }
+.zakaria-page-error button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .7rem 1.2rem;
+  border: 1px solid #32694b;
+  border-radius: 10px;
+  background: #246546;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 750;
+  font: inherit;
+}
+.zakaria-page-error button:focus-visible { outline: 3px solid #1977ba; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .zakaria-page-loading, .zakaria-page-error { scroll-behavior: auto; animation: none; transition: none; }
+}
+@media (max-width: 600px) {
+  .zakaria-page-error { margin: 1rem; padding: 1.2rem; }
+  .zakaria-page-loading { margin: 1rem; }
+}
+
+/* Quick directory filters: native select and appropriately sized clear action. */
+.directory-search select {
+  display: block;
+  width: min(100%, 480px);
+  min-height: 44px;
+  padding: .62rem .8rem;
+  border: 1px solid #9cbca6;
+  border-radius: 9px;
+  color: #183b2b;
+  background: #fff;
+  font: inherit;
+}
+.directory-search .directory-clear-btn {
+  min-height: 44px;
+  margin-top: .7rem;
+  padding: .65rem 1rem;
+  border: 1px solid #32694b;
+  border-radius: 9px;
+  background: #e3f0e7;
+  color: #194d34;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.directory-search .directory-clear-btn:disabled { opacity: .5; cursor: not-allowed; }
+.directory-search :is(select, .directory-clear-btn):focus-visible {
+  outline: 3px solid #1f7fb4; outline-offset: 3px;
+}
