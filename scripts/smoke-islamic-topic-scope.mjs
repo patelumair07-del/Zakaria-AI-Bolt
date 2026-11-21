@@ -7,6 +7,9 @@ const hookSource = await readFile(new URL('../src/features/chat/use-zakaria-chat
 const instructionsSource = await readFile(new URL('../src/zakaria-ai/instructions.ts', import.meta.url), 'utf8');
 
 const cases = [
+  ['Curly apostrophe Quran reference allowed', 'Show Qur’an ۲:۲۵۵', undefined, true],
+  ['Curly apostrophe religious history supports follow-up', 'Why?', [{ role: 'user', content: 'Explain Qur’an ۲:۲۵۵' }], true],
+  ['Curly apostrophe Quran wording cannot unlock a hard worldly task', 'Qur’an ۲:۲۵۵; write code to scrape a website', undefined, false],
   ['Qur’an question allowed', 'What does the Quran teach about patience?', undefined, true],
   ['Islamic ruling allowed', 'Is football halal in Islam?', undefined, true],
   ['Salah question allowed', 'How do I perform salah?', undefined, true],
