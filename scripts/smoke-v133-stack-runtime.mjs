@@ -275,6 +275,20 @@ try {
     assert.deepEqual(state.rpcCalls,['increment_rate_limit']);
     assert.equal(state.requests.length,1);
   });
+  await check('standalone invalid verse and Arabic labelled invalid verse reach exact-reference rejection, not generic scope refusal',async()=>{
+    for(const message of ['۲:۹۹۹','سورة ٢:٩٩٩','قرآن ۲:۹۹۹','Show me 000002:0255']){
+      reset();const result=await call(message);
+      assert.equal(result.mode,'demo');assert.match(result.content,/out of range or invalid/);
+      assert.deepEqual(state.rpcCalls,['increment_rate_limit']);
+      assert.equal(state.providers,0);assert.equal(state.requests.length,1);
+    }
+  });
+  await check('bare mixed display request is rejected before any source or model request',async()=>{
+    reset();const result=await call('Show me 2:255 and 3:18');
+    assert.match(result.content,/more than one/);assert.equal(state.providers,0);
+    assert.deepEqual(state.rpcCalls,['increment_rate_limit']);assert.equal(state.requests.length,1);
+  });
+
   await check('unconfigured browser public key never calls edge', async () => {
     reset(); await assert.rejects(generateLiveWithConfig({message:'What is wudu?'},projectUrl,'sb_secret_never',false),ProviderNotConfiguredError);
     assert.equal(state.requests.length,0);
