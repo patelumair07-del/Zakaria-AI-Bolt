@@ -125,7 +125,7 @@ const suites = [
   { file: "scripts/smoke-account-session-boundaries-v71.mjs", expected: 16 },
   { file: "scripts/smoke-saved-chat-export-v71.mjs", expected: 22 },
   { file: "scripts/smoke-saved-chat-quota-v71.mjs", expected: 18 },
-  { file: "scripts/smoke-official-time-validation-v71.mjs", expected: 19 },
+  { file: "scripts/smoke-official-time-validation-v71.mjs", expected: 24 },
   { file: "scripts/smoke-public-rest-and-account-isolation.mjs", expected: 23 },
   { file: "scripts/smoke-provider-cancellation-v71.mjs", expected: 10 },
   { file: "scripts/test-live-provider-network-v71.mjs", expected: 15 },
