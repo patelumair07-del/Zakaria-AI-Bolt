@@ -79,7 +79,7 @@ export async function generateLiveWithConfig(
 
     let response: Response;
     try {
-      response = await fetch(url, {
+      response = await deadline.run(() => fetch(url, {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -92,11 +92,11 @@ export async function generateLiveWithConfig(
         redirect: "error",
         credentials: "omit",
         cache: "no-store",
-      });
+      }));
     } catch (err) {
       deadline.cleanup();
-      if (err instanceof DOMException && err.name === "AbortError") {
-        throw new ProviderUnavailableError("The request timed out. Please try again.");
+      if (deadline.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
+        throw new ProviderUnavailableError(request.signal?.aborted ? "This request was cancelled." : "The request timed out. Please try again.");
       }
       throw new ProviderUnavailableError("Could not reach the AI service. Please check your connection and try again.");
     }
@@ -119,13 +119,13 @@ export async function generateLiveWithConfig(
     let rawData: unknown;
     try {
       // Keep the timeout active while consuming the body, and cap bytes before JSON parsing.
-      rawData = await readBoundedJsonResponse(response, MAX_EDGE_BODY_BYTES);
+      rawData = await deadline.run(() => readBoundedJsonResponse(response, MAX_EDGE_BODY_BYTES));
       // An abort may be ignored by a mock/service worker/transport; a late
       // body must not become a successful AI response after cancellation.
       if (deadline.signal.aborted) throw new Error("Response arrived after cancellation.");
     } catch {
       if (deadline.signal.aborted) {
-        throw new ProviderUnavailableError("The request timed out. Please try again.");
+        throw new ProviderUnavailableError(request.signal?.aborted ? "This request was cancelled." : "The request timed out. Please try again.");
       }
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
     } finally {
