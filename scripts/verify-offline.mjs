@@ -27,7 +27,7 @@ const suites = [
   { file: "scripts/smoke-v147-zero-spend-staging-gateway.mjs", expected: 17 },
   { file: "scripts/smoke-v143-connected-build.mjs", expected: 16 },
   { file: "scripts/smoke-v143-first-load-react-offline.mjs", expected: 22 },
-  { file: "scripts/smoke-offline-cache-stamp.mjs", expected: 7 },
+  { file: "scripts/smoke-offline-cache-stamp.mjs", expected: 10 },
   { file: "scripts/smoke-v142-blank-forwarded.mjs", expected: 21 },
   { file: "scripts/smoke-v141-deployed-chunk-graph.mjs", expected: 26 },
   { file: "scripts/smoke-v140-deployed-backend-binding.mjs", expected: 20 },
