@@ -17,6 +17,7 @@ import { hasMixedNumberedScriptureRequest, needsExactSourceInsteadOfGeneratedQuo
 import { hasExplicitHadithReference, parseExplicitHadithReference } from '../supabase/functions/_shared/hadith-lookup.ts';
 import { readBoundedJsonResponse } from '../supabase/functions/_shared/bounded-json-response.ts';
 import { readBoundedJsonRequest } from '../supabase/functions/_shared/bounded-json-request.ts';
+import { withOperationDeadline } from '../supabase/functions/_shared/operation-deadline.ts';
 import { findChatPrivacyFlags, omitSensitiveChatHistory, CHAT_PRIVACY_BLOCK_REPLY } from '../supabase/functions/_shared/chat-privacy-guard.ts';
 import { evaluateChatOrigin } from '../supabase/functions/_shared/chat-origin-policy.ts';
 
@@ -64,7 +65,7 @@ const sandbox={
   getClientIdentifier:()=> 'mock-IP', hashClientIdentifier:async()=> 'MOCKED-HASH',
   VERIFIED_ZAKARIA_KNOWLEDGE:[],
   fetchLiveZakariaContext:async()=>state.liveSourceText,fixedUnverifiedLocalAnswer:()=>null,
-  readBoundedJsonResponse,readBoundedJsonRequest,scanCitations,buildCitationFallbackResponse,
+  readBoundedJsonResponse,readBoundedJsonRequest,withOperationDeadline,scanCitations,buildCitationFallbackResponse,
   findChatPrivacyFlags,omitSensitiveChatHistory,CHAT_PRIVACY_BLOCK_REPLY,evaluateChatOrigin,
   parseNumericQuranReference,inspectQuranReferenceIssue,wantsExactEnglishTranslation,formatDirectQuranTranslation,asksForUnsupportedQuranFormat,hasUnsupportedQuranQuotation,
   hasMixedNumberedScriptureRequest, needsExactSourceInsteadOfGeneratedQuote, fixedSourceReferenceRequestAnswer,
