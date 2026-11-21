@@ -19,6 +19,7 @@ import { readBoundedJsonResponse } from '../supabase/functions/_shared/bounded-j
 import { readBoundedJsonRequest } from '../supabase/functions/_shared/bounded-json-request.ts';
 import { withOperationDeadline } from '../supabase/functions/_shared/operation-deadline.ts';
 import { directPrayerAnswerFromContext } from '../supabase/functions/_shared/official-live-data.ts';
+import { fixedUnverifiedLocalAnswer } from '../supabase/functions/_shared/local-source-gate.ts';
 import { findChatPrivacyFlags, omitSensitiveChatHistory, CHAT_PRIVACY_BLOCK_REPLY } from '../supabase/functions/_shared/chat-privacy-guard.ts';
 import { evaluateChatOrigin } from '../supabase/functions/_shared/chat-origin-policy.ts';
 
@@ -65,7 +66,7 @@ const sandbox={
   }}),
   getClientIdentifier:()=> 'mock-IP', hashClientIdentifier:async()=> 'MOCKED-HASH',
   VERIFIED_ZAKARIA_KNOWLEDGE:[],
-  fetchLiveZakariaContext:async()=>state.liveSourceText,directPrayerAnswerFromContext,fixedUnverifiedLocalAnswer:()=>null,
+  fetchLiveZakariaContext:async()=>state.liveSourceText,directPrayerAnswerFromContext,fixedUnverifiedLocalAnswer,
   readBoundedJsonResponse,readBoundedJsonRequest,withOperationDeadline,scanCitations,buildCitationFallbackResponse,
   findChatPrivacyFlags,omitSensitiveChatHistory,CHAT_PRIVACY_BLOCK_REPLY,evaluateChatOrigin,
   parseNumericQuranReference,inspectQuranReferenceIssue,wantsExactEnglishTranslation,formatDirectQuranTranslation,asksForUnsupportedQuranFormat,hasUnsupportedQuranQuotation,
@@ -392,6 +393,18 @@ result=await ask('What time is Fajr at Zakaria Masjid?');
 eq(result.body.mode,'source-unavailable','Malformed timetable context cannot fall through to model');
 eq(state.budgetCalls,0,'Malformed timetable consumes no paid quota');
 eq(result.calls.length,0,'Malformed timetable makes no model call');
+state.liveSourceText='LIVE OFFICIAL SOURCE CHECK: Official events listing unavailable.';
+env.ZAKARIA_AI_PROVIDER_KEY='';
+result=await ask('What events are coming up?');
+eq(result.body.mode,'source-unavailable','Generic failed event lookup works without model configuration');
+yes(result.body.content.includes('cannot verify'),'Unverified event details are withheld');
+eq(state.budgetCalls,0,'Failed event lookup does not reserve model quota');
+eq(result.calls.length,0,'Failed event lookup never calls provider');
+env.ZAKARIA_AI_PROVIDER_KEY='TEST_MOCK_KEY';
+result=await ask('What announcements are coming this week?');
+eq(result.body.mode,'source-unavailable','Configured model cannot invent announcements after failed lookup');
+eq(state.budgetCalls,0,'Failed announcement lookup consumes no model quota');
+eq(result.calls.length,0,'No AI call on failed announcement lookup');
 state.liveSourceText='';
 state.budget=1;
 // Paid secondary safeguarding classification is covered by the same shared cap.
