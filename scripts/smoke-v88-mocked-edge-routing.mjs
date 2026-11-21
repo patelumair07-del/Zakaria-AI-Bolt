@@ -122,6 +122,17 @@ for(const msg of ['Surah 2 verse 999','114:7','Quran 115:1','ayah 0 of surah 2',
   eq(result.body.mode,'source-unavailable',`Fixed reply: ${msg}`);
   eq(result.calls.length,0,`No network calls on invalid/multiple: ${msg}`);
 }
+// Normalise reference notation, but retain exactly the retrieved source text.
+result=await ask('Show me Qur’an ۲:۲۵۵');
+eq(result.body.source?.sourceUrl,'https://api.alquran.cloud/v1/ayah/2:255/en.sahih','Unicode reference uses canonical lookup');
+eq(domains(result.calls),['quran'],'Unicode direct reference does not require model');
+result=await ask('Quote Surah ٢:٩٩٩');
+eq(result.body.mode,'source-unavailable','Impossible Unicode verse rejected');
+eq(result.calls.length,0,'Invalid Unicode verse does not call upstream');
+result=await ask('Show Quran ۲:۲۵۵ and Bukhari ١');
+eq(result.body.mode,'source-unavailable','Mixed numbered scripture still rejected after normalisation');
+eq(result.calls.length,0,'Mixed Unicode references do not call either source');
+
 // No Arabic transliteration/recitation is fabricated from an English endpoint.
 for(const msg of ['Recite Surah 2:255','Give me the Arabic 2:255','Transliteration of 2:255']){
   result=await ask(msg);
