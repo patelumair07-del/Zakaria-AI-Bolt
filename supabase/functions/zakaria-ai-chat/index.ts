@@ -50,6 +50,7 @@ Groq AI provider. It:
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { getClientIdentifier, hashClientIdentifier } from "../_shared/client-identifier.ts";
 import { VERIFIED_ZAKARIA_KNOWLEDGE } from "../_shared/zakaria-knowledge.ts";
+import { rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, isExplicitRidaQuery } from "../_shared/knowledge-selection.ts";
 import { fetchLiveZakariaContext, directPrayerAnswerFromContext } from "../_shared/official-live-data.ts";
 import { fixedUnverifiedLocalAnswer } from "../_shared/local-source-gate.ts";
 import { readBoundedJsonResponse } from "../_shared/bounded-json-response.ts";
@@ -488,35 +489,9 @@ interface GroqChatMessage {
   content: string;
 }
 
-const KNOWLEDGE_STOP_WORDS = new Set([
-  "the", "and", "for", "are", "you", "what", "where", "when", "how", "can",
-  "could", "would", "please", "tell", "me", "about", "does", "do", "is", "a",
-  "an", "to", "of", "in", "at", "on", "i", "my", "we", "our", "it", "from",
-  "with", "get", "find", "want", "need", "give", "show", "this", "that", "their",
-]);
-
-function knowledgeTokens(value: string): string[] {
-  return value.toLowerCase().replace(/[^\p{L}\p{N}']/gu, " ").split(/\s+/)
-    .filter((word) => word.length > 2 && !KNOWLEDGE_STOP_WORDS.has(word));
-}
-
-/** Retrieve only source-reviewed, official-site summaries relevant to this turn. */
+/** Retrieve only source-reviewed summaries from the appropriate institution. */
 function buildZakariaKnowledgeContext(question: string): string {
-  const queryTokens = [...new Set(knowledgeTokens(question))];
-  if (queryTokens.length === 0) return "";
-  const ranked = VERIFIED_ZAKARIA_KNOWLEDGE.map((doc) => {
-    const title = new Set(knowledgeTokens(doc.title));
-    const content = new Set(knowledgeTokens(doc.content));
-    const keywords = new Set(doc.keywords.flatMap(knowledgeTokens));
-    let score = 0;
-    for (const token of queryTokens) {
-      if (title.has(token)) score += 4;
-      if (keywords.has(token)) score += 3;
-      if (content.has(token)) score += 1;
-    }
-    if (doc.keywords.some((keyword) => keyword.toLowerCase().includes(question.toLowerCase().trim()))) score += 5;
-    return { doc, score };
-  }).filter((item) => item.score >= 3).sort((a, b) => b.score - a.score).slice(0, 3);
+  const ranked = rankReviewedChatKnowledge(question, VERIFIED_ZAKARIA_KNOWLEDGE);
 
   if (ranked.length === 0) return "";
   const records = ranked.map(({ doc }) => {
@@ -896,7 +871,13 @@ Deno.serve(async (req: Request) => {
     }, 200);
   }
 
-  const liveZakariaContext = await fetchLiveZakariaContext(message);
+  // Rida institutions have their own directory sources, not the mosque's
+  // timetable or announcement feed. Never invent changeable school details.
+  const ridaLimitation = fixedUnverifiedRidaAnswer(message, VERIFIED_ZAKARIA_KNOWLEDGE);
+  if (ridaLimitation) {
+    return jsonResponse({ content: ridaLimitation, mode: "source-unavailable" }, 200);
+  }
+  const liveZakariaContext = isExplicitRidaQuery(message) ? "" : await fetchLiveZakariaContext(message);
   // A failed live verification must never be turned into a guessed local
   // timetable or event through the language model. Return a fixed answer.
   const unverifiedLocalAnswer = fixedUnverifiedLocalAnswer(message, liveZakariaContext);
