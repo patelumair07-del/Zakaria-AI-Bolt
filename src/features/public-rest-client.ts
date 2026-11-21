@@ -23,7 +23,7 @@ export async function boundedPublicRest<T>(
   }
   // A stale account request must not reach fetch, even if a mock or custom
   // transport fails to implement AbortSignal cancellation correctly.
-  const aborted = () => new DOMException("Request aborted.", "AbortError");
+  const aborted = () => new DOMException("Aborted request.", "AbortError");
   if (options.signal?.aborted) throw aborted();
 
   const controller = new AbortController();
@@ -31,12 +31,18 @@ export async function boundedPublicRest<T>(
   const abortPromise = new Promise<never>((_resolve, reject) => {
     rejectOnAbort = reject;
   });
-  const onAbort = () => {
+  const abortWith = (reason: DOMException) => {
     controller.abort();
-    rejectOnAbort(aborted());
+    rejectOnAbort(reason);
   };
+  const onAbort = () => abortWith(aborted());
   options.signal?.addEventListener("abort", onAbort, { once: true });
-  const timer = setTimeout(onAbort, timeoutMs);
+  // The caller could abort between the initial check and listener creation.
+  if (options.signal?.aborted) onAbort();
+  const timer = setTimeout(
+    () => abortWith(new DOMException("Timed out.", "AbortError")),
+    timeoutMs,
+  );
   try {
     // Race against our own abort promise. This also caps response body parsing
     // if the fetch implementation ignores cancellation during read or JSON
