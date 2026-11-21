@@ -14,7 +14,7 @@ check('restoration failure checks generation before deleting session',()=>assert
 check('late manual login profile ignored after account switch',()=>assert.match(ui,/sessionGenerationRef\.current !== signedInGeneration/));
 check('sign-out clears email and name only after excluding newer account generations',()=>{assert.match(ui,/generationAtSignOut !== sessionGenerationRef\.current/);assert.match(ui,/clearStoredSessionForAccount\(session\)/);assert.match(ui,/applySession\(null\); setEmail\(""\); setDisplayName\(""\)/);});
 check('account deletion also clears email and name',()=>assert.match(ui,/applySession\(null\); setEmail\(""\); setDisplayName\(""\);/));
-check('storage listener tracks cross-tab session updates',()=>assert.match(ui,/event\.key !== SESSION_KEY/));
+check('storage listener tracks the exact auth key and whole-site clears',()=>{assert.match(ui,/affectsStoredSession\(event\.key, SESSION_KEY\)/);assert.match(ui,/event\.storageArea !== window\.localStorage/);});
 check('cross-tab account changes clear stale profile data',()=>assert.match(ui,/setDisplayName\(""\);\s*setPassword\(""\);\s*setAgeCategory\(null\)/));
 check('cross-tab profile loads reject outdated responses',()=>assert.match(ui,/if \(sessionGenerationRef\.current !== generation\) return/));
 check('listener removed when component unmounts',()=>assert.match(ui,/window\.removeEventListener\("storage", onStorage\)/));
