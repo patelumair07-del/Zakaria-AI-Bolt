@@ -41,7 +41,7 @@ check('shared source validator restricts hadith metadata to supported Sunnah.com
 check('UI supports explicit save, load, and delete with replacement/deletion confirmation', () => {
   assert.match(ui, /Save current chat/);
   assert.match(ui, /onLoad\(item\.messages\)/);
-  assert.match(ui, /deleteSavedConversation\(session, id\)/);
+  assert.match(ui, /deleteSavedConversation\(session, id, ticket\.controller\.signal\)/);
   assert.match(ui, /window\.confirm/);
 });
 check('loading a saved chat invalidates stale in-flight responses', () => {
