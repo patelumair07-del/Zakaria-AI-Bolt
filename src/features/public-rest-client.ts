@@ -21,20 +21,43 @@ export async function boundedPublicRest<T>(
   if (!Number.isFinite(timeoutMs) || timeoutMs < 100 || timeoutMs > 30_000) {
     throw new Error("Invalid request deadline.");
   }
+  // A stale account request must not reach fetch, even if a mock or custom
+  // transport fails to implement AbortSignal cancellation correctly.
+  const aborted = () => new DOMException("Request aborted.", "AbortError");
+  if (options.signal?.aborted) throw aborted();
+
   const controller = new AbortController();
-  const onAbort = () => controller.abort();
-  if (options.signal?.aborted) controller.abort();
-  else options.signal?.addEventListener("abort", onAbort, { once: true });
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let rejectOnAbort: (reason: DOMException) => void = () => {};
+  const abortPromise = new Promise<never>((_resolve, reject) => {
+    rejectOnAbort = reject;
+  });
+  const onAbort = () => {
+    controller.abort();
+    rejectOnAbort(aborted());
+  };
+  options.signal?.addEventListener("abort", onAbort, { once: true });
+  const timer = setTimeout(onAbort, timeoutMs);
   try {
-    const response = await fetch(endpoint, {
-      ...init,
-      cache: "no-store",
-      redirect: "error",
-      credentials: "omit",
-      signal: controller.signal,
-    });
-    return await consume(response);
+    // Race against our own abort promise. This also caps response body parsing
+    // if the fetch implementation ignores cancellation during read or JSON
+    // decoding. Its eventual result cannot be returned after an abort.
+    const work = (async () => {
+      if (controller.signal.aborted) throw aborted();
+      const response = await fetch(endpoint, {
+        ...init,
+        cache: "no-store",
+        redirect: "error",
+        credentials: "omit",
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) throw aborted();
+      const value = await consume(response);
+      if (controller.signal.aborted) throw aborted();
+      return value;
+    })();
+    const result = await Promise.race([work, abortPromise]);
+    if (controller.signal.aborted) throw aborted();
+    return result;
   } finally {
     clearTimeout(timer);
     options.signal?.removeEventListener("abort", onAbort);
