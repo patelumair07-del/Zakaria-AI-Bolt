@@ -119,7 +119,7 @@ export async function generateLiveWithConfig(
     let rawData: unknown;
     try {
       // Keep the timeout active while consuming the body, and cap bytes before JSON parsing.
-      rawData = await deadline.run(() => readBoundedJsonResponse(response, MAX_EDGE_BODY_BYTES));
+      rawData = await deadline.run(() => readBoundedJsonResponse(response, MAX_EDGE_BODY_BYTES, deadline.signal));
       // An abort may be ignored by a mock/service worker/transport; a late
       // body must not become a successful AI response after cancellation.
       if (deadline.signal.aborted) throw new Error("Response arrived after cancellation.");
