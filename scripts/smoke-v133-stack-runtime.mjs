@@ -267,6 +267,14 @@ try {
     assert.match(result.content,/https:\/\/rghs\.org\.uk\//);
     assert.equal(state.providers,0);assert.deepEqual(state.rpcCalls,['increment_rate_limit']);
   });
+  await check('real browser and Edge refuse an impossible Quran verse with Unicode notation before upstream lookup', async () => {
+    reset(); const result=await call('Qur’an ۲:۹۹۹');
+    assert.equal(result.mode,'demo');
+    assert.match(result.content,/out of range or invalid/);
+    assert.equal(state.providers,0);
+    assert.deepEqual(state.rpcCalls,['increment_rate_limit']);
+    assert.equal(state.requests.length,1);
+  });
   await check('unconfigured browser public key never calls edge', async () => {
     reset(); await assert.rejects(generateLiveWithConfig({message:'What is wudu?'},projectUrl,'sb_secret_never',false),ProviderNotConfiguredError);
     assert.equal(state.requests.length,0);
