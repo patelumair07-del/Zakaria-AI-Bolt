@@ -114,7 +114,7 @@ export function sanitizeSavedMessages(messages: ChatMessage[]): ChatMessage[] {
     });
 }
 
-export async function listSavedConversations(session: AuthSession): Promise<SavedConversation[]> {
+export async function listSavedConversations(session: AuthSession, signal?: AbortSignal): Promise<SavedConversation[]> {
   const { url } = config();
   return boundedPublicRest(`${url}/rest/v1/saved_conversations?select=id,title,messages,created_at,updated_at&order=updated_at.desc&limit=${MAX_SAVED_CONVERSATIONS}`, {
     headers: headers(session),
@@ -125,10 +125,10 @@ export async function listSavedConversations(session: AuthSession): Promise<Save
     const parsed = body.map(parseSavedConversation);
     if (parsed.some((item) => item === null)) throw new Error("A saved conversation has invalid data and could not be loaded.");
     return parsed as SavedConversation[];
-  });
+  }, { signal });
 }
 
-export async function saveConversation(session: AuthSession, inputMessages: ChatMessage[]): Promise<SavedConversation> {
+export async function saveConversation(session: AuthSession, inputMessages: ChatMessage[], signal?: AbortSignal): Promise<SavedConversation> {
   // Do not silently omit a completed AI answer and report the conversation as
   // saved. The persisted archive currently caps EVERY turn at 2,000 chars;
   // transient error/loading entries are intentionally not persisted.
@@ -157,17 +157,17 @@ export async function saveConversation(session: AuthSession, inputMessages: Chat
     const saved = parseSavedConversation(body[0]);
     if (!saved) throw new Error("The server returned invalid saved-conversation data.");
     return saved;
-  });
+  }, { signal });
 }
 
-export async function deleteSavedConversation(session: AuthSession, id: string): Promise<void> {
+export async function deleteSavedConversation(session: AuthSession, id: string, signal?: AbortSignal): Promise<void> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new Error("Invalid saved conversation ID.");
   const { url } = config();
   return boundedPublicRest(`${url}/rest/v1/saved_conversations?id=eq.${encodeURIComponent(id)}`, {
     method: "DELETE", headers: { ...headers(session), Prefer: "return=minimal" },
   }, async (response) => {
     if (!response.ok) throw new Error("Could not delete this saved conversation. Please try again.");
-  });
+  }, { signal });
 }
 
 /** Portable, private JSON download. It contains messages but NEVER auth tokens. */
