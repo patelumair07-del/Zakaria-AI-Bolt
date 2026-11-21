@@ -83,4 +83,12 @@ ok(edge.includes('source: sourceMeta'),'Direct translation attaches provenance')
 ok(edge.includes('retrievedVerse = lookupResult.verse'),'Only validated retrieved verse may render');
 ok(edge.includes('citationFallback = true'),'Existing server citation scanner retained');
 ok(edge.includes('if (unverifiedLocalAnswer)'),'Existing source-unavailable local guard retained');
+eq(parseNumericQuranReference("Show Qur’an ۲:۲۵۵",valid),r(2,255),"Eastern Arabic-Indic request resolves to correct verse");
+eq(parseNumericQuranReference("Show Quran ２：２５５",valid),r(2,255),"Fullwidth notation resolves");
+eq(parseNumericQuranReference("At 3:15 PM read Surah ٢:٢٥٥",valid),r(2,255),"Explicit citation takes precedence over an earlier clock");
+eq(inspectQuranReferenceIssue("Surah ٢:٩٩٩",valid),"invalid","Impossible Arabic-Indic verse rejected");
+eq(inspectQuranReferenceIssue("Qur’an ۲:۲۵۵ and Quran 3:18",valid),"multiple","Mixed numeral references remain ambiguous");
+eq(inspectQuranReferenceIssue("Quran lesson at ٣:١٥ PM",valid),null,"Multilingual clock excluded");
+eq(wantsExactEnglishTranslation("Qur’an ۲:۲۵۵"),true,"Normalised reference uses exact English retrieval");
+
 console.log(`v88 Quran answer integrity passed: ${count}/${count} checks`);
