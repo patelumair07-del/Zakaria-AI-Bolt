@@ -21,7 +21,7 @@ const checks = [
   ["unrelated notebook key does not reidentify an account", () => assert.equal(affectsStoredSession("zakaria-ai.study-notebook.v1", key), false)],
   ["lookalike session key is not accepted", () => assert.equal(affectsStoredSession(key + "-another", key), false)],
   ["auth listener excludes sessionStorage and other storage areas", () => assert.match(account, /event\.storageArea !== window\.localStorage/)],
-  ["auth listener imports the full-clear helper", () => assert.match(account, /import \{ affectsStoredSession \}/)],
+  ["auth listener imports the full-clear helper", () => assert.match(account, /import \{[^}]*\baffectsStoredSession\b[^}]*\} from "\.\.\/features\/session-storage-validation"/)],
   ["auth listener invokes full-clear helper on StorageEvent.key", () => assert.match(account, /affectsStoredSession\(event\.key, SESSION_KEY\)/)],
   ["auth listener re-reads actual current storage after clear", () => assert.match(account, /const latest = readStoredSession\(\)/)],
   ["App clears private chat when account identity changes", () => assert.match(app, /activeAccountIdRef\.current !== nextId[\s\S]{0,160}clearChat\(\)/)],
