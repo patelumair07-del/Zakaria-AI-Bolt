@@ -78,9 +78,11 @@ try {
     if (name === 'increment_rate_limit') {
       assert.ok(args.p_identifier.startsWith('ip-hmac-v1:'));
       assert.ok(!args.p_identifier.includes('203.0.113.42'));
+      if (state.rate === 'stall') return new Promise(resolve => { state.finishRate = resolve; });
       return state.rate === 'error' ? {data:null,error:{code:'down'}} : {data:state.rate,error:null};
     }
     if (name === 'reserve_ai_provider_daily_call') {
+      if (state.budget === 'stall') return new Promise(resolve => { state.finishBudget = resolve; });
       return state.budget === 'error' ? {data:null,error:{code:'down'}} : {data:state.budget,error:null};
     }
     throw Error('Unexpected RPC');
@@ -189,6 +191,33 @@ try {
   });
   await check('exhausted global model budget fails closed with 429', async () => {
     reset(); state.budget=501; await assert.rejects(call(),/Too many requests/);
+    assert.equal(state.providers,0);
+  });
+  await check('stalled shared rate limit returns 503 without reserving or invoking the AI provider', async () => {
+    reset(); state.rate='stall';
+    const response = await intercept(projectUrl + '/functions/v1/zakaria-ai-chat', {
+      method:'POST', headers:{'Content-Type':'application/json', apikey:publicKey},
+      body:JSON.stringify({message:'What is wudu?',history:[]}),
+    });
+    assert.equal(response.status,503);
+    assert.deepEqual(state.rpcCalls,['increment_rate_limit']);
+    assert.equal(state.providers,0);
+    state.finishRate({data:1,error:null});
+    await Promise.resolve();
+    assert.equal(state.providers,0);
+  });
+  await check('late daily quota reservation cannot trigger paid AI work or an automatic retry', async () => {
+    reset(); state.budget='stall';
+    const response = await intercept(projectUrl + '/functions/v1/zakaria-ai-chat', {
+      method:'POST', headers:{'Content-Type':'application/json', apikey:publicKey},
+      body:JSON.stringify({message:'What is wudu?',history:[]}),
+    });
+    assert.equal(response.status,503);
+    assert.deepEqual(state.rpcCalls,['increment_rate_limit','reserve_ai_provider_daily_call']);
+    assert.equal(state.providers,0);
+    state.finishBudget({data:1,error:null});
+    await Promise.resolve();
+    assert.deepEqual(state.rpcCalls,['increment_rate_limit','reserve_ai_provider_daily_call']);
     assert.equal(state.providers,0);
   });
   await check('missing Groq key never silently falls back to scripted answer', async () => {
