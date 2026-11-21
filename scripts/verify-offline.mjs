@@ -132,7 +132,7 @@ const suites = [
   { file: "scripts/smoke-groq-response-bounds-v71.mjs", expected: 18 },
   { file: "scripts/smoke-safeguarding-provider-security-v71.mjs", expected: 12 },
   { file: "scripts/smoke-urdu-local-source-gate-v71.mjs", expected: 18 },
-  { file: "scripts/smoke-service-worker-cache-v71.mjs", expected: 21 },
+  { file: "scripts/smoke-service-worker-cache-v71.mjs", expected: 29 },
   { file: "scripts/smoke-auth-client-security.mjs", expected: 41 },
   { file: "scripts/smoke-built-browser-contract.mjs", expected: 12 },
   { file: "scripts/smoke-v114-seven-route-contract.mjs", expected: 47 },
