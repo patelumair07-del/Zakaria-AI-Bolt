@@ -5,7 +5,8 @@
  * A fresh headless Chrome/Chromium profile loads the deployed HTML and assets.
  * Missing browser, blocked network, unmounted React UI, or failure is BLOCKED.
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { selectBrowserExecutable } from './select-browser-executable.mjs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -38,13 +39,8 @@ export function inspectDeployedBrowserDom(homeHtml, chatHtml) {
   return issues;
 }
 
-export function selectStagingBrowser(candidates = [process.env.ZAKARIA_TEST_BROWSER, 'chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable']) {
-  for (const binary of candidates) {
-    if (!binary) continue;
-    const r = spawnSync(binary, ['--version'], { timeout: 3000, encoding: 'utf8' });
-    if (r.status === 0) return binary;
-  }
-  return null;
+export function selectStagingBrowser(candidates) {
+  return selectBrowserExecutable(candidates);
 }
 
 export async function runDeployedBrowser(url) {
