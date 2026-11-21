@@ -285,6 +285,44 @@ export function formatPrayerContext(timetable: LivePrayerTimetable, retrievedAt:
   ].join("\n");
 }
 
+/**
+ * Render the internally generated, date-matched timetable without a model.
+ * The context is produced by formatPrayerContext, NOT arbitrary page text.
+ * Recheck its small structured grammar defensively if that contract changes.
+ */
+export function directPrayerAnswerFromContext(context: string): string | null {
+  const lines = context.split("\n");
+  if (lines[0] !== "LIVE OFFICIAL ZAKARIA PRAYER TIMETABLE (server-fetched and structurally validated)") return null;
+  const date = lines[1]?.match(/^Date covered: (\d{1,2} [A-Za-z]+ 20\d{2})\. Retrieved at: (20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)\.$/);
+  const source = lines.at(-2);
+  const retrievedAt = date ? new Date(date[2]) : null;
+  if (!date || !retrievedAt || !Number.isFinite(retrievedAt.getTime()) ||
+      parseDateISO(date[1]) !== getLondonDateISO(retrievedAt) ||
+      ![ "Source: " + HOME_URL, "Source: " + MODERN_HOME_URL ].includes(source ?? "") ||
+      !lines.at(-1)?.startsWith("Use these times only for the date shown.")) return null;
+  const rows = lines.slice(2, -2);
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const match = row.match(/^(Fajr|Zuhr|Asr|Maghrib|Isha): begins ([^;]+); jamaat (.+)$/);
+    const sunrise = row.match(/^Sunrise: (.+)$/);
+    if (match && !seen.has(match[1]) && cleanTime(match[2]) === match[2] && cleanTime(match[3]) === match[3]) {
+      seen.add(match[1]);
+    } else if (sunrise && !seen.has("Sunrise") && cleanTime(sunrise[1]) === sunrise[1]) {
+      seen.add("Sunrise");
+    } else return null;
+  }
+  if (!["Fajr", "Zuhr", "Asr", "Maghrib", "Isha"].every(name => seen.has(name))) return null;
+  return [
+    "Zakaria Masjid prayer timetable — " + date[1],
+    "",
+    ...rows,
+    "",
+    source,
+    "Retrieved at: " + date[2],
+    "These are the displayed begins and congregation (jamaat) times for the date shown. Jumu’ah, other dates and other mosques are not confirmed by this timetable. Please confirm any changes with the mosque.",
+  ].join("\n");
+}
+
 async function fetchOfficialHtml(url: string): Promise<string | null> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
