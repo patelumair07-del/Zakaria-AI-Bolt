@@ -111,9 +111,9 @@ describe("AI transport: strict server response and cancellation boundaries", () 
 
   it("keeps a single deadline across network headers and a stalled response body", async () => {
     vi.useFakeTimers();
-    let stream: ReadableStreamDefaultController<Uint8Array> | undefined;
+    const cancelled = vi.fn();
     const response = new Response(new ReadableStream<Uint8Array>({
-      start(controller) { stream = controller; },
+      cancel: cancelled,
     }));
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve => setTimeout(() => resolve(response), 30_000))));
     const result = call();
@@ -124,9 +124,45 @@ describe("AI transport: strict server response and cancellation boundaries", () 
       await vi.advanceTimersByTimeAsync(5_000);
       await rejection;
       expect(vi.getTimerCount()).toBe(0);
+      expect(cancelled).toHaveBeenCalledOnce();
+      expect(response.body?.locked).toBe(false);
     } finally {
-      stream?.close();
+      if (!response.body?.locked) await response.body?.cancel();
     }
+  });
+
+  it("cancels a stalled reader even if the underlying cancel promise never settles", async () => {
+    const controller = new AbortController();
+    const cancel = vi.fn(() => new Promise<void>(() => {}));
+    const response = new Response(new ReadableStream<Uint8Array>({ cancel }));
+    const result = readBoundedJsonResponse(response, 1024, controller.signal);
+    const rejection = expect(result).rejects.toMatchObject({ name: "AbortError" });
+    controller.abort();
+    await rejection;
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(response.body?.locked).toBe(false);
+  });
+
+  it("rejects valid-looking partial JSON from a response cancelled before EOF", async () => {
+    const controller = new AbortController();
+    const response = new Response(new ReadableStream<Uint8Array>({
+      start(stream) { stream.enqueue(new TextEncoder().encode('{"content":"partial"}')); },
+    }));
+    const result = readBoundedJsonResponse(response, 1024, controller.signal);
+    const rejection = expect(result).rejects.toMatchObject({ name: "AbortError" });
+    await Promise.resolve();
+    controller.abort();
+    await rejection;
+    expect(response.body?.locked).toBe(false);
+  });
+
+  it("does not parse a response if its deadline was already cancelled", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const response = Response.json({ content: "obsolete" });
+    await expect(readBoundedJsonResponse(response, 1024, controller.signal))
+      .rejects.toMatchObject({ name: "AbortError" });
+    expect(response.body?.locked).toBe(false);
   });
 
   it("does not return a valid late answer after the shared deadline expires", async () => {
