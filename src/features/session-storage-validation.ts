@@ -1,4 +1,15 @@
 /**
+ * A StorageEvent with a null key means another tab called localStorage.clear().
+ * Browser-auth state must be revalidated in that case too, not only when the
+ * dedicated session key is overwritten or removed.
+ *
+ * Callers must separately verify event.storageArea === window.localStorage.
+ */
+export function affectsStoredSession(eventKey: string | null, sessionKey: string): boolean {
+  return eventKey === null || eventKey === sessionKey;
+}
+
+/**
  * Structural validation of an untrusted browser-stored Supabase session.
  * This is NOT authentication: only Supabase Auth can validate a bearer token.
  * It prevents corrupt/stale/oversized storage from being replayed into requests.
