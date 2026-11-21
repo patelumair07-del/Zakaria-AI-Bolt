@@ -9,7 +9,7 @@ const publishableKey = "sb_publishable_test_public_only_123456";
 const request = { message: "What is wudu?" };
 const call = () => generateLiveWithConfig(request, origin, publishableKey, false);
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("AI transport: strict server response and cancellation boundaries", () => {
   it("accepts a bounded structured Edge response without forwarding credentials", async () => {
@@ -83,6 +83,62 @@ describe("AI transport: strict server response and cancellation boundaries", () 
     }));
     await expect(generateLiveWithConfig({ ...request, signal: controller.signal },
       origin, publishableKey, false)).rejects.toBeInstanceOf(ProviderUnavailableError);
+  });
+
+  it("returns promptly when cancelled during a permanently stalled fetch", async () => {
+    const controller = new AbortController();
+    const fetchMock = vi.fn(() => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = generateLiveWithConfig({ ...request, signal: controller.signal }, origin, publishableKey, false);
+    const rejection = expect(result).rejects.toThrow("cancelled");
+    await Promise.resolve();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    controller.abort();
+    await rejection;
+  });
+
+  it("ends the request after 35 seconds even when the transport ignores abort", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(() => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = call();
+    const rejection = expect(result).rejects.toThrow("timed out");
+    await vi.advanceTimersByTimeAsync(35_000);
+    await rejection;
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("keeps a single deadline across network headers and a stalled response body", async () => {
+    vi.useFakeTimers();
+    let stream: ReadableStreamDefaultController<Uint8Array> | undefined;
+    const response = new Response(new ReadableStream<Uint8Array>({
+      start(controller) { stream = controller; },
+    }));
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve => setTimeout(() => resolve(response), 30_000))));
+    const result = call();
+    const rejection = expect(result).rejects.toThrow("timed out");
+    try {
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(response.body?.locked).toBe(true);
+      await vi.advanceTimersByTimeAsync(5_000);
+      await rejection;
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      stream?.close();
+    }
+  });
+
+  it("does not return a valid late answer after the shared deadline expires", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve =>
+      setTimeout(() => resolve(Response.json({ mode: "live", content: "Obsolete answer" })), 36_000))));
+    const result = call();
+    const rejection = expect(result).rejects.toThrow("timed out");
+    await vi.advanceTimersByTimeAsync(35_000);
+    await rejection;
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("does not upgrade malformed citation metadata to a verified retrieval link", async () => {
