@@ -7,10 +7,10 @@ import { normaliseScriptureReferenceText, isStandaloneQuranReferenceRequest } fr
 
 export type QuranReferenceIssue = "invalid" | "multiple";
 
-const NUMERIC_REFERENCE = /\b(\d{1,5})\s*[:.]\s*(\d{1,5})\b/g;
-const LABELLED_VERSE = /\b(?:surah|surat|qur'?an|quran)\s*(\d{1,5})\s+(?:verse|ayah|ayat|v\.?)\s*(\d{1,5})\b/gi;
-const INVERTED_VERSE = /\b(?:verse|ayah|ayat)\s+(\d{1,5})\s+(?:of|from|in)\s+(?:surah|surat)\s+(\d{1,5})\b/gi;
-const LABELLED_COLON = /\b(?:surah|surat|qur'?an|quran)\s*(\d{1,5})\s*[:.]\s*(\d{1,5})\b/gi;
+const NUMERIC_REFERENCE = /\b(\d{1,6})\s*[:.]\s*(\d{1,6})\b/g;
+const LABELLED_VERSE = /\b(?:surah|surat|qur'?an|quran)\s*(\d{1,6})\s+(?:verse|ayah|ayat|v\.?)\s*(\d{1,6})\b/gi;
+const INVERTED_VERSE = /\b(?:verse|ayah|ayat)\s+(\d{1,6})\s+(?:of|from|in)\s+(?:surah|surat)\s+(\d{1,6})\b/gi;
+const LABELLED_COLON = /\b(?:surah|surat|qur'?an|quran)\s*(\d{1,6})\s*[:.]\s*(\d{1,6})\b/gi;
 
 function looksLikeClock(message: string, match: RegExpMatchArray): boolean {
   const start = match.index ?? 0;
@@ -33,8 +33,8 @@ export function inspectQuranReferenceIssue(
   const refs = new Set<string>();
   let invalid = false;
   const hasQuranContext = /\b(?:surah|surat|qur'?an|quran|ayah|ayat|verse)\b/i.test(message);
-  const onlyReference = isStandaloneQuranReferenceRequest(message) || /^\s*(?:\(?\d{1,5}\s*[:.]\s*\d{1,5}\)?)[\s?!.,]*$/i.test(message) ||
-    /^\s*\d{1,5}\s*[:.]\s*\d{1,5}\s*(?:,|and|&)\s*\d{1,5}\s*[:.]\s*\d{1,5}[\s?!.,]*$/i.test(message);
+  const onlyReference = isStandaloneQuranReferenceRequest(message) || /^\s*(?:\(?\d{1,6}\s*[:.]\s*\d{1,6}\)?)[\s?!.,]*$/i.test(message) ||
+    /^\s*\d{1,6}\s*[:.]\s*\d{1,6}\s*(?:,|and|&)\s*\d{1,6}\s*[:.]\s*\d{1,6}[\s?!.,]*$/i.test(message);
   // Prefer labelled references, which are always intentional. Then inspect
   // unlabelled N:N text only if its use as a Qur'an reference is plausible.
   for (const [pattern, labelled] of [
