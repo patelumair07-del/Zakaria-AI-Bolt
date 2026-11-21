@@ -294,12 +294,12 @@ export function directPrayerAnswerFromContext(context: string): string | null {
   const lines = context.split("\n");
   if (lines[0] !== "LIVE OFFICIAL ZAKARIA PRAYER TIMETABLE (server-fetched and structurally validated)") return null;
   const date = lines[1]?.match(/^Date covered: (\d{1,2} [A-Za-z]+ 20\d{2})\. Retrieved at: (20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)\.$/);
-  const source = lines.at(-2);
+  const source = lines[lines.length - 2];
   const retrievedAt = date ? new Date(date[2]) : null;
   if (!date || !retrievedAt || !Number.isFinite(retrievedAt.getTime()) ||
       parseDateISO(date[1]) !== getLondonDateISO(retrievedAt) ||
       ![ "Source: " + HOME_URL, "Source: " + MODERN_HOME_URL ].includes(source ?? "") ||
-      !lines.at(-1)?.startsWith("Use these times only for the date shown.")) return null;
+      !lines[lines.length - 1]?.startsWith("Use these times only for the date shown.")) return null;
   const rows = lines.slice(2, -2);
   const seen = new Set<string>();
   for (const row of rows) {
