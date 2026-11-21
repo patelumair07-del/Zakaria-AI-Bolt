@@ -34,7 +34,7 @@ export function fixedUnverifiedLocalAnswer(question: string, liveContext: string
     !/(?:زکریا|مسجد|ڈیوزبری|آج|کل)/u.test(q) &&
     (/^\s*(?:why (?:are|do|does|is)|how (?:are|do|does|is|to)|explain (?:how|why)|what determines|what causes)\b/i.test(q) ||
       /(?:کیوں|کیسے|کس طرح|طریقہ)/u.test(q));
-  if (liveIntent === "prayer" || (explicitLocalTime && !asksGeneralExplanation)) {
+  if ((liveIntent === "prayer" || explicitLocalTime) && !asksGeneralExplanation) {
     const isUrduScript = /[\u0600-\u06ff]/u.test(question);
     if (isUrduScript) {
       return 'میں اس وقت زکریا مسجد کے نماز یا جمعہ کے اوقات کی تصدیق نہیں کر سکتا کیونکہ آج کے لیے مکمل اور درست تاریخ والا سرکاری ٹائم ٹیبل دستیاب نہیں۔ براہِ کرم https://www.zakaria.org.uk/ یا https://www.zakariamasjid.org.uk/ پر دیکھیں اور مسجد سے تصدیق کریں۔ میں اندازے سے وقت نہیں بتاؤں گا۔';
