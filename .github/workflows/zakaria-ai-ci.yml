@@ -189,6 +189,19 @@ jobs:
           retention-days: 7
       - name: Chromium interaction checks for standalone design preview (not React)
         run: npm run smoke:v114-preview-chromium
+      # Unlike the offline lockfile checks, this queries current public npm
+      # advisories for the exact lockfile. Never auto-fix or regenerate it.
+      - name: Audit locked runtime and build dependencies against npm advisories
+        timeout-minutes: 4
+        run: |
+          runtime_status=0
+          build_status=0
+          npm audit --package-lock-only --omit=dev --audit-level=high --registry=https://registry.npmjs.org/ --fetch-retries=1 --fetch-timeout=15000 || runtime_status=$?
+          npm audit --package-lock-only --audit-level=high --registry=https://registry.npmjs.org/ --fetch-retries=1 --fetch-timeout=15000 || build_status=$?
+          if [ "$runtime_status" -ne 0 ] || [ "$build_status" -ne 0 ]; then
+            echo "::error::Dependency audit failed or was unavailable. Review the advisory output before approving a release."
+            exit 1
+          fi
       - name: Retain validated compiled artifact for maintainer inspection
         if: success()
         uses: actions/upload-artifact@v4
