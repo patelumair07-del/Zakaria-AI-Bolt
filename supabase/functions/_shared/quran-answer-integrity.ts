@@ -3,6 +3,8 @@
  * requests. This dependency-free module is shared by the Edge Function and
  * offline behavioural tests; it does not authenticate interpretation or tafsir.
  */
+import { normaliseScriptureReferenceText } from "./quran-reference.ts";
+
 export type QuranReferenceIssue = "invalid" | "multiple";
 
 const NUMERIC_REFERENCE = /\b(\d{1,5})\s*[:.]\s*(\d{1,5})\b/g;
@@ -27,6 +29,7 @@ export function inspectQuranReferenceIssue(
   message: string,
   valid: (surah: number, ayah: number) => boolean,
 ): QuranReferenceIssue | null {
+  message = normaliseScriptureReferenceText(message);
   const refs = new Set<string>();
   let invalid = false;
   const hasQuranContext = /\b(?:surah|surat|qur'?an|quran|ayah|ayat|verse)\b/i.test(message);
@@ -54,7 +57,7 @@ export function inspectQuranReferenceIssue(
 
 /** Only route simple English translation displays around the model. */
 export function wantsExactEnglishTranslation(message: string): boolean {
-  const text = message.trim();
+  const text = normaliseScriptureReferenceText(message).trim();
   if (/\b(?:explain|meaning|interpret|tafsir|context|lesson|compare|reflect|why|how|ruling|fatwa|arabic|transliterat\w*|recit\w*|audio)\b/i.test(text)) {
     return false;
   }
