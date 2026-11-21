@@ -50,7 +50,7 @@ Groq AI provider. It:
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { getClientIdentifier, hashClientIdentifier } from "../_shared/client-identifier.ts";
 import { VERIFIED_ZAKARIA_KNOWLEDGE } from "../_shared/zakaria-knowledge.ts";
-import { fetchLiveZakariaContext } from "../_shared/official-live-data.ts";
+import { fetchLiveZakariaContext, directPrayerAnswerFromContext } from "../_shared/official-live-data.ts";
 import { fixedUnverifiedLocalAnswer } from "../_shared/local-source-gate.ts";
 import { readBoundedJsonResponse } from "../_shared/bounded-json-response.ts";
 import { readBoundedJsonRequest } from "../_shared/bounded-json-request.ts";
@@ -896,6 +896,24 @@ Deno.serve(async (req: Request) => {
     }, 200);
   }
 
+  const liveZakariaContext = await fetchLiveZakariaContext(message);
+  // A failed live verification must never be turned into a guessed local
+  // timetable or event through the language model. Return a fixed answer.
+  const unverifiedLocalAnswer = fixedUnverifiedLocalAnswer(message, liveZakariaContext);
+  if (unverifiedLocalAnswer) {
+    return jsonResponse({ content: unverifiedLocalAnswer, mode: "source-unavailable" }, 200);
+  }
+  // The source parser already validated the date and time columns. Never let
+  // the language model transpose these values or invent Jumu'ah details.
+  if (liveZakariaContext.startsWith("LIVE OFFICIAL ZAKARIA PRAYER TIMETABLE")) {
+    const directAnswer = directPrayerAnswerFromContext(liveZakariaContext);
+    if (directAnswer) return jsonResponse({ content: directAnswer, mode: "live" }, 200);
+    return jsonResponse({
+      content: "I could not safely display the verified Zakaria timetable. Please confirm directly with https://www.zakaria.org.uk/ or https://www.zakariamasjid.org.uk/.",
+      mode: "source-unavailable",
+    }, 200);
+  }
+
   // Non-retrieval chat answers require an actual configured model provider.
   const providerKey = Deno.env.get("ZAKARIA_AI_PROVIDER_KEY");
   if (!providerKey || providerKey.trim().length === 0) {
@@ -907,13 +925,6 @@ Deno.serve(async (req: Request) => {
   const groqModel = Deno.env.get("ZAKARIA_AI_MODEL") || GROQ_DEFAULT_MODEL;
 
   const zakariaContext = buildZakariaKnowledgeContext(message);
-  const liveZakariaContext = await fetchLiveZakariaContext(message);
-  // A failed live verification must never be turned into a guessed local
-  // timetable or event through the language model. Return a fixed answer.
-  const unverifiedLocalAnswer = fixedUnverifiedLocalAnswer(message, liveZakariaContext);
-  if (unverifiedLocalAnswer) {
-    return jsonResponse({ content: unverifiedLocalAnswer, mode: "source-unavailable" }, 200);
-  }
   const audienceContext = audienceCategory ? `\n\n=== AGE-APPROPRIATE PRESENTATION (USER-PROVIDED PREFERENCE) ===\nAdapt vocabulary, examples and practical suggestions for the selected group: ${audienceCategory}. For kids, use simple, gentle, non-frightening explanations and encourage trusted adult support for difficult matters. For teens and youth, use respectful, non-patronising language and relevant life-stage examples. For adults, middle-aged users and elderly users, be respectful and avoid assumptions about health, family, ability, finances or life circumstances. Never change Islamic evidence or rulings based on age, never infer sensitive traits, and refer complex rulings to qualified scholars. This category is a presentation preference, not verified identity or a basis for consequential decisions.` : "";
   const answerModeContext = answerMode === "study"
     ? "\n\n=== DEEN LEARNING MODE: STUDY TOGETHER ===\nTeach patiently in small steps. Define Arabic terms in plain English, separate established points from disputed interpretation, give one practical example where useful, and end with a brief recap or one reflection question. Do not invent or force citations. Keep the Islamic adab of humility and mercy; do not shame the learner."
