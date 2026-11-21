@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verifyOfflineCacheStamp } from './stamp-offline-cache.mjs';
 
 const MAX_INDEX_BYTES = 256 * 1024;
 const MAX_ASSET_BYTES = 8 * 1024 * 1024;
@@ -104,6 +105,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const root = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
     const result = auditProductionDist(root);
+    const workerSource = readFileSync(fileURLToPath(new URL('../public/sw.js', import.meta.url)), 'utf8');
+    const cacheGeneration = verifyOfflineCacheStamp(root, workerSource);
+    console.log(`PASS: release offline fingerprint verified: ${cacheGeneration}.`);
     console.log(`PASS: compiled Vite bundle audited (${result.files} files, ${result.scripts} entrypoint, ${result.stylesheets} CSS assets).`);
     console.log('LIMITS: does not imply the app runs, credentials are absent by proof, or the deployment is approved.');
   } catch (error) {
