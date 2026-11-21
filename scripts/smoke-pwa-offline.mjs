@@ -28,7 +28,7 @@ check(worker.includes('const APP_SHELL = ["/", "/index.html", "/manifest.webmani
 check(worker.includes("if (request.method !== \"GET\") return"), "non-GET requests are never intercepted or cached");
 check(worker.includes("url.origin !== self.location.origin"), "cross-origin requests bypass the service worker cache");
 check(worker.includes("functions\\/v1|rest\\/v1|auth\\/v1|api"), "API, auth and Supabase function paths bypass caching");
-check(worker.includes('request.mode === "navigate"') && worker.includes('caches.match("/index.html")'), "offline navigation falls back to the cached app shell");
+check(worker.includes('request.mode === "navigate"') && worker.includes('currentCacheMatch("/index.html")'), "offline navigation falls back to the cached app shell");
 check(worker.includes("Only Vite's public app bundle") && worker.includes("if (staticAsset && !url.search)") && worker.includes("cache.put(request, copy)"), "only explicit public app assets without query tokens can be cached dynamically");
 check(!worker.includes("caches.match(request).then((cached) => cached || fetch(request).then((response) => caches.open(CACHE_NAME).then((cache) => cache.put(request, response))))"), "no blanket cache-all GET response strategy is present");
 
