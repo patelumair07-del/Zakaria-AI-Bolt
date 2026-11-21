@@ -37,7 +37,7 @@ const suites = [
   { file: "scripts/smoke-v136-proxy-identifiers.mjs", expected: 22 },
   { file: "scripts/smoke-v135-ci-evidence.mjs", expected: 20 },
   { file: "scripts/smoke-v134-npm-unblock.mjs", expected: 18 },
-  { file: "scripts/smoke-v133-stack-runtime.mjs", expected: 18 },
+  { file: "scripts/smoke-v133-stack-runtime.mjs", expected: 20 },
   { file: "scripts/smoke-v132-ux-source-review.mjs", expected: 35 },
   { file: "scripts/smoke-v131-history-transport.mjs", expected: 47 },
   { file: "scripts/smoke-v130-launch-truth.mjs", expected: 50 },
