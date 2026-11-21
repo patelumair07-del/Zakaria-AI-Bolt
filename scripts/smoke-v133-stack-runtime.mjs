@@ -54,6 +54,7 @@ async function intercept(url, init={}) {
   if (value === 'https://api.groq.com/openai/v1/chat/completions') {
     state.providers++;
     const payload = JSON.parse(init.body);
+    state.lastProviderPayload = payload;
     assert.equal(payload.model, 'test-synthetic-model');
     assert.equal(payload.messages[0].role, 'system');
     assert.equal(payload.messages.at(-1).role,'user');
@@ -239,6 +240,32 @@ try {
   await check('non-Deen question is blocked before model' , async () => {
     reset(); const result = await call('How do I change the engine oil on my car?');
     assert.equal(result.mode,'demo'); assert.equal(state.providers,0);
+  });
+  await check('Rida fee question returns the reviewed institution link even with no model key or budget', async () => {
+    reset(); state.providerKey=''; state.budget=501;
+    const result=await call('What are the fees for Rida Boys?');
+    assert.equal(result.mode,'demo'); assert.match(result.content,/https:\/\/rbhs\.org\.uk\//);
+    assert.doesNotMatch(result.content,/rghs\.org\.uk|ridanursery\.org\.uk/);
+    assert.deepEqual(state.rpcCalls,['increment_rate_limit']); assert.equal(state.providers,0);
+    assert.equal(state.requests.length,1);
+  });
+  await check('Rida Girls events cannot use Zakaria mosque feed or model generation', async () => {
+    reset(); const result=await call('What events are coming up at Rida Girls?');
+    assert.match(result.content,/https:\/\/rghs\.org\.uk\//);
+    assert.equal(state.providers,0); assert.equal(state.requests.length,1);
+    assert.deepEqual(state.rpcCalls,['increment_rate_limit']);
+  });
+  await check('Rida Nursery profile reaches the model with the matching reviewed source only', async () => {
+    reset(); await call('Tell me about Rida Early Years Nursery');
+    assert.equal(state.providers,1);
+    const context=JSON.stringify(state.lastProviderPayload.messages);
+    assert.match(context,/https:\/\/ridanursery\.org\.uk\//);
+    assert.doesNotMatch(context,/https:\/\/rbhs\.org\.uk\/|https:\/\/rghs\.org\.uk\//);
+  });
+  await check('recognised school abbreviation remains in scope without paid generation for fees', async () => {
+    reset(); const result=await call('RGHS fees');
+    assert.match(result.content,/https:\/\/rghs\.org\.uk\//);
+    assert.equal(state.providers,0);assert.deepEqual(state.rpcCalls,['increment_rate_limit']);
   });
   await check('unconfigured browser public key never calls edge', async () => {
     reset(); await assert.rejects(generateLiveWithConfig({message:'What is wudu?'},projectUrl,'sb_secret_never',false),ProviderNotConfiguredError);
