@@ -11,7 +11,7 @@ await check('Quran lookup uses a fixed API base',()=>assert.match(segment,/const
 await check('Quran lookup disallows redirects',()=>assert.match(segment,/redirect: "error"/));
 await check('Quran lookup sends no cookies',()=>assert.match(segment,/credentials: "omit"/));
 await check('Quran lookup bypasses HTTP caching',()=>assert.match(segment,/cache: "no-store"/));
-await check('Quran lookup enforces a 64KiB source limit',()=>assert.match(segment,/readBoundedJsonResponse\(response, 64 \* 1024\)/));
+await check('Quran lookup enforces a 64KiB source limit',()=>assert.match(segment,/readBoundedJsonResponse\(response, 64 \* 1024, controller\.signal\)/));
 await check('64KiB API source cap rejects oversize body',async()=>await assert.rejects(()=>readBoundedJsonResponse(new Response('a'.repeat(65_537)),64*1024),/size/));
 await check('Quran API body JSON parses within the allowed cap',async()=>assert.deepEqual(await readBoundedJsonResponse(new Response('{"status":"OK"}'),64*1024),{status:'OK'}));
 await check('Quran API invalid JSON does not return model data',async()=>await assert.rejects(()=>readBoundedJsonResponse(new Response('not JSON'),64*1024),SyntaxError));
