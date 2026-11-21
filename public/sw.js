@@ -155,7 +155,7 @@ async function storePublicAsset(request, response, path) {
       /\b(?:private|no-store)\b/i.test(cacheControl) ||
       /\b(?:cookie|authorization)\b/i.test(vary) || vary.trim() === "*" ||
       response.headers.has("content-range")) return;
-  const bytes = await readBoundedBytes(response, 5 * 1024 * 1024);
+  const bytes = await readBoundedBytes(response.clone(), 5 * 1024 * 1024);
   const headers = new Headers(response.headers);
   headers.delete("content-encoding");
   headers.delete("content-length");
@@ -202,7 +202,7 @@ self.addEventListener("fetch", (event) => {
       // A 200 HTML fallback, partial body, oversized asset, or wrong MIME
       // must never poison a content-addressed JavaScript/CSS cache entry.
       if (response.ok) {
-        storing = storePublicAsset(request, response.clone(), url.pathname).catch(() => undefined);
+        storing = storePublicAsset(request, response, url.pathname).catch(() => undefined);
       }
       return response;
     })();
