@@ -1,3 +1,6 @@
+import { readBoundedTextResponse } from "./bounded-json-response.ts";
+import { fetchUntilAborted, discardResponseBody } from "./operation-deadline.ts";
+
 /**
  * Narrow, fail-closed live reads from Zakaria Masjid's public official pages.
  * Only structured prayer rows and event-card fields are accepted; page text,
@@ -293,47 +296,24 @@ async function fetchOfficialHtml(url: string): Promise<string | null> {
       if (currentUrl.protocol !== "https:" || !OFFICIAL_HOSTS.has(currentUrl.hostname) || currentUrl.port || currentUrl.username || currentUrl.password) {
         return null;
       }
-      const response = await fetch(currentUrl.toString(), {
+      const response = await fetchUntilAborted(controller.signal, () => fetch(currentUrl.toString(), {
         method: "GET", redirect: "manual", cache: "no-store", credentials: "omit", signal: controller.signal,
         headers: { Accept: "text/html,application/xhtml+xml;q=0.9" },
-      });
+      }));
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         const location = response.headers.get("location");
-        try { await response.body?.cancel(); } catch { /* best effort */ }
+        discardResponseBody(response);
         if (!location || redirectCount === 2) return null;
         currentUrl = new URL(location, currentUrl);
         continue;
       }
-      if (!response.ok) return null;
+      if (!response.ok) { discardResponseBody(response); return null; }
       const contentType = response.headers.get("content-type")?.toLowerCase();
       if (contentType && !contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
-        try { await response.body?.cancel(); } catch { /* best effort */ }
+        discardResponseBody(response);
         return null;
       }
-      const declaredLength = Number(response.headers.get("content-length") ?? 0);
-      if (declaredLength > MAX_HTML_CHARS || !response.body) {
-        try { await response.body?.cancel(); } catch { /* best effort */ }
-        return null;
-      }
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let bytesRead = 0;
-      let html = "";
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          bytesRead += value.byteLength;
-          if (bytesRead > MAX_HTML_CHARS) {
-            try { await reader.cancel(); } catch { /* best effort */ }
-            return null;
-          }
-          html += decoder.decode(value, { stream: true });
-        }
-        html += decoder.decode();
-      } finally {
-        try { reader.releaseLock(); } catch { /* best effort */ }
-      }
+      const html = await readBoundedTextResponse(response, MAX_HTML_CHARS, controller.signal);
       return html.trim() ? html : null;
     }
     return null;
