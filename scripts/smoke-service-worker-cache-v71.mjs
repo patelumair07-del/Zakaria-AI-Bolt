@@ -11,7 +11,8 @@ const cacheCalls=[];
 const fakeCache={addAll:async()=>{},match:async()=>undefined,put:async(...args)=>cacheCalls.push(args)};
 const fakeCaches={open:async()=>fakeCache,match:async()=>undefined,keys:async()=>[]};
 let networkHeaders={};
-const fakeFetch=async(request)=>{const response=new Response('OK',{status:200,headers:{'content-type':request.url.endsWith('.css')?'text/css':'text/javascript',...networkHeaders}}); Object.defineProperty(response,'type',{value:'basic'}); return response};
+let networkBody='OK';
+const fakeFetch=async(request)=>{const response=new Response(networkBody,{status:200,headers:{'content-type':request.url.endsWith('.css')?'text/css':'text/javascript',...networkHeaders}}); Object.defineProperty(response,'type',{value:'basic'}); return response};
 vm.runInNewContext(source,{self:fakeSelf,caches:fakeCaches,fetch:fakeFetch,URL,Response,Request,Promise,Headers,Uint8Array});
 function caught(url,{method='GET',mode='cors',headers={}}={}){
  let handled=false;let operation;
@@ -64,5 +65,31 @@ await checkAsync('Vary Cookie is never stored',async()=>{
  const before=cacheCalls.length;
  await networkProbe('/assets/cookie-vary.js',{'vary':'Cookie, Accept-Encoding'});
  assert.equal(cacheCalls.length,before);
+});
+
+check('authorization-bearing assets never read the public cache',()=>assert.equal(caught('/assets/index-4d3f.js',{headers:{authorization:'Bearer synthetic'}}),false));
+check('range requests bypass public caching',()=>assert.equal(caught('/assets/index-4d3f.js',{headers:{range:'bytes=0-1'}}),false));
+check('query-bearing root navigation never substitutes cached shell',()=>assert.equal(caught('/?code=synthetic',{mode:'navigate'}),false));
+check('root hash navigation remains supported',()=>assert.equal(caught('/#/tab/chat',{mode:'navigate'}),true));
+await checkAsync('HTML fallback cannot poison JavaScript asset cache',async()=>{
+ const before=cacheCalls.length;
+ await networkProbe('/assets/missing-file.js',{'content-type':'text/html'});
+ assert.equal(cacheCalls.length,before);
+});
+await checkAsync('wildcard Vary response is not cached',async()=>{
+ const before=cacheCalls.length;
+ await networkProbe('/assets/wildcard.js',{'vary':'*'});
+ assert.equal(cacheCalls.length,before);
+});
+await checkAsync('partial content header prevents storage',async()=>{
+ const before=cacheCalls.length;
+ await networkProbe('/assets/partial.js',{'content-range':'bytes 0-1/32'});
+ assert.equal(cacheCalls.length,before);
+});
+await checkAsync('oversized runtime body is not cached without Content-Length',async()=>{
+ const before=cacheCalls.length;
+ networkBody=new Uint8Array(5*1024*1024+1);
+ try { await networkProbe('/assets/huge.js'); assert.equal(cacheCalls.length,before); }
+ finally { networkBody='OK'; }
 });
 console.log(`PWA cache boundary checks: ${checks}/${checks} passed.`);
