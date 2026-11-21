@@ -21,3 +21,45 @@ export async function withOperationDeadline<T>(
     if (timer !== undefined) clearTimeout(timer);
   }
 }
+
+/** Aborting a response must not wait for the remote cancel callback. */
+export function discardResponseBody(response: Response): void {
+  try { void response.body?.cancel().catch(() => {}); } catch { /* best effort */ }
+}
+
+/**
+ * A fetch that ignores its signal must still stop blocking the request.
+ * If headers arrive after cancellation, discard that obsolete response body.
+ * Caller owns the single deadline spanning headers and body consumption.
+ */
+export async function fetchUntilAborted(
+  signal: AbortSignal,
+  work: () => Promise<Response>,
+): Promise<Response> {
+  const abortError = () => new DOMException("Upstream request aborted.", "AbortError");
+  if (signal.aborted) throw abortError();
+  let onAbort: () => void = () => {};
+  const cancelled = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(abortError());
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try {
+    const pending = Promise.resolve().then(async () => {
+      if (signal.aborted) throw abortError();
+      const response = await work();
+      if (signal.aborted) {
+        discardResponseBody(response);
+        throw abortError();
+      }
+      return response;
+    });
+    const response = await Promise.race([pending, cancelled]);
+    if (signal.aborted) {
+      discardResponseBody(response);
+      throw abortError();
+    }
+    return response;
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+  }
+}
