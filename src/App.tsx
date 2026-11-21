@@ -13,8 +13,6 @@ import { isMainPage } from "./features/navigation/main-pages";
 import { FeatureDirectory } from "./components/FeatureDirectory";
 import { StartHere } from "./components/StartHere";
 import { JourneyDashboard } from "./components/JourneyDashboard";
-import { QuranReferenceExplorer } from "./components/QuranReferenceExplorer";
-import { HadithStudyGuide } from "./components/HadithStudyGuide";
 import { HelpAndPrivacy } from "./components/HelpAndPrivacy";
 import { HowItWorks } from "./components/HowItWorks";
 import { RelatedPages } from "./components/RelatedPages";
@@ -41,9 +39,6 @@ import { Footer } from "./components/Footer";
 import { AccessibilityControls } from "./components/AccessibilityControls";
 
 
-import { ScholarQuestionPrep } from "./components/ScholarQuestionPrep";
-import { SourceReviewDesk } from "./components/SourceReviewDesk";
-import { DeenActivityHub } from "./components/DeenActivityHub";
 import { DeenLearningGoals } from "./components/DeenLearningGoals";
 import { StudentStudyHub } from "./components/StudentStudyHub";
 
@@ -65,6 +60,11 @@ const StudyNotebook = lazy(() => import("./components/StudyNotebook").then(modul
 const CommunityHub = lazy(() => import("./components/CommunityHub").then(module => ({ default: module.CommunityHub })));
 const JamaatDashboard = lazy(() => import("./components/JamaatDashboard").then(module => ({ default: module.JamaatDashboard })));
 const SurahPractice = lazy(() => import("./components/SurahPractice").then(module => ({ default: module.SurahPractice })));
+const QuranReferenceExplorer = lazy(() => import("./components/QuranReferenceExplorer").then(module => ({ default: module.QuranReferenceExplorer })));
+const HadithStudyGuide = lazy(() => import("./components/HadithStudyGuide").then(module => ({ default: module.HadithStudyGuide })));
+const DeenActivityHub = lazy(() => import("./components/DeenActivityHub").then(module => ({ default: module.DeenActivityHub })));
+const ScholarQuestionPrep = lazy(() => import("./components/ScholarQuestionPrep").then(module => ({ default: module.ScholarQuestionPrep })));
+const SourceReviewDesk = lazy(() => import("./components/SourceReviewDesk").then(module => ({ default: module.SourceReviewDesk })));
 
 export default function App() {
   const [interfaceLanguage, setInterfaceLanguage] = useState<InterfaceLanguage>(getInitialInterfaceLanguage);
