@@ -132,7 +132,7 @@ export function fixedUnverifiedRidaAnswer<T extends Candidate>(
 ): string | null {
   if (!isExplicitRidaQuery(question)) return null;
   const q = normalise(question);
-  const requestsChangeableFact = /\b(?:fees?|prices?|costs?|charges?|how much|term dates?|school holidays?|opening (?:times?|hours?)|closing (?:times?|hours?)|pick[\s-]?up times?|drop[\s-]?off times?|vacanc(?:y|ies)|available places?|places? available|spare places?|accepting (?:applications|pupils|children)|admissions? (?:open|closed|deadline|dates?|availability)|applications? (?:open|closed|deadline|dates?)|open days?|events?|announcements?|prayer times?|timetable|schedules?|funded hours)\b/.test(q) ||
+  const requestsChangeableFact = /\b(?:fees?|prices?|costs?|charges?|how much|term dates?|school holidays?|opening (?:times?|hours?)|closing (?:times?|hours?)|pick[\s-]?up times?|drop[\s-]?off times?|vacanc(?:y|ies)|available places?|places? available|spare places?|accepting (?:applications|pupils|children)|admissions? (?:open|closed|deadline|dates?|availability)|applications? (?:open|closed|deadline|dates?)|open days?|events?|announcements?|prayer times?|what time|timetable|schedules?|funded hours|availability|how many places)\b/.test(q) ||
     /\b(?:any|still|are there|do they have)\b[^.!?]{0,45}\b(?:places?|spaces?)\b/.test(q);
   if (!requestsChangeableFact) return null;
   const records = rankReviewedChatKnowledge(question, documents);
