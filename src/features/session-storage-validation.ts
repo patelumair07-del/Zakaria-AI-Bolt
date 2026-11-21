@@ -51,3 +51,26 @@ export function parseUntrustedStoredSession(raw: string | null, nowSeconds = Mat
       ...(u.user_metadata === undefined ? {} : { user_metadata: u.user_metadata as Record<string, unknown> }) },
   };
 }
+
+/**
+ * Compare credential snapshots, not just account IDs. An account may have
+ * been signed out and signed back in, or refreshed in another tab. A late
+ * operation must not overwrite that newer state before the storage event is
+ * delivered. This is a browser concurrency check, not token authentication.
+ */
+export function sameSessionCredentials(left: AuthSession | null, right: AuthSession | null): boolean {
+  if (left === null || right === null) return left === right;
+  return left.user.id === right.user.id &&
+    left.access_token === right.access_token &&
+    left.refresh_token === right.refresh_token &&
+    left.expires_at === right.expires_at;
+}
+
+export function mayApplyAccountResult(
+  startedGeneration: number,
+  currentGeneration: number,
+  expectedStorage: AuthSession | null,
+  actualStorage: AuthSession | null,
+): boolean {
+  return startedGeneration === currentGeneration && sameSessionCredentials(expectedStorage, actualStorage);
+}
