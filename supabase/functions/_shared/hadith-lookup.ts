@@ -1,3 +1,6 @@
+import { readBoundedJsonResponse } from "./bounded-json-response.ts";
+import { fetchUntilAborted, discardResponseBody } from "./operation-deadline.ts";
+
 /**
  * Narrow, server-only lookup for an explicitly cited hadith reference.
  * The official API key must be held in the Supabase Edge Function environment.
@@ -94,41 +97,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-async function readBoundedJson(response: Response): Promise<unknown> {
-  const declaredLength = response.headers.get("content-length");
-  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_RESPONSE_BYTES) {
-    throw new Error("response-too-large");
-  }
-  if (!response.body) throw new Error("empty-body");
-
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let byteLength = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (!value) continue;
-      byteLength += value.byteLength;
-      if (byteLength > MAX_RESPONSE_BYTES) {
-        void reader.cancel().catch(() => undefined);
-        throw new Error("response-too-large");
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-
-  const bytes = new Uint8Array(byteLength);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
-}
-
 function safeTrimmed(value: unknown, maxLength = MAX_CHAPTER_LENGTH): string | undefined {
   if (typeof value !== "string") return undefined;
   const cleaned = value.replace(/\u0000/g, "").trim();
@@ -201,21 +169,25 @@ export async function lookupHadithByReference(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
   try {
-    const response = await fetchFn(url, {
+    const response = await fetchUntilAborted(controller.signal, () => fetchFn(url, {
       method: "GET",
       headers: { Accept: "application/json", "X-API-Key": apiKey.trim() },
       signal: controller.signal,
       redirect: "error",
-    });
-    if (!response.ok) return { ok: false, reason: "unavailable" };
+      credentials: "omit",
+      cache: "no-store",
+    }));
+    if (!response.ok) { discardResponseBody(response); return { ok: false, reason: "unavailable" }; }
     const contentType = response.headers.get("content-type") ?? "";
-    if (!contentType.toLowerCase().includes("application/json")) return { ok: false, reason: "invalid-response" };
+    if (!/^application\/json(?:\s*;|\s*$)/i.test(contentType)) {
+      discardResponseBody(response);
+      return { ok: false, reason: "invalid-response" };
+    }
 
     let payload: unknown;
     try {
-      payload = await readBoundedJson(response);
-    } catch (error) {
-      if (error instanceof Error && error.message === "response-too-large") return { ok: false, reason: "invalid-response" };
+      payload = await readBoundedJsonResponse(response, MAX_RESPONSE_BYTES, controller.signal);
+    } catch {
       if (controller.signal.aborted) return { ok: false, reason: "timeout" };
       return { ok: false, reason: "invalid-response" };
     }
