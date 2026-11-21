@@ -8,7 +8,8 @@ const checks=[];
 const test=(label,fn)=>checks.push({label,fn});
 for(const name of [
  "ChatSection","StudyNotebook","CommunityHub","JamaatDashboard","SurahPractice",
- "OriginalVisionLibrary","UnifiedProjectHistory"
+ "OriginalVisionLibrary","UnifiedProjectHistory",
+ "QuranReferenceExplorer","HadithStudyGuide","DeenActivityHub","ScholarQuestionPrep","SourceReviewDesk"
 ]) test(name+" is a lazily imported, type-preserving React page",()=>{
   assert.match(app,new RegExp("const "+name+" = lazy\\(\\(\\) => import\\(\\\"\\./components/"+name+"\\\"\\)"));
   assert.match(app,new RegExp("default: module\\."+name));
