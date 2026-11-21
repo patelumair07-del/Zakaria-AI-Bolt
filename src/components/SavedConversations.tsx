@@ -29,6 +29,7 @@ export function SavedConversations({ session, messages, onLoad }: SavedConversat
   const [unlockedArchive, setUnlockedArchive] = useState<SavedConversation[] | null>(null);
   const archiveFileRef = useRef<HTMLInputElement>(null);
   const archiveGuardRef = useRef(createPrivateArchiveGuard());
+  const encryptedExportGuardRef = useRef(createPrivateArchiveGuard());
   const activeArchiveOwnerRef = useRef(session.user.id);
   activeArchiveOwnerRef.current = session.user.id;
   // A refreshed token for the SAME account may arrive while an older list,
@@ -141,13 +142,22 @@ export function SavedConversations({ session, messages, onLoad }: SavedConversat
   }, [items, busy, hasLoaded]);
 
   const handleEncryptedExport = useCallback(async () => {
-    if (!hasLoaded || busy || backupBusy || items.length === 0) return;
+    if (!hasLoaded || busy || requestBusyRef.current || backupBusy || items.length === 0 || document.hidden) return;
+    const guard = encryptedExportGuardRef.current;
+    const ticket = guard.begin();
+    const ownerAtStart = session.user.id;
+    const safeToDownload = () =>
+      guard.isCurrent(ticket, !document.hidden) && activeArchiveOwnerRef.current === ownerAtStart;
     setBackupBusy(true);
     setError("");
     setNotice("");
     try {
       const raw = createSavedConversationBackup(items);
       const encrypted = await encryptBackup(raw, backupPassword, "saved-conversations");
+      // Password-based encryption can outlive sign-out, page hiding or a
+      // session switch. Never download a previous account's private archive
+      // after such a boundary.
+      if (!safeToDownload()) return;
       const url = URL.createObjectURL(new Blob([encrypted], { type: "application/json;charset=utf-8" }));
       const anchor = document.createElement("a");
       anchor.download = "zakaria-ai-private-chats.encrypted.json";
@@ -156,9 +166,11 @@ export function SavedConversations({ session, messages, onLoad }: SavedConversat
       try { anchor.click(); } finally { anchor.remove(); URL.revokeObjectURL(url); }
       setNotice("Encrypted chat backup saved locally. Keep its password safe; it cannot be recovered.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not encrypt the saved chat backup.");
-    } finally { setBackupPassword(""); setBackupBusy(false); }
-  }, [items, backupPassword, busy, hasLoaded, backupBusy]);
+      if (safeToDownload()) setError(err instanceof Error ? err.message : "Could not encrypt the saved chat backup.");
+    } finally {
+      if (safeToDownload()) { setBackupPassword(""); setBackupBusy(false); }
+    }
+  }, [items, backupPassword, busy, hasLoaded, backupBusy, session.user.id]);
 
   const clearArchive = useCallback(() => {
     archiveGuardRef.current.invalidate();
@@ -171,19 +183,21 @@ export function SavedConversations({ session, messages, onLoad }: SavedConversat
     // React StrictMode replays mount effects in development; each setup needs
     // its own live guard after the previous cleanup disposed the old one.
     archiveGuardRef.current = createPrivateArchiveGuard();
-    const onVisibility = () => { if (document.hidden) { clearArchive(); setBackupPassword(""); setBackupBusy(false); } };
-    const onPageExit = () => { clearArchive(); setBackupPassword(""); setBackupBusy(false); };
+    encryptedExportGuardRef.current = createPrivateArchiveGuard();
+    const onVisibility = () => { if (document.hidden) { clearArchive(); encryptedExportGuardRef.current.invalidate(); setBackupPassword(""); setBackupBusy(false); } };
+    const onPageExit = () => { clearArchive(); encryptedExportGuardRef.current.invalidate(); setBackupPassword(""); setBackupBusy(false); };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageExit);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageExit);
       archiveGuardRef.current.dispose();
+      encryptedExportGuardRef.current.dispose();
     };
   }, [clearArchive]);
   // Even if React reuses this component during an account change, the private
   // decrypted archive must not survive that boundary.
-  useEffect(() => { clearArchive(); setBackupPassword(""); setBackupBusy(false); }, [session.user.id, clearArchive]);
+  useEffect(() => { clearArchive(); encryptedExportGuardRef.current.invalidate(); setBackupPassword(""); setBackupBusy(false); }, [session.user.id, session.access_token, clearArchive]);
   useEffect(() => {
     if (!unlockedArchive) return;
     const timer = window.setTimeout(clearArchive, 15 * 60_000);
