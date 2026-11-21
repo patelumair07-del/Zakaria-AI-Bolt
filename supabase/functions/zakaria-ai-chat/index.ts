@@ -199,7 +199,7 @@ async function lookupQuranVerse(
 
     let json: unknown;
     try {
-      json = await readBoundedJsonResponse(response, 64 * 1024);
+      json = await readBoundedJsonResponse(response, 64 * 1024, controller.signal);
     } catch {
       return { ok: false };
     }
@@ -988,7 +988,7 @@ Deno.serve(async (req: Request) => {
       throw new Error("Unexpected Groq content type");
     }
     // The upstream deadline must include streamed response bytes, not only headers.
-    groqData = await readBoundedJsonResponse(groqResponse);
+    groqData = await readBoundedJsonResponse(groqResponse, 128 * 1024, controller.signal);
   } catch {
     if (controller.signal.aborted) {
       return jsonResponse({ error: "The request timed out. Please try again." }, 504);
