@@ -133,6 +133,15 @@ result=await ask('Show Quran ۲:۲۵۵ and Bukhari ١');
 eq(result.body.mode,'source-unavailable','Mixed numbered scripture still rejected after normalisation');
 eq(result.calls.length,0,'Mixed Unicode references do not call either source');
 
+for(const prompt of ['2:255','سورة ٢:٢٥٥','قرآن ۲:۲۵۵']){
+  result=await ask(prompt);
+  eq(result.body.source?.sourceUrl,'https://api.alquran.cloud/v1/ayah/2:255/en.sahih','Standalone reference uses matching source');
+  eq(domains(result.calls),['quran'],'Standalone verse needs no model');
+}
+result=await ask('Show me 2:255 and 3:18');
+eq(result.body.mode,'source-unavailable','Multiple bare verses rejected');
+eq(result.calls.length,0,'Ambiguous bare reference uses no upstream');
+
 // No Arabic transliteration/recitation is fabricated from an English endpoint.
 for(const msg of ['Recite Surah 2:255','Give me the Arabic 2:255','Transliteration of 2:255']){
   result=await ask(msg);
