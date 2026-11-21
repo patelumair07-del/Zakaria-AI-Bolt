@@ -14,7 +14,7 @@ check('migration limits categories and bounds titles and bodies', /janazah.*traf
 check('public read policy only exposes published, started, unexpired notices', /status = 'published'[\s\S]*published_at <= now\(\)[\s\S]*starts_at <= now\(\)[\s\S]*expires_at > now\(\)/.test(migration));
 check('clients receive read-only table grants while service role manages records', /GRANT SELECT ON TABLE public\.community_alerts TO anon, authenticated/.test(migration) && /GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public\.community_alerts TO service_role/.test(migration));
 check('publication requires recorded source verification metadata', /status <> 'published' OR \([\s\S]*source_verified_at IS NOT NULL[\s\S]*source_label IS NOT NULL/.test(migration));
-check('feed is capped and requests no-store with a timeout', /limit: "20"/.test(api) && /timeoutMs: 6_500/.test(api) && /cache: "no-store"/.test(rest) && /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/.test(rest));
+check('feed is capped and requests no-store with a timeout', /limit: "20"/.test(api) && /timeoutMs: 6_500/.test(api) && /cache: "no-store"/.test(rest) && /Promise\.race\(\[work, abortPromise\]\)/.test(rest) && /setTimeout\(/.test(rest) && /controller\.abort\(\)/.test(rest));
 check('response records are strictly validated and invalid responses fail closed', /function parseAlert/.test(api) && /alerts\.some\(\(alert\) => alert === null\)/.test(api));
 check('alerts are filtered again client-side by publication, start and expiry', /published <= current && starts <= current && expires > current/.test(api));
 check('failed network requests return no cached or invented announcements', /No cached or unverified announcements are shown/.test(component) && /setAlerts\(\[\]\)/.test(component));
