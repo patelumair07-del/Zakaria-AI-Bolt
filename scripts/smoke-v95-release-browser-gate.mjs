@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { selectBrowserExecutable } from './select-browser-executable.mjs';
 import { inspectDeployedBrowserDom, selectStagingBrowser } from './smoke-staging-browser.mjs';
 import { verifyRenderedDom } from './smoke-built-browser.mjs';
 import { validateStagingUrl, extractCompiledAssets } from './check-staging-release.mjs';
@@ -20,6 +21,29 @@ test('no feature directory fails',()=>assert.ok(inspectDeployedBrowserDom(home.r
 test('no main fails',()=>assert.ok(inspectDeployedBrowserDom(home.replace('id="main-content"','id="wrong"'),chat).length));
 test('output bound fails',()=>assert.match(inspectDeployedBrowserDom('x'.repeat(2_000_001),chat)[0],/oversized/));
 test('missing browser fails closed',()=>assert.equal(selectStagingBrowser(['/nonexistent/zakaria-chrome']),null));
+test('browser probe skips missing candidates and deduplicates names',()=>{
+ const calls=[];
+ const selected=selectBrowserExecutable(['missing','missing','working'],(binary,args,options)=>{
+  calls.push(binary);assert.deepEqual(args,['--version']);assert.equal(options.killSignal,'SIGKILL');
+  return binary==='working'?{status:0}:{status:null,error:{code:'ENOENT'}};
+ });
+ assert.equal(selected,'working');assert.deepEqual(calls,['missing','working']);
+});
+test('only the timed-out browser probe gets a bounded second chance',()=>{
+ const calls=[];
+ const result=selectBrowserExecutable(['slow','missing'],(binary,_args,options)=>{
+  calls.push({binary,timeout:options.timeout});
+  if(binary==='missing')return {status:null,error:{code:'ENOENT'}};
+  return calls.filter(x=>x.binary==='slow').length===2?{status:0}:{status:null,error:{code:'ETIMEDOUT'}};
+ });
+ assert.equal(result,'slow');assert.deepEqual(calls.map(x=>x.binary),['slow','missing','slow']);
+ assert.ok(calls[0].timeout<=3000 && calls[2].timeout<=8000);
+});
+test('a permanently timed-out browser is never counted as installed',()=>{
+ let calls=0;
+ assert.equal(selectBrowserExecutable(['slow'],()=>{calls++;return {status:null,error:{code:'ETIMEDOUT'}};}),null);
+ assert.equal(calls,2);
+});
 test('local origin cannot be used as staging',()=>assert.equal(validateStagingUrl('https://localhost'),null));
 test('network checks require a canonical URL',()=>assert.equal(validateStagingUrl('https://example.com/private'),null));
 test('staging HTML without a compiled stylesheet fails',()=>assert.equal(extractCompiledAssets('<script type="module" src="/assets/index-abcdefghi.js"></script>'),null));
