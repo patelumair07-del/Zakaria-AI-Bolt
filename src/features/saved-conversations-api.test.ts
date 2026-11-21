@@ -47,6 +47,30 @@ describe("saved conversations API", () => {
     );
   });
 
+  it("does not send account requests if the caller session was already cancelled", async () => {
+    const aborted = new AbortController();
+    aborted.abort();
+    await expect(listSavedConversations(session, aborted.signal)).rejects.toMatchObject({ name: "AbortError" });
+    await expect(saveConversation(session, conversation, aborted.signal)).rejects.toMatchObject({ name: "AbortError" });
+    await expect(deleteSavedConversation(session, savedId, aborted.signal)).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("passes account-owner cancellation into the actual REST network signal", async () => {
+    const caller = new AbortController();
+    let provided: AbortSignal | undefined;
+    vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => {
+      provided = init.signal ?? undefined;
+      return new Promise<Response>(() => {});
+    }));
+    const pending = listSavedConversations(session, caller.signal);
+    expect(provided).toBeInstanceOf(AbortSignal);
+    expect(provided?.aborted).toBe(false);
+    caller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    expect(provided?.aborted).toBe(true);
+  });
+
   it("prevents credential forwarding and uncontrolled caching for saved chats", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
     await listSavedConversations(session);
