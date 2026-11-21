@@ -54,6 +54,7 @@ import { fetchLiveZakariaContext } from "../_shared/official-live-data.ts";
 import { fixedUnverifiedLocalAnswer } from "../_shared/local-source-gate.ts";
 import { readBoundedJsonResponse } from "../_shared/bounded-json-response.ts";
 import { readBoundedJsonRequest } from "../_shared/bounded-json-request.ts";
+import { withOperationDeadline } from "../_shared/operation-deadline.ts";
 import { scanCitations, buildCitationFallbackResponse } from "../_shared/citation-safety.ts";
 import { parseNumericQuranReference } from "../_shared/quran-reference.ts";
 import { inspectQuranReferenceIssue, wantsExactEnglishTranslation, formatDirectQuranTranslation, asksForUnsupportedQuranFormat, hasUnsupportedQuranQuotation } from "../_shared/quran-answer-integrity.ts";
@@ -84,6 +85,7 @@ const GROQ_TEMPERATURE = 0.7;
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
 
+const QUOTA_RPC_TIMEOUT_MS = 3_000;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 10;
 
@@ -613,10 +615,11 @@ async function checkRateLimit(identifier: string): Promise<{ allowed: boolean; u
   const windowStart = Math.floor(Date.now() / RATE_LIMIT_WINDOW_MS) * RATE_LIMIT_WINDOW_MS;
 
   try {
-    const { data, error } = await supabaseClient.rpc("increment_rate_limit", {
+    const client = supabaseClient;
+    const { data, error } = await withOperationDeadline(() => client.rpc("increment_rate_limit", {
       p_identifier: identifier,
       p_window_start: windowStart,
-    });
+    }), QUOTA_RPC_TIMEOUT_MS);
 
     if (error) {
       return { allowed: false, unavailable: true };
@@ -644,7 +647,8 @@ async function checkRateLimit(identifier: string): Promise<{ allowed: boolean; u
 async function reserveAiProviderCall(): Promise<"allowed" | "exhausted" | "unavailable"> {
   if (!supabaseClient) return "unavailable";
   try {
-    const { data, error } = await supabaseClient.rpc("reserve_ai_provider_daily_call");
+    const client = supabaseClient;
+    const { data, error } = await withOperationDeadline(() => client.rpc("reserve_ai_provider_daily_call"), QUOTA_RPC_TIMEOUT_MS);
     if (error || typeof data !== "number" || !Number.isSafeInteger(data) || data < 1 || data > 501) {
       return "unavailable";
     }
