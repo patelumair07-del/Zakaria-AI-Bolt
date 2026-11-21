@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { stampOfflineCache } from "./stamp-offline-cache.mjs";
+import { stampOfflineCache, verifyOfflineCacheStamp } from "./stamp-offline-cache.mjs";
 
 const worker = 'const CACHE_NAME = "zakaria-shell-v4";\n';
 const root = mkdtempSync(join(tmpdir(), "zakaria-cache-stamp-"));
@@ -23,6 +23,24 @@ try {
     assert.ok(readFileSync(join(root, "sw.js"), "utf8").includes(first));
   });
   check("identical build is deterministic and restamping is idempotent", () => {
+    assert.equal(stampOfflineCache(root, worker), first);
+  });
+  check("read-only verification accepts a correctly stamped artifact", () => {
+    const before = readFileSync(join(root, "sw.js"), "utf8");
+    assert.equal(verifyOfflineCacheStamp(root, worker), first);
+    assert.equal(readFileSync(join(root, "sw.js"), "utf8"), before);
+  });
+  check("read-only verification rejects modified assets without restamping", () => {
+    const before = readFileSync(join(root, "sw.js"), "utf8");
+    writeFileSync(join(root, "assets/index-abcdefgh.js"), "export default 9;");
+    assert.throws(() => verifyOfflineCacheStamp(root, worker), /does not match the artifact/);
+    assert.equal(readFileSync(join(root, "sw.js"), "utf8"), before);
+    writeFileSync(join(root, "assets/index-abcdefgh.js"), "export default 1;");
+  });
+  check("read-only verification rejects missing stamp without repair", () => {
+    writeFileSync(join(root, "sw.js"), worker);
+    assert.throws(() => verifyOfflineCacheStamp(root, worker), /does not match the artifact/);
+    assert.equal(readFileSync(join(root, "sw.js"), "utf8"), worker);
     assert.equal(stampOfflineCache(root, worker), first);
   });
   check("changed JavaScript uses a different cache", () => {
