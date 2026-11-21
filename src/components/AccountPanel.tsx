@@ -7,6 +7,7 @@ import { PrivacyNotice } from "./PrivacyNotice";
 import { ACCOUNT_DELETION_WARNING, ACCOUNT_DELETION_SUCCESS } from "../features/account-deletion-messages";
 import { ReviewerQueue } from "./ReviewerQueue";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
+import { affectsStoredSession } from "../features/session-storage-validation";
 
 type Mode = "signin" | "signup";
 interface AccountPanelProps {
@@ -101,7 +102,11 @@ export function AccountPanel({ messages, onLoadConversation, onAgeCategoryChange
   // updates the session without clearing that user's current conversation.
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== SESSION_KEY) return;
+      // Another tab can clear ALL site data, which emits a null StorageEvent
+      // key. Ignore changes from sessionStorage or other storage areas.
+      try { if (event.storageArea !== window.localStorage) return; }
+      catch { return; }
+      if (!affectsStoredSession(event.key, SESSION_KEY)) return;
       const latest = readStoredSession();
       const nextId = latest?.user.id ?? null;
       const currentId = session?.user.id ?? null;
