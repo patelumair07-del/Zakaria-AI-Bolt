@@ -163,7 +163,7 @@ const suites = [
   { file: "scripts/smoke-account-deletion-safety.mjs", expected: 8 },
   { file: "scripts/smoke-account-recovery-safety.mjs", expected: 7 },
   { file: "scripts/smoke-hadith-lookup.mjs", expected: 15 },
-  { file: "scripts/smoke-islamic-citation-safety.mjs", expected: 15 },
+  { file: "scripts/smoke-islamic-citation-safety.mjs", expected: 22 },
   { file: "scripts/smoke-islamic-topic-scope.mjs", expected: 42 },
   { file: "scripts/smoke-knowledge-provenance.mjs", expected: 14 },
   { file: "scripts/smoke-reviewed-knowledge-selection.mjs", expected: 16 },
