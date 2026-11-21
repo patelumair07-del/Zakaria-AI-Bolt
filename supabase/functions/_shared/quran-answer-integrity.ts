@@ -3,7 +3,7 @@
  * requests. This dependency-free module is shared by the Edge Function and
  * offline behavioural tests; it does not authenticate interpretation or tafsir.
  */
-import { normaliseScriptureReferenceText } from "./quran-reference.ts";
+import { normaliseScriptureReferenceText, isStandaloneQuranReferenceRequest } from "./quran-reference.ts";
 
 export type QuranReferenceIssue = "invalid" | "multiple";
 
@@ -33,7 +33,7 @@ export function inspectQuranReferenceIssue(
   const refs = new Set<string>();
   let invalid = false;
   const hasQuranContext = /\b(?:surah|surat|qur'?an|quran|ayah|ayat|verse)\b/i.test(message);
-  const onlyReference = /^\s*(?:\(?\d{1,5}\s*[:.]\s*\d{1,5}\)?)[\s?!.,]*$/i.test(message) ||
+  const onlyReference = isStandaloneQuranReferenceRequest(message) || /^\s*(?:\(?\d{1,5}\s*[:.]\s*\d{1,5}\)?)[\s?!.,]*$/i.test(message) ||
     /^\s*\d{1,5}\s*[:.]\s*\d{1,5}\s*(?:,|and|&)\s*\d{1,5}\s*[:.]\s*\d{1,5}[\s?!.,]*$/i.test(message);
   // Prefer labelled references, which are always intentional. Then inspect
   // unlabelled N:N text only if its use as a Qur'an reference is plausible.
@@ -61,7 +61,7 @@ export function wantsExactEnglishTranslation(message: string): boolean {
   if (/\b(?:explain|meaning|interpret|tafsir|context|lesson|compare|reflect|why|how|ruling|fatwa|arabic|transliterat\w*|recit\w*|audio)\b/i.test(text)) {
     return false;
   }
-  if (/^\(?\d{1,3}\s*[:.]\s*\d{1,3}\)?[\s?!.,]*$/.test(text)) return true;
+  if (isStandaloneQuranReferenceRequest(text) || /^\(?\d{1,3}\s*[:.]\s*\d{1,3}\)?[\s?!.,]*$/.test(text)) return true;
   if (/^\s*(?:surah|qur'?an|quran)\s*\d{1,3}\s+(?:verse|ayah|ayat)\s+\d{1,3}\s*[?.!]*$/i.test(text)) return true;
   if (/^\s*(?:surah|qur'?an|quran)\s*\d{1,3}\s*[:.]\s*\d{1,3}\s*[?.!]*$/i.test(text)) return true;
   if (/\b(?:show|quote|display|read|give|provide|write out|text of|english translation|translate|what does(?: the)? (?:qur'?an|quran|verse|ayah)|what (?:is|does) (?:surah|verse))\b/i.test(text)) return true;
