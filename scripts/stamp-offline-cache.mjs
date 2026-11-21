@@ -13,7 +13,7 @@ const workerMarker = 'const CACHE_NAME = "zakaria-shell-v4";';
 const stampedMarker = /const CACHE_NAME = "zakaria-shell-v4-[a-f0-9]{32}";/g;
 const shell = ["index.html", "manifest.webmanifest", "icons/zakaria-mark.svg"];
 
-export function stampOfflineCache(directory, workerSource) {
+function computeOfflineWorker(directory, workerSource) {
   const root = resolve(directory);
   if (typeof workerSource !== "string" || workerSource.split(workerMarker).length !== 2) {
     throw new Error("Offline cache stamp: expected exactly one worker marker.");
@@ -47,7 +47,19 @@ export function stampOfflineCache(directory, workerSource) {
   }
   const cacheName = "zakaria-shell-v4-" + fingerprint.digest("hex").slice(0, 32);
   const stamped = workerSource.replace(workerMarker, 'const CACHE_NAME = "' + cacheName + '";');
+  return { workerPath, copied, cacheName, stamped };
+}
+
+export function stampOfflineCache(directory, workerSource) {
+  const { workerPath, cacheName, stamped } = computeOfflineWorker(directory, workerSource);
   writeFileSync(workerPath, stamped, "utf8");
+  return cacheName;
+}
+
+/** Read-only release check: never repair a stale stamp during verification. */
+export function verifyOfflineCacheStamp(directory, workerSource) {
+  const { copied, cacheName, stamped } = computeOfflineWorker(directory, workerSource);
+  if (copied !== stamped) throw new Error("Offline cache stamp: compiled worker does not match the artifact.");
   return cacheName;
 }
 
