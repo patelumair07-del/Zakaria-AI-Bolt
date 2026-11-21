@@ -81,7 +81,7 @@ const suites = [
   { file: "scripts/smoke-v95-release-browser-gate.mjs", expected: 22 },
   { file: "scripts/smoke-v89-source-and-local-intent.mjs", expected: 54 },
   { file: "scripts/smoke-v88-quran-answer-integrity.mjs", expected: 95 },
-  { file: "scripts/smoke-v88-mocked-edge-routing.mjs", expected: 168 },
+  { file: "scripts/smoke-v88-mocked-edge-routing.mjs", expected: 178 },
   { file: "scripts/smoke-v91-chat-privacy-boundary.mjs", expected: 60 },
   { file: "scripts/smoke-v92-private-send-block.mjs", expected: 38 },
   { file: "scripts/smoke-v93-chat-history-consent.mjs", expected: 37 },
