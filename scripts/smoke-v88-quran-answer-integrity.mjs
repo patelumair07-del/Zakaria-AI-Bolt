@@ -91,4 +91,11 @@ eq(inspectQuranReferenceIssue("Qur’an ۲:۲۵۵ and Quran 3:18",valid),"multip
 eq(inspectQuranReferenceIssue("Quran lesson at ٣:١٥ PM",valid),null,"Multilingual clock excluded");
 eq(wantsExactEnglishTranslation("Qur’an ۲:۲۵۵"),true,"Normalised reference uses exact English retrieval");
 
+eq(parseNumericQuranReference("سورة ٢:٢٥٥",valid),r(2,255),"Arabic label exact lookup");
+eq(parseNumericQuranReference("قرآن ۲:۲۵۵",valid),r(2,255),"Urdu label exact lookup");
+eq(inspectQuranReferenceIssue("سورة ٢:٩٩٩",valid),"invalid","Arabic invalid reference refused");
+eq(inspectQuranReferenceIssue("Show me 2:255 and 3:18",valid),"multiple","Bare mixed display request cannot omit second reference");
+eq(inspectQuranReferenceIssue("Show me 000002:0255",valid),"invalid","Overlong padded reference cannot fall through");
+eq(wantsExactEnglishTranslation("قرآن ۲:۲۵۵"),true,"Arabic-script label uses English-only source");
+
 console.log(`v88 Quran answer integrity passed: ${count}/${count} checks`);
