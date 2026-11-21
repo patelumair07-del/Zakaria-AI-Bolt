@@ -28,6 +28,8 @@
  * so client-side tests and production server behavior cannot silently drift.
  */
 
+import { normaliseScriptureReferenceText } from "./quran-reference.ts";
+
 export interface QuranRef {
   surah: number;
   ayah: number;
@@ -76,11 +78,7 @@ const WORD_BOUNDARY = "\\b";
  * digits must not evade the same canonical verse-boundary checks.
  */
 function citationText(text: string): string {
-  return text.replace(/[\u0660-\u0669\u06f0-\u06f9\uff10-\uff19]/g, (digit) => {
-    const code = digit.charCodeAt(0);
-    const base = code >= 0xff10 ? 0xff10 : code >= 0x06f0 ? 0x06f0 : 0x0660;
-    return String(code - base);
-  }).replace(/[\uff1a\u2236]/g, ":").replace(/[\u2018\u2019]/g, "'");
+  return normaliseScriptureReferenceText(text);
 }
 
 function explicitQuranRefPatterns(): RegExp[] {
@@ -175,6 +173,7 @@ function hadithReferencePatterns(): RegExp[] {
 }
 
 export function findHadithReferenceMentions(text: string): string[] {
+  text = citationText(text);
   const found: string[] = [];
   const seen = new Set<string>();
   for (const pattern of hadithReferencePatterns()) {
