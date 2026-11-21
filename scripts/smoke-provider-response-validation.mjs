@@ -124,8 +124,9 @@ check('live provider bounds response bytes before JSON parsing', () => {
   assert.match(liveProviderSource, /readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES\)/);
 });
 check('request timeout remains active during body consumption', () => {
-  assert.match(liveProviderSource, /rawData = await readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES\);[\s\S]{0,500}finally \{\s*deadline\.cleanup\(\);/);
+  assert.match(liveProviderSource, /rawData = await deadline\.run\(\(\) => readBoundedJsonResponse\(response, MAX_EDGE_BODY_BYTES\)\);[\s\S]{0,800}finally \{\s*deadline\.cleanup\(\);/);
   assert.match(liveProviderSource, /deadline\.signal\.aborted/);
+  assert.match(liveProviderSource, /response = await deadline\.run\(\(\) => fetch\(url,/);
 });
 check('live AI endpoint uses the shared strict Supabase configuration', () => {
   assert.match(liveProviderSource, /publicRestConfig\(/);
