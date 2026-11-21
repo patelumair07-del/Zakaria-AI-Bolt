@@ -107,4 +107,10 @@ check('a retrieved verse does not exempt a different unsupported Unicode citatio
   assert.doesNotMatch(buildCitationFallbackResponse(result.findings,null),/٩٩٩|999/);
 });
 
+check('unsupported hadith numbering is recognised in multiple numeral formats', () => {
+  for(const input of ['Hadith no. ۱۲۳','Hadith ١٢٣','Hadith １２３']) {
+    assert.equal(scanCitations(input).findings.some(f=>f.type==='hadith-reference'),true);
+  }
+});
+
 console.log(`\n${passed}/${passed} Islamic citation safety smoke assertions passed.`);
