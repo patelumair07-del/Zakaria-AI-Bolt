@@ -131,6 +131,7 @@ const suites = [
   { file: "scripts/test-live-provider-network-v71.mjs", expected: 15 },
   { file: "scripts/smoke-fixed-unverified-local-response-v71.mjs", expected: 13 },
   { file: "scripts/smoke-groq-response-bounds-v71.mjs", expected: 21 },
+  { file: "scripts/smoke-upstream-recovery.mjs", expected: 10 },
   { file: "scripts/smoke-safeguarding-provider-security-v71.mjs", expected: 12 },
   { file: "scripts/smoke-urdu-local-source-gate-v71.mjs", expected: 18 },
   { file: "scripts/smoke-service-worker-cache-v71.mjs", expected: 29 },
