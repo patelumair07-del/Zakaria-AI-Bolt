@@ -30,6 +30,6 @@ const edge=await readFile(new URL('../supabase/functions/zakaria-ai-chat/index.t
 await check('Groq rejects upstream redirects', async()=>assert.match(edge,/redirect: "error"/));
 await check('Groq sends no browser credentials', async()=>assert.match(edge,/credentials: "omit"/));
 await check('Groq never caches request content', async()=>assert.match(edge,/cache: "no-store"/));
-await check('Groq uses bounded reader', async()=>assert.match(edge,/groqData = await readBoundedJsonResponse\(groqResponse\)/));
-await check('Groq cancels deadline after JSON read', async()=>assert.match(edge,/groqData = await readBoundedJsonResponse\(groqResponse\);[\s\S]*?finally \{\s*clearTimeout\(timeout\)/));
+await check('Groq uses bounded reader', async()=>assert.match(edge,/groqData = await readBoundedJsonResponse\(groqResponse, 128 \* 1024, controller\.signal\)/));
+await check('Groq cancels deadline after JSON read', async()=>assert.match(edge,/groqData = await readBoundedJsonResponse\(groqResponse, 128 \* 1024, controller\.signal\);[\s\S]*?finally \{\s*clearTimeout\(timeout\)/));
 console.log(`Groq response-bound tests: ${checks}/${checks} passed.`);
