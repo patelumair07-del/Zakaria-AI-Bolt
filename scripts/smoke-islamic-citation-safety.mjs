@@ -76,4 +76,35 @@ check('fallback removes unsupported citation claims instead of repeating them', 
   assert.match(fallback, /No retrieved hadith source was attached/);
 });
 
+check('Arabic-Indic digits cannot hide an impossible Quran citation', () => {
+  assert.deepEqual(findInvalidQuranReferences('سورة ٢:٩٩٩'), [{surah:2,ayah:999}]);
+  assert.equal(scanCitations('سورة ٢:٩٩٩').hasFindings,true);
+});
+check('Eastern Arabic-Indic digits and Urdu citation labels are checked', () => {
+  assert.deepEqual(findQuranReferences('قرآن ۲:۲۵۵'), [{surah:2,ayah:255}]);
+  assert.equal(scanCitations('قرآن ۲:۲۵۵').hasFindings,true);
+  assert.equal(scanCitations('قرآن ۲:۲۵۵',[{surah:2,ayah:255}]).hasFindings,false);
+});
+check('fullwidth and alternate colon typography does not bypass the scanner', () => {
+  assert.deepEqual(findInvalidQuranReferences('Qur’an １１５：１'), [{surah:115,ayah:1}]);
+  assert.deepEqual(findQuranReferences('Surah 2∶255'), [{surah:2,ayah:255}]);
+});
+check('compact explicit labels retain canonical boundaries', () => {
+  assert.deepEqual(findQuranReferences('Surah2:255'), [{surah:2,ayah:255}]);
+  assert.deepEqual(findInvalidQuranReferences('Quran115:1'), [{surah:115,ayah:1}]);
+});
+check('clock times in Arabic numerals do not become verse citations', () => {
+  assert.deepEqual(findQuranReferences('The Qur’an class starts at ٣:١٥ PM.'), []);
+  assert.deepEqual(findInvalidQuranReferences('Meet at ٢٥:٩٩.'), []);
+});
+check('a neighbouring clock does not suppress an explicitly labelled citation', () => {
+  assert.deepEqual(findQuranReferences('At 3:15 PM read Surah 2:255.'),[{surah:2,ayah:255}]);
+});
+check('a retrieved verse does not exempt a different unsupported Unicode citation', () => {
+  const result=scanCitations('Qur’an ۲:۲۵۵ and سورة ٢:٩٩٩',[{surah:2,ayah:255}]);
+  assert.equal(result.findings.length,1);
+  assert.match(result.findings[0].reason,/outside the canonical verse boundaries/);
+  assert.doesNotMatch(buildCitationFallbackResponse(result.findings,null),/٩٩٩|999/);
+});
+
 console.log(`\n${passed}/${passed} Islamic citation safety smoke assertions passed.`);
