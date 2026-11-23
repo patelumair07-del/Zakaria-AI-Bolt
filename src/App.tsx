@@ -1,5 +1,9 @@
 import { useCallback, useRef, useState, useEffect } from "react";
 import { Header } from "./components/Header";
+import { Link, useLocation } from "react-router-dom";
+import { RC32TodayOverview } from "./components/RC32TodayOverview";
+import { RC32RevisionPlanner } from "./components/RC32RevisionPlanner";
+import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
 import { ChatSection } from "./components/ChatSection";
 import { Pathways } from "./components/Pathways";
@@ -9,7 +13,7 @@ import { useZakariaChat } from "./features/chat/use-zakaria-chat";
 import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
 
-export default function App() {
+function LegacyLanding() {
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
@@ -44,6 +48,7 @@ export default function App() {
       <Header />
       <main className="app-main">
         <Hero />
+        <details className="rc32-shortcuts"><summary>Personal learning tools</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link></p></details>
         <ChatSection
           messages={messages}
           isLoading={isLoading}
@@ -65,4 +70,12 @@ export default function App() {
       <Footer />
     </>
   );
+}
+
+/** Native, URL-addressable tools; existing app and historical RC31 fallback remain unchanged. */
+export default function App(){
+ const {pathname}=useLocation();
+ if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
+ if(pathname==='/revision')return <><Header/><main className="app-main"><RC32RevisionPlanner/></main><Footer/></>;
+ return <LegacyLanding/>;
 }
