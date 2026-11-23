@@ -1,0 +1,33 @@
+{
+  "name": "zakaria-ai-unified-transition",
+  "version": "0.32.0-rc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:legacy": "node test/verify-legacy.mjs",
+    "test:vault": "node test/encrypted-vault.test.cjs",
+    "test:source": "node test/verify-legacy.mjs && node test/verify-build-config.mjs",
+    "build": "npm run test:source && npm run test:vault && npm run typecheck && vite build && node scripts/audit-dist.mjs",
+    "preview": "vite preview",
+    "ci": "npm run build"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@supabase/supabase-js": "2.49.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "typescript": "5.7.2",
+    "vite": "6.0.5"
+  },
+  "engines": {
+    "node": ">=22.16.0 <23",
+    "npm": ">=10.9.2 <11"
+  },
+  "packageManager": "npm@10.9.2"
+}
