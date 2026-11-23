@@ -79,3 +79,30 @@
 .chat-example-chip{min-height:48px}
 @media(max-width:560px){.rc32-home-actions,.rc32-quickfind-results{grid-template-columns:1fr}.rc32-quickfind-backdrop{padding:8px}.rc32-quickfind-dialog{max-height:94vh}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rc32-native-home .rc32-home-action{transition:none}.rc32-native-home .rc32-home-action:active{transform:none}}
+
+/* Cross-device header repair, identified by real Chromium acceptance at 390px.
+ * Old Bolt Header used eight one-line links inside a 640px max-width row.
+ * Keep full header navigation on desktop, and a proper overlay menu on mobile. */
+.header-inner{max-width:1200px;min-width:0}
+.header-actions{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
+.header .icon-btn{min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:#fff;cursor:pointer}
+.header .icon-btn:hover{background:#ffffff20}
+.header-menu-btn{display:none}
+.header-nav{flex-wrap:wrap;min-width:0;justify-content:flex-end}
+.header-nav-btn{white-space:nowrap}
+.header{isolation:isolate}
+@media(max-width:990px){
+ .header-nav{display:none}
+ .header-menu-btn{display:inline-flex}
+ .header-inner{max-width:100%}
+ .mobile-nav{position:absolute;z-index:5;top:100%;left:0;right:0}
+ .mobile-nav-inner{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;padding:.75rem;background:#1a3c2e;box-shadow:0 12px 24px #0004}
+ .mobile-nav-btn{display:flex;justify-content:center;align-items:center;text-align:center;border-radius:10px;padding:.7rem;color:#f7f3e8;background:#ffffff14;min-height:48px}
+ .mobile-nav-btn.active{background:#ffffff36}
+ .mobile-nav-backdrop{position:fixed;z-index:1;inset:0;background:#061b1399;width:100vw;height:100vh;border:0}
+}
+@media(max-width:430px){
+ .mobile-nav-inner{grid-template-columns:1fr}
+ .header-inner{padding:.5rem .7rem}
+ .header-title{font-size:1.05rem}
+}
