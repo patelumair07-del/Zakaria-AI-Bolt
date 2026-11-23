@@ -5,6 +5,7 @@ import { RC32TodayOverview } from "./components/RC32TodayOverview";
 import { RC32RevisionPlanner } from "./components/RC32RevisionPlanner";
 import { RC32ProgressDashboard } from "./components/RC32ProgressDashboard";
 import { RC32FeatureRoadmap } from "./components/RC32FeatureRoadmap";
+import { HomeQuickFind } from "./components/HomeQuickFind";
 import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
 import { ChatSection } from "./components/ChatSection";
@@ -16,7 +17,8 @@ import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
 
 function BoltLanding() {
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
+  const nativeHome=pathname==="/"||pathname==="/home";
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
@@ -28,12 +30,16 @@ function BoltLanding() {
   }, [messages]);
 
   useEffect(() => {
-    if (hash !== "#explore") return;
-    const section = document.getElementById("explore");
-    if (!section) return;
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    section.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
-  }, [hash]);
+    const sectionId=hash==="#explore"||pathname==="/explore"?"explore":
+      hash==="#chat"||pathname==="/ask"?"chat":
+      hash==="#about"||pathname==="/about"?"about":null;
+    if(!sectionId)return;
+    const section=document.getElementById(sectionId);
+    if(!section)return;
+    const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
+    const frame=requestAnimationFrame(()=>section.scrollIntoView({behavior:reduceMotion?"instant":"smooth",block:"start"}));
+    return()=>cancelAnimationFrame(frame);
+  }, [hash,pathname]);
 
   const handleSend = useCallback(() => {
     if (!input.trim()) return;
@@ -59,7 +65,29 @@ function BoltLanding() {
       <Header />
       <main className="app-main">
         <Hero />
-        <details className="rc32-shortcuts"><summary>Personal learning tools</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>These are three native tools plus a proposal browser. The original RC31 app and its 24 route IDs remain a separate preserved offline application; migration is not complete. Saved data does not automatically cross website origins.</p></details>
+        {nativeHome ? <>
+          <section className="rc32-native-home" aria-labelledby="rc32-home-actions-title">
+            <p className="rc32-eyebrow">INDEPENDENT ISLAMIC LEARNING PREVIEW</p>
+            <h2 id="rc32-home-actions-title">Start with what you need</h2>
+            <p>Choose an available tool. Unmigrated RC31 destinations remain in the preserved standalone application.</p>
+            <nav className="rc32-home-actions" aria-label="Home primary shortcuts">
+              <Link className="rc32-home-action" to="/revision">Continue personal revision</Link>
+              <Link className="rc32-home-action" to="/ask">Ask Zakaria AI · preview</Link>
+              <Link className="rc32-home-action" to="/explore">Explore learning pathways</Link>
+              <HomeQuickFind />
+            </nav>
+            <details className="rc32-home-secondary">
+              <summary>More development tools</summary>
+              <nav aria-label="Additional learning tools">
+                <Link to="/today">Today overview</Link>
+                <Link to="/progress">IP / LPR progress</Link>
+                <Link to="/roadmap">Feature roadmap</Link>
+              </nav>
+            </details>
+          </section>
+          <RC32TodayOverview embedded />
+        </> : <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>}
+        <details className="rc32-shortcuts"><summary>React preview and storage information</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>The original RC31 app and its 24 route IDs remain a separate preserved offline application. Saved data does not automatically cross website origins. Live AI and official publishing are not established.</p></details>
         <ChatSection
           connectionStatus={connectionStatus}
           messages={messages}

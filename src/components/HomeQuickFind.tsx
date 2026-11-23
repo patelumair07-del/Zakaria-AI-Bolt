@@ -33,6 +33,7 @@ export function HomeQuickFind(){
   const trigger=useRef<HTMLButtonElement>(null);
   const dialog=useRef<HTMLElement>(null);
   const input=useRef<HTMLInputElement>(null);
+  const wasOpen=useRef(false);
   const matches=useMemo(()=>findRC31Routes(term),[term]);
   const close=()=>{setOpen(false);setTerm("");setSelected(null);};
   useEffect(()=>{
@@ -45,7 +46,8 @@ export function HomeQuickFind(){
     return()=>document.removeEventListener("keydown",onKey);
   },[]);
   useEffect(()=>{
-    if(!open){trigger.current?.focus();return;}
+    if(!open){if(wasOpen.current){trigger.current?.focus();wasOpen.current=false;}return;}
+    wasOpen.current=true;
     input.current?.focus();
     const old=document.body.style.overflow;
     document.body.style.overflow="hidden";

@@ -9,8 +9,9 @@ export function About() {
           local information about Zakaria Masjid and community activities.
         </p>
         <p className="about-text">
-          This is currently a prototype. No live AI model, database, or external service is connected.
-          All chat responses are clearly labelled as prototype content.
+          This is an independent development prototype, not an official masjid service.
+          An AI staging provider may be contacted when configured; live model operation and source verification are not production-approved.
+          Prototype responses are labelled separately.
         </p>
         <div className="about-safety">
           <div className="about-safety-title">Accuracy and safety commitments</div>

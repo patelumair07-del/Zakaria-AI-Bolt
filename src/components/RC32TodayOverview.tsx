@@ -19,7 +19,7 @@ function CourseCard({course}:{course:SavedCourse}){
  * Today is a Home panel, not one of the 24 canonical RC31 route IDs.
  * This page NEVER writes, deletes or migrates a saved user record.
  */
-export function RC32TodayOverview(){
+export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
  const [state,setState]=useState<TodaySnapshot>(currentSnapshot);
  const [refreshed,setRefreshed]=useState(false);
  useEffect(()=>{
@@ -40,7 +40,7 @@ export function RC32TodayOverview(){
  return <section className="rc32-tool rc32-today" aria-labelledby="rc32-today-title">
   <header className="rc32-today-header">
    <div><p className="rc32-eyebrow">PERSONAL OVERVIEW · ON THIS BROWSER</p>
-    <h1 id="rc32-today-title">Your learning at a glance</h1>
+    {embedded?<h2 id="rc32-today-title">Your learning at a glance</h2>:<h1 id="rc32-today-title">Your learning at a glance</h1>}
     <p>Saved study sessions and Dawah preparation. Not a measure of faith or a religious qualification.</p></div>
    <button type="button" onClick={refresh}>Refresh overview</button>
   </header>
@@ -73,12 +73,13 @@ export function RC32TodayOverview(){
     </li>)}</ul>
     <p>Combined planned time: <strong>{state.courses.reduce((sum,course)=>sum+course.plannedMinutes,0)} minutes</strong>.</p>
    </details>}
-  <nav className="rc32-action-grid" aria-label="Learning next steps">
+  {!embedded&&<nav className="rc32-action-grid" aria-label="Learning next steps">
    <Link to="/revision" className="rc32-native-action">Continue personal revision</Link>
    <Link to="/explore#explore" className="rc32-native-action">Explore learning pathways</Link>
    <Link to="/progress" className="rc32-native-action rc32-native-action-secondary">Development status</Link>
    <Link to="/" className="rc32-native-action rc32-native-action-secondary">Back to home</Link>
-  </nav>
-  <p className="rc32-legacy-note">These are available React preview destinations, not replacements for all four RC31 legacy shortcuts. The RC31 Dawah, Salah and encrypted-backup screens remain in the preserved standalone app.</p>
+  </nav>}
+  {!embedded&&<p className="rc32-legacy-note">These are available React preview destinations, not replacements for all four RC31 legacy shortcuts. The RC31 Dawah, Salah and encrypted-backup screens remain in the preserved standalone app.</p>}
+  {embedded&&<p className="rc32-legacy-note">Private overview only: other original RC31 destinations and backups remain in the standalone app.</p>}
  </section>;
 }

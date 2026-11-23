@@ -1,6 +1,6 @@
 export function Hero() {
   return (
-    <section className="hero" id="home" role="banner">
+    <section className="hero" id="home" aria-label="Welcome to Zakaria AI">
       <div className="hero-inner">
         <span className="hero-location">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
