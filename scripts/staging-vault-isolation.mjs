@@ -42,23 +42,29 @@ const derived=pbkdf2Sync(passphrase,salt,310000,32,'sha256');
 const cipher=createCipheriv('aes-256-gcm',derived,iv);
 const encrypted=Buffer.concat([cipher.update(JSON.stringify({test:'ephemeral-staging-isolation'}),'utf8'),cipher.final(),cipher.getAuthTag()]);
 const envelope={kind:'zakaria-ai-local-encrypted-vault',version:'1',cipher:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:'310000',salt:salt.toString('base64'),iv:iv.toString('base64'),payload:encrypted.toString('base64')};
+// Attempt impersonation before the owner slot exists: avoid a unique-key false positive.
+const forgedInsert=await request(table,b.token,'POST',{user_id:a.id,slot:'primary',envelope},{Prefer:'return=representation'});
+assert.ok(!forgedInsert.ok||!Array.isArray(forgedInsert.data)||forgedInsert.data.length===0,'B must not insert a vault belonging to A');
+const afterForgery=await request(rowsQuery,a.token);
+assert.deepEqual(afterForgery.data,[],'B created a vault under A identity');
 let rowId=null;
 try{
  const created=await request(table,a.token,'POST',{user_id:a.id,slot:'primary',envelope},{Prefer:'return=representation'});
  assert.ok(created.ok&&Array.isArray(created.data)&&created.data.length===1,'Owner could not create test vault');
  rowId=created.data[0].id;
- const target=table+'?id=eq.'+encodeURIComponent(rowId)+'&select=id,user_id,slot';
+ const target=table+'?id=eq.'+encodeURIComponent(rowId)+'&select=id,user_id,slot,envelope';
  const ownerView=await request(target,a.token);assert.equal(ownerView.data?.length,1,'Owner must see test vault');
+ assert.deepEqual(ownerView.data[0].envelope,envelope,'Owner vault must preserve original encrypted payload');
  const forbiddenRead=await request(target,b.token);
  assert.ok(!forbiddenRead.ok||(Array.isArray(forbiddenRead.data)&&forbiddenRead.data.length===0),'B must never read A vault');
  const anonymousRead=await request(target,null);
  assert.ok(!anonymousRead.ok||(Array.isArray(anonymousRead.data)&&anonymousRead.data.length===0),'Anonymous caller must never read A vault');
- const forgedInsert=await request(table,b.token,'POST',{user_id:a.id,slot:'primary',envelope},{Prefer:'return=representation'});
- assert.ok(!forgedInsert.ok||!Array.isArray(forgedInsert.data)||forgedInsert.data.length===0,'B must not insert a vault belonging to A');
- await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'PATCH',{slot:'primary'},{Prefer:'return=representation'});
+ const tampered={...envelope,payload:Buffer.from('this-is-a-different-encrypted-payload-for-denial-check').toString('base64')};
+ await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'PATCH',{envelope:tampered},{Prefer:'return=representation'});
  await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'DELETE',null,{Prefer:'return=representation'});
  const ownerAfter=await request(target,a.token);
- assert.equal(ownerAfter.data?.length,1,'B modified or deleted A vault');
+ assert.equal(ownerAfter.data?.length,1,'B deleted A vault');
+ assert.deepEqual(ownerAfter.data[0].envelope,envelope,'B modified A encrypted payload');
  console.log('PASS: two authenticated accounts isolated for read, insert, update, delete, and anonymous reads.');
 }finally{
  if(rowId!==null){
