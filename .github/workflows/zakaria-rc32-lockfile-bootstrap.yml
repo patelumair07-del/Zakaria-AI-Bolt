@@ -62,5 +62,7 @@ jobs:
         run: npm run build
       - name: Confirm compiled output
         run: test -s dist/index.html
+      - name: Test the secret-detection guard
+        run: node --test scripts/audit-production-bundle.test.mjs
       - name: Scan production bundle for leaked credentials
         run: node scripts/audit-production-bundle.mjs dist
