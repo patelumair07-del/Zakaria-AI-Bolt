@@ -1,0 +1,68 @@
+/**
+ * Opt-in staging-only integration acceptance. Run only with two dedicated disposable
+ * confirmed accounts; never with real students or real saved records.
+ * No privileged or service-role keys are accepted, no JWTs/passwords are printed.
+ * Required: ZAKARIA_TEST_SUPABASE_URL, ZAKARIA_TEST_PUBLISHABLE_KEY,
+ * ZAKARIA_TEST_A_EMAIL, ZAKARIA_TEST_A_PASSWORD, ZAKARIA_TEST_B_EMAIL,
+ * ZAKARIA_TEST_B_PASSWORD. Nothing runs without all six.
+ */
+import assert from 'node:assert/strict';
+import {randomBytes, pbkdf2Sync, createCipheriv} from 'node:crypto';
+const names=['ZAKARIA_TEST_SUPABASE_URL','ZAKARIA_TEST_PUBLISHABLE_KEY','ZAKARIA_TEST_A_EMAIL','ZAKARIA_TEST_A_PASSWORD','ZAKARIA_TEST_B_EMAIL','ZAKARIA_TEST_B_PASSWORD'];
+if(names.some(name=>!process.env[name]))throw Error('Missing required staging-only environment configuration; no live test was run.');
+const env=process.env;
+const url=env.ZAKARIA_TEST_SUPABASE_URL.replace(/\/$/,'');
+if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url))throw Error('Unexpected Supabase project hostname.');
+if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.ZAKARIA_TEST_PUBLISHABLE_KEY))throw Error('Use a publishable key, never a service-role or secret key.');
+const projectRef=url.match(/^https:\/\/([^.]+)\./)?.[1];
+if(projectRef!=='xuibdmkeuuildziobylk')throw Error('Refusing to run outside the known Zakaria AI staging project.');
+const headers={apikey:env.ZAKARIA_TEST_PUBLISHABLE_KEY,'Content-Type':'application/json'};
+async function request(path,token,method='GET',body=null,extra={}){
+ const response=await fetch(url+path,{method,headers:{...headers,...(token?{Authorization:'Bearer '+token}:{}),...extra},body:body===null?undefined:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+ let data=null;const raw=await response.text();if(raw){try{data=JSON.parse(raw)}catch{data=raw}}
+ return {ok:response.ok,status:response.status,data};
+}
+async function login(email,password){
+ const r=await request('/auth/v1/token?grant_type=password',null,'POST',{email,password});
+ if(!r.ok||!r.data?.access_token||!r.data?.user?.id||r.data.user.is_anonymous)throw Error('Staging test account sign-in failed.');
+ return {token:r.data.access_token,id:r.data.user.id};
+}
+const a=await login(env.ZAKARIA_TEST_A_EMAIL,env.ZAKARIA_TEST_A_PASSWORD);
+const b=await login(env.ZAKARIA_TEST_B_EMAIL,env.ZAKARIA_TEST_B_PASSWORD);
+assert.notEqual(a.id,b.id,'Accounts must have different user IDs');
+const table='/rest/v1/zakaria_encrypted_vaults';
+const rowsQuery=table+'?select=id,user_id,slot&slot=eq.primary';
+const beforeA=await request(rowsQuery,a.token);
+const beforeB=await request(rowsQuery,b.token);
+assert.ok(beforeA.ok&&beforeB.ok,'Cannot enumerate disposable test-vault slots');
+assert.deepEqual(beforeA.data,[],'Use fresh test account A with no existing vault');
+assert.deepEqual(beforeB.data,[],'Use fresh test account B with no existing vault');
+const salt=randomBytes(16),iv=randomBytes(12),passphrase=randomBytes(24).toString('hex');
+const derived=pbkdf2Sync(passphrase,salt,310000,32,'sha256');
+const cipher=createCipheriv('aes-256-gcm',derived,iv);
+const encrypted=Buffer.concat([cipher.update(JSON.stringify({test:'ephemeral-staging-isolation'}),'utf8'),cipher.final(),cipher.getAuthTag()]);
+const envelope={kind:'zakaria-ai-local-encrypted-vault',version:'1',cipher:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:'310000',salt:salt.toString('base64'),iv:iv.toString('base64'),payload:encrypted.toString('base64')};
+let rowId=null;
+try{
+ const created=await request(table,a.token,'POST',{user_id:a.id,slot:'primary',envelope},{Prefer:'return=representation'});
+ assert.ok(created.ok&&Array.isArray(created.data)&&created.data.length===1,'Owner could not create test vault');
+ rowId=created.data[0].id;
+ const target=table+'?id=eq.'+encodeURIComponent(rowId)+'&select=id,user_id,slot';
+ const ownerView=await request(target,a.token);assert.equal(ownerView.data?.length,1,'Owner must see test vault');
+ const forbiddenRead=await request(target,b.token);
+ assert.ok(!forbiddenRead.ok||(Array.isArray(forbiddenRead.data)&&forbiddenRead.data.length===0),'B must never read A vault');
+ const anonymousRead=await request(target,null);
+ assert.ok(!anonymousRead.ok||(Array.isArray(anonymousRead.data)&&anonymousRead.data.length===0),'Anonymous caller must never read A vault');
+ const forgedInsert=await request(table,b.token,'POST',{user_id:a.id,slot:'primary',envelope},{Prefer:'return=representation'});
+ assert.ok(!forgedInsert.ok||!Array.isArray(forgedInsert.data)||forgedInsert.data.length===0,'B must not insert a vault belonging to A');
+ await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'PATCH',{slot:'primary'},{Prefer:'return=representation'});
+ await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'DELETE',null,{Prefer:'return=representation'});
+ const ownerAfter=await request(target,a.token);
+ assert.equal(ownerAfter.data?.length,1,'B modified or deleted A vault');
+ console.log('PASS: two authenticated accounts isolated for read, insert, update, delete, and anonymous reads.');
+}finally{
+ if(rowId!==null){
+  const removed=await request(table+'?id=eq.'+encodeURIComponent(rowId),a.token,'DELETE',null,{Prefer:'return=representation'});
+  if(!removed.ok)console.error('WARNING: staging test vault cleanup failed; remove disposable account A vault manually.');
+ }
+}

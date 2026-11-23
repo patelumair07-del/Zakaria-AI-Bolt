@@ -62,6 +62,8 @@ jobs:
         run: npm run build
       - name: Confirm compiled output
         run: test -s dist/index.html
+      - name: Validate two-account RLS harness syntax (no credentials)
+        run: node --check scripts/staging-vault-isolation.mjs
       - name: Test the secret-detection guard
         run: node --test scripts/audit-production-bundle.test.mjs
       - name: Scan production bundle for leaked credentials
