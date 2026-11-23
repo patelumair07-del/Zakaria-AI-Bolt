@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { RC32TodayOverview } from "./components/RC32TodayOverview";
 import { RC32RevisionPlanner } from "./components/RC32RevisionPlanner";
 import { RC32ProgressDashboard } from "./components/RC32ProgressDashboard";
+import { RC32FeatureRoadmap } from "./components/RC32FeatureRoadmap";
 import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
 import { ChatSection } from "./components/ChatSection";
@@ -49,7 +50,7 @@ function BoltLanding() {
       <Header />
       <main className="app-main">
         <Hero />
-        <details className="rc32-shortcuts"><summary>Personal learning tools</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / LPR progress</Link></p><p>These are three native tools. The original RC31 app and its 24 route IDs remain a separate preserved offline application; migration is not complete. Saved data does not automatically cross website origins.</p></details>
+        <details className="rc32-shortcuts"><summary>Personal learning tools</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>These are three native tools plus a proposal browser. The original RC31 app and its 24 route IDs remain a separate preserved offline application; migration is not complete. Saved data does not automatically cross website origins.</p></details>
         <ChatSection
           connectionStatus={connectionStatus}
           messages={messages}
@@ -80,5 +81,6 @@ export default function App(){
  if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main"><RC32RevisionPlanner/></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main"><RC32ProgressDashboard/></main><Footer/></>;
+ if(pathname==='/roadmap')return <><Header/><main className="app-main"><RC32FeatureRoadmap/></main><Footer/></>;
  return <BoltLanding/>;
 }

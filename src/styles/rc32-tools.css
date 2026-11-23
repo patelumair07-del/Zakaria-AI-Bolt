@@ -26,3 +26,14 @@
 .rc32-warning{padding:.75rem 1rem;background:#fff7e6;border-left:4px solid #b7791f;border-radius:4px}
 @media(max-width:560px){.rc32-today .rc32-stats{grid-template-columns:1fr}.rc32-today .rc32-courses,.rc32-courses-extra,.rc32-action-grid{grid-template-columns:1fr}.rc32-today-header button{width:100%}}
 @media(prefers-reduced-motion:reduce){.rc32-tool a.rc32-native-action{transition:none}.rc32-native-action:active{transform:none}}
+
+.rc32-roadmap-search{display:grid;gap:.35rem;margin:1rem 0;font-weight:700}
+.rc32-roadmap-search input{border:1px solid #8ca999;border-radius:10px;min-height:48px;padding:.75rem;background:#fff;color:#064e3b}
+.rc32-roadmap-group{border:1px solid #c6dccf;border-radius:12px;background:#fff;margin:.75rem 0;padding:.75rem 1rem}
+.rc32-roadmap-group summary{cursor:pointer;min-height:48px;display:list-item;font-weight:700;padding:.65rem 0}
+.rc32-roadmap-group ol{padding-left:1.4rem;margin:.4rem 0}
+.rc32-roadmap-group li{border-top:1px solid #e0ebe4;padding:.8rem .35rem}
+.rc32-roadmap-group li p{margin:.4rem 0}
+.rc32-roadmap-item-head{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:.35rem}
+.rc32-roadmap-item-head small,.rc32-roadmap-group li>small{color:#486a55}
+.rc32-roadmap-group summary:focus-visible,.rc32-roadmap-search input:focus-visible{outline:3px solid #b7791f;outline-offset:2px}

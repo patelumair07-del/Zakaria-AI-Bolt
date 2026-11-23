@@ -19,6 +19,6 @@ export function RC32ProgressDashboard(){
    <Metric name="Launch Production Readiness" short="LPR" value={LPR_PERCENT} rows={launch}/>
   </div>
   <p role="note">The existing Bolt React build now passes CI, but the complete 24-route RC31 migration, authorised live AI, real account-isolation testing and committee approval are still outstanding.</p>
-  <p><Link to="/today">Open Today overview</Link> · <Link to="/">Back to home</Link></p>
+  <p><Link to="/today">Open Today overview</Link> · <Link to="/roadmap">Browse 80 new proposals</Link> · <Link to="/">Back to home</Link></p>
  </section>;
 }
