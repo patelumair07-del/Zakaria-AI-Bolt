@@ -67,7 +67,7 @@ export function RC32TodayOverview(){
    <Link to="/revision" className="rc32-native-action">Continue personal revision</Link>
    <Link to="/explore#explore" className="rc32-native-action">Explore learning pathways</Link>
    <Link to="/progress" className="rc32-native-action rc32-native-action-secondary">Development status</Link>
-   <Link to="/how-it-works" className="rc32-native-action rc32-native-action-secondary">Privacy &amp; guidance</Link>
+   <Link to="/" className="rc32-native-action rc32-native-action-secondary">Back to home</Link>
   </nav>
   <p className="rc32-legacy-note">These are available React preview destinations, not replacements for all four RC31 legacy shortcuts. The RC31 Dawah, Salah and encrypted-backup screens remain in the preserved standalone app.</p>
  </section>;

@@ -55,6 +55,7 @@ describe("RC31 Today component parity (not canonical 24-route certification)",()
    expect(html).toContain('href="/revision"');
    expect(html).toContain('href="/explore#explore"');
    expect(html).toContain('href="/progress"');
+   expect(html).toContain('href="/"');
    expect(html).toContain("Dawah, Salah and encrypted-backup screens remain");
    expect(html).not.toContain("All 24 routes migrated");
   });

@@ -16,6 +16,7 @@ import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
 
 function BoltLanding() {
+  const { hash } = useLocation();
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
@@ -25,6 +26,14 @@ function BoltLanding() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  useEffect(() => {
+    if (hash !== "#explore") return;
+    const section = document.getElementById("explore");
+    if (!section) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    section.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
+  }, [hash]);
 
   const handleSend = useCallback(() => {
     if (!input.trim()) return;
