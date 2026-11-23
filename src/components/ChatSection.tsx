@@ -1,8 +1,10 @@
 import { SendIcon } from "./icons";
 import { examplePrompts } from "../data/pathways";
 import type { ChatMessage } from "../features/chat/types";
+import { CONNECTION_LABELS, safeQuranCitationUrl, type ChatConnectionStatus } from "../features/chat/display-safety";
 
 interface ChatSectionProps {
+  connectionStatus: ChatConnectionStatus;
   messages: ChatMessage[];
   isLoading: boolean;
   input: string;
@@ -14,6 +16,7 @@ interface ChatSectionProps {
 }
 
 export function ChatSection({
+  connectionStatus,
   messages,
   isLoading,
   input,
@@ -33,7 +36,7 @@ export function ChatSection({
   return (
     <section className="chat-section" id="chat" aria-label="Chat with Zakaria AI">
       <div className="chat-card">
-        <h2 className="chat-section-heading">Ask Zakaria AI anything</h2>
+        <h2 className="chat-section-heading">Ask about Islamic learning</h2>
         <p className="chat-section-sub">Tap a suggestion or type your own question</p>
 
         <div className="chat-examples" role="group" aria-label="Example prompts">
@@ -73,8 +76,10 @@ export function ChatSection({
 
         <div className="chat-notice">
           <span className="chat-notice-dot" aria-hidden="true" />
-          Live AI is connected
+          <span role="status" aria-live="polite">{CONNECTION_LABELS[connectionStatus]}</span>
         </div>
+
+        <p className="chat-privacy-note">If AI is configured, your question may be sent to a staging service. Do not include private information. This independent prototype is not a Fatwa service.</p>
 
         {messages.length > 0 && (
           <div className="chat-messages" role="log" aria-live="polite" aria-label="Chat messages">
@@ -114,18 +119,20 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
         {!isUser && !isError && message.status === "demo" && (
           <span className="prototype-label">Prototype response — no live AI is connected</span>
         )}
-        {!isUser && !isError && message.source && (
-          <div className="msg-source">
-            <span className="msg-source-label">Source:</span>{" "}
-            <span className="msg-source-ref">{message.source.reference}</span>
-            {" — "}
-            <span className="msg-source-translation">{message.source.translation} translation</span>
-            {" "}
-            <a href={message.source.sourceUrl} target="_blank" rel="noopener noreferrer" className="msg-source-link">
-              View verse
-            </a>
-          </div>
-        )}
+        {!isUser && !isError && message.source && (() => {
+          const safeUrl = safeQuranCitationUrl(message.source);
+          return safeUrl ? (
+            <div className="msg-source">
+              <span className="msg-source-label">Reference link (text not independently checked):</span>{" "}
+              <span className="msg-source-ref">{message.source.reference}</span>
+              {" — "}
+              <span className="msg-source-translation">{message.source.translation} translation</span>{" "}
+              <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="msg-source-link">
+                Open Qur'an reference
+              </a>
+            </div>
+          ) : <p className="msg-source" role="note">The source link could not be validated and was withheld.</p>;
+        })()}
         {isError && (
           <button
             className="msg-retry-btn"

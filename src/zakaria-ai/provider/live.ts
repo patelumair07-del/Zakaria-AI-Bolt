@@ -118,6 +118,10 @@ export const liveProvider: AiProvider = {
     if (data.mode === "not-configured") {
       throw new ProviderNotConfiguredError();
     }
+    if (data.mode !== "live" || typeof data.content !== "string" ||
+        !data.content.trim() || data.content.length > 12000) {
+      throw new ProviderUnavailableError("The AI service returned an invalid answer. No live answer was accepted.");
+    }
 
     return {
       content: data.content,

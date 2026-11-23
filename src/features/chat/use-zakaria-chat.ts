@@ -13,6 +13,7 @@ import {
   ProviderUnavailableError,
 } from "../../zakaria-ai/provider/live";
 import type { AiProvider } from "../../zakaria-ai/provider/types";
+import type { ChatConnectionStatus } from "./display-safety";
 
 /**
  * Chat hook — manages message state and the send flow.
@@ -36,6 +37,7 @@ let liveProviderAvailable = true;
 export function useZakariaChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState<ChatConnectionStatus>("unverified");
   const abortRef = useRef(false);
   const lastMessageRef = useRef<string>("");
 
@@ -79,6 +81,7 @@ export function useZakariaChat() {
 
       if (abortRef.current) return;
 
+      setConnectionStatus(result.mode === "live" ? "live" : "demo");
       const assistantMsg = createAssistantMessage(result.content, result.mode, result.source);
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== loadingMsg.id),
@@ -86,6 +89,7 @@ export function useZakariaChat() {
       ]);
     } catch (err) {
       if (abortRef.current) return;
+      setConnectionStatus("unavailable");
       const errorText =
         err instanceof Error && err.message.length > 0
           ? err.message
@@ -112,5 +116,5 @@ export function useZakariaChat() {
     sendMessage(lastMessageRef.current);
   }, [isLoading, sendMessage]);
 
-  return { messages, isLoading, sendMessage, clearChat, retryLastMessage };
+  return { messages, isLoading, connectionStatus, sendMessage, clearChat, retryLastMessage };
 }

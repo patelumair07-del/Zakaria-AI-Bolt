@@ -17,7 +17,7 @@ function LegacyLanding() {
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
-  const { messages, isLoading, sendMessage, retryLastMessage } = useZakariaChat();
+  const { messages, isLoading, connectionStatus, sendMessage, retryLastMessage } = useZakariaChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,6 +50,7 @@ function LegacyLanding() {
         <Hero />
         <details className="rc32-shortcuts"><summary>Personal learning tools</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link></p></details>
         <ChatSection
+          connectionStatus={connectionStatus}
           messages={messages}
           isLoading={isLoading}
           input={input}
