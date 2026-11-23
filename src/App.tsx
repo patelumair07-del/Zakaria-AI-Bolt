@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, useEffect } from "react";
-import { Header, type NavSection } from "./components/Header";
+import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { ChatSection } from "./components/ChatSection";
 import { Pathways } from "./components/Pathways";
@@ -10,7 +10,6 @@ import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState<NavSection>("home");
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
@@ -20,14 +19,6 @@ export default function App() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-
-  const handleNavigate = useCallback((section: NavSection) => {
-    setActiveSection(section);
-    const el = document.getElementById(section);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  }, []);
 
   const handleSend = useCallback(() => {
     if (!input.trim()) return;
@@ -50,7 +41,7 @@ export default function App() {
 
   return (
     <>
-      <Header active={activeSection} onNavigate={handleNavigate} />
+      <Header />
       <main className="app-main">
         <Hero />
         <ChatSection

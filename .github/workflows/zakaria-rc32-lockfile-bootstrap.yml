@@ -29,7 +29,7 @@ jobs:
       - name: Validate lockfile dependencies
         working-directory: react-transition
         run: |
-          node -e "const p=require('./package.json'),l=require('./package-lock.json'); if(l.lockfileVersion!==3||JSON.stringify(p.dependencies)!==JSON.stringify(l.packages[''].dependencies)||JSON.stringify(p.devDependencies)!==JSON.stringify(l.packages[''].devDependencies)) process.exit(1); console.log('RC32 lockfile matches manifest')"
+          node -e "const p=require('./package.json'),l=require('./package-lock.json'); if(l.lockfileVersion!==3||['dependencies','devDependencies'].some(k=>Object.keys(p[k]).length!==Object.keys(l.packages[''][k]).length||Object.entries(p[k]).some(([key,value])=>l.packages[''][k][key]!==value))) process.exit(1); console.log('RC32 lockfile matches manifest')"
       - name: Commit generated RC32 lockfile on isolated branch
         run: |
           git config user.name "github-actions[bot]"
