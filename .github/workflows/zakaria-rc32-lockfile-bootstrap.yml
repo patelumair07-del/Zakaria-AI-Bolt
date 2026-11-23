@@ -1,0 +1,64 @@
+name: RC32 lockfile bootstrap and existing React build
+on:
+  push:
+    branches: [zakaria-rc32-lockfile-ci-20261123]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bootstrap-rc32-lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '22.16.0'
+      - name: Confirm exact toolchain
+        run: |
+          node --version
+          npm --version
+      - name: Generate RC32-only lockfile
+        working-directory: react-transition
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install exact RC32 dependencies
+        working-directory: react-transition
+        run: npm ci --no-audit --no-fund
+      - name: Validate lockfile dependencies
+        working-directory: react-transition
+        run: |
+          node -e "const p=require('./package.json'),l=require('./package-lock.json'); if(l.lockfileVersion!==3||JSON.stringify(p.dependencies)!==JSON.stringify(l.packages[''].dependencies)||JSON.stringify(p.devDependencies)!==JSON.stringify(l.packages[''].devDependencies)) process.exit(1); console.log('RC32 lockfile matches manifest')"
+      - name: Commit generated RC32 lockfile on isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add react-transition/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile already up to date."
+          else
+            git commit -m "chore: add deterministic package-lock.json for RC32 build"
+            git push origin HEAD:zakaria-rc32-lockfile-ci-20261123
+          fi
+  existing-react-production-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - name: Install existing Bolt React project
+        run: npm ci --no-audit --no-fund
+      - name: Real TypeScript check
+        run: npm run typecheck
+      - name: Existing React app tests
+        run: npm test -- --passWithNoTests
+      - name: Existing React Vite production build
+        run: npm run build
+      - name: Confirm compiled output
+        run: test -s dist/index.html
