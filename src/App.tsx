@@ -3,6 +3,7 @@ import { Header } from "./components/Header";
 import { Link, useLocation } from "react-router-dom";
 import { RC32TodayOverview } from "./components/RC32TodayOverview";
 import { RC32RevisionPlanner } from "./components/RC32RevisionPlanner";
+import { RC32ProgressDashboard } from "./components/RC32ProgressDashboard";
 import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
 import { ChatSection } from "./components/ChatSection";
@@ -48,7 +49,7 @@ function BoltLanding() {
       <Header />
       <main className="app-main">
         <Hero />
-        <details className="rc32-shortcuts"><summary>Personal learning tools</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link></p><p>These are two native tools. The original RC31 app and its 24 route IDs remain a separate preserved offline application; migration is not complete. Saved data does not automatically cross website origins.</p></details>
+        <details className="rc32-shortcuts"><summary>Personal learning tools</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / LPR progress</Link></p><p>These are three native tools. The original RC31 app and its 24 route IDs remain a separate preserved offline application; migration is not complete. Saved data does not automatically cross website origins.</p></details>
         <ChatSection
           connectionStatus={connectionStatus}
           messages={messages}
@@ -73,10 +74,11 @@ function BoltLanding() {
   );
 }
 
-/** Two URL-addressable native tools; no RC31 canonical route is yet replaced here. The original standalone RC31 and RC32 fallback remain external to this Bolt app. */
+/** Three URL-addressable native tools; no RC31 canonical route is yet replaced here. The original standalone RC31 and RC32 fallback remain external to this Bolt app. */
 export default function App(){
  const {pathname}=useLocation();
  if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main"><RC32RevisionPlanner/></main><Footer/></>;
+ if(pathname==='/progress')return <><Header/><main className="app-main"><RC32ProgressDashboard/></main><Footer/></>;
  return <BoltLanding/>;
 }
