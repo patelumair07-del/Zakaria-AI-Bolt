@@ -13,7 +13,7 @@ import { useZakariaChat } from "./features/chat/use-zakaria-chat";
 import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
 
-function LegacyLanding() {
+function BoltLanding() {
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
@@ -48,7 +48,7 @@ function LegacyLanding() {
       <Header />
       <main className="app-main">
         <Hero />
-        <details className="rc32-shortcuts"><summary>Personal learning tools</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link></p></details>
+        <details className="rc32-shortcuts"><summary>Personal learning tools</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link></p><p>These are two native tools. The original RC31 app and its 24 route IDs remain a separate preserved offline application; migration is not complete. Saved data does not automatically cross website origins.</p></details>
         <ChatSection
           connectionStatus={connectionStatus}
           messages={messages}
@@ -73,10 +73,10 @@ function LegacyLanding() {
   );
 }
 
-/** Native, URL-addressable tools; existing app and historical RC31 fallback remain unchanged. */
+/** Two URL-addressable native tools; no RC31 canonical route is yet replaced here. The original standalone RC31 and RC32 fallback remain external to this Bolt app. */
 export default function App(){
  const {pathname}=useLocation();
  if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main"><RC32RevisionPlanner/></main><Footer/></>;
- return <LegacyLanding/>;
+ return <BoltLanding/>;
 }
