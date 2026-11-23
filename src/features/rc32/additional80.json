@@ -9,7 +9,7 @@
   },
   "additionalCount": 80,
   "combinedProposalCount": 300,
-  "notice": "Every new item is a proposal, not a finished or certified feature. Adding ideas does not increase IP or LPR. Do not auto-enable official publishing or process private student data.",
+  "notice": "79 newly proposed features plus 1 tested read-only preview. None is production certified; the 300-item roadmap is not the number of completed features. Do not advance IP/LPR automatically.",
   "features": [
     {
       "id": "ZK-EXT-11-01",
@@ -25,8 +25,12 @@
       "category": "Learning continuity",
       "title": "Course workload balance chart",
       "acceptance": "Display local planned minutes by course without treating time as attainment.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "prototype-tested",
+      "implementationEvidence": {
+        "component": "src/components/RC32TodayOverview.tsx",
+        "test": "src/components/RC32TodayOverview.test.ts",
+        "proof": "CI JSX data/render tests, not actual student outcome or physical-device acceptance"
+      },
       "authorizationRequired": false
     },
     {

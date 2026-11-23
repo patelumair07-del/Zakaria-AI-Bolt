@@ -63,6 +63,16 @@ export function RC32TodayOverview(){
     </div>
    }
   </>}
+   {state.courses.length>0&&<details className="rc32-workload">
+    <summary>Compare planned revision minutes</summary>
+    <p>These are minutes planned in your own saved sessions, not verified practice or a performance score.</p>
+    <ul>{state.courses.map(course=><li key={course.id}>
+      <span>{course.label}</span>
+      <meter min={0} max={Math.max(1,...state.courses.map(item=>item.plannedMinutes))} value={course.plannedMinutes} aria-label={course.label+" planned minutes compared with other saved courses"}/>
+      <strong>{course.plannedMinutes} min</strong>
+    </li>)}</ul>
+    <p>Combined planned time: <strong>{state.courses.reduce((sum,course)=>sum+course.plannedMinutes,0)} minutes</strong>.</p>
+   </details>}
   <nav className="rc32-action-grid" aria-label="Learning next steps">
    <Link to="/revision" className="rc32-native-action">Continue personal revision</Link>
    <Link to="/explore#explore" className="rc32-native-action">Explore learning pathways</Link>

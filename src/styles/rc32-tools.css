@@ -37,3 +37,12 @@
 .rc32-roadmap-item-head{display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:.35rem}
 .rc32-roadmap-item-head small,.rc32-roadmap-group li>small{color:#486a55}
 .rc32-roadmap-group summary:focus-visible,.rc32-roadmap-search input:focus-visible{outline:3px solid #b7791f;outline-offset:2px}
+
+.rc32-workload{border:1px solid #bad4c4;border-radius:10px;padding:.75rem 1rem;background:#eff8f1;margin:1rem 0}
+.rc32-workload summary{min-height:44px;cursor:pointer;font-weight:700;padding:.5rem 0}
+.rc32-workload summary:focus-visible{outline:3px solid #b7791f;outline-offset:2px}
+.rc32-workload ul{list-style:none;padding:0;display:grid;gap:.55rem}
+.rc32-workload li{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,2fr) auto;align-items:center;gap:.8rem}
+.rc32-workload meter{width:100%;height:1rem;accent-color:#047857}
+.rc32-workload strong{font-variant-numeric:tabular-nums}
+@media(max-width:560px){.rc32-workload li{grid-template-columns:minmax(0,1fr) minmax(75px,1fr) auto;gap:.35rem;font-size:.85rem}}

@@ -17,7 +17,7 @@ export function RC32FeatureRoadmap(){
   <label className="rc32-roadmap-search">Search new proposals
    <input type="search" value={term} onChange={event=>setTerm(event.target.value)} placeholder="Search features or requirements" aria-describedby="rc32-roadmap-count"/>
   </label>
-  <p id="rc32-roadmap-count" role="status">{matching.length} of 80 proposals displayed. 0 of these newly proposed items have been certified as implemented.</p>
+  <p id="rc32-roadmap-count" role="status">{matching.length} of 80 ideas displayed. 1 tested preview, 79 still proposed; 0 production-certified.</p>
   <div className="rc32-roadmap-groups">
   {categories.map(category=>{
    const items=matching.filter(feature=>feature.category===category);
@@ -25,9 +25,10 @@ export function RC32FeatureRoadmap(){
    return <details key={category} className="rc32-roadmap-group">
     <summary>{category} ({items.length})</summary>
     <ol>{items.map(feature=><li key={feature.id}>
-      <div className="rc32-roadmap-item-head"><strong>{feature.title}</strong><small>Proposed · {feature.id}</small></div>
+      <div className="rc32-roadmap-item-head"><strong>{feature.title}</strong><small>{feature.status==="prototype-tested"?"Tested preview":"Proposed"} · {feature.id}</small></div>
       <p>{feature.acceptance}</p>
       {feature.authorizationRequired&&<small>Requires authorisation or specialist review before activation</small>}
+      {feature.status==="prototype-tested"&&<small>Implemented as a local, read-only preview; not production certified</small>}
      </li>)}</ol>
    </details>
   })}

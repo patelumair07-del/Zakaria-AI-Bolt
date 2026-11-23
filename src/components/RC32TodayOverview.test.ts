@@ -28,6 +28,9 @@ describe("RC31 Today component parity (not canonical 24-route certification)",()
      expect(html).toContain("6 / 18");
      expect(html).toContain("Sabqi");
      expect(html).toContain("60 minutes planned");
+     expect(html).toContain("Compare planned revision minutes");
+     expect(html).toContain("Combined planned time");
+     expect(html).toContain("not verified practice");
      expect(html).toContain("Hifz");
    });
    expect(JSON.stringify(saved)).toBe(before);
@@ -38,6 +41,8 @@ describe("RC31 Today component parity (not canonical 24-route certification)",()
    expect(html).toContain("Show more saved courses (3)");
    expect(html).toMatch(/<details[^>]*class="rc32-more"/);
    expect((html.match(/class="rc32-course-card"/g)||[]).length).toBe(5);
+   expect((html.match(/<meter /g)||[]).length).toBe(5);
+   expect(html).toContain("Combined planned time");
    expect(html).toContain("Naazirah / Tajweed");
   });
  });

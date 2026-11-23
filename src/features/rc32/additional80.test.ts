@@ -11,14 +11,17 @@ describe("80 requested extra feature proposals",()=>{
   expect(catalog.additionalCount).toBe(80);
   expect(catalog.combinedProposalCount).toBe(300);
   expect(catalog.features).toHaveLength(80);
+  expect(catalog.features.filter(f=>f.status==="prototype-tested")).toHaveLength(1);
+  expect(catalog.features.filter(f=>f.status==="proposed")).toHaveLength(79);
   expect(new Set(catalog.features.map(f=>f.id)).size).toBe(80);
   expect(new Set(catalog.features.map(f=>f.title.toLocaleLowerCase())).size).toBe(80);
   expect(new Set(catalog.features.map(f=>f.category)).size).toBe(8);
  });
  it("does not imply anything has been completed or approved",()=>{
   for(const f of catalog.features){
-   expect(f.status).toBe("proposed");
-   expect(f.implementationEvidence).toBeNull();
+   expect(["proposed","prototype-tested"]).toContain(f.status);
+   if(f.status==="proposed")expect(f.implementationEvidence).toBeNull();
+   if(f.status==="prototype-tested")expect(f.implementationEvidence).toBeTruthy();
    expect(f.title.length).toBeGreaterThan(10);
    expect(f.acceptance.length).toBeGreaterThan(40);
   }
@@ -27,7 +30,8 @@ describe("80 requested extra feature proposals",()=>{
   const html=renderToStaticMarkup(createElement(MemoryRouter,{},createElement(RC32FeatureRoadmap)));
   expect(html).toContain("Additional 80 feature proposals");
   expect(html).toContain("300-item");
-  expect(html).toContain("0 of these newly proposed items have been certified");
+  expect(html).toContain("0 production-certified");
+  expect(html).toContain("1 tested preview, 79 still proposed");
   expect((html.match(/<details/g)||[]).length).toBe(8);
   expect(html).toContain("Requires authorisation");
  });
