@@ -1,0 +1,46 @@
+import {describe,it,expect,vi,afterEach} from "vitest";
+import {renderToStaticMarkup} from "react-dom/server";
+import {createElement} from "react";
+import {MemoryRouter} from "react-router-dom";
+import App from "../../App";
+const record=JSON.stringify({version:1,done:[true,false,false],mins:[10,15,20]});
+afterEach(()=>vi.unstubAllGlobals());
+function render(path:string,storage:Record<string,string>={}){
+ const data={...storage};
+ vi.stubGlobal("window",{localStorage:{getItem:(key:string)=>data[key]??null},matchMedia:()=>({matches:false})});
+ const content=renderToStaticMarkup(createElement(MemoryRouter,{initialEntries:[path]},createElement(App)));
+ return {content, data};
+}
+describe("Native Home RC31 component integration — candidate",()=>{
+ it.each(["/","/home"])("renders Hero, four shortcuts, integrated Today and chat on %s",(path)=>{
+  const {content}=render(path,{"zakaria_revision_session_v1_hifz":record});
+  expect(content).toContain("A place to begin");
+  expect(content).toContain("Start with what you need");
+  expect(content).toContain("Quick Find · 24 routes");
+  expect(content).toContain("Your learning at a glance");
+  expect(content).toContain("Sabqi");
+  expect(content).toContain("Ask about Islamic learning");
+  expect(content).toContain("Hifz");
+  expect(content).toContain('href="/revision"');
+  expect(content).not.toContain("<iframe");
+  expect(content).not.toContain("aria-modal");
+  expect((content.match(/<h1/g)||[]).length).toBe(1);
+ });
+ it("does not mutate existing study session values during server render",()=>{
+  const data={"zakaria_revision_session_v1_hifz":record};
+  const before=JSON.stringify(data);
+  const result=render("/",data);
+  expect(JSON.stringify(result.data)).toBe(before);
+ });
+ it("does not mislabel a non-home Bolt preview route as fully migrated",()=>{
+  const {content}=render("/ask");
+  expect(content).toContain("limited Bolt preview section");
+  expect(content).not.toContain("Quick Find · 24 routes");
+ });
+ it("keeps native Today on a separate route for continuity",()=>{
+  const {content}=render("/today");
+  expect(content).toContain("Your learning at a glance");
+  expect(content).not.toContain("Start with what you need");
+  expect(content).not.toContain("<iframe");
+ });
+});
