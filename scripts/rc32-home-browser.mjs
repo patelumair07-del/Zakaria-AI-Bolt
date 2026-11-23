@@ -1,0 +1,69 @@
+/**
+ * Native Home browser acceptance against the built Bolt React preview.
+ * No real accounts or production API credentials are used.
+ * The test seeds disposable localStorage values on its own localhost origin.
+ */
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const base=process.env.ZAKARIA_BROWSER_BASE||"http://127.0.0.1:4173";
+const sample={
+ "zakaria_revision_session_v1_hifz":JSON.stringify({version:1,done:[true,false,false],mins:[10,20,30]}),
+ "zakaria_revision_session_v1_arabic":JSON.stringify({version:1,done:[false,true,false],mins:[5,10,15]}),
+ "zakaria_revision_session_v1_alim":JSON.stringify({version:1,done:[true,true,false],mins:[15,30,45]}),
+ "zakaria_dawah_prep_v1":JSON.stringify({version:1,areas:Object.fromEntries(["qualities","taleem","mashwarah","gasht","khurooj","sharing"].map(k=>[k,[true,false,false]]))})
+};
+let checks=0;
+const check=(condition,message)=>{assert.ok(condition,message);checks++};
+const browser=await chromium.launch({headless:true});
+try{
+ for(const viewport of [{width:390,height:844},{width:768,height:1000},{width:1280,height:900}]){
+  const context=await browser.newContext({viewport, reducedMotion:"reduce"});
+  const page=await context.newPage();
+  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(String(error)));
+  await page.addInitScript(values=>{
+   for(const [key,value] of Object.entries(values)){
+    if(localStorage.getItem(key)===null)localStorage.setItem(key,value);
+   }
+  },sample);
+  await page.goto(base+"/", {waitUntil:"networkidle",timeout:40000});
+  await page.locator(".rc32-native-home").waitFor();
+  check((await page.locator(".hero h1").innerText()).includes("A place to begin"),"native Home hero missing");
+  check(await page.locator(".rc32-today").count()===1,"native Today not embedded exactly once");
+  check(await page.locator("iframe").count()===0,"native Home depends on iframe");
+  check((await page.locator(".rc32-today").innerText()).includes("Sabqi"),"RC31 saved Hifz session missing");
+  check((await page.locator(".rc32-today").innerText()).includes("6 / 18"),"Dawah checkmarks incorrect");
+  check((await page.locator(".rc32-more").count())===1,"more-course expander missing");
+  const controls=await page.locator(".rc32-home-action,.rc32-home-secondary summary,.rc32-today button").evaluateAll(nodes=>
+   nodes.filter(node=>{const rect=node.getBoundingClientRect();return rect.width>0&&rect.height>0}).map(node=>{
+    const rect=node.getBoundingClientRect();return {name:(node.textContent||"").trim().slice(0,60),height:rect.height,width:rect.width}
+   })
+  );
+  check(controls.length>=5,"Home primary controls missing");
+  for(const item of controls)check(item.height>=47.5 && item.width>=47.5,"Touch control smaller than 48 px: "+JSON.stringify(item));
+  const screen=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:window.innerWidth}));
+  check(screen.width<=screen.viewport+1,"Horizontal mobile/desktop page overflow: "+JSON.stringify(screen));
+  const homeKeys=await page.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)])),Object.keys(sample));
+  check(JSON.stringify(homeKeys)===JSON.stringify(sample),"Home changed saved study/Dawah records");
+  const quick=page.getByRole("button",{name:/Quick Find · 24 routes/});
+  await quick.click();
+  const dialog=page.getByRole("dialog",{name:/Find your way around Zakaria AI/});
+  await dialog.waitFor();
+  check((await dialog.locator("li").count())===24,"Quick Find lost canonical route identity");
+  check(await page.evaluate(()=>document.activeElement?.id==="rc32-quickfind-search"),"Quick Find did not focus search");
+  await page.getByRole("searchbox",{name:"Search original destinations"}).fill("fatwa");
+  check((await dialog.locator("li").count())===1,"Quick Find alias lookup not filtered");
+  await dialog.getByRole("button",{name:/Ask a Scholar/}).click();
+  check((await dialog.innerText()).includes("has not been migrated"),"Unmigrated route falsely navigated");
+  await page.keyboard.press("Escape");
+  check(await page.getByRole("dialog").count()===0,"Escape failed to close dialog");
+  check(await quick.evaluate(node=>document.activeElement===node),"Quick Find focus was not restored");
+  await page.getByRole("link",{name:"Continue personal revision"}).first().click();
+  await page.waitForURL(/\/revision$/);
+  check((await page.locator("h1").first().innerText()).includes("Revision calendar"),"Revision destination broken");
+  const after=await page.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)])),Object.keys(sample));
+  check(JSON.stringify(after)===JSON.stringify(sample),"Navigation modified a saved record");
+  check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
+  await context.close();
+ }
+ console.log("PASS "+checks+" native Home browser assertions across 390px, 768px and 1280px.");
+}finally{await browser.close();}
