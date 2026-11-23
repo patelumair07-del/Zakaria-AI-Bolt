@@ -1,2 +1,28 @@
 .rc32-tool{max-width:880px;margin:2rem auto;padding:1.5rem;background:#f9fafb;color:#064e3b;border:1px solid #c9ddcf;border-radius:16px;box-shadow:0 8px 28px #082f2020}.rc32-tool h1{font-size:clamp(1.5rem,4vw,2.25rem);margin:.35rem 0 1rem}.rc32-tool h2{font-size:1.1rem}.rc32-eyebrow{font-size:.78rem;letter-spacing:.05em;font-weight:700}.rc32-stats,.rc32-courses,.rc32-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem;margin:1rem 0}.rc32-stats p,.rc32-courses article{padding:1rem;border:1px solid #bfd7c6;border-radius:12px;background:white}.rc32-stats strong{display:block;font-size:1.4rem}.rc32-tool button{border-radius:10px;min-height:48px;border:0;background:#047857;color:white;font-weight:650;padding:.65rem 1rem;cursor:pointer}.rc32-tool label{display:grid;gap:.35rem;font-weight:600}.rc32-tool select,.rc32-tool input{min-height:48px;padding:.55rem;border-radius:8px;border:1px solid #658e7f;background:white;color:#064e3b}.rc32-tool a{color:#065f46;text-decoration:underline}.rc32-tool progress{width:100%;accent-color:#047857}@media(prefers-reduced-motion:reduce){.rc32-tool *{animation:none!important;transition:none!important}}
 .rc32-progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem;margin:1.5rem 0}.rc32-score{border:1px solid #bdd6c2;border-radius:12px;background:white;padding:1rem;min-width:0}.rc32-score-heading{display:flex;justify-content:space-between;gap:1rem;align-items:center}.rc32-score-heading>div{display:grid}.rc32-score-heading small{color:#315846}.rc32-score-percent{font-size:1.8rem;font-variant-numeric:tabular-nums}.rc32-score progress{width:100%;height:14px;accent-color:#047857;margin:1rem 0}.rc32-score[aria-label="Launch Production Readiness"] progress{accent-color:#ad813d}.rc32-score summary{cursor:pointer;min-height:44px;padding:.5rem 0}.rc32-score ul{list-style:none;padding:0}.rc32-score li{border-top:1px solid #dce6df;padding:.65rem 0;font-size:.9rem}.rc32-score li p{margin:.3rem 0}
+
+/* RC31 Today component design parity; responsive, compact and motion-safe. */
+.rc32-today-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1.25rem;flex-wrap:wrap}
+.rc32-today-header>div{flex:1;min-width:min(100%,240px)}
+.rc32-today-header button{flex:0 0 auto}
+.rc32-today .rc32-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rc32-today .rc32-stats>div{background:white;padding:.85rem;border-radius:12px;border:1px solid #bfd7c6;min-width:0}
+.rc32-today .rc32-stats strong{display:block;font-size:1.35rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.rc32-today .rc32-stats span{font-size:.8rem;color:#365747}
+.rc32-today .rc32-courses{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rc32-course-card{background:white;border:1px solid #bfd7c6;padding:1rem;border-radius:12px;min-width:0}
+.rc32-course-card progress{display:block;width:100%;height:.85rem;accent-color:#047857}
+.rc32-course-card small{color:#315846}
+.rc32-more{grid-column:1/-1;border:1px solid #d1dfd6;border-radius:10px;background:#f1f8f3;padding:.75rem 1rem}
+.rc32-more summary{min-height:44px;display:list-item;cursor:pointer;font-weight:700}
+.rc32-courses-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:.5rem 0}
+.rc32-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:1.3rem 0 .8rem}
+.rc32-tool a.rc32-native-action{min-height:48px;display:flex;align-items:center;justify-content:center;padding:.75rem;border-radius:10px;background:#047857;color:white;text-decoration:none;font-weight:700;text-align:center;transition:transform 160ms ease,box-shadow 160ms ease}
+.rc32-tool a.rc32-native-action-secondary{background:#e7f2ea;color:#065f46;border:1px solid #a9c6b2}
+.rc32-native-action:hover{box-shadow:0 4px 12px #153b2529}
+.rc32-native-action:active{transform:translateY(2px) scale(.99)}
+.rc32-native-action:focus-visible,.rc32-more summary:focus-visible,.rc32-today button:focus-visible{outline:3px solid #b7791f;outline-offset:3px}
+.rc32-legacy-note{font-size:.85rem;color:#436351}
+.rc32-warning{padding:.75rem 1rem;background:#fff7e6;border-left:4px solid #b7791f;border-radius:4px}
+@media(max-width:560px){.rc32-today .rc32-stats{grid-template-columns:1fr}.rc32-today .rc32-courses,.rc32-courses-extra,.rc32-action-grid{grid-template-columns:1fr}.rc32-today-header button{width:100%}}
+@media(prefers-reduced-motion:reduce){.rc32-tool a.rc32-native-action{transition:none}.rc32-native-action:active{transform:none}}

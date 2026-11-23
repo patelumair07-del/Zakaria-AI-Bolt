@@ -1,29 +1,74 @@
-import {useEffect,useState} from 'react';
-import {Link} from 'react-router-dom';
-import {readTodaySnapshot,type TodaySnapshot} from '../features/rc32/todaySnapshot';
-function snapshot():TodaySnapshot {
- try{return readTodaySnapshot(window.localStorage)}
- catch{return {available:false,courses:[],dawah:null,invalidKeys:[],completed:0,total:0}}
+import {useEffect,useState} from "react";
+import {Link} from "react-router-dom";
+import {readTodaySnapshot,type SavedCourse,type TodaySnapshot} from "../features/rc32/todaySnapshot";
+
+function currentSnapshot():TodaySnapshot {
+  try { return readTodaySnapshot(window.localStorage) }
+  catch { return {available:false,courses:[],dawah:null,invalidKeys:[],completed:0,total:0} }
 }
+function CourseCard({course}:{course:SavedCourse}){
+ return <article className="rc32-course-card">
+   <h2>{course.label}</h2>
+   <progress max={3} value={course.completed} aria-label={course.label+" saved checklist progress"}/>
+   <p>{course.nextTask}</p>
+   <small>{course.plannedMinutes} minutes planned, not verified practice</small>
+ </article>;
+}
+/**
+ * Native RC31 Today *component* parity candidate.
+ * Today is a Home panel, not one of the 24 canonical RC31 route IDs.
+ * This page NEVER writes, deletes or migrates a saved user record.
+ */
 export function RC32TodayOverview(){
- const [state,setState]=useState<TodaySnapshot>(snapshot);
+ const [state,setState]=useState<TodaySnapshot>(currentSnapshot);
+ const [refreshed,setRefreshed]=useState(false);
  useEffect(()=>{
-  const refresh=()=>setState(snapshot());
-  const storage=(e:StorageEvent)=>{if(e.key===null||e.key==='zakaria_dawah_prep_v1'||e.key?.startsWith('zakaria_revision_session_v1_'))refresh()};
-  const visibility=()=>{if(document.visibilityState==='visible')refresh()};
-  window.addEventListener('storage',storage);document.addEventListener('visibilitychange',visibility);
-  return()=>{window.removeEventListener('storage',storage);document.removeEventListener('visibilitychange',visibility)};
+  const refresh=()=>{setState(currentSnapshot());setRefreshed(false)};
+  const storage=(event:StorageEvent)=>{
+   if(event.key===null||event.key==="zakaria_dawah_prep_v1"||
+      event.key?.startsWith("zakaria_revision_session_v1_"))refresh();
+  };
+  const visibility=()=>{if(document.visibilityState==="visible")refresh()};
+  window.addEventListener("storage",storage);
+  document.addEventListener("visibilitychange",visibility);
+  return()=>{
+    window.removeEventListener("storage",storage);
+    document.removeEventListener("visibilitychange",visibility);
+  };
  },[]);
- return <section className="rc32-tool" aria-labelledby="rc32-today-title">
-  <p className="rc32-eyebrow">PERSONAL · ON THIS BROWSER ONLY</p>
-  <h1 id="rc32-today-title">Your learning today</h1>
-  <p>Read-only progress from existing RC31 study and Dawah keys. This is not evidence of religious attainment or a teacher assessment.</p>
-  <button type="button" onClick={()=>setState(snapshot())}>Refresh saved progress</button>
-  {!state.available?<p role="alert">Local browser storage is unavailable. No saved data has been changed.</p>:<>
-    <div className="rc32-stats"><p><strong>{state.courses.length}</strong> saved courses</p><p><strong>{state.completed} / {state.total}</strong> saved task checkmarks</p><p><strong>{state.dawah?state.dawah.completed+' / 18':'—'}</strong> Dawah preparation checks</p></div>
-    {state.invalidKeys.length>0&&<p role="alert">Some saved records were unreadable; they were left untouched. Use your existing encrypted backups.</p>}
-    {state.courses.length===0?<p>No compatible course sessions are saved on this website origin. Downloaded HTML files and hosted websites do not share localStorage automatically.</p>:<div className="rc32-courses">{state.courses.map(item=><article key={item.id}><h2>{item.label}</h2><progress max={3} value={item.completed} aria-label={item.label+' saved checklist progress'}/><p>{item.nextTask}</p><small>{item.plannedMinutes} planned minutes, not verified practice</small></article>)}</div>}
+ const refresh=()=>{setState(currentSnapshot());setRefreshed(true)};
+ return <section className="rc32-tool rc32-today" aria-labelledby="rc32-today-title">
+  <header className="rc32-today-header">
+   <div><p className="rc32-eyebrow">PERSONAL OVERVIEW · ON THIS BROWSER</p>
+    <h1 id="rc32-today-title">Your learning at a glance</h1>
+    <p>Saved study sessions and Dawah preparation. Not a measure of faith or a religious qualification.</p></div>
+   <button type="button" onClick={refresh}>Refresh overview</button>
+  </header>
+  {refreshed&&<p role="status">Saved learning overview refreshed. No data was changed.</p>}
+  {!state.available?<p role="status" className="rc32-warning">Browser storage unavailable. Your saved overview cannot be displayed; nothing was changed.</p>:<>
+   <div className="rc32-stats" aria-label="Saved learning statistics">
+    <div><strong>{state.courses.length}</strong><span>Saved course sessions</span></div>
+    <div><strong>{state.total?state.completed+" / "+state.total:"—"}</strong><span>Course task checkmarks</span></div>
+    <div><strong>{state.dawah?state.dawah.completed+" / "+state.dawah.total:"—"}</strong><span>Dawah preparation checks</span></div>
+   </div>
+   {state.invalidKeys.length>0&&<p role="alert" className="rc32-warning">Some saved records could not be read. Nothing was changed; check your personal backups.</p>}
+   {state.courses.length===0?
+    <p>No compatible study sessions are saved on this website origin. Downloaded HTML files and hosted sites do not share localStorage automatically.</p>:
+    <div className="rc32-courses" aria-label="Saved course sessions">
+     {state.courses.slice(0,2).map(course=><CourseCard key={course.id} course={course}/>)}
+     {state.courses.length>2&&<details className="rc32-more">
+      <summary>Show more saved courses ({state.courses.length-2})</summary>
+      <div className="rc32-courses-extra">{state.courses.slice(2).map(course=><CourseCard key={course.id} course={course}/>)}</div>
+     </details>}
+    </div>
+   }
   </>}
-  <p><Link to="/revision">Plan personal revision</Link></p>
+  <nav className="rc32-action-grid" aria-label="Learning next steps">
+   <Link to="/revision" className="rc32-native-action">Continue personal revision</Link>
+   <Link to="/explore#explore" className="rc32-native-action">Explore learning pathways</Link>
+   <Link to="/progress" className="rc32-native-action rc32-native-action-secondary">Development status</Link>
+   <Link to="/how-it-works" className="rc32-native-action rc32-native-action-secondary">Privacy &amp; guidance</Link>
+  </nav>
+  <p className="rc32-legacy-note">These are available React preview destinations, not replacements for all four RC31 legacy shortcuts. The RC31 Dawah, Salah and encrypted-backup screens remain in the preserved standalone app.</p>
  </section>;
 }
