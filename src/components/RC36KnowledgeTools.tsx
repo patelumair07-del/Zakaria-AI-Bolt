@@ -2,19 +2,14 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {SURAHS,getSurahMeta} from "../zakaria-ai/quran/surahs";
 import {findSurahs,verseLink,QUESTION_TOPICS,scholarDraft,REVIEW_STEPS} from "../features/rc36/referenceTools";
-import {practiceQuestion} from "../features/rc38/surahPractice";
+import {RC43SurahPractice} from "./RC43SurahPractice";
 import {draftExport} from "../features/rc32/legacyRecords";
-function SurahPractice(){
- const [index,setIndex]=useState(0),[choice,setChoice]=useState<number|null>(null);
- const question=practiceQuestion(index);
- return <section className="rc37-learning-card"><h2>Surah number practice</h2><p>Optional recognition exercise, not a recitation or memorisation assessment.</p><p>Which number is {question.name}? <span lang="ar" dir="rtl">{question.arabic}</span></p><div className="rc32-editor-controls">{question.options.map(n=><button key={n} type="button" aria-pressed={choice===n} disabled={choice!==null} onClick={()=>setChoice(n)}>{n}</button>)}</div><p role="status">{choice===null?"Choose a surah number.":choice===question.number?"Correct reference.":"The correct number is "+question.number+"."}</p><button type="button" onClick={()=>{setIndex(i=>(i+1)%114);setChoice(null)}}>Next surah question</button><p>Question {index+1} of 114 · no saved score</p></section>
-}
 function QuranDirectory({browse}:{browse:boolean}){
  const [query,setQuery]=useState(""),[surah,setSurah]=useState("1"),[ayah,setAyah]=useState("1"),[show,setShow]=useState(12);
  const results=findSurahs(query),meta=getSurahMeta(Number(surah)),url=verseLink(surah,ayah);
  return <>
   <h1>{browse?"Surah directory":"Qur’an reference finder"}</h1>
-  {browse&&<SurahPractice/>}
+  {browse&&<RC43SurahPractice/>}
   <p>Browse the existing 114-surah metadata and validate a verse number before opening its source. This tool does not retrieve verse text, verify tafsir or provide a religious ruling.</p>
   <label className="rc32-vertical-label">Search surahs by name or number<input type="search" value={query} maxLength={100} onChange={e=>{setQuery(e.target.value);setShow(12)}}/></label>
   <p role="status">{results.length} matching surahs</p>
