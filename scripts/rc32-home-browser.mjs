@@ -53,7 +53,7 @@ try{
   await page.getByRole("searchbox",{name:"Search original destinations"}).fill("fatwa");
   check((await dialog.locator("li").count())===1,"Quick Find alias lookup not filtered");
   await dialog.locator(".rc32-quick-result > button").first().click();
-  check((await dialog.innerText()).includes("has not been migrated"),"Unmigrated route falsely navigated");
+  check((await dialog.innerText()).includes("remains in the preserved RC31 standalone app"),"Unmigrated route falsely navigated");
   await page.keyboard.press("Escape");
   check(await page.getByRole("dialog").count()===0,"Escape failed to close dialog");
   check(await quick.evaluate(node=>document.activeElement===node),"Quick Find focus was not restored");
