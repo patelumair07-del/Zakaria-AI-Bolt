@@ -28,3 +28,6 @@ test('Deno TypeScript handler parses as TypeScript',()=>{
 test('en.sahih verse retrieval checks returned edition explicitly',()=>{
  assert.match(code,/data\.edition\?\.identifier !== QURAN_EDITION/);
 });
+
+ test('edge body reads use stream bounds and timeout through provider consumption',()=>{
+ assert.ok(!code.includes('await req.json()'));assert.ok(!code.includes('await groqResponse.json()'));assert.match(code,/readBoundedJson\(req,MAX_TOTAL_PAYLOAD_BYTES/);assert.match(code,/readBoundedJson\(groqResponse,MAX_PROVIDER_RESPONSE_BYTES/);assert.match(code,/finally \{cleanupProvider\(\);\}/);assert.match(code,/allowedBrowserOrigin\(req.headers/);assert.match(code,/JSON.stringify\(verse.englishText\)/);});
