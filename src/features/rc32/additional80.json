@@ -74,8 +74,8 @@
       "category": "Learning continuity",
       "title": "Printable weekly study handout",
       "acceptance": "Produce a screen-reader-readable, printable learning plan without accounts.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC38 integrated printable weekly handout, personal seven-day plan and print media coverage; not production certified.",
       "authorizationRequired": false
     },
     {
@@ -461,8 +461,8 @@
       "category": "Dawah and Tabligh learning",
       "title": "Local Tabligh schedule uncertainty warning",
       "acceptance": "Display explicit uncertainty unless authorised schedules are available.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC38 explicit uncertainty warning on the native Dawah preparation route; no schedule feed or authorisation.",
       "authorizationRequired": false
     },
     {

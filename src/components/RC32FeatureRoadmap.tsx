@@ -10,14 +10,14 @@ export function RC32FeatureRoadmap(){
  const matching=useMemo(()=>features.filter(feature=>!normalized ||
   (feature.title+" "+feature.category+" "+feature.acceptance+" "+feature.id).toLocaleLowerCase("en-GB").includes(normalized)),[normalized]);
  return <section className="rc32-tool" aria-labelledby="rc32-roadmap-title">
-  <p className="rc32-eyebrow">PROPOSED ONLY · NO FUNCTIONALITY CLAIMED</p>
+  <p className="rc32-eyebrow">PLANNING CATALOGUE · CANDIDATES ARE NOT CERTIFIED</p>
   <h1 id="rc32-roadmap-title">Additional 80 feature proposals</h1>
   <p>These are ideas added to the existing 220-record catalogue, making a 300-item <strong>planning catalogue</strong>, not 300 implemented features. The original 220 records are preserved separately.</p>
   <p>IP remains 69% and LPR remains 10%. Sensitive or official features need appropriate review and authorisation.</p>
   <label className="rc32-roadmap-search">Search new proposals
    <input type="search" value={term} onChange={event=>setTerm(event.target.value)} placeholder="Search features or requirements" aria-describedby="rc32-roadmap-count"/>
   </label>
-  <p id="rc32-roadmap-count" role="status">{matching.length} of 80 ideas displayed. 3 tested previews, 77 still proposed; 0 production-certified.</p>
+  <p id="rc32-roadmap-count" role="status">{matching.length} of 80 ideas displayed. {features.filter(f=>f.status==="prototype-tested").length} tested previews, {features.filter(f=>f.status==="integrated-candidate").length} integrated candidates, {features.filter(f=>f.status==="proposed").length} still proposed; 0 production-certified.</p>
   <div className="rc32-roadmap-groups">
   {categories.map(category=>{
    const items=matching.filter(feature=>feature.category===category);
@@ -25,10 +25,11 @@ export function RC32FeatureRoadmap(){
    return <details key={category} className="rc32-roadmap-group">
     <summary>{category} ({items.length})</summary>
     <ol>{items.map(feature=><li key={feature.id}>
-      <div className="rc32-roadmap-item-head"><strong>{feature.title}</strong><small>{feature.status==="prototype-tested"?"Tested preview":"Proposed"} · {feature.id}</small></div>
+      <div className="rc32-roadmap-item-head"><strong>{feature.title}</strong><small>{feature.status==="prototype-tested"?"Tested preview":feature.status==="integrated-candidate"?"Integrated candidate":"Proposed"} · {feature.id}</small></div>
       <p>{feature.acceptance}</p>
       {feature.authorizationRequired&&<small>Requires authorisation or specialist review before activation</small>}
       {feature.status==="prototype-tested"&&<small>Implemented as a local, read-only preview; not production certified</small>}
+      {feature.status==="integrated-candidate"&&<small>{feature.implementationEvidence}</small>}
      </li>)}</ol>
    </details>
   })}

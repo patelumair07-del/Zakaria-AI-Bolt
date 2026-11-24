@@ -1,4 +1,5 @@
 import {useState,type ChangeEvent} from 'react';
+import {RC38WeeklyHandout} from './RC38WeeklyHandout';
 import {Link} from 'react-router-dom';
 import {COURSE_NAMES,localDateString,makeRevisionCalendar,type CourseName} from '../features/rc32/revisionCalendar';
 export function RC32RevisionPlanner(){
@@ -21,7 +22,7 @@ export function RC32RevisionPlanner(){
  <label>First session<input type="date" min={localDateString()} max="2100-12-31" value={date} onChange={(e:ChangeEvent<HTMLInputElement>)=>setDate(e.target.value)}/></label>
  <label>Time (local)<input type="time" value={time} onChange={(e:ChangeEvent<HTMLInputElement>)=>setTime(e.target.value)}/></label>
  <label>Minutes<select value={minutes} onChange={(e:ChangeEvent<HTMLSelectElement>)=>setMinutes(Number(e.target.value))}>{[15,30,45,60].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
- <label>Weekly sessions<select value={sessions} onChange={(e:ChangeEvent<HTMLSelectElement>)=>setSessions(Number(e.target.value))}>{[1,2,3,4].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+ <label>Number of weekly occurrences<select value={sessions} onChange={(e:ChangeEvent<HTMLSelectElement>)=>setSessions(Number(e.target.value))}>{[1,2,3,4].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
  </div><button type="button" onClick={download}>Download personal calendar (.ics)</button><p role="status">{status}</p>
- <p><Link to="/today">Return to Today overview</Link></p></section>;
+ <RC38WeeklyHandout/><p><Link to="/today">Return to Today overview</Link></p></section>;
 }

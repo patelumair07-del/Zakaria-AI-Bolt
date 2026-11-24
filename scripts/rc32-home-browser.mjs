@@ -148,6 +148,15 @@ try{
   check((await page.locator("main").innerText()).includes("Correct reference."),"Surah practice feedback failed");
   await page.getByRole("button",{name:"Next surah question"}).click();
   check((await page.locator("main").innerText()).includes("Question 2 of 114"),"Surah practice navigation failed");
+  await page.goto(base+"/revision",{waitUntil:"networkidle"});
+  await page.getByRole("button",{name:"Preview weekly handout"}).click();
+  check((await page.locator(".rc38-handout").innerText()).includes("Total planned time: 90 minutes"),"Weekly handout plan failed");
+  await page.emulateMedia({media:"print"});
+  check(await page.locator(".rc38-handout").isVisible(),"Print handout hidden");
+  check(!(await page.getByRole("button",{name:"Print weekly handout"}).isVisible()),"Print button visible on paper");
+  await page.emulateMedia({media:"screen"});
+  await page.goto(base+"/activities",{waitUntil:"networkidle"});
+  check((await page.locator("main").innerText()).includes("No authorised local Tabligh schedule is configured"),"Unverified Tabligh schedule warning missing");
   check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
   await context.close();
  }

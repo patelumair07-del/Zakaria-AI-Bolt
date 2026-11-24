@@ -49,6 +49,7 @@ export function RC32NativeDawah(){
   <p className="rc32-eyebrow">NATIVE REACT DEVELOPMENT · LOCAL PREPARATION</p>
   <h1 id="rc32-dawah-title">Dawah &amp; Tabligh preparation</h1>
   <p>Six optional preparation topics, 18 private checklist items. Confirm any real meeting or travel arrangements with the organiser.</p>
+  <p role="note" className="rc32-warning">No authorised local Tabligh schedule is configured. Meeting dates, times and travel arrangements are unverified; confirm directly with your organiser.</p>
   <p><strong>{completed}/18</strong> personal checkmarks — not a measure of faith.</p>
   <details><summary>Review all six preparation categories</summary><ul>{AREAS.map(id=><li key={id}><strong>{DAWAH_TASKS[id].label}</strong> · {record.value.areas[id].filter(Boolean).length}/3 self-checked <button type="button" onClick={()=>setParams({area:id},{replace:true})}>Open {DAWAH_TASKS[id].label}</button></li>)}</ul></details>
   <nav className="rc32-course-tabs" aria-label="Choose preparation area">{AREAS.map(id=>

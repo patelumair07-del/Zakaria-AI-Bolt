@@ -101,3 +101,8 @@ describe("RC38 final native route candidates",()=>{
  });
  it("lists the recovered navigation groups",()=>expect(render("/tools").content).toContain("All Zakaria AI tools"));
 });
+
+it("renders an account-free weekly handout and an explicit local schedule warning",()=>{
+ expect(render("/revision").content).toContain("Printable weekly study handout");
+ expect(render("/activities").content).toContain("No authorised local Tabligh schedule is configured");
+});
