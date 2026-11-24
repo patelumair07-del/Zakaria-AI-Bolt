@@ -1,4 +1,5 @@
 import {useEffect,useState} from "react";
+import {checkpointKey,keepCheckpoint,resumeCheckpoint,discardCheckpoint} from "../features/rc39/studyCheckpoint";
 import {reviewStudyChanges} from "../features/rc35/studyReview";
 import {Link,useSearchParams} from "react-router-dom";
 import {COURSES,COURSE_NAMES,COURSE_TASKS,MINUTES,blankStudy,readLegacy,writeExpected,draftExport,type CourseId,type StudyValue,type SavedRecord} from "../features/rc32/legacyRecords";
@@ -14,8 +15,15 @@ export function RC32NativeLearning(){
  const requested=params.get("course");
  const selected:CourseId=COURSES.find(id=>id===requested)??"hifz";
  const [records,setRecords]=useState(allCourses),[notice,setNotice]=useState("");
+ const [checkpoints,setCheckpoints]=useState<Partial<Record<CourseId,string|null>>>({});
+ useEffect(()=>{
+  const read=()=>{try{setCheckpoints(Object.fromEntries(COURSES.map(id=>[id,window.localStorage.getItem(checkpointKey(id))])))}catch{setCheckpoints({})}};
+  read();const onStorage=(e:StorageEvent)=>{if(e.key===null||COURSES.some(id=>e.key===checkpointKey(id)))read()};
+  window.addEventListener("storage",onStorage);return()=>window.removeEventListener("storage",onStorage);
+ },[]);
  const current=records[selected],key="zakaria_revision_session_v1_"+selected;
  const changes=current.blocked?[]:reviewStudyChanges(selected,current.raw,current.value);
+ const checkpoint=checkpoints[selected];
  const dirty=COURSES.some(id=>!records[id].blocked&&reviewStudyChanges(id,records[id].raw,records[id].value).length>0);
  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[dirty]);
  useEffect(()=>{
@@ -45,7 +53,7 @@ export function RC32NativeLearning(){
    const raw=writeExpected(window.localStorage,key,current.value,current.raw);
    setRecords(prev=>({...prev,[selected]:{...prev[selected],raw,blocked:false,notice:""}}));
    window.dispatchEvent(new Event("zakaria-personal-record-updated"));
-   setNotice("Saved on this browser origin. Your original format remains compatible with RC31.");
+   setNotice("Saved on this browser origin. Original record shape retained; exact RC31 parity unverified.");
   }catch(e){setNotice(e instanceof Error?e.message:"Save blocked.");}
  };
  const reload=()=>{
@@ -82,6 +90,11 @@ export function RC32NativeLearning(){
    <button type="button" onClick={exportDraft}>Export draft</button>
    <button type="button" onClick={reload}>Reload saved</button>
    <button type="button" disabled={current.blocked} onClick={()=>{change(blankStudy());setNotice("Draft reset. Saved data remains unchanged until you save.")}}>Reset current draft</button></div>
+  <section className="rc37-learning-card"><h3>Interrupted study recovery</h3><p>Optional plaintext checkpoint on this browser. It is separate from saved progress and encrypted backups. Nothing is stored until you choose to keep it.</p>
+   {checkpoint===undefined?<p>Checkpoint storage unavailable or not yet loaded.</p>:checkpoint===null?<button type="button" disabled={current.blocked||!changes.length} onClick={()=>{try{const raw=keepCheckpoint(window.localStorage,selected,current.raw,current.value);setCheckpoints(old=>({...old,[selected]:raw}));setNotice("Draft checkpoint kept. Saved session unchanged.")}catch(e){setNotice(e instanceof Error?e.message:"Checkpoint failed.")}}}>Keep interrupted draft</button>:<>
+   <p>Saved checkpoint available for this course. It will not replace an unsaved draft.</p><button type="button" disabled={current.blocked||changes.length>0} onClick={()=>{try{if(window.localStorage.getItem(checkpointKey(selected))!==checkpoint||window.localStorage.getItem(key)!==current.raw)throw Error("Saved data changed; reload before resuming.");const value=resumeCheckpoint(checkpoint,selected,current.raw,changes.length>0);if(!window.confirm("Resume this checkpoint as an unsaved draft?"))return;change(value);setNotice("Checkpoint resumed. Save session explicitly; checkpoint retained until discarded.")}catch(e){setNotice(e instanceof Error?e.message:"Resume blocked.")}}}>Resume interrupted draft</button>
+   <button type="button" onClick={()=>{if(!window.confirm("Discard only this interrupted draft checkpoint?"))return;try{discardCheckpoint(window.localStorage,selected,checkpoint);setCheckpoints(old=>({...old,[selected]:null}));setNotice("Checkpoint discarded; saved session unchanged.")}catch(e){setNotice(e instanceof Error?e.message:"Discard blocked.")}}}>Discard checkpoint</button></>}
+  </section>
   <p role="status">{notice}</p>
   <p><Link to="/today">Today overview</Link> · <Link to="/activities">Dawah preparation</Link> · <Link to="/backup">Encrypted backups</Link></p>
  </section>;

@@ -9,7 +9,7 @@ import { RC32NativeLearning } from "./components/RC32NativeLearning";
 import { RC32NativeDawah } from "./components/RC32NativeDawah";
 import { RC32EncryptedBackup } from "./components/RC32EncryptedBackup";
 import { RC31FallbackLauncher } from "./components/RC31FallbackLauncher";
-import { legacyDestination, NATIVE_PREVIEW_PATHS } from "./features/rc32/route-registry";
+import { legacyDestination, NATIVE_PREVIEW_PATHS, destinationFor as destinationForHome } from "./features/rc32/route-registry";
 import { RC35PrayerTools } from "./components/RC35PrayerTools";
 import { RC38Community, RC38_ROUTES, AllTools, type CommunityRoute } from "./components/RC38Community";
 import { RC37Learning, RC37_ROUTES, type LearningRoute } from "./components/RC37Learning";
@@ -73,13 +73,13 @@ function BoltLanding() {
   return (
     <>
       <Header />
-      <main className="app-main">
+      <main className="app-main" id="main-content" tabIndex={-1}>
         <Hero />
         {nativeHome ? <>
           <section className="rc32-native-home" aria-labelledby="rc32-home-actions-title">
             <p className="rc32-eyebrow">INDEPENDENT ISLAMIC LEARNING PREVIEW</p>
             <h2 id="rc32-home-actions-title">Start with what you need</h2>
-            <p>Choose an available tool. Unmigrated RC31 destinations remain in the preserved standalone application.</p>
+            <p>Choose an available tool. All 24 destinations have native candidates; the original fallback remains available.</p>
             <nav className="rc32-home-actions" aria-label="Home primary shortcuts">
               <Link className="rc32-home-action" to="/learning-goals">Continue personal revision</Link>
               <Link className="rc32-home-action" to="/ask">Ask Zakaria AI · preview</Link>
@@ -137,23 +137,24 @@ function BoltLanding() {
 export default function App(){
  const {pathname,hash,search}=useLocation();
  const original=legacyDestination(pathname,hash);
- if(pathname==="/salah"||pathname==="/jamaat")return <><Header/><main className="app-main"><RC35PrayerTools jamaat={pathname==="/jamaat"}/></main><Footer/></>;
- if(pathname==="/account")return <><Header/><main className="app-main"><RC35Account/></main><Footer/></>;
- if(original&&NATIVE_PREVIEW_PATHS[original]&&(pathname!==NATIVE_PREVIEW_PATHS[original]||hash.startsWith("#/tab/"))&&!(pathname==="/home"&&original==="home"))return <Navigate replace to={NATIVE_PREVIEW_PATHS[original]+search}/>;
- if(original&&!NATIVE_PREVIEW_PATHS[original])return <><Header/><main className="app-main"><RC31FallbackLauncher targetRoute={original}/></main><Footer/></>;
+ if(original&&NATIVE_PREVIEW_PATHS[original]&&pathname!==NATIVE_PREVIEW_PATHS[original]&&!(pathname==="/home"&&original==="home"))return <Navigate replace to={NATIVE_PREVIEW_PATHS[original]+search}/>;
+ if(pathname==="/salah"||pathname==="/jamaat")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC35PrayerTools jamaat={pathname==="/jamaat"}/></main><Footer/></>;
+ if(pathname==="/account")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC35Account/></main><Footer/></>;
+ if(original&&hash.startsWith("#/tab/")&&(pathname==="/"||pathname==="/home"))return <Navigate replace to={destinationForHome(original)+search}/>;
+ if(original&&!NATIVE_PREVIEW_PATHS[original])return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC31FallbackLauncher targetRoute={original}/></main><Footer/></>;
  if(original==="home"&&hash.startsWith("#/tab/"))return <Navigate replace to="/"/>;
- if(pathname==="/surah"||pathname==="/quran-references"||pathname==="/scholar"||pathname==="/source-review")return <><Header/><main className="app-main"><RC36KnowledgeTools key={pathname} route={pathname.slice(1) as "surah"|"quran-references"|"scholar"|"source-review"}/></main><Footer/></>;
- if(RC37_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main"><RC37Learning key={pathname} route={pathname.slice(1) as LearningRoute}/></main><Footer/></>;
- if(RC38_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main"><RC38Community key={pathname} route={pathname.slice(1) as CommunityRoute}/></main><Footer/></>;
- if(pathname==="/tools")return <><Header/><main className="app-main"><AllTools/></main><Footer/></>;
- if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
- if(pathname==='/learning-goals')return <><Header/><main className="app-main"><RC32NativeLearning/></main><Footer/></>;
- if(pathname==='/activities')return <><Header/><main className="app-main"><RC32NativeDawah/></main><Footer/></>;
- if(pathname==='/backup')return <><Header/><main className="app-main"><RC32EncryptedBackup/></main><Footer/></>;
- if(pathname==='/legacy-fallback')return <><Header/><main className="app-main"><RC31FallbackLauncher/></main><Footer/></>;
- if(pathname==='/revision')return <><Header/><main className="app-main"><RC32RevisionPlanner/></main><Footer/></>;
- if(pathname==='/progress')return <><Header/><main className="app-main"><RC32ProgressDashboard/></main><Footer/></>;
- if(pathname==='/roadmap')return <><Header/><main className="app-main"><RC32FeatureRoadmap/></main><Footer/></>;
+ if(pathname==="/surah"||pathname==="/quran-references"||pathname==="/scholar"||pathname==="/source-review")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC36KnowledgeTools key={pathname} route={pathname.slice(1) as "surah"|"quran-references"|"scholar"|"source-review"}/></main><Footer/></>;
+ if(RC37_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC37Learning key={pathname} route={pathname.slice(1) as LearningRoute}/></main><Footer/></>;
+ if(RC38_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC38Community key={pathname} route={pathname.slice(1) as CommunityRoute}/></main><Footer/></>;
+ if(pathname==="/tools")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><AllTools/></main><Footer/></>;
+ if(pathname==='/today')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32TodayOverview/></main><Footer/></>;
+ if(pathname==='/learning-goals')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32NativeLearning/></main><Footer/></>;
+ if(pathname==='/activities')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32NativeDawah/></main><Footer/></>;
+ if(pathname==='/backup')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32EncryptedBackup/></main><Footer/></>;
+ if(pathname==='/legacy-fallback')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC31FallbackLauncher/></main><Footer/></>;
+ if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32RevisionPlanner/></main><Footer/></>;
+ if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32ProgressDashboard/></main><Footer/></>;
+ if(pathname==='/roadmap')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32FeatureRoadmap/></main><Footer/></>;
  if(["/","/home","/ask","/explore","/about"].includes(pathname))return <BoltLanding/>;
- return <><Header/><main className="app-main"><section className="rc32-tool"><h1>Page not found</h1><p>This address is not a recognised Zakaria AI destination.</p><Link to="/">Return Home</Link> · <Link to="/legacy-fallback">Original route directory</Link></section></main><Footer/></>;
+ return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><section className="rc32-tool"><h1>Page not found</h1><p>This address is not a recognised Zakaria AI destination.</p><Link to="/">Return Home</Link> · <Link to="/legacy-fallback">Original route directory</Link></section></main><Footer/></>;
 }

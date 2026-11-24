@@ -20,6 +20,16 @@ try{
   check((await page.locator("h1").first().innerText()).includes("Learning Goals"),"Learning UI not displayed");
   await page.getByRole("checkbox",{name:"Sabaq — new portion"}).check();
   check((await page.getByText("Review changes before saving",{exact:true}).count())===1,"Study change preview missing");
+  await page.getByRole("button",{name:"Keep interrupted draft"}).click();
+  check(await page.evaluate(key=>localStorage.getItem(key),HIFZ)===initial[HIFZ],"Checkpoint changed saved progress");
+  await page.reload({waitUntil:"networkidle"});
+  check(!(await page.getByRole("checkbox",{name:"Sabaq — new portion"}).isChecked()),"Checkpoint resumed without consent");
+  page.once("dialog",dlg=>dlg.accept());
+  await page.getByRole("button",{name:"Resume interrupted draft"}).click();
+  check(await page.getByRole("checkbox",{name:"Sabaq — new portion"}).isChecked(),"Checkpoint did not resume");
+  check(await page.evaluate(key=>localStorage.getItem(key),HIFZ)===initial[HIFZ],"Resuming checkpoint wrote saved progress");
+  page.once("dialog",dlg=>dlg.accept());
+  await page.getByRole("button",{name:"Discard checkpoint"}).click();
   await page.getByRole("button",{name:"Save session"}).click();
   let saved=await page.evaluate(key=>localStorage.getItem(key),HIFZ);
   check(JSON.parse(saved).done[0]===true,"Hifz checkbox did not save");

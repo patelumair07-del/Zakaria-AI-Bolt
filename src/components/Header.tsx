@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { HeaderLogo, MenuIcon, CloseIcon, SunIcon, MoonIcon } from "./icons";
 import { navItems } from "../data/site-nav";
@@ -8,6 +8,8 @@ export function Header() {
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const menuTrigger=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{if(!menuOpen)return;const key=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();setMenuOpen(false);menuTrigger.current?.focus()}};document.addEventListener("keydown",key);return()=>document.removeEventListener("keydown",key)},[menuOpen]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -26,6 +28,7 @@ export function Header() {
 
   return (
     <header className="header" role="banner">
+      <a className="rc39-skip" href="#main-content" onClick={event=>{const main=document.getElementById("main-content");if(main){event.preventDefault();setMenuOpen(false);main.focus();main.scrollIntoView({block:"start"})}}}>Skip to main content</a>
       <div className="header-inner">
         <Link to="/" className="header-brand" aria-label="Zakaria AI — Home">
           <span className="header-logo">
@@ -47,6 +50,7 @@ export function Header() {
             {theme === "light" ? <MoonIcon /> : <SunIcon />}
           </button>
           <button
+            ref={menuTrigger}
             className="icon-btn header-menu-btn"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}

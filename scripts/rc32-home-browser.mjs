@@ -167,6 +167,15 @@ try{
   await page.emulateMedia({media:"screen"});
   await page.goto(base+"/activities",{waitUntil:"networkidle"});
   check((await page.locator("main").innerText()).includes("No authorised local Tabligh schedule is configured"),"Unverified Tabligh schedule warning missing");
+  await page.goto(base+"/ask/",{waitUntil:"networkidle"});
+  await page.waitForURL(/\/ask$/);
+  check(await page.getByRole("main").count()===1,"Trailing slash chat route failed");
+  await page.goto(base+"/backup/",{waitUntil:"networkidle"});
+  await page.waitForURL(/\/backup$/);
+  check((await page.locator("h1").innerText()).includes("Encrypted personal learning backup"),"Trailing slash backup route failed");
+  await page.getByRole("link",{name:"Skip to main content"}).focus();
+  await page.keyboard.press("Enter");
+  check(await page.evaluate(()=>document.activeElement?.id==="main-content"),"Skip to main focus failed");
   check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
   await context.close();
  }
