@@ -11,6 +11,8 @@
  */
 
 import type { AiProvider, AiProviderRequest, AiProviderResponse } from "./types";
+import {scanCitations,buildCitationFallbackResponse} from "../safety/scan-citations";
+import {parseQuranRef} from "../quran/parse";
 import {safeQuranCitationUrl} from "../../features/chat/display-safety";
 import type { ChatMessage } from "../../features/chat/types";
 
@@ -162,10 +164,17 @@ export const liveProvider: AiProvider = {
       throw new ProviderUnavailableError("The AI service returned an invalid answer. No live answer was accepted.");
     }
 
+    const safeSource=data.source&&safeQuranCitationUrl(data.source)?data.source:undefined;
+    const requested=parseQuranRef(request.message);
+    const retrieved=safeSource?parseQuranRef(safeSource.reference):null;
+    // A source-shaped URL is not independent proof of retrieval. Reject mismatches and unsupported citation patterns.
+    if(safeSource&&(!requested||!retrieved||requested.surah!==retrieved.surah||requested.ayah!==retrieved.ayah))throw new ProviderUnavailableError("The AI service returned a mismatched source. No answer was accepted.");
+    const scan=scanCitations(data.content,retrieved?[retrieved]:[]);
+    if(scan.hasFindings)return {content:buildCitationFallbackResponse(scan.findings,null),mode:"live"};
     return {
       content: data.content,
       mode: "live",
-      ...(data.source && safeQuranCitationUrl(data.source) ? { source: data.source } : {}),
+      ...(safeSource ? { source: safeSource } : {}),
     };
   },
 };

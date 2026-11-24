@@ -36,7 +36,7 @@ export function findRC31Routes(query:string):RC31RouteId[]{
  const normalize=(value:string)=>value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("en-GB").replace(/[’\u0027]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
  const tokens=normalize(query.slice(0,100)).split(/\s+/).filter(Boolean);
  if(!tokens.length)return [...RC31_ROUTE_IDS];
- return RC31_ROUTE_IDS.map((id,index)=>{const name=normalize(RC31_LABELS[id]),alias=normalize((ALIASES[id]??"")+" "+id);const weights=tokens.map(t=>name===t?30:name.startsWith(t)?18:name.includes(t)?12:alias.split(" ").includes(t)?11:alias.includes(t)?7:0);return {id,index,score:weights.every(Boolean)?weights.reduce((a,b)=>a+b,0):0};}).filter(row=>row.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).map(row=>row.id);
+ return RC31_ROUTE_IDS.map((id,index)=>{const name=normalize(RC31_LABELS[id]),alias=normalize((ALIASES[id]??"")+" "+id);const weights=tokens.map(t=>name===t?30:name.startsWith(t)?18:name.includes(t)?12:alias.split(" ").includes(t)?11:alias.includes(t)?7:0);return {id,index,score:weights.every(Boolean)?weights.reduce<number>((a,b)=>a+b,0):0};}).filter(row=>row.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).map(row=>row.id);
 }
 function getPrefs(key:string,limit:number){
  try{return readRoutes(window.localStorage,key,limit)}

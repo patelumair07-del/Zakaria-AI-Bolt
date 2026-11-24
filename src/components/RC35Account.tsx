@@ -28,7 +28,7 @@ export function RC35Account(){
  }
  return <section className="rc32-tool rc32-editor">
   <p className="rc32-eyebrow">STAGING ONLY · NO AUTOMATIC SYNC</p><h1>Account</h1>
-  <p>Authentication is for disposable staging testing only. Live AI may incur provider usage; the protected proxy still requires separate authorisation and configuration. Local learning and Dawah records remain shared on this browser origin, not linked to an account. Do not enter real student information. Sessions are kept in memory and lost on reload; no automatic renewal.</p>
+  <p>Authentication is for disposable staging testing only. Live AI remains off unless the staging function and a separate explicit live-AI build flag are configured; provider usage may incur cost. Local learning and Dawah records remain shared on this browser origin, not linked to an account. Do not enter real student information. Sessions are kept in memory and lost on reload; no automatic renewal.</p>
   {!enabled?<p role="status">Staging account access is disabled in this build.</p>:status==="signed-out"?<form onSubmit={submit} className="rc32-check-grid">
    <label>Email <input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required maxLength={254}/></label>
    <label>Password <input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required minLength={12} maxLength={256}/></label>

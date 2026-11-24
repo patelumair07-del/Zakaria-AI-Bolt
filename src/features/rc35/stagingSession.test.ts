@@ -1,5 +1,6 @@
 
 import {describe,it,expect,vi,afterEach} from "vitest";
+import {liveProvider,ProviderNotConfiguredError} from "../../zakaria-ai/provider/live";
 import {stagingConfig,stagingAuthEnabled,signIn,signOut,sessionStatus} from "./stagingSession";
 const base="https://xuibdmkeuuildziobylk.supabase.co",key="sb_publishable_mock_test_key";
 afterEach(async()=>{vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response(null,{status:204})));try{await signOut()}catch{}vi.unstubAllGlobals();vi.unstubAllEnvs()});
@@ -22,6 +23,8 @@ describe("RC35 opt-in staging authentication",()=>{
   vi.stubGlobal("fetch",spy);
   await signIn("test@example.org","test-password-123");
   expect(sessionStatus()).toBe("signed-in");
+  await expect(liveProvider.generate({message:"test"})).rejects.toThrow(ProviderNotConfiguredError);
+  expect(spy).toHaveBeenCalledTimes(1);
   const pending=signOut();expect(sessionStatus()).toBe("signed-out");await pending;
   expect(spy.mock.calls[0][0]).toBe(base+"/auth/v1/token?grant_type=password");
   expect(spy.mock.calls[1][1]).toMatchObject({headers:{Authorization:"Bearer aaaa.bbbb.cccc"},redirect:"error",credentials:"omit"});

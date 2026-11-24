@@ -82,3 +82,22 @@ describe("liveProvider — Qur'an source metadata passthrough", () => {
     await expect(liveProvider.generate(request)).rejects.toThrow(ProviderNotConfiguredError);
   });
 });
+
+describe("RC35 client-side citation defense",()=>{
+ it("rejects a plausible but mismatched reference",async()=>{
+  mockFetch(new Response(JSON.stringify({content:"An explanation",mode:"live",source:{reference:"Surah 2:256",translation:"Saheeh International",sourceUrl:"https://quran.com/2:256"}})));
+  await expect(liveProvider.generate({message:"Explain 2:255"})).rejects.toThrow(/mismatched source/);
+ });
+ it("suppresses unsupported specific references even if the server missed them",async()=>{
+  mockFetch(new Response(JSON.stringify({content:"The Qur'an in Surah 2:255 says fabricated test text.",mode:"live"})));
+  const result=await liveProvider.generate({message:"Explain faith"});
+  expect(result.content).not.toContain("fabricated test text");
+  expect(result.content).toContain("not able to verify");
+ });
+ it("suppresses unsupported Hadith collection claims",async()=>{
+  mockFetch(new Response(JSON.stringify({content:"Sahih Bukhari narrates fabricated test text.",mode:"live"})));
+  const result=await liveProvider.generate({message:"Give a narration"});
+  expect(result.content).not.toContain("fabricated test text");
+  expect(result.content).toContain("Hadith retrieval is not implemented");
+ });
+});

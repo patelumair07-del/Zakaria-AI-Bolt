@@ -39,7 +39,7 @@ export async function signIn(email:string,password:string){
  data.user?.is_anonymous!==false||typeof data.user?.id!=="string"||!Number.isFinite(data.expires_in)||data.expires_in<=15||data.expires_in>86400)throw Error("No valid nonanonymous staging session was returned.");
  active={token:data.access_token,expiresAt:Date.now()+data.expires_in*1000};
  expiryTimer=setTimeout(()=>{configureAiSessionTokenSupplier(null);emit()},Math.max(0,data.expires_in*1000-15000));
- configureAiSessionTokenSupplier(async()=>sessionStatus()==="signed-in"?active?.token??null:null);
+ configureAiSessionTokenSupplier(async()=>sessionStatus()==="signed-in"&&import.meta.env.VITE_ZAKARIA_STAGING_LIVE_AI==="true"&&import.meta.env.VITE_ZAKARIA_AI_FUNCTION==="zakaria-ai-chat-staging"?active?.token??null:null);
  emit();
 }
 export async function register(email:string,password:string){
