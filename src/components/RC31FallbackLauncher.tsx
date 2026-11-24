@@ -51,6 +51,6 @@ export function RC31FallbackLauncher({targetRoute}:{targetRoute?:string}={}){
   {verified&&url&&<iframe className="rc32-legacy-frame" title={"Verified RC31 standalone route "+route}
      src={url+"#/tab/"+route} sandbox="allow-scripts allow-downloads" referrerPolicy="no-referrer"/>}
   <details><summary>Choose another original destination (24 routes)</summary><nav aria-label="Original RC31 destinations"><ul>{RC31_ROUTE_IDS.map(id=><li key={id}><Link to={"/legacy-fallback?route="+id} aria-current={id===route?"page":undefined}>{id.replace(/-/g," ")}</Link></li>)}</ul></nav></details>
-  <p><Link to="/">Back to native Home</Link> · <Link to="/backup">Native six-record encrypted backups</Link></p>
+  <p><Link to="/">Back to native Home</Link> · <Link to="/backup">Native seven-key encrypted backup candidate</Link></p>
  </section>;
 }

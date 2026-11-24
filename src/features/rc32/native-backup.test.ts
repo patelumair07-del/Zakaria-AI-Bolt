@@ -12,7 +12,7 @@ describe("Encrypted vault interface",()=>{
   expect(html).toContain("Encrypted personal learning backup");
   expect(html).toContain("Encrypt and download");
   expect(html).toContain("Decrypt and preview");
-  expect(html).toContain("Salah/prayer rows are not imported here");
+  expect(html).toContain("including personal Salah/prayer timetables");
   expect(calls).toEqual([]);
  });
 });

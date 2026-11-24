@@ -1,15 +1,15 @@
 /**
- * RC9 interoperable AES-256-GCM local backups, scoped to six learning/Dawah keys.
- * Prayer rows may exist in old RC9 files; this React migration refuses those
- * files rather than silently dropping or rewriting their seventh record.
+ * RC9 interoperable AES-256-GCM local backups, with seven keys recovered from RC23.
+ * Unknown prayer schemas remain blocked; RC31 exact-file parity is not certified.
  * No network, key persistence, hidden uploads or plaintext fallback.
  */
-import {LEGACY_KEYS,canonicalRecord,readLegacy,blankStudy,blankDawah,type LocalStore} from "./legacyRecords";
+import {PRAYER_KEY,blankPrayers} from "../rc35/portablePrayers";
+import {LEGACY_KEYS,BACKUP_KEYS,canonicalRecord,readLegacy,blankStudy,blankDawah,type LocalStore} from "./legacyRecords";
 const enc=new TextEncoder(),dec=new TextDecoder("utf-8",{fatal:true});
 const AAD=enc.encode("zakaria-ai/personal-vault/v1");
 const MAX_FILE_BYTES=4_200_000,MAX_PLAINTEXT=2_400_000;
 const FORMAT_KEYS=["kind","version","cipher","kdf","iterations","salt","iv","payload"];
-const allowed=new Set<string>(LEGACY_KEYS);
+const allowed=new Set<string>(BACKUP_KEYS);
 export type EncryptedEnvelope={
  kind:"zakaria-ai-local-encrypted-vault";version:1;cipher:"AES-256-GCM";kdf:"PBKDF2-SHA256";
  iterations:310000;salt:string;iv:string;payload:string;
@@ -53,20 +53,20 @@ async function derive(passphrase:string,salt:Uint8Array,usage:KeyUsage[]):Promis
 function validateEntries(entries:unknown):Record<string,string>{
  if(typeof entries!=="object"||entries===null||Array.isArray(entries))throw Error("Unsupported backup entries.");
  const incoming=entries as Record<string,unknown>,keys=Object.keys(incoming);
- if(!keys.length||keys.length>6)throw Error("Unsupported number of records in this React backup.");
- if(keys.some(key=>!allowed.has(key)))throw Error("This backup contains unsupported records, possibly prayer timetables. Use the preserved RC31 importer for those records.");
+ if(!keys.length||keys.length>7)throw Error("Unsupported number of records in this React backup.");
+ if(keys.some(key=>!allowed.has(key)))throw Error("This backup contains unsupported records. Use the preserved original importer for unknown schemas.");
  const result:Record<string,string>={};
  for(const key of keys){result[key]=canonicalRecord(key,incoming[key]);}
  return result;
 }
-export function collectBackupEntries(storage:Pick<LocalStore,"getItem">):Record<string,string>{
+export function collectBackupEntries(storage:Pick<LocalStore,"getItem">,includePrayer=false):Record<string,string>{
  const found:Record<string,string>={};
- for(const key of LEGACY_KEYS){
-  const state=key==="zakaria_dawah_prep_v1"?readLegacy(storage,key,blankDawah):readLegacy(storage,key,blankStudy);
+ for(const key of includePrayer?BACKUP_KEYS:LEGACY_KEYS){
+  const state=key===PRAYER_KEY?readLegacy(storage,key,blankPrayers):key==="zakaria_dawah_prep_v1"?readLegacy(storage,key,blankDawah):readLegacy(storage,key,blankStudy);
   if(state.blocked)throw Error("A saved record is unreadable. Backup aborted without exposing partial data.");
   if(state.raw!==null)found[key]=canonicalRecord(key,state.value);
  }
- if(Object.keys(found).length===0)throw Error("No supported local learning or Dawah records to back up.");
+ if(Object.keys(found).length===0)throw Error("No supported selected local records to back up.");
  return found;
 }
 export async function encryptLocalBackup(entries:Record<string,string>,passphrase:string):Promise<string>{
@@ -138,7 +138,7 @@ export function restoreOnlyMissing(preview:readonly PreviewRow[],store:LocalStor
 export type TransferReceipt={schema:"zakaria-ai-transfer-receipt-v1";action:"encrypted-export"|"missing-only-restore";
  recordedAt:string;recordCount:number;contentIncluded:false;credentialsIncluded:false;officialMasjidAuthorisation:false};
 export function createTransferReceipt(action:TransferReceipt["action"],recordCount:number,now=new Date()):TransferReceipt{
- if(!Number.isInteger(recordCount)||recordCount<0||recordCount>6)throw Error("Invalid receipt count.");
+ if(!Number.isInteger(recordCount)||recordCount<0||recordCount>7)throw Error("Invalid receipt count.");
  return {schema:"zakaria-ai-transfer-receipt-v1",action,recordedAt:now.toISOString(),recordCount,
  contentIncluded:false,credentialsIncluded:false,officialMasjidAuthorisation:false};
 }

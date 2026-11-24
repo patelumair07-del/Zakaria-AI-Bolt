@@ -24,7 +24,7 @@ describe("RC9 encrypted compatibility without cloud",()=>{
   const obj=JSON.parse(encrypted);obj.payload="AAAA"+obj.payload.slice(4);
   await expect(decryptLocalBackup(JSON.stringify(obj),"password-with-13-chars")).rejects.toThrow();
  });
- it("refuses unsupported seventh prayer record rather than silently dropping it",async()=>{
+ it("refuses an invalid seventh prayer record rather than silently dropping it",async()=>{
   await expect(encryptLocalBackup({[KEY]:sample,zakaria_portable_prayers_v1:"{}"},"password-with-13-chars")).rejects.toThrow();
  });
  it("restores only missing entries, leaving conflicts unchanged",()=>{
@@ -74,5 +74,27 @@ describe("RC34 failure injection",()=>{
   const local=store({[KEY]:sample}),preview=previewMissing({[KEY]:sample},local);
   expect(()=>restoreOnlyMissing([{...preview[0],status:"missing"}],local)).toThrow(/Invalid missing/);
   expect(local.getItem(KEY)).toBe(sample);
+ });
+});
+
+describe("RC35 recovered seventh portable record",()=>{
+ const prayerKey="zakaria_portable_prayers_v1",prayer=JSON.stringify({version:1,rows:[{mosque:"Test mosque",date:"2026-11-27",times:[["06:00","06:30"],["12:00",""],["",""],["",""],["",""],["12:30","13:00"]]}],format:"24",favorite:""});
+ it("exports the original prayer key only with explicit inclusion",()=>{
+  const local=store({[KEY]:sample,[prayerKey]:prayer});
+  expect(collectBackupEntries(local)).toEqual({[KEY]:sample});
+  expect(collectBackupEntries(local,true)).toEqual({[KEY]:sample,[prayerKey]:prayer});
+ });
+ it("round-trips the seventh schema through original encryption and missing-only restore",async()=>{
+  const text=await encryptLocalBackup({[KEY]:sample,[prayerKey]:prayer},"password-with-13-chars");
+  const decoded=await decryptLocalBackup(text,"password-with-13-chars");
+  const local=store();
+  expect(restoreOnlyMissing(previewMissing(decoded,local),local)).toEqual({restored:2,skipped:0});
+  expect(local.getItem(prayerKey)).toBe(prayer);
+ });
+ it("leaves a conflicting timetable untouched",()=>{
+  const local=store({[prayerKey]:JSON.stringify({version:1,rows:[],format:"24",favorite:""})});
+  const before=local.getItem(prayerKey);
+  expect(restoreOnlyMissing(previewMissing({[prayerKey]:prayer},local),local)).toEqual({restored:0,skipped:1});
+  expect(local.getItem(prayerKey)).toBe(before);
  });
 });

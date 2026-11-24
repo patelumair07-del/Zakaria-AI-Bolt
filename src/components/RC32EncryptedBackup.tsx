@@ -1,31 +1,35 @@
-import {useEffect,useState,type ChangeEvent} from "react";
+import {useEffect,useRef,useState,type ChangeEvent} from "react";
 import {Link} from "react-router-dom";
 import {collectBackupEntries,decryptLocalBackup,encryptLocalBackup,previewMissing,restoreOnlyMissing,secureCryptoAvailable,createTransferReceipt,type TransferReceipt,type PreviewRow} from "../features/rc32/vaultBackup";
 export function RC32EncryptedBackup(){
  const [pass,setPass]=useState(""),[confirm,setConfirm]=useState(""),[importPass,setImportPass]=useState("");
  const [file,setFile]=useState<string|null>(null),[preview,setPreview]=useState<PreviewRow[]|null>(null);
  const [status,setStatus]=useState(""),[busy,setBusy]=useState(false);
+ const [includePrayer,setIncludePrayer]=useState(false);
+ const selection=useRef(0);
+ useEffect(()=>()=>{selection.current++},[]);
  const [receipt,setReceipt]=useState<TransferReceipt|null>(null);
  useEffect(()=>{
   if(preview===null)return;
-  const changed=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith("zakaria_revision_session_v1_")||e.key==="zakaria_dawah_prep_v1"){
+  const changed=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith("zakaria_revision_session_v1_")||e.key==="zakaria_dawah_prep_v1"||e.key==="zakaria_portable_prayers_v1"){
    setPreview(null);setStatus("Saved records changed in another tab. Unlock the backup again before restoring.");
   }};
   window.addEventListener("storage",changed);return()=>window.removeEventListener("storage",changed);
  },[preview]);
  const handleFile=async(e:ChangeEvent<HTMLInputElement>)=>{
-  setPreview(null);setFile(null);setStatus("");
+  const ticket=++selection.current;
+  setPreview(null);setFile(null);setImportPass("");setStatus("");
   const selected=e.target.files?.[0];
   if(!selected)return;
   if(selected.size>4_200_000){setStatus("Encrypted file exceeds 4.2 MB limit.");return;}
-  try{setFile(await selected.text());setStatus("Encrypted file selected. Enter the backup passphrase to preview, not to upload.");}
-  catch{setStatus("Cannot read the selected encrypted file.");}
+  try{const raw=await selected.text();if(ticket!==selection.current)return;setFile(raw);setStatus("Encrypted file selected. Enter the backup passphrase to preview, not to upload.");}
+  catch{if(ticket===selection.current)setStatus("Cannot read the selected encrypted file.");}
  };
  const exportVault=async()=>{
   setBusy(true);setStatus("");
   try{
    if(pass!==confirm)throw Error("The export passphrases must match.");
-   const entries=collectBackupEntries(window.localStorage);
+   const entries=collectBackupEntries(window.localStorage,includePrayer);
    const text=await encryptLocalBackup(entries,pass);
    const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
    const link=document.createElement("a");
@@ -65,7 +69,7 @@ export function RC32EncryptedBackup(){
  return <section className="rc32-tool rc32-editor" aria-labelledby="rc32-backup-heading">
   <p className="rc32-eyebrow">OFFLINE · ON-DEVICE CRYPTOGRAPHY · NO CLOUD UPLOAD</p>
   <h1 id="rc32-backup-heading">Encrypted personal learning backup</h1>
-  <p>Compatible with the RC9 encrypted format for six original learning and Dawah records. Existing personal Salah/prayer rows are not imported here: use the preserved RC31 vault tool for complete seven-record backups.</p>
+  <p>Compatible with the recovered RC23 RC9 encrypted format for seven original records, including personal Salah/prayer timetables. The exact RC31 archive has not been verified; unsupported schemas are rejected.</p>
   <p>Downloaded HTML and this website use different storage origins. Transfer records only by an explicit encrypted export and import.</p>
   {!secureCryptoAvailable()&&<p role="alert">Secure cryptography is unavailable. Encryption and recovery are disabled; no plaintext fallback.</p>}
   <fieldset className="rc32-check-grid" disabled={!secureCryptoAvailable()||busy}>
@@ -74,6 +78,7 @@ export function RC32EncryptedBackup(){
     onChange={e=>setPass(e.target.value)} minLength={12} maxLength={256}/></label>
    <label className="rc32-vertical-label">Repeat passphrase<input type="password" autoComplete="new-password" value={confirm}
     onChange={e=>setConfirm(e.target.value)} minLength={12} maxLength={256}/></label>
+   <label><input type="checkbox" checked={includePrayer} onChange={e=>setIncludePrayer(e.target.checked)}/> Include saved personal prayer timetables (optional)</label>
    <button type="button" onClick={exportVault}>Encrypt and download</button>
   </fieldset>
   <fieldset className="rc32-check-grid" disabled={!secureCryptoAvailable()||busy}>
@@ -99,6 +104,6 @@ export function RC32EncryptedBackup(){
     }}>Download content-free transfer receipt</button>
   </div>}
   <p role="status">{status}</p>
-  <p><Link to="/learning-goals">Study sessions</Link> · <Link to="/activities">Dawah checklist</Link> · <Link to="/today">Today</Link></p>
+  <p><Link to="/learning-goals">Study sessions</Link> · <Link to="/activities">Dawah checklist</Link> · <Link to="/today">Today</Link> · <Link to="/salah">Personal prayer timetable</Link></p>
  </section>;
 }

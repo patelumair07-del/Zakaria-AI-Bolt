@@ -60,7 +60,7 @@ describe("RC35 recovered prayer tool and staging account",()=>{
   const {content}=render("/salah");
   expect(content).toContain("Manually confirmed Salah beginning-time reminders");
   expect(content).toContain("No live or authorised timetable is configured");
-  expect((content.match(/type="time"/g)||[])).toHaveLength(5);
+  expect((content.match(/type="time"/g)||[])).toHaveLength(17);
   expect(content).toContain('href="/legacy-fallback?route=salah"');
  });
  it("keeps congregation times distinct and links to preserved source",()=>{
