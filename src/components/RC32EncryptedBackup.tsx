@@ -1,10 +1,11 @@
 import {useEffect,useState,type ChangeEvent} from "react";
 import {Link} from "react-router-dom";
-import {collectBackupEntries,decryptLocalBackup,encryptLocalBackup,previewMissing,restoreOnlyMissing,secureCryptoAvailable,type PreviewRow} from "../features/rc32/vaultBackup";
+import {collectBackupEntries,decryptLocalBackup,encryptLocalBackup,previewMissing,restoreOnlyMissing,secureCryptoAvailable,createTransferReceipt,type TransferReceipt,type PreviewRow} from "../features/rc32/vaultBackup";
 export function RC32EncryptedBackup(){
  const [pass,setPass]=useState(""),[confirm,setConfirm]=useState(""),[importPass,setImportPass]=useState("");
  const [file,setFile]=useState<string|null>(null),[preview,setPreview]=useState<PreviewRow[]|null>(null);
  const [status,setStatus]=useState(""),[busy,setBusy]=useState(false);
+ const [receipt,setReceipt]=useState<TransferReceipt|null>(null);
  useEffect(()=>{
   if(preview===null)return;
   const changed=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith("zakaria_revision_session_v1_")||e.key==="zakaria_dawah_prep_v1"){
@@ -31,6 +32,7 @@ export function RC32EncryptedBackup(){
    link.href=url;link.download="zakaria-personal-encrypted-vault.json";
    document.body.appendChild(link);link.click();link.remove();
    setTimeout(()=>URL.revokeObjectURL(url),2000);
+   setReceipt(createTransferReceipt("encrypted-export",Object.keys(entries).length));
    setPass("");setConfirm("");
    setStatus("Encrypted local file created. Keep the passphrase separately; losing it makes recovery impossible.");
   }catch(e){setStatus(e instanceof Error?e.message:"Encrypted export failed; no plaintext fallback.");}
@@ -56,6 +58,7 @@ export function RC32EncryptedBackup(){
    const result=restoreOnlyMissing(preview,window.localStorage);
    setPreview(null);setFile(null);
    window.dispatchEvent(new Event("zakaria-personal-record-updated"));
+   setReceipt(createTransferReceipt("missing-only-restore",result.restored));
    setStatus(result.restored+" missing records restored. "+result.skipped+" existing or unreadable records left untouched.");
   }catch(e){setPreview(null);setStatus(e instanceof Error?e.message:"Recovery was blocked.");}
  };
@@ -87,6 +90,14 @@ export function RC32EncryptedBackup(){
    <button type="button" onClick={restore}>Restore missing records only</button>
    <button type="button" onClick={()=>{setPreview(null);setFile(null);setStatus("Preview cancelled. No records changed.");}}>Cancel</button>
   </section>}
+  {receipt&&<div className="rc32-backup-receipt">
+    <p>Content-free local transfer receipt available. It does not prove cloud sync or official approval.</p>
+    <button type="button" onClick={()=>{
+      const url=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:"application/json"}));
+      const a=document.createElement("a");a.href=url;a.download="zakaria-transfer-receipt.json";
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    }}>Download content-free transfer receipt</button>
+  </div>}
   <p role="status">{status}</p>
   <p><Link to="/learning-goals">Study sessions</Link> · <Link to="/activities">Dawah checklist</Link> · <Link to="/today">Today</Link></p>
  </section>;

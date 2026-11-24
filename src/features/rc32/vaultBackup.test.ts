@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {collectBackupEntries,decryptLocalBackup,encryptLocalBackup,parseVault,previewMissing,restoreOnlyMissing} from "./vaultBackup";
+import {collectBackupEntries,decryptLocalBackup,encryptLocalBackup,parseVault,previewMissing,restoreOnlyMissing,createTransferReceipt} from "./vaultBackup";
 const KEY="zakaria_revision_session_v1_hifz",DAWAH="zakaria_dawah_prep_v1";
 function store(initial:Record<string,string>={}){
  const rows=new Map(Object.entries(initial));
@@ -43,5 +43,16 @@ describe("RC9 encrypted compatibility without cloud",()=>{
  });
  it("refuses unreadable local records before export",()=>{
   expect(()=>collectBackupEntries(store({[KEY]:"{invalid"}))).toThrow(/unreadable/);
+ });
+});
+
+describe("Content-free transfer receipts",()=>{
+ it("does not reveal private keys, record bodies, passphrases or identity",()=>{
+  const receipt=createTransferReceipt("encrypted-export",2,new Date("2026-11-24T10:00:00.000Z"));
+  expect(receipt.recordCount).toBe(2);
+  expect(JSON.stringify(receipt)).not.toContain("hifz");
+  expect(JSON.stringify(receipt)).not.toContain("passphrase");
+  expect(JSON.stringify(receipt)).not.toContain("user_id");
+  expect(Object.values(receipt)).not.toContain(true);
  });
 });

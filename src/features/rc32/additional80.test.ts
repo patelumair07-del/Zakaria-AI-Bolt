@@ -11,8 +11,8 @@ describe("80 requested extra feature proposals",()=>{
   expect(catalog.additionalCount).toBe(80);
   expect(catalog.combinedProposalCount).toBe(300);
   expect(catalog.features).toHaveLength(80);
-  expect(catalog.features.filter(f=>f.status==="prototype-tested")).toHaveLength(1);
-  expect(catalog.features.filter(f=>f.status==="proposed")).toHaveLength(79);
+  expect(catalog.features.filter(f=>f.status==="prototype-tested")).toHaveLength(3);
+  expect(catalog.features.filter(f=>f.status==="proposed")).toHaveLength(77);
   expect(new Set(catalog.features.map(f=>f.id)).size).toBe(80);
   expect(new Set(catalog.features.map(f=>f.title.toLocaleLowerCase())).size).toBe(80);
   expect(new Set(catalog.features.map(f=>f.category)).size).toBe(8);

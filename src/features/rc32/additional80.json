@@ -9,7 +9,7 @@
   },
   "additionalCount": 80,
   "combinedProposalCount": 300,
-  "notice": "79 newly proposed features plus 1 tested read-only preview. None is production certified; the 300-item roadmap is not the number of completed features. Do not advance IP/LPR automatically.",
+  "notice": "77 newly proposed features and 3 tested development previews (including the existing workload view); none of the 80 new concepts is production-certified. No IP or LPR increase.",
   "features": [
     {
       "id": "ZK-EXT-11-01",
@@ -560,8 +560,12 @@
       "category": "Privacy and infrastructure",
       "title": "Portable data transfer receipt",
       "acceptance": "Provide a content-free receipt documenting an explicit export or import action.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "prototype-tested",
+      "implementationEvidence": {
+        "component": "src/features/rc32/vaultBackup.ts",
+        "test": "src/features/rc32/vaultBackup.test.ts",
+        "proof": "Source and unit testing; no production or real-user acceptance."
+      },
       "authorizationRequired": false
     },
     {
@@ -677,8 +681,12 @@
       "category": "Islamic AI verification",
       "title": "Qur'an translation mismatch detector",
       "acceptance": "Withhold a citation when displayed translation metadata differs from retrieval.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "prototype-tested",
+      "implementationEvidence": {
+        "component": "src/zakaria-ai/quran/lookup.ts",
+        "test": "src/zakaria-ai/quran/__tests__/lookup.test.ts",
+        "proof": "Source and unit testing; no production or real-user acceptance."
+      },
       "authorizationRequired": false
     },
     {

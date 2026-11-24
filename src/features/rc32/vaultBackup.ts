@@ -130,3 +130,12 @@ export function restoreOnlyMissing(preview:readonly PreviewRow[],store:LocalStor
   throw Error(rolledBack?"Restore failed; new records were rolled back.":"Restore failed and rollback is unverified. Preserve the encrypted backup.");
  }
 }
+
+/** User-triggered transfer receipt: no key names, student details, file bytes, ciphertext, passwords or user IDs. */
+export type TransferReceipt={schema:"zakaria-ai-transfer-receipt-v1";action:"encrypted-export"|"missing-only-restore";
+ recordedAt:string;recordCount:number;contentIncluded:false;credentialsIncluded:false;officialMasjidAuthorisation:false};
+export function createTransferReceipt(action:TransferReceipt["action"],recordCount:number,now=new Date()):TransferReceipt{
+ if(!Number.isInteger(recordCount)||recordCount<0||recordCount>6)throw Error("Invalid receipt count.");
+ return {schema:"zakaria-ai-transfer-receipt-v1",action,recordedAt:now.toISOString(),recordCount,
+ contentIncluded:false,credentialsIncluded:false,officialMasjidAuthorisation:false};
+}

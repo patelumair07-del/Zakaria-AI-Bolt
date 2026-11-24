@@ -17,7 +17,7 @@ export function RC32FeatureRoadmap(){
   <label className="rc32-roadmap-search">Search new proposals
    <input type="search" value={term} onChange={event=>setTerm(event.target.value)} placeholder="Search features or requirements" aria-describedby="rc32-roadmap-count"/>
   </label>
-  <p id="rc32-roadmap-count" role="status">{matching.length} of 80 ideas displayed. 1 tested preview, 79 still proposed; 0 production-certified.</p>
+  <p id="rc32-roadmap-count" role="status">{matching.length} of 80 ideas displayed. 3 tested previews, 77 still proposed; 0 production-certified.</p>
   <div className="rc32-roadmap-groups">
   {categories.map(category=>{
    const items=matching.filter(feature=>feature.category===category);
