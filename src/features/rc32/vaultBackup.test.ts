@@ -1,0 +1,47 @@
+import {describe,it,expect} from "vitest";
+import {collectBackupEntries,decryptLocalBackup,encryptLocalBackup,parseVault,previewMissing,restoreOnlyMissing} from "./vaultBackup";
+const KEY="zakaria_revision_session_v1_hifz",DAWAH="zakaria_dawah_prep_v1";
+function store(initial:Record<string,string>={}){
+ const rows=new Map(Object.entries(initial));
+ return {getItem:(key:string)=>rows.get(key)??null,setItem:(key:string,value:string)=>{rows.set(key,value)},removeItem:(key:string)=>{rows.delete(key)},rows};
+}
+const sample=JSON.stringify({version:1,done:[true,false,false],mins:[15,15,30]});
+describe("RC9 encrypted compatibility without cloud",()=>{
+ it("encrypts and decrypts original AES-GCM/PBKDF2/AAD format",async()=>{
+  const values=collectBackupEntries(store({[KEY]:sample}));
+  const encrypted=await encryptLocalBackup(values,"a-passphrase-longer-than-12");
+  const env=JSON.parse(encrypted);
+  expect(env.kind).toBe("zakaria-ai-local-encrypted-vault");
+  expect(env.iterations).toBe(310000);
+  expect(Object.keys(env)).toHaveLength(8);
+  expect(parseVault(encrypted).iv.length).toBe(12);
+  const result=await decryptLocalBackup(encrypted,"a-passphrase-longer-than-12");
+  expect(result[KEY]).toBe(sample);
+  await expect(decryptLocalBackup(encrypted,"wrong-passphrase")).rejects.toThrow();
+ });
+ it("rejects tampered backup and does not restore anything",async()=>{
+  const encrypted=await encryptLocalBackup({[KEY]:sample},"password-with-13-chars");
+  const obj=JSON.parse(encrypted);obj.payload="AAAA"+obj.payload.slice(4);
+  await expect(decryptLocalBackup(JSON.stringify(obj),"password-with-13-chars")).rejects.toThrow();
+ });
+ it("refuses unsupported seventh prayer record rather than silently dropping it",async()=>{
+  await expect(encryptLocalBackup({[KEY]:sample,zakaria_portable_prayers_v1:"{}"},"password-with-13-chars")).rejects.toThrow();
+ });
+ it("restores only missing entries, leaving conflicts unchanged",()=>{
+  const local=store({[DAWAH]:JSON.stringify({version:1,areas:Object.fromEntries(["qualities","taleem","mashwarah","gasht","khurooj","sharing"].map(k=>[k,[false,false,false]]))})});
+  const incoming={[KEY]:sample,[DAWAH]:JSON.stringify({version:1,areas:Object.fromEntries(["qualities","taleem","mashwarah","gasht","khurooj","sharing"].map(k=>[k,[true,false,false]]))})};
+  const before=local.getItem(DAWAH);const preview=previewMissing(incoming,local);
+  expect(preview.map(v=>v.status)).toEqual(["missing","conflict"]);
+  expect(restoreOnlyMissing(preview,local)).toEqual({restored:1,skipped:1});
+  expect(local.getItem(KEY)).toBe(sample);expect(local.getItem(DAWAH)).toBe(before);
+ });
+ it("rejects stale state between preview and restore",()=>{
+  const local=store(),preview=previewMissing({[KEY]:sample},local);
+  local.setItem(KEY,"{new data}");
+  expect(()=>restoreOnlyMissing(preview,local)).toThrow(/changed since preview/);
+  expect(local.getItem(KEY)).toBe("{new data}");
+ });
+ it("refuses unreadable local records before export",()=>{
+  expect(()=>collectBackupEntries(store({[KEY]:"{invalid"}))).toThrow(/unreadable/);
+ });
+});
