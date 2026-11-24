@@ -54,9 +54,16 @@ try{
   check((await dialog.locator("li").count())===1,"Quick Find alias lookup not filtered");
   await dialog.locator(".rc32-quick-result > button").first().click();
   check((await dialog.innerText()).includes("remains in the preserved RC31 standalone app"),"Unmigrated route falsely navigated");
+  await dialog.getByRole("button",{name:"Pin Ask a Scholar"}).click();
+  const savedPins=await page.evaluate(()=>localStorage.getItem("zakaria_quick_pins_v1"));
+  check(JSON.parse(savedPins).includes("scholar"),"Pinned original route did not persist in RC31 preference format");
   await page.keyboard.press("Escape");
   check(await page.getByRole("dialog").count()===0,"Escape failed to close dialog");
   check(await quick.evaluate(node=>document.activeElement===node),"Quick Find focus was not restored");
+  await page.reload({waitUntil:"networkidle"});
+  await page.getByRole("button",{name:/Quick Find · 24 routes/}).click();
+  check(await page.getByRole("button",{name:"Unpin Ask a Scholar"}).getAttribute("aria-pressed")==="true","Pinned route not restored after reload");
+  await page.keyboard.press("Escape");
   await page.getByRole("link",{name:"Continue personal revision"}).first().click();
   await page.waitForURL(/\/learning-goals$/);
   check((await page.locator("h1").first().innerText()).includes("Learning Goals"),"Native study destination broken");
