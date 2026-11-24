@@ -8,6 +8,7 @@ import { RC32FeatureRoadmap } from "./components/RC32FeatureRoadmap";
 import { RC32NativeLearning } from "./components/RC32NativeLearning";
 import { RC32NativeDawah } from "./components/RC32NativeDawah";
 import { RC32EncryptedBackup } from "./components/RC32EncryptedBackup";
+import { RC31FallbackLauncher } from "./components/RC31FallbackLauncher";
 import { HomeQuickFind } from "./components/HomeQuickFind";
 import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
@@ -87,6 +88,7 @@ function BoltLanding() {
                 <Link to="/backup">Encrypted backups</Link>
                 <Link to="/progress">IP / LPR progress</Link>
                 <Link to="/roadmap">Feature roadmap</Link>
+                <Link to="/legacy-fallback">Verified RC31 fallback</Link>
               </nav>
             </details>
           </section>
@@ -124,6 +126,7 @@ export default function App(){
  if(pathname==='/learning-goals')return <><Header/><main className="app-main"><RC32NativeLearning/></main><Footer/></>;
  if(pathname==='/activities')return <><Header/><main className="app-main"><RC32NativeDawah/></main><Footer/></>;
  if(pathname==='/backup')return <><Header/><main className="app-main"><RC32EncryptedBackup/></main><Footer/></>;
+ if(pathname==='/legacy-fallback')return <><Header/><main className="app-main"><RC31FallbackLauncher/></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main"><RC32RevisionPlanner/></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main"><RC32ProgressDashboard/></main><Footer/></>;
  if(pathname==='/roadmap')return <><Header/><main className="app-main"><RC32FeatureRoadmap/></main><Footer/></>;

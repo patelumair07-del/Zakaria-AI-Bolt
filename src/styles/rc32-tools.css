@@ -139,3 +139,7 @@
 .rc32-quickfind-results .rc32-quick-pin{display:flex;justify-content:center;align-items:center;font-size:1.35rem;padding:0;min-height:56px;width:52px;border:1px solid #a5cbb6;border-radius:9px}
 .rc32-quickfind-results .rc32-quick-pin[aria-pressed="true"]{background:#fff4cf;color:#744d0c}
 .rc32-quick-clear{min-height:48px;padding:.6rem .9rem;border-radius:9px;background:#e5f0e7;color:#165637;border:1px solid #9ebeab}
+
+.rc32-legacy-frame{width:100%;min-height:760px;height:80vh;display:block;border:1px solid #b0cbb8;border-radius:12px;background:white;margin:1rem 0}
+.rc32-legacy-launcher input[type="file"]{min-height:48px}
+@media(max-width:560px){.rc32-legacy-frame{min-height:630px}}
