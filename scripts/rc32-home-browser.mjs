@@ -54,6 +54,8 @@ try{
   check((await dialog.locator("li").count())===1,"Quick Find alias lookup not filtered");
   await dialog.locator(".rc32-quick-result > button").first().click();
   check((await dialog.innerText()).includes("remains in the preserved RC31 standalone app"),"Unmigrated route falsely navigated");
+  const fallback=dialog.getByRole("link",{name:"Open verified-file fallback for Ask a Scholar"});
+  check(await fallback.getAttribute("href")==="/legacy-fallback?route=scholar","Legacy target link missing");
   await dialog.getByRole("button",{name:"Pin Ask a Scholar"}).click();
   const savedPins=await page.evaluate(()=>localStorage.getItem("zakaria_quick_pins_v1"));
   check(JSON.parse(savedPins).includes("scholar"),"Pinned original route did not persist in RC31 preference format");
@@ -63,7 +65,14 @@ try{
   await page.reload({waitUntil:"networkidle"});
   await page.getByRole("button",{name:/Quick Find · 24 routes/}).click();
   check(await page.getByRole("button",{name:"Unpin Ask a Scholar"}).getAttribute("aria-pressed")==="true","Pinned route not restored after reload");
-  await page.keyboard.press("Escape");
+  await page.getByRole("searchbox",{name:"Search original destinations"}).fill("fatwa");
+  await page.getByRole("dialog").locator(".rc32-quick-result > button").first().click();
+  await page.getByRole("link",{name:"Open verified-file fallback for Ask a Scholar"}).click();
+  await page.waitForURL(/legacy-fallback\?route=scholar$/);
+  check((await page.locator("main").innerText()).includes("Requested original destination: scholar"),"Fallback route selection lost");
+  check(await page.locator("iframe").count()===0,"Unverified legacy file executed");
+  check(JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria_quick_recent_v1"))).includes("scholar"),"Fallback recent route not remembered");
+  await page.getByRole("link",{name:"Back to native Home"}).click();
   await page.getByRole("link",{name:"Continue personal revision"}).first().click();
   await page.waitForURL(/\/learning-goals$/);
   check((await page.locator("h1").first().innerText()).includes("Learning Goals"),"Native study destination broken");
