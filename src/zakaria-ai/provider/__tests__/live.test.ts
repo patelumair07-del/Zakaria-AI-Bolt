@@ -3,6 +3,7 @@ import {
   liveProvider,
   ProviderNotConfiguredError,
   ProviderUnavailableError,
+  configureAiSessionTokenSupplier,
 } from "../live";
 import type { AiProviderRequest } from "../types";
 
@@ -19,9 +20,11 @@ function mockFetchError(error: unknown) {
 beforeEach(() => {
   vi.stubEnv("VITE_SUPABASE_URL", "https://test.supabase.co");
   vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+  configureAiSessionTokenSupplier(async () => "mock-user-session-token-for-tests-only");
 });
 
 afterEach(() => {
+  configureAiSessionTokenSupplier(null);
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -31,6 +34,39 @@ describe("liveProvider", () => {
     expect(liveProvider.isLive).toBe(true);
   });
 
+  it("never sends a public anon key as the bearer token", async () => {
+    const spy = vi.fn().mockResolvedValue(new Response(JSON.stringify({content:"ok",mode:"live"}),{status:200}));
+    vi.stubGlobal("fetch", spy);
+    await liveProvider.generate(mockRequest);
+    const opts=spy.mock.calls[0][1] as RequestInit;
+    const headers=opts.headers as Record<string,string>;
+    expect(headers.apikey).toBe("test-anon-key");
+    expect(headers.Authorization).toBe("Bearer mock-user-session-token-for-tests-only");
+    expect(headers.Authorization).not.toContain("test-anon-key");
+  });
+  it("fails closed without a signed-in session token and makes no request", async () => {
+    const spy=vi.fn();
+    vi.stubGlobal("fetch",spy);
+    configureAiSessionTokenSupplier(null);
+    await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderNotConfiguredError);
+    expect(spy).not.toHaveBeenCalled();
+  });
+  it("fails closed if a supplier gives the public key instead of a JWT", async () => {
+    const spy=vi.fn();
+    vi.stubGlobal("fetch",spy);
+    configureAiSessionTokenSupplier(async () => "test-anon-key");
+    await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderNotConfiguredError);
+    expect(spy).not.toHaveBeenCalled();
+  });
+  it("blocks non-Supabase or HTTP destinations before exposing a token", async () => {
+    const spy=vi.fn();
+    vi.stubGlobal("fetch",spy);
+    vi.stubEnv("VITE_SUPABASE_URL", "https://attacker.example");
+    await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderNotConfiguredError);
+    vi.stubEnv("VITE_SUPABASE_URL", "http://test.supabase.co");
+    await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderNotConfiguredError);
+    expect(spy).not.toHaveBeenCalled();
+  });
   it("throws ProviderNotConfiguredError when edge function returns not-configured", async () => {
     mockFetch(
       new Response(

@@ -16,6 +16,17 @@ import type { ChatMessage } from "../../features/chat/types";
 const EDGE_FUNCTION_PATH = "/functions/v1/zakaria-ai-chat";
 const REQUEST_TIMEOUT_MS = 35_000;
 
+/**
+ * A real signed-in access token is required. The publishable/anon key MUST
+ * NOT be supplied as an Authorization bearer token.
+ * React account integration may register an in-memory session-token supplier.
+ * The supplier is NEVER persisted, logged or placed inside a chat message.
+ */
+let sessionAccessToken: (() => Promise<string | null>) | null = null;
+export function configureAiSessionTokenSupplier(next: (() => Promise<string | null>) | null): void {
+  sessionAccessToken = next;
+}
+
 interface EdgeFunctionResponse {
   content: string;
   mode: "live" | "not-configured";
@@ -42,17 +53,32 @@ export class ProviderUnavailableError extends Error {
 }
 
 function getEdgeFunctionUrl(): string {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  if (!url) throw new Error("Supabase URL is not available.");
-  return `${url}${EDGE_FUNCTION_PATH}`;
+  const base = import.meta.env.VITE_SUPABASE_URL;
+  if (!base) throw new ProviderNotConfiguredError();
+  let url: URL;
+  try { url = new URL(base); } catch { throw new ProviderNotConfiguredError(); }
+  if (url.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/i.test(url.hostname) ||
+      url.username || url.password || url.port || url.search || url.hash || url.pathname !== "/")
+    throw new ProviderNotConfiguredError();
+  const slug=import.meta.env.VITE_ZAKARIA_AI_FUNCTION || "zakaria-ai-chat";
+  if (slug !== "zakaria-ai-chat" && slug !== "zakaria-ai-chat-staging")
+    throw new ProviderNotConfiguredError();
+  return url.origin + "/functions/v1/" + slug;
 }
 
-function getAuthHeaders(): Record<string, string> {
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  if (!anonKey) throw new Error("Supabase anon key is not available.");
+async function getAuthHeaders(): Promise<Record<string, string>> {
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  if (!key || !sessionAccessToken) throw new ProviderNotConfiguredError();
+  let token: string | null;
+  try { token = await sessionAccessToken(); }
+  catch { throw new ProviderNotConfiguredError(); }
+  if (typeof token !== "string" || token.length < 16 || token.length > 4096 ||
+      !/^[A-Za-z0-9._~-]+$/.test(token) || token === key)
+    throw new ProviderNotConfiguredError();
   return {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${anonKey}`,
+    apikey: key,
+    Authorization: "Bearer " + token,
   };
 }
 
@@ -67,7 +93,7 @@ export const liveProvider: AiProvider = {
 
   async generate(request: AiProviderRequest): Promise<AiProviderResponse> {
     const url = getEdgeFunctionUrl();
-    const headers = getAuthHeaders();
+    const headers = await getAuthHeaders();
     const truncatedHistory = truncateHistory(request.history ?? [], 20);
 
     const controller = new AbortController();
