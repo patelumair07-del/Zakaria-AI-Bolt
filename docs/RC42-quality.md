@@ -1,2 +1,4 @@
 # RC42 usability and read-only prayer improvements
 Dua appearance options are session-only, with original scripture unchanged. Mobile menu focus/scroll restoration and canonical trailing slash handling improved. Personal Jamaat viewer reads only the existing optional prayer record; exact date and congregation vs beginning values are kept separate, with no official or calculated times. Browser tests added; full CI verification required. RC39 remains last fully verified. No new database keys or production deployment.
+
+Added paginated saved-timetable rows, explicit favourite/format preferences and confirmed deletion of only an exact mosque/date row. All writes use the existing expected-byte save and original prayer schema; no new prayer storage key. Editing a row to a different date creates a separate row by design.

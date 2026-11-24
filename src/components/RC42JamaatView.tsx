@@ -7,8 +7,9 @@ function load():{record:PrayerRecord|null;warning:string}{
  try{return {record:readPersonalPrayers(window.localStorage.getItem(PRAYER_KEY)),warning:""}}catch{return {record:null,warning:"Saved personal timetable unavailable or unreadable. No records changed."}}
 }
 export function RC42JamaatView(){
- const [saved,setSaved]=useState(load),[date,setDate]=useState(()=>localUKDate(new Date())),[mosque,setMosque]=useState(""),[format,setFormat]=useState<"12"|"24">(saved.record?.format??"24");
+ const [saved,setSaved]=useState(load),[date,setDate]=useState(()=>localUKDate(new Date())),[mosque,setMosque]=useState(()=>saved.record?.rows.some(r=>r.mosque===saved.record?.favorite)?saved.record.favorite:""),[format,setFormat]=useState<"12"|"24">(saved.record?.format??"24");
  useEffect(()=>{const refresh=()=>setSaved(load());const storage=(e:StorageEvent)=>{if(e.key===null||e.key===PRAYER_KEY)refresh()};window.addEventListener("storage",storage);window.addEventListener("zakaria-personal-record-updated",refresh);return()=>{window.removeEventListener("storage",storage);window.removeEventListener("zakaria-personal-record-updated",refresh)}},[]);
+ useEffect(()=>{if(mosque&&!saved.record?.rows.some(r=>r.mosque.toLowerCase()===mosque.toLowerCase()))setMosque("")},[saved.record,mosque]);
  const names=[...new Map((saved.record?.rows??[]).map(r=>[r.mosque.toLowerCase(),r.mosque])).values()].sort((a,b)=>a.localeCompare(b,"en-GB"));
  let rows:ReturnType<typeof datedRows>=[];let dateError=false;try{if(saved.record)rows=datedRows(saved.record,date,mosque)}catch{dateError=true}
  return <section className="rc37-learning-card"><h2>Saved personal congregation timetable</h2><p>Personal entries only. No live verification, calculation or official schedule. An empty cell means no value was entered; it is not an estimate.</p>

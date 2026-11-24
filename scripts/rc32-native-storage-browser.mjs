@@ -106,6 +106,15 @@ try{
   check(await page.evaluate(key=>localStorage.getItem(key),PRAYER)===savedPrayer,"Encrypted recovery did not exactly restore prayer record");
   check(restored===saved,"Encrypted backup did not exactly restore the missing Hifz record");
   check((await page.evaluate(key=>localStorage.getItem(key),DAWAH))===savedDawah,"Encrypted restore overwrote the existing Dawah data");
+  await page.goto(base+"/salah",{waitUntil:"networkidle"});
+  await page.getByLabel("Saved time format").selectOption("12");
+  check(JSON.parse(await page.evaluate(key=>localStorage.getItem(key),PRAYER)).format==="12","Prayer format preference did not save");
+  await page.getByLabel("Favourite saved mosque").selectOption("Disposable test mosque");
+  check(JSON.parse(await page.evaluate(key=>localStorage.getItem(key),PRAYER)).favorite==="Disposable test mosque","Favourite mosque not saved");
+  page.once("dialog",dlg=>dlg.accept());
+  await page.getByRole("button",{name:"Delete personal timetable Disposable test mosque 2026-11-27"}).click();
+  check(JSON.parse(await page.evaluate(key=>localStorage.getItem(key),PRAYER)).rows.length===0,"Exact prayer row deletion failed");
+  await page.goto(base+"/backup",{waitUntil:"networkidle"});
   // A wrong passphrase must fail without modifying any record.
   await page.locator('input[type="file"]').setInputFiles({name:"test-vault.json",mimeType:"application/json",buffer:file});
   await page.getByLabel("Backup passphrase").fill("wrong-test-passphrase");
