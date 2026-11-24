@@ -12,13 +12,13 @@ function QuranDirectory({browse}:{browse:boolean}){
   {browse&&<RC43SurahPractice/>}
   <p>Browse the existing 114-surah metadata and validate a verse number before opening its source. This tool does not retrieve verse text, verify tafsir or provide a religious ruling.</p>
   <label className="rc32-vertical-label">Search surahs by name or number<input type="search" value={query} maxLength={100} onChange={e=>{setQuery(e.target.value);setShow(12)}}/></label>
-  <p role="status">{results.length} matching surahs</p>
+  <p role="status">{results.length} matching surahs · showing {Math.min(show,results.length)}</p>{query&&<button type="button" onClick={()=>{setQuery("");setShow(12)}}>Clear surah search</button>}{!results.length&&<p>No matching surah. Try its number, Arabic name or English name.</p>}
   <ul className="rc36-directory">{results.slice(0,show).map(s=><li key={s.number}><div><strong>{s.number}. {s.englishName}</strong> <span lang="ar" dir="rtl">{s.name}</span><p>{s.englishNameTranslation} · {s.numberOfAyahs} verses</p></div><button type="button" onClick={()=>{setSurah(String(s.number));setAyah("1")}}>Select {s.englishName}</button></li>)}</ul>
-  {results.length>show&&<button type="button" onClick={()=>setShow(n=>n+12)}>Show 12 more</button>}
+  {results.length>show&&<button type="button" onClick={()=>setShow(n=>n+12)}>Show 12 more</button>}{show>12&&<button type="button" onClick={()=>setShow(12)}>Show first 12</button>}
   <fieldset className="rc32-check-grid"><legend>Check a verse reference</legend>
    <label>Surah<select value={surah} onChange={e=>{setSurah(e.target.value);setAyah("1")}}>{SURAHS.map(s=><option key={s.number} value={s.number}>{s.number}. {s.englishName}</option>)}</select></label>
-   <label>Verse number<input type="number" inputMode="numeric" min="1" max={meta?.numberOfAyahs??1} step="1" value={ayah} onChange={e=>setAyah(e.target.value)}/></label>
-   <p role="status">{url?"Valid reference: "+surah+":"+ayah+". Text and interpretation have not been checked.":"Enter a verse number from 1 to "+(meta?.numberOfAyahs??1)+"."}</p>
+   <label>Verse number<input type="text" inputMode="numeric" maxLength={3} value={ayah} onChange={e=>setAyah(e.target.value)}/></label>
+   <div className="rc32-editor-controls"><button type="button" onClick={()=>setAyah("1")}>First verse</button><button type="button" disabled={!meta} onClick={()=>{if(meta)setAyah(String(meta.numberOfAyahs))}}>Last verse</button></div><p role="status">{url?"Valid reference: "+url.slice("https://quran.com/".length)+". Text and interpretation have not been checked.":"Enter a verse number from 1 to "+(meta?.numberOfAyahs??1)+"."}</p>
    {url&&<a href={url} target="_blank" rel="noopener noreferrer">Open verse on Quran.com</a>}
   </fieldset>
   <p><Link to="/source-review">Source review checklist</Link> · <Link to="/scholar">Prepare a scholar question</Link></p>

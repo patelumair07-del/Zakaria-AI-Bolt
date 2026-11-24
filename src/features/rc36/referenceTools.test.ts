@@ -28,3 +28,7 @@ describe("RC36 reference and private preparation",()=>{
 });
 
 it("supports Arabic-Indic and Eastern Arabic-Indic search and verse inputs",()=>{expect(findSurahs("٢").map(s=>s.number)).toEqual([2]);expect(findSurahs("۲").map(s=>s.number)).toEqual([2]);expect(verseLink("٢","٢٥٥")).toBe("https://quran.com/2:255");expect(verseLink("۲","۲۸۷")).toBeNull();expect(verseLink("٠٢","١")).toBeNull()});
+
+ it("distinguishes empty queries from punctuation-only queries and supports joined spellings",()=>{
+ expect(findSurahs(" ")).toHaveLength(114);expect(findSurahs("!?")).toEqual([]);expect(findSurahs("albaqara").map(s=>s.number)).toContain(2);
+ });

@@ -6,10 +6,10 @@ export function normalizeSearch(value:string):string{
 }
 export function findSurahs(query:string):SurahMeta[]{
  const text=normalizeSearch(query.slice(0,100));
- if(!text)return SURAHS.slice();
+ if(!text)return query.trim()?[]:SURAHS.slice();
  if(/^\d+$/.test(text))return SURAHS.filter(s=>s.number===Number(text));
  const terms=text.split(/\s+/);
- return SURAHS.filter(s=>{const hay=normalizeSearch(s.name+" "+s.englishName+" "+s.englishNameTranslation);return terms.every(t=>hay.includes(t));});
+ return SURAHS.filter(s=>{const hay=normalizeSearch(s.name+" "+s.englishName+" "+s.englishNameTranslation);return terms.every(t=>hay.includes(t))||hay.replace(/\s/g,"").includes(text.replace(/\s/g,""));});
 }
 export function verseLink(surah:string,ayah:string):string|null{
  surah=normalizeReferenceDigits(surah);ayah=normalizeReferenceDigits(ayah);
