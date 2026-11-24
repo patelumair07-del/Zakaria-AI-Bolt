@@ -114,7 +114,7 @@ export function HomeQuickFind(){
           </Link>
         :<button type="button" onClick={()=>setSelected(id)}>
           <strong>{RC31_LABELS[id]}</strong>
-          <small>Original RC31 only — not yet hosted here</small>
+          <small>Open preserved RC31 options</small>
          </button>}
        <button type="button" className="rc32-quick-pin" aria-pressed={pins.items.includes(id)}
         aria-label={(pins.items.includes(id)?"Unpin ":"Pin ")+RC31_LABELS[id]} onClick={()=>togglePin(id)}>
@@ -122,7 +122,7 @@ export function HomeQuickFind(){
        </button>
       </div>
      </li>)}</ul>
-     {selected&&<p role="status" className="rc32-warning">{RC31_LABELS[selected]} remains in the preserved RC31 standalone app. No preview route or automatic data migration is available here.</p>}
+     {selected&&<div className="rc32-warning"><p role="status">{RC31_LABELS[selected]} remains in the preserved RC31 standalone app. No automatic data migration is available here.</p><Link to={"/legacy-fallback?route="+selected} onClick={()=>{remember(selected);close();}}>Open verified-file fallback for {RC31_LABELS[selected]}</Link></div>}
      {notice&&<p role="status" className="rc32-warning">{notice}</p>}
      {(pins.blocked||recent.blocked)&&<p role="alert">Unreadable preference data was not replaced. Use this browser’s data recovery tools.</p>}
    </section>
