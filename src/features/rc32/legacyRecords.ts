@@ -39,8 +39,9 @@ export function canonicalRecord(key:string,payload:unknown):string{
  if(!LEGACY_KEYS.includes(key as typeof LEGACY_KEYS[number])||!obj(payload)||payload.version!==1)throw Error("Unsupported personal record schema.");
  if(key==="zakaria_dawah_prep_v1"){
   if(!exact(payload,["version","areas"])||!obj(payload.areas)||!exact(payload.areas,AREAS))throw Error("Invalid Dawah fields.");
+  const areaObject=payload.areas as Record<string,unknown>;
   const areas=Object.fromEntries(AREAS.map(area=>{
-   const checks=payload.areas![area];
+   const checks=areaObject[area];
    if(!Array.isArray(checks)||checks.length!==3||!checks.every((x:unknown)=>typeof x==="boolean"))throw Error("Invalid Dawah checkmarks.");
    return [area,[...checks]];
   }));
