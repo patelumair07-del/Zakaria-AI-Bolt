@@ -46,7 +46,7 @@ describe("Native Home RC31 component integration — candidate",()=>{
 });
 
 describe("RC35 direct original destinations",()=>{
- it.each(["notebook","community"])("opens a truthful fallback for %s",(path)=>{
+ it.each(["legacy-fallback?route=notebook","legacy-fallback?route=updates"])("opens a truthful fallback for %s",(path)=>{
   const {content}=render("/"+path);
   expect(content).toContain("Requested original destination:");
   expect(content).not.toContain("A place to begin");
@@ -93,4 +93,11 @@ describe("RC37 native learning routes",()=>{
  const key="zakaria-ai.daily-dua.preferences.v1",raw=JSON.stringify({favoriteIds:["increase-knowledge"],completedDayKeys:["2026-11-24"],showTransliteration:false});
  expect(render("/duas",{[key]:raw}).data[key]).toBe(raw);
  });
+});
+
+describe("RC38 final native route candidates",()=>{
+ it.each([["updates","Community and education directory"],["visitor","Visitor guide"],["notebook","Private study notebook"],["how-it-works","How Zakaria AI works"]])("renders %s with original fallback",(route,label)=>{
+ const {content}=render("/"+route);expect(content).toContain(label);expect(content).toContain('href="/legacy-fallback?route='+route+'"');expect(content).not.toContain("<iframe");
+ });
+ it("lists the recovered navigation groups",()=>expect(render("/tools").content).toContain("All Zakaria AI tools"));
 });

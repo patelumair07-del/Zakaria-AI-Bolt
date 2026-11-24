@@ -11,6 +11,7 @@ import { RC32EncryptedBackup } from "./components/RC32EncryptedBackup";
 import { RC31FallbackLauncher } from "./components/RC31FallbackLauncher";
 import { legacyDestination, NATIVE_PREVIEW_PATHS } from "./features/rc32/route-registry";
 import { RC35PrayerTools } from "./components/RC35PrayerTools";
+import { RC38Community, RC38_ROUTES, AllTools, type CommunityRoute } from "./components/RC38Community";
 import { RC37Learning, RC37_ROUTES, type LearningRoute } from "./components/RC37Learning";
 import { RC36KnowledgeTools } from "./components/RC36KnowledgeTools";
 import { RC35Account } from "./components/RC35Account";
@@ -100,6 +101,7 @@ function BoltLanding() {
                 <Link to="/daily-deen">Daily Deen</Link><Link to="/duas">Qur’anic duas</Link><Link to="/hadith-guide">Hadith study guide</Link><Link to="/deen-tools">Personal Deen tools</Link><Link to="/journey">My learning journey</Link><Link to="/start-here">Start here</Link>
                 <Link to="/progress">IP / LPR progress</Link>
                 <Link to="/roadmap">Feature roadmap</Link>
+                <Link to="/tools">All 24 learning tools</Link>
                 <Link to="/legacy-fallback">Verified RC31 fallback</Link>
               </nav>
             </details>
@@ -142,6 +144,8 @@ export default function App(){
  if(original==="home"&&hash.startsWith("#/tab/"))return <Navigate replace to="/"/>;
  if(pathname==="/surah"||pathname==="/quran-references"||pathname==="/scholar"||pathname==="/source-review")return <><Header/><main className="app-main"><RC36KnowledgeTools key={pathname} route={pathname.slice(1) as "surah"|"quran-references"|"scholar"|"source-review"}/></main><Footer/></>;
  if(RC37_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main"><RC37Learning key={pathname} route={pathname.slice(1) as LearningRoute}/></main><Footer/></>;
+ if(RC38_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main"><RC38Community key={pathname} route={pathname.slice(1) as CommunityRoute}/></main><Footer/></>;
+ if(pathname==="/tools")return <><Header/><main className="app-main"><AllTools/></main><Footer/></>;
  if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
  if(pathname==='/learning-goals')return <><Header/><main className="app-main"><RC32NativeLearning/></main><Footer/></>;
  if(pathname==='/activities')return <><Header/><main className="app-main"><RC32NativeDawah/></main><Footer/></>;

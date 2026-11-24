@@ -1,0 +1,47 @@
+import {useEffect,useState,useSyncExternalStore} from "react";
+import {Link} from "react-router-dom";
+import {DIRECTORY,GROUPS,directorySearch,groupRoute,VISITOR_CHECKS} from "../features/rc38/navigation";
+import {destinationFor} from "../features/rc32/route-registry";
+import {readNotebook,saveNotebook,newNote,searchNotebook,NOTEBOOK_KEY,type NotebookItem,type NotebookState} from "../features/rc38/notebook";
+import {sessionStatus,subscribeSession} from "../features/rc35/stagingSession";
+import {draftExport} from "../features/rc32/legacyRecords";
+const External=({url,label}:{url:string;label:string})=><a href={url} target="_blank" rel="noopener noreferrer">{label}</a>;
+function Community(){
+ const [query,setQuery]=useState(""),[kind,setKind]=useState("all");
+ const rows=directorySearch(query,kind);
+ return <><h1>Community and education directory</h1><p>Independent learning project. No verified live announcements or official publishing feed is configured. These seven links were recovered from RC23 and have not been freshly checked.</p><fieldset className="rc32-check-grid"><legend>Find a source website</legend><label>Search directory<input type="search" value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/></label><label>Service category<select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All services</option>{[...new Set(DIRECTORY.map(d=>d.kind))].map(k=><option key={k}>{k}</option>)}</select></label></fieldset><p role="status">{rows.length} matching sources</p><ul className="rc36-directory">{rows.map(d=><li key={d.name}><div><strong>{d.name}</strong><p>{d.desc}</p><External url={d.href} label={"Open source: "+d.name}/></div></li>)}</ul><p><Link to="/visitor">Plan a visit</Link> · <Link to="/jamaat">Prayer source information</Link></p></>;
+}
+function Visitor(){
+ const [checks,setChecks]=useState(VISITOR_CHECKS.map(()=>false));
+ return <><h1>Visitor guide</h1><p>Prepare for a respectful visit. Current access, facilities, parking and services must be confirmed with the venue. This independent app does not arrange visits.</p><p><External url="https://www.zakariamasjid.org.uk/contact" label="Check current contact details"/> · <External url="https://www.zakariamasjid.org.uk/salaat-timetable" label="Check dated timetable"/></p><fieldset className="rc32-check-grid"><legend>Personal visit preparation</legend>{VISITOR_CHECKS.map((s,i)=><label key={s}><input type="checkbox" checked={checks[i]} onChange={e=>setChecks(v=>v.map((x,j)=>i===j?e.target.checked:x))}/>{s}</label>)}</fieldset><p role="status">{checks.filter(Boolean).length} of 4 personal checks marked; no visit confirmed.</p><button type="button" onClick={()=>setChecks(VISITOR_CHECKS.map(()=>false))}>Reset visit checklist</button><p><Link to="/updates">Community directory</Link></p></>;
+}
+function load(){try{return readNotebook(window.localStorage)}catch{return {items:[],raw:null,blocked:true}}}
+function LocalNotebook(){
+ const [saved,setSaved]=useState<NotebookState>(load),[title,setTitle]=useState(""),[answer,setAnswer]=useState(""),[reference,setReference]=useState(""),[query,setQuery]=useState(""),[unchecked,setUnchecked]=useState(false),[status,setStatus]=useState("");
+ useEffect(()=>{const change=(e:StorageEvent)=>{if(e.key===null||e.key===NOTEBOOK_KEY){setSaved(s=>({...s,blocked:true}));setStatus("Notebook storage changed. Reload saved notes before writing; your draft remains.")}};window.addEventListener("storage",change);return()=>window.removeEventListener("storage",change)},[]);
+ function save(items:NotebookItem[]){if(saved.blocked||sessionStatus()!=="signed-out")return false;try{const raw=saveNotebook(window.localStorage,saved.raw,items);setSaved({items,raw,blocked:false});setStatus("Private notebook saved on this browser origin.");return true}catch(e){setStatus(e instanceof Error?e.message:"Save blocked.");return false}}
+ function add(){try{const item=newNote(crypto.randomUUID(),title,answer,reference,Date.now());if(save([item,...saved.items])){setTitle("");setAnswer("");setReference("")}}catch(e){setStatus(e instanceof Error?e.message:"Note could not be created.")}}
+ const rows=searchNotebook(saved.items,query,unchecked);
+ return <><h1>Private study notebook</h1><p>Existing RC23 guest notebook format, up to 30 notes. Plaintext browser storage, not account-isolated or included in the seven-key encrypted backup. Avoid sensitive information. Existing AI excerpts and personal checks are not verified Islamic guidance.</p>
+ {saved.blocked&&<p role="alert">Notebook writing is blocked. Original data has not been replaced.</p>}
+ <fieldset className="rc32-check-grid" disabled={saved.blocked||saved.items.length>=30}><legend>Add a private note</legend><label>Note title<input maxLength={120} value={title} onChange={e=>setTitle(e.target.value)}/></label><label className="rc32-vertical-label">Study note<textarea rows={4} maxLength={2500} value={answer} onChange={e=>setAnswer(e.target.value)}/></label><label>Source reference (optional)<input maxLength={250} value={reference} onChange={e=>setReference(e.target.value)}/></label><button type="button" disabled={!title.trim()||!answer.trim()} onClick={add}>Save private note</button></fieldset>
+ <button type="button" onClick={()=>{setSaved(load());setStatus("Reloaded saved notes; unsaved text retained.")}}>Reload saved notes</button>
+ <label>Search notes<input type="search" maxLength={100} value={query} onChange={e=>setQuery(e.target.value)}/></label><label><input type="checkbox" checked={unchecked} onChange={e=>setUnchecked(e.target.checked)}/> Needs personal review only</label><p role="status">{rows.length} matching notes · {saved.items.length}/30 saved</p>
+ {rows.map(n=><article className="rc37-learning-card" key={n.id}><h2>{n.title}</h2><p className="rc36-draft">{n.answer}</p><p>Stated reference: {n.sourceReference||"None"}</p><label><input type="checkbox" disabled={saved.blocked} checked={n.checkedByUser} onChange={e=>save(saved.items.map(i=>i.id===n.id?{...i,checkedByUser:e.target.checked}:i))}/> Personally reviewed — not authenticated</label><button type="button" disabled={saved.blocked} onClick={()=>{if(window.confirm("Delete this private note?"))save(saved.items.filter(i=>i.id!==n.id))}}>Delete note</button></article>)}
+ <button type="button" disabled={!saved.items.length||saved.blocked} onClick={()=>{if(window.confirm("Export private notebook as unencrypted JSON? Anyone with the file can read it.")){try{draftExport("zakaria-private-notebook.json",JSON.stringify({format:"zakaria-ai.study-notebook.backup",version:1,exportedAt:Date.now(),items:saved.items},null,2));setStatus("Plaintext notebook exported locally.")}catch{setStatus("Export unavailable.")}}}}>Export private notebook</button><p role="status">{status}</p></>;
+}
+function Notebook(){
+ const status=useSyncExternalStore(subscribeSession,sessionStatus,()=>"signed-out" as const);
+ return status==="signed-out"?<LocalNotebook/>:<><h1>Private study notebook</h1><p>Guest notes are not displayed while a staging account session exists. Account-specific notebooks are not implemented. Sign out to access browser-local guest notes.</p><Link to="/account">Manage staging account</Link></>;
+}
+function How(){
+ return <><h1>How Zakaria AI works</h1><p>Independent Islamic learning tools, not a scholar or authorised masjid service.</p><div className="rc32-check-grid"><section><h2>Learning and sources</h2><p>Recovered educational text and source links support study. A valid verse number, user checklist or AI answer does not verify interpretation or hadith authenticity.</p><Link to="/source-review">Review sources</Link></section><section><h2>AI connection</h2><p>Demo responses are available without live retrieval. Live AI requires explicitly enabled staging authentication and provider configuration; no guaranteed accuracy.</p><Link to="/account">Staging account</Link></section><section><h2>Privacy and recovery</h2><p>Personal records remain on the browser origin. Seven specific records can be transferred with encrypted backups. Notebooks and dua preferences are outside that vault.</p><Link to="/backup">Encrypted backups</Link></section><section><h2>Institutional boundaries</h2><p>No verified live timetable, authorised publishing or production account isolation has been established.</p><Link to="/updates">Community sources</Link></section></div></>;
+}
+export const RC38_ROUTES=["updates","visitor","notebook","how-it-works"] as const;
+export type CommunityRoute=typeof RC38_ROUTES[number];
+export function RC38Community({route}:{route:CommunityRoute}){
+ return <section className="rc32-tool rc32-editor"><p className="rc32-eyebrow">INDEPENDENT TOOLS · NATIVE CANDIDATE</p>{route==="updates"?<Community/>:route==="visitor"?<Visitor/>:route==="notebook"?<Notebook/>:<How/>}<p><Link to={"/legacy-fallback?route="+route}>Original preserved route</Link> · <Link to="/">Home</Link></p></section>;
+}
+export function AllTools(){
+ return <section className="rc32-tool"><h1>All Zakaria AI tools</h1><p>All 24 original destinations now have limited native pages. Original feature parity has not been certified.</p><div className="rc38-groups">{GROUPS.map(g=><section key={g.id}><h2>{g.label}</h2><ul>{g.tabs.map(t=>{const id=groupRoute(t.id);return id?<li key={id}><Link to={destinationFor(id)}>{t.label}</Link><p>{t.description}</p></li>:null})}</ul></section>)}</div><Link to="/legacy-fallback">Original archive directory</Link></section>;
+}
