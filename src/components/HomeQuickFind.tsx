@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type KeyboardEvent as ReactKeyboardEvent} from "react";
+import {HISTORY_OPT_IN,historyEnabled} from "../features/rc39/recentNavigation";
 import {Link} from "react-router-dom";
 import {RC31_ROUTE_IDS,NATIVE_PREVIEW_PATHS,destinationFor,type RC31RouteId} from "../features/rc32/route-registry";
 import {PIN_KEY,RECENT_KEY,MAX_PINS,readRoutes,writeRoutes,nextRecent,nextPins} from "../features/rc32/quickPrefs";
@@ -47,6 +48,7 @@ export function HomeQuickFind(){
  const [pins,setPins]=useState(()=>getPrefs(PIN_KEY,MAX_PINS));
  const [recent,setRecent]=useState(()=>getPrefs(RECENT_KEY,7));
  const [notice,setNotice]=useState("");
+ const [history,setHistory]=useState(()=>{try{return historyEnabled(window.localStorage)}catch{return false}});
  const [showAll,setShowAll]=useState(false);
  const trigger=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLElement>(null),input=useRef<HTMLInputElement>(null),wasOpen=useRef(false);
  const matches=useMemo(()=>findRC31Routes(term),[term]);
@@ -72,6 +74,7 @@ export function HomeQuickFind(){
   const onStorage=(e:StorageEvent)=>{
    if(e.key===null||e.key===PIN_KEY)setPins(getPrefs(PIN_KEY,MAX_PINS));
    if(e.key===null||e.key===RECENT_KEY)setRecent(getPrefs(RECENT_KEY,7));
+   if(e.key===null||e.key===HISTORY_OPT_IN)setHistory(historyEnabled(window.localStorage));
   };
   window.addEventListener("storage",onStorage);return()=>window.removeEventListener("storage",onStorage);
  },[]);
@@ -84,8 +87,9 @@ export function HomeQuickFind(){
   }catch(e){setNotice(e instanceof Error?e.message:"Save blocked.");}
  };
  const remember=(id:RC31RouteId)=>{
-  const next=nextRecent(recent.items,id);
-  update(RECENT_KEY,next,recent,setRecent);
+  const latest=getPrefs(RECENT_KEY,7);
+  const next=nextRecent(latest.items,id);
+  update(RECENT_KEY,next,latest,setRecent);
  };
  const togglePin=(id:RC31RouteId)=>{
   try{update(PIN_KEY,nextPins(pins.items,id),pins,setPins);}
@@ -118,6 +122,7 @@ export function HomeQuickFind(){
      onChange={e=>{setTerm(e.target.value);setSelected(null)}}/>
     <p role="status">{sorted.length} shown of {matches.length} matching original routes. {pins.items.length} pinned, {recent.items.length} recent.</p>
     {!term.trim()&&<button type="button" aria-expanded={showAll} onClick={()=>setShowAll(value=>!value)}>{showAll?"Show recommended pages":"Show all 24 routes"}</button>}
+    <label><input type="checkbox" checked={history} onChange={e=>{const next=e.target.checked;try{window.localStorage.setItem(HISTORY_OPT_IN,String(next));if(window.localStorage.getItem(HISTORY_OPT_IN)!==String(next))throw Error();setHistory(next);setNotice(next?"Direct page visits will be remembered locally.":"Direct page history disabled; existing recent entries retained.")}catch{setHistory(historyEnabled(window.localStorage));setNotice("History preference could not be saved.")}}}/> Also remember direct page visits (optional)</label><p>Stores route IDs only, not questions or note content. Clear recent to remove saved recent destinations.</p>
     <button type="button" className="rc32-quick-clear" onClick={()=>update(RECENT_KEY,[],recent,setRecent)}>Clear recent</button>
     <ul className="rc32-quickfind-results">{sorted.map(id=><li key={id}>
       <div className="rc32-quick-result">

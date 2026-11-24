@@ -183,6 +183,18 @@ try{
   await page.getByRole("link",{name:"Skip to main content"}).focus();
   await page.keyboard.press("Enter");
   check(await page.evaluate(()=>document.activeElement?.id==="main-content"),"Skip to main focus failed");
+  await page.goto(base+"/",{waitUntil:"networkidle"});
+  await page.getByRole("button",{name:/Quick Find · 24 routes/}).click();
+  await page.getByLabel("Also remember direct page visits (optional)").check();
+  await page.keyboard.press("Escape");
+  await page.goto(base+"/hadith-guide",{waitUntil:"networkidle"});
+  check(JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria_quick_recent_v1")))[0]==="hadith-guide","Opt-in direct route history failed");
+  await page.goto(base+"/",{waitUntil:"networkidle"});
+  await page.getByRole("button",{name:/Quick Find · 24 routes/}).click();
+  await page.getByLabel("Also remember direct page visits (optional)").uncheck();
+  await page.keyboard.press("Escape");
+  await page.goto(base+"/duas",{waitUntil:"networkidle"});
+  check(JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria_quick_recent_v1")))[0]==="hadith-guide","Opt-out did not stop direct history");
   check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
   await context.close();
  }

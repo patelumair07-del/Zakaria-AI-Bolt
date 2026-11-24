@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { HeaderLogo, MenuIcon, CloseIcon, SunIcon, MoonIcon } from "./icons";
+import { recordVisit } from "../features/rc39/recentNavigation";
 import { navItems } from "../data/site-nav";
 import { useTheme } from "../features/theme/use-theme";
 
@@ -8,6 +9,7 @@ export function Header() {
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  useEffect(()=>{try{recordVisit(window.localStorage,location.pathname,location.hash)}catch{}},[location.pathname,location.hash]);
   const menuTrigger=useRef<HTMLButtonElement>(null);
   useEffect(()=>{if(!menuOpen)return;const key=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();setMenuOpen(false);menuTrigger.current?.focus()}};document.addEventListener("keydown",key);return()=>document.removeEventListener("keydown",key)},[menuOpen]);
 
