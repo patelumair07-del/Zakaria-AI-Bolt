@@ -30,9 +30,11 @@ export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
   };
   const visibility=()=>{if(document.visibilityState==="visible")refresh()};
   window.addEventListener("storage",storage);
+  window.addEventListener("zakaria-personal-record-updated",refresh);
   document.addEventListener("visibilitychange",visibility);
   return()=>{
     window.removeEventListener("storage",storage);
+    window.removeEventListener("zakaria-personal-record-updated",refresh);
     document.removeEventListener("visibilitychange",visibility);
   };
  },[]);
@@ -74,9 +76,9 @@ export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
     <p>Combined planned time: <strong>{state.courses.reduce((sum,course)=>sum+course.plannedMinutes,0)} minutes</strong>.</p>
    </details>}
   {!embedded&&<nav className="rc32-action-grid" aria-label="Learning next steps">
-   <Link to="/revision" className="rc32-native-action">Continue personal revision</Link>
+   <Link to="/learning-goals" className="rc32-native-action">Continue personal revision</Link>
    <Link to="/explore#explore" className="rc32-native-action">Explore learning pathways</Link>
-   <Link to="/progress" className="rc32-native-action rc32-native-action-secondary">Development status</Link>
+   <Link to="/activities" className="rc32-native-action rc32-native-action-secondary">Dawah &amp; Tabligh</Link>
    <Link to="/" className="rc32-native-action rc32-native-action-secondary">Back to home</Link>
   </nav>}
   {!embedded&&<p className="rc32-legacy-note">These are available React preview destinations, not replacements for all four RC31 legacy shortcuts. The RC31 Dawah, Salah and encrypted-backup screens remain in the preserved standalone app.</p>}

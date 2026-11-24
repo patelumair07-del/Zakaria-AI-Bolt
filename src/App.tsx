@@ -5,6 +5,8 @@ import { RC32TodayOverview } from "./components/RC32TodayOverview";
 import { RC32RevisionPlanner } from "./components/RC32RevisionPlanner";
 import { RC32ProgressDashboard } from "./components/RC32ProgressDashboard";
 import { RC32FeatureRoadmap } from "./components/RC32FeatureRoadmap";
+import { RC32NativeLearning } from "./components/RC32NativeLearning";
+import { RC32NativeDawah } from "./components/RC32NativeDawah";
 import { HomeQuickFind } from "./components/HomeQuickFind";
 import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
@@ -71,7 +73,7 @@ function BoltLanding() {
             <h2 id="rc32-home-actions-title">Start with what you need</h2>
             <p>Choose an available tool. Unmigrated RC31 destinations remain in the preserved standalone application.</p>
             <nav className="rc32-home-actions" aria-label="Home primary shortcuts">
-              <Link className="rc32-home-action" to="/revision">Continue personal revision</Link>
+              <Link className="rc32-home-action" to="/learning-goals">Continue personal revision</Link>
               <Link className="rc32-home-action" to="/ask">Ask Zakaria AI · preview</Link>
               <Link className="rc32-home-action" to="/explore">Explore learning pathways</Link>
               <HomeQuickFind />
@@ -80,6 +82,7 @@ function BoltLanding() {
               <summary>More development tools</summary>
               <nav aria-label="Additional learning tools">
                 <Link to="/today">Today overview</Link>
+                <Link to="/activities">Dawah &amp; Tabligh preparation</Link>
                 <Link to="/progress">IP / LPR progress</Link>
                 <Link to="/roadmap">Feature roadmap</Link>
               </nav>
@@ -116,6 +119,8 @@ function BoltLanding() {
 export default function App(){
  const {pathname}=useLocation();
  if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
+ if(pathname==='/learning-goals')return <><Header/><main className="app-main"><RC32NativeLearning/></main><Footer/></>;
+ if(pathname==='/activities')return <><Header/><main className="app-main"><RC32NativeDawah/></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main"><RC32RevisionPlanner/></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main"><RC32ProgressDashboard/></main><Footer/></>;
  if(pathname==='/roadmap')return <><Header/><main className="app-main"><RC32FeatureRoadmap/></main><Footer/></>;

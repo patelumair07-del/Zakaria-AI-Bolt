@@ -106,3 +106,23 @@
  .header-inner{padding:.5rem .7rem}
  .header-title{font-size:1.05rem}
 }
+
+/* Native RC31-compatible personal editing interfaces. */
+.rc32-course-tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.rc32-course-tabs button,.rc32-editor-controls button{min-height:48px;padding:.65rem .9rem;border-radius:10px;border:1px solid #3e8060;background:#eaf5ed;color:#07583a;font-weight:650}
+.rc32-course-tabs button[aria-pressed="true"]{background:#086747;color:white}
+.rc32-check-grid{border:1px solid #bad3c0;border-radius:12px;padding:1rem;margin:.75rem 0;background:#fff}
+.rc32-check-grid legend{font-weight:700;padding:.2rem .5rem}
+.rc32-check-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(130px,1fr);gap:1rem;align-items:center;padding:.7rem 0;border-bottom:1px solid #dfece4}
+.rc32-check-row>label:first-child,.rc32-dawah-check{display:flex;align-items:center;gap:.65rem;min-height:48px}
+.rc32-check-row input[type="checkbox"],.rc32-dawah-check input[type="checkbox"]{width:22px;height:22px;flex:0 0 22px;accent-color:#047857}
+.rc32-check-row:last-child{border-bottom:0}
+.rc32-minutes{display:grid;gap:.3rem;font-size:.8rem}
+.rc32-minutes select{min-height:48px}
+.rc32-dawah-check{border-bottom:1px solid #dfece4;padding:.6rem 0}
+.rc32-editor-controls{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.1rem 0}
+.rc32-editor-controls button{cursor:pointer}
+.rc32-editor-controls button:disabled{cursor:not-allowed;opacity:.45}
+.rc32-editor-controls button:first-child{background:#066d49;color:#fff}
+.rc32-course-tabs button:focus-visible,.rc32-editor-controls button:focus-visible{outline:3px solid #b7791f;outline-offset:2px}
+@media(max-width:550px){.rc32-check-row{grid-template-columns:1fr}.rc32-editor-controls button{flex:1 1 120px}}
