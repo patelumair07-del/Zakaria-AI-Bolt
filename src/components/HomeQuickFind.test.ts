@@ -17,7 +17,7 @@ describe("RC31 Quick Find index, without false parity claims",()=>{
   });
   it("marks only known preview destinations",()=>{
     expect(Object.keys(RC31_LABELS).sort()).toEqual([...RC31_ROUTE_IDS].sort());
-    expect(Object.keys(RC31_PREVIEW_PATHS).sort()).toEqual(["about","account","activities","chat","explore","help","home","jamaat","learning-goals","salah"]);
+    expect(Object.keys(RC31_PREVIEW_PATHS).sort()).toEqual(["about","account","activities","chat","explore","help","home","jamaat","learning-goals","quran-references","salah","scholar","source-review","surah"]);
     expect(VERIFIED_RC31_NATIVE_ROUTES).toEqual([]);
   });
   it("renders an accessible trigger without changing storage",()=>{

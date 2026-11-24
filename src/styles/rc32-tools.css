@@ -150,3 +150,5 @@
 .rc35-saved-navigation summary,.rc35-saved-navigation a{min-height:48px;display:flex;align-items:center;overflow-wrap:anywhere}
 .rc35-saved-navigation ul{margin:0;padding:0;list-style:none}
 .rc35-saved-navigation a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.rc36-directory{padding:0;list-style:none;display:grid;gap:.75rem}.rc36-directory li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.75rem;border:1px solid currentColor;border-radius:.75rem}.rc36-directory p{margin:.25rem 0}.rc36-directory button{min-height:48px}.rc36-draft{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:1rem;border:1px solid currentColor;border-radius:.75rem}.rc32-editor textarea{width:100%;max-width:100%;box-sizing:border-box;font:inherit;resize:vertical;padding:.6rem;border-radius:.5rem;color:inherit;background:transparent}

@@ -46,7 +46,7 @@ describe("Native Home RC31 component integration — candidate",()=>{
 });
 
 describe("RC35 direct original destinations",()=>{
- it.each(["scholar","notebook","start-here","daily-reflection","community"])("opens a truthful fallback for %s",(path)=>{
+ it.each(["notebook","start-here","daily-reflection","community"])("opens a truthful fallback for %s",(path)=>{
   const {content}=render("/"+path);
   expect(content).toContain("Requested original destination:");
   expect(content).not.toContain("A place to begin");
@@ -73,4 +73,14 @@ describe("RC35 recovered prayer tool and staging account",()=>{
   expect(content).toContain("Staging account access is disabled");
   expect(content).not.toContain('type="password"');
  });
+});
+
+describe("RC36 knowledge route candidates",()=>{
+ it.each([["surah","Surah directory"],["quran-references","Qur’an reference finder"],["scholar","Prepare a question for a scholar"],["source-review","Source review checklist"]])("renders %s natively with preserved fallback",(route,label)=>{
+  const {content}=render("/"+route);
+  expect(content).toContain(label);
+  expect(content).toContain('href="/legacy-fallback?route='+route+'"');
+  expect(content).not.toContain("<iframe");
+ });
+ it("does not present scholar contact or verified rulings",()=>expect(render("/scholar").content).toContain("not a messaging service, a fatwa or an appointment"));
 });
