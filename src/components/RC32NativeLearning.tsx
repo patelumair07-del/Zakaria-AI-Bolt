@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";
-import {Link} from "react-router-dom";
+import {Link,useSearchParams} from "react-router-dom";
 import {COURSES,COURSE_NAMES,COURSE_TASKS,MINUTES,blankStudy,readLegacy,writeExpected,draftExport,type CourseId,type StudyValue,type SavedRecord} from "../features/rc32/legacyRecords";
 function loadCourse(id:CourseId):SavedRecord<StudyValue>{
  try{return readLegacy(window.localStorage,"zakaria_revision_session_v1_"+id,blankStudy)}
@@ -9,7 +9,10 @@ function allCourses():Record<CourseId,SavedRecord<StudyValue>>{
  return Object.fromEntries(COURSES.map(id=>[id,loadCourse(id)])) as Record<CourseId,SavedRecord<StudyValue>>;
 }
 export function RC32NativeLearning(){
- const [selected,setSelected]=useState<CourseId>("hifz"),[records,setRecords]=useState(allCourses),[notice,setNotice]=useState("");
+ const [params,setParams]=useSearchParams();
+ const requested=params.get("course");
+ const selected:CourseId=COURSES.find(id=>id===requested)??"hifz";
+ const [records,setRecords]=useState(allCourses),[notice,setNotice]=useState("");
  const current=records[selected],key="zakaria_revision_session_v1_"+selected;
  useEffect(()=>{
   const changed=(e:StorageEvent)=>{
@@ -20,7 +23,7 @@ export function RC32NativeLearning(){
      const k="zakaria_revision_session_v1_"+id;
      if(e.key!==null&&e.key!==k)continue;
      let latest:string|null;
-     try{latest=localStorage.getItem(k)}catch{latest=null}
+     try{latest=localStorage.getItem(k)}catch{updated[id]={...prev[id],blocked:true,notice:"Saved course could not be read. Your draft was not overwritten."};continue;}
      if(latest!==prev[id].raw)updated[id]={...prev[id],blocked:true,notice:"Another tab changed this course. Your draft was not overwritten."};
     }
     return updated;
@@ -56,7 +59,7 @@ export function RC32NativeLearning(){
   <h1 id="rc32-learning-title">Learning Goals — revision sessions</h1>
   <p>Five existing RC31 course records. Nothing is uploaded or automatically synced, and ticking a task does not imply teacher approval.</p>
   <nav className="rc32-course-tabs" aria-label="Select personal study course">{COURSES.map(id=>
-   <button type="button" key={id} aria-pressed={selected===id} onClick={()=>{setSelected(id);setNotice("");}}>{COURSE_NAMES[id]}</button>)}</nav>
+   <button type="button" key={id} aria-pressed={selected===id} onClick={()=>{setParams({course:id},{replace:true});setNotice("");}}>{COURSE_NAMES[id]}</button>)}</nav>
   <h2>{COURSE_NAMES[selected]}</h2>
   {current.blocked&&<p role="alert" className="rc32-warning">{current.notice||"Saved record cannot be read. Saving blocked."}</p>}
   <fieldset disabled={current.blocked} className="rc32-check-grid">
