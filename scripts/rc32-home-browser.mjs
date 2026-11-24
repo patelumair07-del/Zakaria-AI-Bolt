@@ -48,10 +48,11 @@ try{
   await quick.click();
   const dialog=page.getByRole("dialog",{name:/Find your way around Zakaria AI/});
   await dialog.waitFor();
+  await page.waitForFunction(()=>document.activeElement?.id==="rc32-quickfind-search",{},{timeout:3000});
+  check(await page.evaluate(()=>document.activeElement?.id==="rc32-quickfind-search"),"Quick Find did not focus search");
   check((await dialog.locator("li").count())===6,"Default original featured route set is missing");
   await dialog.getByRole("button",{name:"Show all 24 routes"}).click();
   check((await dialog.locator("li").count())===24,"Quick Find lost canonical route identity");
-  check(await page.evaluate(()=>document.activeElement?.id==="rc32-quickfind-search"),"Quick Find did not focus search");
   await page.getByRole("searchbox",{name:"Search original destinations"}).fill("fatwa");
   check((await dialog.locator("li").count())===1,"Quick Find alias lookup not filtered");
   await dialog.locator(".rc32-quick-result > button").first().click();
