@@ -62,7 +62,9 @@ describe("RC31 Today component parity (not canonical 24-route certification)",()
    expect(html).toContain('href="/activities"');
    expect(html).toContain('href="/explore#explore"');
    expect(html).toContain('href="/"');
-   expect(html).toContain("Full RC31 Salah tools");
+   expect(html).toContain("seven-key encrypted backups");
+     expect(html).toContain("exact RC31 parity remains unverified");
+     expect(html).toContain('href="/salah"');
    expect(html).not.toContain("All 24 routes migrated");
   });
  });

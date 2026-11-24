@@ -19,6 +19,7 @@ try{
   await page.goto(base+"/learning-goals",{waitUntil:"networkidle"});
   check((await page.locator("h1").first().innerText()).includes("Learning Goals"),"Learning UI not displayed");
   await page.getByRole("checkbox",{name:"Sabaq — new portion"}).check();
+  check((await page.getByText("Review changes before saving",{exact:true}).count())===1,"Study change preview missing");
   await page.getByRole("button",{name:"Save session"}).click();
   let saved=await page.evaluate(key=>localStorage.getItem(key),HIFZ);
   check(JSON.parse(saved).done[0]===true,"Hifz checkbox did not save");
