@@ -48,6 +48,8 @@ try{
   await quick.click();
   const dialog=page.getByRole("dialog",{name:/Find your way around Zakaria AI/});
   await dialog.waitFor();
+  check((await dialog.locator("li").count())===6,"Default original featured route set is missing");
+  await dialog.getByRole("button",{name:"Show all 24 routes"}).click();
   check((await dialog.locator("li").count())===24,"Quick Find lost canonical route identity");
   check(await page.evaluate(()=>document.activeElement?.id==="rc32-quickfind-search"),"Quick Find did not focus search");
   await page.getByRole("searchbox",{name:"Search original destinations"}).fill("fatwa");
@@ -63,6 +65,7 @@ try{
   check(await page.getByRole("dialog").count()===0,"Escape failed to close dialog");
   check(await quick.evaluate(node=>document.activeElement===node),"Quick Find focus was not restored");
   await page.reload({waitUntil:"networkidle"});
+  check(await page.locator(".rc35-saved-navigation").getByText("Pinned pages (1)").count()===1,"Home pinned pages summary missing");
   await page.getByRole("button",{name:/Quick Find · 24 routes/}).click();
   check(await page.getByRole("button",{name:"Unpin Ask a Scholar"}).getAttribute("aria-pressed")==="true","Pinned route not restored after reload");
   await page.getByRole("searchbox",{name:"Search original destinations"}).fill("fatwa");
@@ -78,6 +81,12 @@ try{
   check((await page.locator("h1").first().innerText()).includes("Learning Goals"),"Native study destination broken");
   const after=await page.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)])),Object.keys(sample));
   check(JSON.stringify(after)===JSON.stringify(sample),"Navigation modified a saved record");
+  await page.goto(base+"/salah",{waitUntil:"networkidle"});
+  check(await page.getByRole("heading",{name:"Personal dated prayer timetable"}).count()===1,"Personal prayer editor missing");
+  await page.goto(base+"/account",{waitUntil:"networkidle"});
+  check((await page.locator("main").innerText()).includes("Staging account access is disabled"),"Unconfigured account unexpectedly enabled");
+  await page.goto(base+"/notebook",{waitUntil:"networkidle"});
+  check((await page.locator("main").innerText()).includes("Requested original destination: notebook"),"Direct original route silently fell through");
   check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
   await context.close();
  }

@@ -50,6 +50,7 @@ export function RC32NativeDawah(){
   <h1 id="rc32-dawah-title">Dawah &amp; Tabligh preparation</h1>
   <p>Six optional preparation topics, 18 private checklist items. Confirm any real meeting or travel arrangements with the organiser.</p>
   <p><strong>{completed}/18</strong> personal checkmarks — not a measure of faith.</p>
+  <details><summary>Review all six preparation categories</summary><ul>{AREAS.map(id=><li key={id}><strong>{DAWAH_TASKS[id].label}</strong> · {record.value.areas[id].filter(Boolean).length}/3 self-checked <button type="button" onClick={()=>setParams({area:id},{replace:true})}>Open {DAWAH_TASKS[id].label}</button></li>)}</ul></details>
   <nav className="rc32-course-tabs" aria-label="Choose preparation area">{AREAS.map(id=>
    <button key={id} type="button" aria-pressed={area===id} onClick={()=>{setParams({area:id},{replace:true});setNotice("");}}>{DAWAH_TASKS[id].label}</button>)}</nav>
   {record.blocked&&<p role="alert" className="rc32-warning">{record.notice}</p>}
@@ -61,7 +62,8 @@ export function RC32NativeDawah(){
   </fieldset>
   <div className="rc32-editor-controls"><button type="button" onClick={save} disabled={record.blocked}>Save preparation</button>
    <button type="button" onClick={exportDraft}>Export draft</button>
-   <button type="button" onClick={reload}>Reload saved</button></div>
+   <button type="button" onClick={reload}>Reload saved</button>
+   <button type="button" disabled={record.blocked} onClick={()=>{setRecord(prev=>({...prev,value:{...prev.value,areas:{...prev.value.areas,[area]:[false,false,false]}}}));setNotice("Current preparation draft reset. Saved record unchanged until you save.")}}>Reset current area draft</button></div>
   <p role="status">{notice}</p><p><Link to="/learning-goals">Study sessions</Link> · <Link to="/today">Today overview</Link> · <Link to="/backup">Encrypted backups</Link></p>
  </section>;
 }

@@ -98,3 +98,17 @@ describe("RC35 recovered seventh portable record",()=>{
   expect(local.getItem(prayerKey)).toBe(before);
  });
 });
+
+it("round-trips all seven original keys without dropping a record",async()=>{
+ const keys=["hifz","alim","sanatayn","naazirah","arabic"].map(id=>"zakaria_revision_session_v1_"+id);
+ const entries=Object.fromEntries(keys.map(key=>[key,sample]));
+ entries[DAWAH]=JSON.stringify({version:1,areas:Object.fromEntries(["qualities","taleem","mashwarah","gasht","khurooj","sharing"].map(k=>[k,[true,false,true]]))});
+ entries["zakaria_portable_prayers_v1"]=JSON.stringify({version:1,rows:[],format:"24",favorite:""});
+ const text=await encryptLocalBackup(entries,"password-with-13-chars");
+ const result=await decryptLocalBackup(text,"password-with-13-chars");
+ expect(result).toEqual(entries);
+ const local=store();
+ expect(restoreOnlyMissing(previewMissing(result,local),local)).toEqual({restored:7,skipped:0});
+ expect(Object.fromEntries(local.rows)).toEqual(entries);
+ expect(createTransferReceipt("missing-only-restore",7).recordCount).toBe(7);
+});

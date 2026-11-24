@@ -13,17 +13,30 @@ export const RC31_LABELS:Record<RC31RouteId,string>={
 };
 /** Preview destinations are NOT complete RC31 route migration. */
 export const RC31_PREVIEW_PATHS=NATIVE_PREVIEW_PATHS;
+// Original RC23 alias index (lines 2586–2600), supplemented by current native destinations.
 const ALIASES:Partial<Record<RC31RouteId,string>>={
- "learning-goals":"hifz naazirah tajweed alimiyyah sanatayn arabic revision student",
- activities:"tabligh dawah da'wah taleem gasht mashwarah khurooj",
- jamaat:"jamaah namaz prayer times salah jumuah",
- help:"privacy localstorage backup encrypted export",scholar:"fatwa mufti fiqh guidance",
- "quran-references":"ayah verse quran",notebook:"notes saved private",home:"dashboard today"
+ "learning-goals":"hifz naazirah sanatayn alimiyyah alimiyah alimiya arabic rida homework revision school madrasah student timetable study tajweed",
+ activities:"dawah da'wah tabligh taleem mashwarah gasht khurooj six qualities deen learning",
+ updates:"zakaria masjid dewsbury chapel street warren street rida education centre community official services",
+ jamaat:"jamaat jamaah salah salat prayer azan athan fajr dhuhr zuhr asr maghrib isha jumuah jummah friday times namaz",
+ scholar:"fatwa mufti ask scholar religious ruling fiqh halal haram",
+ "quran-references":"quran qur an surah ayah ayat verse citation translation",
+ "hadith-guide":"hadith hadeeth bukhari muslim narration grading",
+ "source-review":"source verification authenticity citation check references",
+ chat:"ask ai question islam islamic companion",
+ help:"privacy storage backup encryption restore preferences motion settings localstorage encrypted export",
+ "deen-tools":"dhikr tasbih daily intentions remembrance",
+ duas:"dua duaa supplication adhkar",
+ salah:"prayer tracker checklist journal",
+ "start-here":"getting started introduction guide",
+ notebook:"notes saved private",home:"dashboard today"
 };
+const FEATURED:RC31RouteId[]=["chat","jamaat","learning-goals","activities","updates","help"];
 export function findRC31Routes(query:string):RC31RouteId[]{
  const normalize=(value:string)=>value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("en-GB").replace(/[’\u0027]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
  const tokens=normalize(query.slice(0,100)).split(/\s+/).filter(Boolean);
- return RC31_ROUTE_IDS.filter(id=>{const hay=normalize(id+" "+RC31_LABELS[id]+" "+(ALIASES[id]??""));return tokens.every(token=>hay.includes(token));});
+ if(!tokens.length)return [...RC31_ROUTE_IDS];
+ return RC31_ROUTE_IDS.map((id,index)=>{const name=normalize(RC31_LABELS[id]),alias=normalize((ALIASES[id]??"")+" "+id);const weights=tokens.map(t=>name===t?30:name.startsWith(t)?18:name.includes(t)?12:alias.split(" ").includes(t)?11:alias.includes(t)?7:0);return {id,index,score:weights.every(Boolean)?weights.reduce((a,b)=>a+b,0):0};}).filter(row=>row.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).map(row=>row.id);
 }
 function getPrefs(key:string,limit:number){
  try{return readRoutes(window.localStorage,key,limit)}
@@ -34,9 +47,10 @@ export function HomeQuickFind(){
  const [pins,setPins]=useState(()=>getPrefs(PIN_KEY,MAX_PINS));
  const [recent,setRecent]=useState(()=>getPrefs(RECENT_KEY,7));
  const [notice,setNotice]=useState("");
+ const [showAll,setShowAll]=useState(false);
  const trigger=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLElement>(null),input=useRef<HTMLInputElement>(null),wasOpen=useRef(false);
  const matches=useMemo(()=>findRC31Routes(term),[term]);
- const close=useCallback(()=>{setOpen(false);setTerm("");setSelected(null);},[]);
+ const close=useCallback(()=>{setOpen(false);setTerm("");setSelected(null);setShowAll(false);},[]);
  useEffect(()=>{
   const onKey=(e:globalThis.KeyboardEvent)=>{
    const target=e.target as HTMLElement|null;
@@ -86,7 +100,7 @@ export function HomeQuickFind(){
  };
  const topPinned=term.trim()?[]:pins.items;
  const topRecent=term.trim()?[]:recent.items.filter(id=>!pins.items.includes(id));
- const sorted=useMemo(()=>[...topPinned,...topRecent,...matches.filter(id=>!topPinned.includes(id)&&!topRecent.includes(id))],[topPinned.join(","),topRecent.join(","),matches]);
+ const sorted=term.trim()?matches:showAll?[...RC31_ROUTE_IDS]:Array.from(new Set([...topPinned,...topRecent,...FEATURED]));
  return <>
   <button type="button" className="rc32-home-action" ref={trigger} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setOpen(true);setNotice("");}}>
    Quick Find · 24 routes
@@ -102,7 +116,8 @@ export function HomeQuickFind(){
     <label htmlFor="rc32-quickfind-search">Search original destinations</label>
     <input id="rc32-quickfind-search" ref={input} type="search" autoComplete="off" value={term} maxLength={80}
      onChange={e=>{setTerm(e.target.value);setSelected(null)}}/>
-    <p role="status">{matches.length} matching original routes. {pins.items.length} pinned, {recent.items.length} recent.</p>
+    <p role="status">{sorted.length} shown of {matches.length} matching original routes. {pins.items.length} pinned, {recent.items.length} recent.</p>
+    {!term.trim()&&<button type="button" aria-expanded={showAll} onClick={()=>setShowAll(value=>!value)}>{showAll?"Show recommended pages":"Show all 24 routes"}</button>}
     <button type="button" className="rc32-quick-clear" onClick={()=>update(RECENT_KEY,[],recent,setRecent)}>Clear recent</button>
     <ul className="rc32-quickfind-results">{sorted.map(id=><li key={id}>
       <div className="rc32-quick-result">

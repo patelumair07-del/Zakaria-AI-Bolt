@@ -1,4 +1,5 @@
 import {useEffect,useState} from "react";
+import {reviewStudyChanges} from "../features/rc35/studyReview";
 import {Link,useSearchParams} from "react-router-dom";
 import {COURSES,COURSE_NAMES,COURSE_TASKS,MINUTES,blankStudy,readLegacy,writeExpected,draftExport,type CourseId,type StudyValue,type SavedRecord} from "../features/rc32/legacyRecords";
 function loadCourse(id:CourseId):SavedRecord<StudyValue>{
@@ -14,6 +15,9 @@ export function RC32NativeLearning(){
  const selected:CourseId=COURSES.find(id=>id===requested)??"hifz";
  const [records,setRecords]=useState(allCourses),[notice,setNotice]=useState("");
  const current=records[selected],key="zakaria_revision_session_v1_"+selected;
+ const changes=current.blocked?[]:reviewStudyChanges(selected,current.raw,current.value);
+ const dirty=COURSES.some(id=>!records[id].blocked&&reviewStudyChanges(id,records[id].raw,records[id].value).length>0);
+ useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[dirty]);
  useEffect(()=>{
   const changed=(e:StorageEvent)=>{
    if(e.key!==null&&!COURSES.some(id=>e.key==="zakaria_revision_session_v1_"+id))return;
@@ -72,9 +76,12 @@ export function RC32NativeLearning(){
     </select></label>
    </div>)}
   </fieldset>
+  {changes.length>0&&<section aria-labelledby="rc35-study-changes"><h3 id="rc35-study-changes">Review changes before saving</h3><ul>{changes.map(row=><li key={row.task}>{row.task}: {row.beforeDone?"checked":"unchecked"} → {row.afterDone?"checked":"unchecked"}; {row.beforeMinutes} → {row.afterMinutes} min</li>)}</ul><p>These changes will replace the saved session only when you choose Save session.</p></section>}
+  {dirty&&<p role="status">Unsaved edits in one or more courses. Save or export before leaving.</p>}
   <div className="rc32-editor-controls"><button type="button" onClick={save} disabled={current.blocked}>Save session</button>
    <button type="button" onClick={exportDraft}>Export draft</button>
-   <button type="button" onClick={reload}>Reload saved</button></div>
+   <button type="button" onClick={reload}>Reload saved</button>
+   <button type="button" disabled={current.blocked} onClick={()=>{change(blankStudy());setNotice("Draft reset. Saved data remains unchanged until you save.")}}>Reset current draft</button></div>
   <p role="status">{notice}</p>
   <p><Link to="/today">Today overview</Link> · <Link to="/activities">Dawah preparation</Link> · <Link to="/backup">Encrypted backups</Link></p>
  </section>;

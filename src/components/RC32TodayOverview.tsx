@@ -82,9 +82,10 @@ export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
    <Link to="/learning-goals" className="rc32-native-action">Continue personal revision</Link>
    <Link to="/explore#explore" className="rc32-native-action">Explore learning pathways</Link>
    <Link to="/activities" className="rc32-native-action rc32-native-action-secondary">Dawah &amp; Tabligh</Link>
+   <Link to="/salah" className="rc32-native-action rc32-native-action-secondary">Personal prayer timetable</Link>
    <Link to="/" className="rc32-native-action rc32-native-action-secondary">Back to home</Link>
   </nav>}
-  {!embedded&&<p className="rc32-legacy-note">The React study and Dawah editors are partial migrations. Full RC31 Salah tools and complete prayer-inclusive encrypted backups remain in the preserved standalone app.</p>}
+  {!embedded&&<p className="rc32-legacy-note">The React study and Dawah editors are partial migrations. Personal prayer timetables and seven-key encrypted backups use the recovered RC23 schema; exact RC31 parity remains unverified.</p>}
   {embedded&&<p className="rc32-legacy-note">Private overview only: other original RC31 destinations and backups remain in the standalone app.</p>}
  </section>;
 }

@@ -11,6 +11,9 @@ describe("RC31 Quick Find index, without false parity claims",()=>{
     expect(findRC31Routes("revision")).toContain("learning-goals");
     expect(findRC31Routes("STUDENT HIFZ")).toContain("learning-goals");
     expect(findRC31Routes("Dá’wah")).toContain("activities");
+    expect(findRC31Routes("Bukhari")).toContain("hadith-guide");
+    expect(findRC31Routes("azAN")).toContain("jamaat");
+    expect(findRC31Routes("six qualities")).toContain("activities");
   });
   it("marks only known preview destinations",()=>{
     expect(Object.keys(RC31_LABELS).sort()).toEqual([...RC31_ROUTE_IDS].sort());
