@@ -573,8 +573,8 @@
       "category": "Privacy and infrastructure",
       "title": "Encryption format upgrade rehearsal",
       "acceptance": "Test backwards-compatible recovery before any change to backup cryptography.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 reproducible local vault rehearsal including all seven keys, fault injection and independent Node/WebCrypto interoperability fixture. Format unchanged; exact RC31 archive compatibility not certified.",
       "authorizationRequired": false
     },
     {
