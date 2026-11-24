@@ -22,6 +22,7 @@ import { ChatSection } from "./components/ChatSection";
 import { Pathways } from "./components/Pathways";
 import { About } from "./components/About";
 import { Footer } from "./components/Footer";
+import { subscribeSession } from "./features/rc35/stagingSession";
 import { useZakariaChat } from "./features/chat/use-zakaria-chat";
 import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
@@ -34,6 +35,7 @@ function BoltLanding() {
 
   const { messages, isLoading, connectionStatus, sendMessage, retryLastMessage, clearChat } = useZakariaChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  useEffect(()=>subscribeSession(()=>{setInput("");setActivePathway(null)}),[]);
 
   useEffect(() => {
     if(messages.length)messagesEndRef.current?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"instant":"smooth" });

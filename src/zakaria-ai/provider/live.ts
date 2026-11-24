@@ -15,6 +15,7 @@ import {explicitClaimBlocks,claimBlockNotice} from "../safety/clientClaimGuard";
 import {scanCitations,buildCitationFallbackResponse} from "../safety/scan-citations";
 import {parseQuranRef} from "../quran/parse";
 import {safeQuranCitationUrl} from "../../features/chat/display-safety";
+import {readBoundedJson} from "./boundedJson";
 import {makeChatPayload} from "./requestLimits";
 
 const REQUEST_TIMEOUT_MS = 35_000;
@@ -151,12 +152,7 @@ export const liveProvider: AiProvider = {
 
     let data: EdgeFunctionResponse;
     try {
-      if(!response.body)throw Error("Missing response body");
-      const reader=response.body.getReader(),decoder=new TextDecoder();let bytes=0,raw="";
-      try{
-       while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>96000){controller.abort();try{await reader.cancel()}catch{}throw Error("Oversized response");}raw+=decoder.decode(part.value,{stream:true});}
-       raw+=decoder.decode();data=JSON.parse(raw);
-      }finally{reader.releaseLock();}
+      data = await readBoundedJson(response,96000,controller.signal) as EdgeFunctionResponse;
     } catch {
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
     } finally {cleanup();}
