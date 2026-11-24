@@ -1,0 +1,7 @@
+# RC44 full acceptance recovery
+
+RC43 baseline: 7219f10fbbf7e567c1748702afd4723423273b7b. GitHub build run 45440518847 failed for both Node 22 and Node 24; no recorded steps, and log retrieval returned BlobNotFound. Re-run requested. Local Node 22.16.0 and Chromium exist, but npm registry and GitHub DNS resolution failed, with no cached npm dependency tree. Therefore no full application or browser pass claimed.
+
+Added read-only CI workflow for locked Node 22/24 install, mandatory Vitest (no passWithNoTests), real TypeScript/Vite build, security tests, and a Chromium built-preview acceptance suite. Existing Home and storage/recovery suites retained. New suite covers 24 canonical paths, 24 legacy hash paths, six additional paths and 404 behavior at 390/768/1280 (165 route visits), with main/heading, viewport overflow, iframe, runtime errors and saved-record preservation checks. Additional practice round/review/reload checks. Blocks external origins in the new suite; no real accounts. No live provider or RLS isolation claim. Report/screenshots produced only when browser run executes. Fixed legacy Home hash query preservation and included a regression assertion. Root manifest and lockfile dependencies checked for consistency; route matrix checked against exact existing registry. This is source and CI configuration, not successful execution.
+
+No main merge, production deploy, database mutation or paid model calls. RC39 remains the last fully verified baseline unless the new acceptance runs succeed.

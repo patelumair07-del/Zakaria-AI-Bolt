@@ -1,0 +1,167 @@
+/** RC44 production-preview acceptance. Disposable synthetic records only. */
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+import {mkdirSync,writeFileSync} from "node:fs";
+const base=new URL(process.env.ZAKARIA_BROWSER_BASE||"http://127.0.0.1:4173");
+assert.equal(base.origin,"http://127.0.0.1:4173","Acceptance is restricted to the local built preview.");
+const routes=[
+  {
+    "id": "home",
+    "path": "/"
+  },
+  {
+    "id": "start-here",
+    "path": "/start-here"
+  },
+  {
+    "id": "chat",
+    "path": "/ask"
+  },
+  {
+    "id": "daily-deen",
+    "path": "/daily-deen"
+  },
+  {
+    "id": "quran-references",
+    "path": "/quran-references"
+  },
+  {
+    "id": "hadith-guide",
+    "path": "/hadith-guide"
+  },
+  {
+    "id": "duas",
+    "path": "/duas"
+  },
+  {
+    "id": "surah",
+    "path": "/surah"
+  },
+  {
+    "id": "explore",
+    "path": "/explore"
+  },
+  {
+    "id": "learning-goals",
+    "path": "/learning-goals"
+  },
+  {
+    "id": "activities",
+    "path": "/activities"
+  },
+  {
+    "id": "source-review",
+    "path": "/source-review"
+  },
+  {
+    "id": "deen-tools",
+    "path": "/deen-tools"
+  },
+  {
+    "id": "salah",
+    "path": "/salah"
+  },
+  {
+    "id": "jamaat",
+    "path": "/jamaat"
+  },
+  {
+    "id": "updates",
+    "path": "/updates"
+  },
+  {
+    "id": "visitor",
+    "path": "/visitor"
+  },
+  {
+    "id": "scholar",
+    "path": "/scholar"
+  },
+  {
+    "id": "journey",
+    "path": "/journey"
+  },
+  {
+    "id": "notebook",
+    "path": "/notebook"
+  },
+  {
+    "id": "account",
+    "path": "/account"
+  },
+  {
+    "id": "how-it-works",
+    "path": "/how-it-works"
+  },
+  {
+    "id": "help",
+    "path": "/backup"
+  },
+  {
+    "id": "about",
+    "path": "/about"
+  }
+];
+const extra=["/today","/revision","/progress","/roadmap","/tools","/legacy-fallback"];
+const seed={"zakaria_revision_session_v1_hifz":JSON.stringify({version:1,done:[true,false,false],mins:[15,20,25]})};
+const report={schema:1,commit:process.env.GITHUB_SHA||null,checks:0,failures:[],visits:[],blockedExternalOrigins:[],scope:"Built localhost preview, Chromium, synthetic data only"};
+const blocked=new Set();
+const out="test-results/rc44";mkdirSync(out,{recursive:true});
+function check(condition,message){assert.ok(condition,message);report.checks++;}
+const browser=await chromium.launch({headless:true});
+try{
+ for(const viewport of [{width:390,height:844},{width:768,height:1000},{width:1280,height:900}]){
+  const context=await browser.newContext({viewport,reducedMotion:"reduce"});
+  try{
+   await context.route("**/*",async route=>{const url=new URL(route.request().url());if(url.origin===base.origin||["data:","blob:"].includes(url.protocol))return route.continue();blocked.add(url.origin);return route.abort()});
+   const page=await context.newPage();let errors=[];
+   page.on("pageerror",e=>errors.push(String(e).slice(0,500)));
+   await page.addInitScript(values=>{for(const [key,value] of Object.entries(values))if(localStorage.getItem(key)===null)localStorage.setItem(key,value)},seed);
+   const cases=[...routes.map(r=>({path:r.path,expected:r.path,kind:"canonical"})),...extra.map(path=>({path,expected:path,kind:"extra"})),...routes.map(r=>({path:"/#/tab/"+r.id,expected:r.path,kind:"legacy hash"})),{path:"/not-a-zakaria-route",expected:"/not-a-zakaria-route",kind:"404"}];
+   for(const entry of cases){
+    errors=[];
+    try{
+     const response=await page.goto(new URL(entry.path,base).href,{waitUntil:"domcontentloaded",timeout:15000});
+     check(response?.ok(),"Document failed: "+entry.path);
+     await page.waitForFunction(expected=>location.pathname===expected&&document.querySelectorAll("main h1").length===1,entry.expected,{timeout:10000});
+     const main=page.getByRole("main");await main.waitFor({state:"visible"});
+     check(await main.count()===1,"Expected one main landmark");
+     check(await main.locator("h1").count()===1,"Expected one primary heading");
+     const h=(await main.locator("h1").innerText()).trim();
+     check(h.length>0,"Empty heading");
+     check(entry.kind==="404"?h==="Page not found":h!=="Page not found","Incorrect route outcome");
+     check(await main.locator("iframe").count()===0,"Unexpected embedded legacy application");
+     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal viewport overflow");
+     check(await page.evaluate(key=>localStorage.getItem(key),Object.keys(seed)[0])===Object.values(seed)[0],"Read-only navigation altered saved study data");
+     check(errors.length===0,"Uncaught browser error: "+errors.join("; "));
+     report.visits.push({viewport:viewport.width,path:entry.path,kind:entry.kind,heading:h,result:"pass"});
+    }catch(error){report.failures.push({viewport:viewport.width,path:entry.path,reason:String(error).slice(0,1000)});report.visits.push({viewport:viewport.width,path:entry.path,kind:entry.kind,result:"fail"});}
+   }
+   await page.goto(new URL("/?view=compact#/tab/home",base).href,{waitUntil:"domcontentloaded"});
+   await page.waitForFunction(()=>location.pathname==="/"&&location.search==="?view=compact"&&location.hash==="");
+   check(true,"Legacy home query preserved");
+   await page.goto(new URL("/surah",base).href,{waitUntil:"domcontentloaded"});
+   await page.getByText("Surah recognition practice · 342 exercises",{exact:true}).click();
+   const practice=page.locator("details").filter({has:page.getByText("Surah recognition practice · 342 exercises",{exact:true})});
+   await practice.getByLabel("Surah range").selectOption("first");
+   check(await practice.getByRole("heading",{name:"Question 1 of 30",exact:true}).count()===1,"First-30 scope failed");
+   check(await practice.getByRole("button",{name:"Next surah question"}).isDisabled(),"Unanswered advance enabled");
+   for(let i=0;i<30;i++){if(i===0)await practice.getByRole("button",{name:"Skip question"}).click();else await practice.getByRole("button",{name:String(i+1),exact:true}).click();await practice.getByRole("button",{name:"Next surah question"}).click();}
+   check(await practice.getByRole("heading",{name:"Practice session complete"}).count()===1,"Finite round failed");
+   check((await practice.innerText()).includes("29 correct")&&(await practice.innerText()).includes("1 skipped"),"Round counts incorrect");
+   await practice.getByRole("button",{name:"Review missed questions"}).click();
+   check(await practice.getByRole("heading",{name:"Review 1 of 1"}).count()===1,"Missed-only review failed");
+   await practice.getByRole("button",{name:"1",exact:true}).click();
+   await practice.getByRole("button",{name:"Next surah question"}).click();
+   check(await practice.getByRole("button",{name:"Review missed questions"}).isDisabled(),"Perfect review did not finish");
+   await page.reload({waitUntil:"domcontentloaded"});
+   await page.getByText("Surah recognition practice · 342 exercises",{exact:true}).click();
+   check(await practice.getByRole("heading",{name:"Question 1 of 114"}).count()===1,"Session persisted unexpectedly");
+   check(await page.evaluate(key=>localStorage.getItem(key),Object.keys(seed)[0])===Object.values(seed)[0],"Practice modified saved study data");
+   await page.screenshot({path:out+"/surah-"+viewport.width+".png",fullPage:true});
+  }catch(error){report.failures.push({viewport:viewport.width,path:"practice interaction",reason:String(error).slice(0,1000)});}
+  finally{await context.close();}
+ }
+}finally{await browser.close();report.blockedExternalOrigins=[...blocked].sort();writeFileSync(out+"/report.json",JSON.stringify(report,null,2));}
+console.log(JSON.stringify({checks:report.checks,routeVisits:report.visits.length,failures:report.failures},null,2));
+assert.equal(report.failures.length,0,"RC44 browser acceptance has failures; inspect report.json");

@@ -1,0 +1,80 @@
+name: RC44 Full application acceptance
+on:
+  push:
+    branches: [zakaria-rc32-lockfile-ci-20261123]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rc44-acceptance-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    name: Locked React application / Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.16.0', '24']
+    env:
+      VITE_ZAKARIA_STAGING_AUTH: 'false'
+      VITE_ZAKARIA_STAGING_LIVE_AI: 'false'
+    steps:
+      - name: Runner health
+        run: |
+          echo "Runner ready"
+          uname -a
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Locked install, mandatory unit tests and production build
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm test
+          npm run build
+          test -s dist/index.html
+          node --check scripts/staging-vault-isolation.mjs
+          node --test scripts/audit-ai-edge-security.test.mjs scripts/audit-production-bundle.test.mjs
+          node scripts/audit-production-bundle.mjs dist
+  chromium:
+    name: Actual built-app Chromium acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    needs: build
+    env:
+      VITE_ZAKARIA_STAGING_AUTH: 'false'
+      VITE_ZAKARIA_STAGING_LIVE_AI: 'false'
+    steps:
+      - name: Runner health
+        run: echo "Browser runner ready"
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '22.16.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: All-route smoke and existing interaction and recovery suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/zakaria-rc44-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then cat /tmp/zakaria-rc44-preview.log; exit 1; fi
+          node scripts/rc44-all-route-browser.mjs
+          node scripts/rc32-home-browser.mjs
+          node scripts/rc32-native-storage-browser.mjs
