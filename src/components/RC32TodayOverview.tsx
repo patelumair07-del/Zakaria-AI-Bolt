@@ -81,7 +81,7 @@ export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
    <Link to="/activities" className="rc32-native-action rc32-native-action-secondary">Dawah &amp; Tabligh</Link>
    <Link to="/" className="rc32-native-action rc32-native-action-secondary">Back to home</Link>
   </nav>}
-  {!embedded&&<p className="rc32-legacy-note">These are available React preview destinations, not replacements for all four RC31 legacy shortcuts. The RC31 Dawah, Salah and encrypted-backup screens remain in the preserved standalone app.</p>}
+  {!embedded&&<p className="rc32-legacy-note">The React study and Dawah editors are partial migrations. Full RC31 Salah tools and complete prayer-inclusive encrypted backups remain in the preserved standalone app.</p>}
   {embedded&&<p className="rc32-legacy-note">Private overview only: other original RC31 destinations and backups remain in the standalone app.</p>}
  </section>;
 }
