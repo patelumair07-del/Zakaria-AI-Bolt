@@ -11,6 +11,7 @@
  */
 
 import type { AiProvider, AiProviderRequest, AiProviderResponse } from "./types";
+import {safeQuranCitationUrl} from "../../features/chat/display-safety";
 import type { ChatMessage } from "../../features/chat/types";
 
 const REQUEST_TIMEOUT_MS = 35_000;
@@ -95,7 +96,9 @@ export const liveProvider: AiProvider = {
 
   async generate(request: AiProviderRequest): Promise<AiProviderResponse> {
     const url = getEdgeFunctionUrl();
+    const generation=sessionGeneration;
     const headers = await getAuthHeaders();
+    if(generation!==sessionGeneration)throw new ProviderNotConfiguredError();
     const truncatedHistory = truncateHistory(request.history ?? [], 20);
 
     const controller = new AbortController();
@@ -126,9 +129,10 @@ export const liveProvider: AiProvider = {
       throw new ProviderUnavailableError("Could not reach the AI service. Please check your connection and try again.");
     }
 
-    clearTimeout(timeout);
+    if(generation!==sessionGeneration){clearTimeout(timeout);throw new ProviderUnavailableError("Account session changed. Response discarded.");}
 
     if (!response.ok) {
+      clearTimeout(timeout);
       // Never expose raw error details to the user — return a generic message.
       if (response.status === 429) {
         throw new ProviderUnavailableError("Too many requests. Please wait a moment and try again.");
@@ -144,7 +148,8 @@ export const liveProvider: AiProvider = {
       data = await response.json();
     } catch {
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
-    }
+    } finally {clearTimeout(timeout);}
+    if(generation!==sessionGeneration)throw new ProviderUnavailableError("Account session changed. Response discarded.");
 
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
@@ -160,7 +165,7 @@ export const liveProvider: AiProvider = {
     return {
       content: data.content,
       mode: "live",
-      ...(data.source ? { source: data.source } : {}),
+      ...(data.source && safeQuranCitationUrl(data.source) ? { source: data.source } : {}),
     };
   },
 };

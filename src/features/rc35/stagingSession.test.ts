@@ -1,0 +1,29 @@
+
+import {describe,it,expect,vi,afterEach} from "vitest";
+import {stagingConfig,stagingAuthEnabled,signIn,signOut,sessionStatus} from "./stagingSession";
+const base="https://xuibdmkeuuildziobylk.supabase.co",key="sb_publishable_mock_test_key";
+afterEach(async()=>{vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response(null,{status:204})));try{await signOut()}catch{}vi.unstubAllGlobals();vi.unstubAllEnvs()});
+describe("RC35 opt-in staging authentication",()=>{
+ it("rejects implicit enablement, other hosts and privileged key forms",()=>{
+  expect(stagingConfig(base,key,undefined)).toBeNull();
+  expect(stagingConfig("https://other.supabase.co",key,"true")).toBeNull();
+  expect(stagingConfig(base,"sb_secret_mock","true")).toBeNull();
+  expect(stagingConfig(base,key,"true")).toEqual({base,key});
+ });
+ it("does not send any credentials when disabled",async()=>{
+  const spy=vi.fn();vi.stubGlobal("fetch",spy);vi.stubEnv("VITE_ZAKARIA_STAGING_AUTH","false");
+  expect(stagingAuthEnabled()).toBe(false);
+  await expect(signIn("test@example.org","test-password-123")).rejects.toThrow();
+  expect(spy).not.toHaveBeenCalled();
+ });
+ it("accepts only a nonanonymous session and clears it before remote logout",async()=>{
+  vi.stubEnv("VITE_ZAKARIA_STAGING_AUTH","true");vi.stubEnv("VITE_SUPABASE_URL",base);vi.stubEnv("VITE_SUPABASE_ANON_KEY",key);
+  const spy=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({access_token:"aaaa.bbbb.cccc",expires_in:3600,user:{id:"test-id",is_anonymous:false}}))).mockResolvedValueOnce(new Response(null,{status:204}));
+  vi.stubGlobal("fetch",spy);
+  await signIn("test@example.org","test-password-123");
+  expect(sessionStatus()).toBe("signed-in");
+  const pending=signOut();expect(sessionStatus()).toBe("signed-out");await pending;
+  expect(spy.mock.calls[0][0]).toBe(base+"/auth/v1/token?grant_type=password");
+  expect(spy.mock.calls[1][1]).toMatchObject({headers:{Authorization:"Bearer aaaa.bbbb.cccc"},redirect:"error",credentials:"omit"});
+ });
+});

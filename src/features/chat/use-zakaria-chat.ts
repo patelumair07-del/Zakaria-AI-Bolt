@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "./types";
 import {
   createUserMessage,
@@ -13,6 +13,7 @@ import {
   ProviderUnavailableError,
 } from "../../zakaria-ai/provider/live";
 import type { AiProvider } from "../../zakaria-ai/provider/types";
+import { subscribeSession } from "../rc35/stagingSession";
 import type { ChatConnectionStatus } from "./display-safety";
 
 /**
@@ -21,7 +22,7 @@ import type { ChatConnectionStatus } from "./display-safety";
  * Two distinct failure modes:
  *
  * - ProviderNotConfigured: the edge function confirmed no AI provider is
- *   set up. Falls back to demo mode and caches that decision for the session.
+ *   set up. Falls back to demo mode for that request only.
  *   Demo responses are always labelled as prototype — never presented as
  *   genuine AI.
  *
@@ -32,20 +33,22 @@ import type { ChatConnectionStatus } from "./display-safety";
  */
 
 const activeProvider: AiProvider = liveProvider;
-let liveProviderAvailable = true;
+
 
 export function useZakariaChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<ChatConnectionStatus>("unverified");
-  const abortRef = useRef(false);
+  const requestId = useRef(0);
+  const busy = useRef(false);
   const lastMessageRef = useRef<string>("");
 
   const sendMessage = useCallback(async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || isLoading) return;
+    if (!trimmed || busy.current) return;
 
-    abortRef.current = false;
+    const ticket=++requestId.current;
+    busy.current=true;
     lastMessageRef.current = trimmed;
     setIsLoading(true);
 
@@ -55,7 +58,7 @@ export function useZakariaChat() {
 
     try {
       let result;
-      if (liveProviderAvailable) {
+      {
         try {
           result = await activeProvider.generate({
             message: trimmed,
@@ -65,7 +68,7 @@ export function useZakariaChat() {
           if (err instanceof ProviderNotConfiguredError) {
             // Provider not configured — safe to fall back to demo.
             // Demo responses are always labelled as prototype.
-            liveProviderAvailable = false;
+
             result = await demoProvider.generate({ message: trimmed });
           } else if (err instanceof ProviderUnavailableError) {
             // Provider is configured but currently unreachable.
@@ -75,11 +78,9 @@ export function useZakariaChat() {
             throw err;
           }
         }
-      } else {
-        result = await demoProvider.generate({ message: trimmed });
       }
 
-      if (abortRef.current) return;
+      if (ticket!==requestId.current) return;
 
       setConnectionStatus(result.mode === "live" ? "live" : "demo");
       const assistantMsg = createAssistantMessage(result.content, result.mode, result.source);
@@ -88,7 +89,7 @@ export function useZakariaChat() {
         assistantMsg,
       ]);
     } catch (err) {
-      if (abortRef.current) return;
+      if (ticket!==requestId.current) return;
       setConnectionStatus("unavailable");
       const errorText =
         err instanceof Error && err.message.length > 0
@@ -100,18 +101,23 @@ export function useZakariaChat() {
         errorMsg,
       ]);
     } finally {
-      setIsLoading(false);
+      if(ticket===requestId.current){busy.current=false;setIsLoading(false);}
     }
   }, [isLoading, messages]);
 
   const clearChat = useCallback(() => {
-    abortRef.current = true;
+    requestId.current++;
+    busy.current=false;
+    lastMessageRef.current="";
+    setConnectionStatus("unverified");
     setMessages([]);
     setIsLoading(false);
   }, []);
 
+  useEffect(()=>{const unsubscribe=subscribeSession(clearChat);return()=>{unsubscribe();requestId.current++;busy.current=false;}},[clearChat]);
+
   const retryLastMessage = useCallback(() => {
-    if (isLoading || !lastMessageRef.current) return;
+    if (busy.current || !lastMessageRef.current) return;
     setMessages((prev) => prev.filter((m) => m.status !== "error"));
     sendMessage(lastMessageRef.current);
   }, [isLoading, sendMessage]);
