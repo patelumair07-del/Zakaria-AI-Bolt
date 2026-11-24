@@ -58,8 +58,8 @@ try{
   check(await page.getByRole("dialog").count()===0,"Escape failed to close dialog");
   check(await quick.evaluate(node=>document.activeElement===node),"Quick Find focus was not restored");
   await page.getByRole("link",{name:"Continue personal revision"}).first().click();
-  await page.waitForURL(/\/revision$/);
-  check((await page.locator("h1").first().innerText()).includes("Revision calendar"),"Revision destination broken");
+  await page.waitForURL(/\/learning-goals$/);
+  check((await page.locator("h1").first().innerText()).includes("Learning Goals"),"Native study destination broken");
   const after=await page.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)])),Object.keys(sample));
   check(JSON.stringify(after)===JSON.stringify(sample),"Navigation modified a saved record");
   check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
