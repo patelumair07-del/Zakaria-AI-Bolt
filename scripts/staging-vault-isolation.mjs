@@ -41,7 +41,7 @@ const salt=randomBytes(16),iv=randomBytes(12),passphrase=randomBytes(24).toStrin
 const derived=pbkdf2Sync(passphrase,salt,310000,32,'sha256');
 const cipher=createCipheriv('aes-256-gcm',derived,iv);
 const encrypted=Buffer.concat([cipher.update(JSON.stringify({test:'ephemeral-staging-isolation'}),'utf8'),cipher.final(),cipher.getAuthTag()]);
-const envelope={kind:'zakaria-ai-local-encrypted-vault',version:'1',cipher:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:'310000',salt:salt.toString('base64'),iv:iv.toString('base64'),payload:encrypted.toString('base64')};
+const envelope={kind:'zakaria-ai-local-encrypted-vault',version:1,cipher:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:310000,salt:salt.toString('base64'),iv:iv.toString('base64'),payload:encrypted.toString('base64')};
 // Attempt impersonation before the owner slot exists: avoid a unique-key false positive.
 const forgedInsert=await request(table,b.token,'POST',{user_id:a.id,slot:'primary',envelope},{Prefer:'return=representation'});
 assert.ok(!forgedInsert.ok||!Array.isArray(forgedInsert.data)||forgedInsert.data.length===0,'B must not insert a vault belonging to A');
@@ -65,10 +65,27 @@ try{
  const ownerAfter=await request(target,a.token);
  assert.equal(ownerAfter.data?.length,1,'B deleted A vault');
  assert.deepEqual(ownerAfter.data[0].envelope,envelope,'B modified A encrypted payload');
- console.log('PASS: two authenticated accounts isolated for read, insert, update, delete, and anonymous reads.');
+ // Reverse direction: B also owns a separate record. A must not see or change it.
+ const createdB=await request(table,b.token,'POST',{user_id:b.id,slot:'primary',envelope},{Prefer:'return=representation'});
+ assert.ok(createdB.ok&&Array.isArray(createdB.data)&&createdB.data.length===1,'B could not create its own test vault');
+ const bId=createdB.data[0].id;
+ try{
+  const bTarget=table+'?id=eq.'+encodeURIComponent(bId)+'&select=id,user_id,slot,envelope';
+  const aReadB=await request(bTarget,a.token);
+  assert.ok(!aReadB.ok||(Array.isArray(aReadB.data)&&aReadB.data.length===0),'A must never read B vault');
+  await request(table+'?id=eq.'+encodeURIComponent(bId),a.token,'PATCH',{envelope:tampered},{Prefer:'return=representation'});
+  await request(table+'?id=eq.'+encodeURIComponent(bId),a.token,'DELETE',null,{Prefer:'return=representation'});
+  const bAfter=await request(bTarget,b.token);
+  assert.equal(bAfter.data?.length,1,'A deleted B vault');
+  assert.deepEqual(bAfter.data[0].envelope,envelope,'A modified B encrypted payload');
+ }finally{
+  const removedB=await request(table+'?id=eq.'+encodeURIComponent(bId),b.token,'DELETE',null,{Prefer:'return=representation'});
+  if(!removedB.ok)throw Error('Staging B vault cleanup failed; inspect the disposable test user before retry.');
+ }
+ console.log('PASS: both authenticated accounts isolated for read, insert, update, delete, and anonymous reads.');
 }finally{
  if(rowId!==null){
   const removed=await request(table+'?id=eq.'+encodeURIComponent(rowId),a.token,'DELETE',null,{Prefer:'return=representation'});
-  if(!removed.ok)console.error('WARNING: staging test vault cleanup failed; remove disposable account A vault manually.');
+  if(!removed.ok)throw Error('Staging A vault cleanup failed; remove disposable account A vault before retry.');
  }
 }
