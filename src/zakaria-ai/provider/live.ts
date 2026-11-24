@@ -14,7 +14,7 @@ import type { AiProvider, AiProviderRequest, AiProviderResponse } from "./types"
 import {scanCitations,buildCitationFallbackResponse} from "../safety/scan-citations";
 import {parseQuranRef} from "../quran/parse";
 import {safeQuranCitationUrl} from "../../features/chat/display-safety";
-import type { ChatMessage } from "../../features/chat/types";
+import {makeChatPayload} from "./requestLimits";
 
 const REQUEST_TIMEOUT_MS = 35_000;
 
@@ -90,9 +90,6 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   };
 }
 
-function truncateHistory(history: ChatMessage[], maxMessages: number): ChatMessage[] {
-  return history.slice(-maxMessages);
-}
 
 export const liveProvider: AiProvider = {
   id: "live",
@@ -101,12 +98,13 @@ export const liveProvider: AiProvider = {
 
   async generate(request: AiProviderRequest): Promise<AiProviderResponse> {
     if(request.signal?.aborted)throw new ProviderUnavailableError("Request cancelled.");
+    let payload:string;
+    try{payload=makeChatPayload(request.message,request.history)}catch(e){throw new ProviderUnavailableError(e instanceof Error?e.message:"Invalid request.");}
     const url = getEdgeFunctionUrl();
     const generation=sessionGeneration;
     const headers = await getAuthHeaders();
     if(generation!==sessionGeneration)throw new ProviderNotConfiguredError();
     if(request.signal?.aborted)throw new ProviderUnavailableError("Request cancelled.");
-    const truncatedHistory = truncateHistory((request.history??[]).filter(m=>m.role==="user"||m.status==="live").filter(m=>m.status!=="loading"&&m.status!=="error"&&m.content.trim()).map(m=>({...m,content:m.content.slice(0,4000)})),20);
 
     const controller = new AbortController();
     const cancel=()=>controller.abort();
@@ -124,13 +122,7 @@ export const liveProvider: AiProvider = {
         cache: "no-store",
         credentials: "omit",
         headers,
-        body: JSON.stringify({
-          message: request.message,
-          history: truncatedHistory.map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-        }),
+        body: payload,
         signal: controller.signal,
       });
     } catch (err) {
@@ -161,13 +153,13 @@ export const liveProvider: AiProvider = {
       if(!response.body)throw Error("Missing response body");
       const reader=response.body.getReader(),decoder=new TextDecoder();let bytes=0,raw="";
       try{
-       while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>96000){controller.abort();throw Error("Oversized response");}raw+=decoder.decode(part.value,{stream:true});}
+       while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>96000){controller.abort();try{await reader.cancel()}catch{}throw Error("Oversized response");}raw+=decoder.decode(part.value,{stream:true});}
        raw+=decoder.decode();data=JSON.parse(raw);
       }finally{reader.releaseLock();}
     } catch {
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
     } finally {cleanup();}
-    if(request.signal?.aborted||generation!==sessionGeneration)throw new ProviderUnavailableError("Request cancelled or account session changed. Response discarded.");
+    if(controller.signal.aborted||request.signal?.aborted||generation!==sessionGeneration)throw new ProviderUnavailableError("Request cancelled, timed out or account session changed. Response discarded.");
 
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");

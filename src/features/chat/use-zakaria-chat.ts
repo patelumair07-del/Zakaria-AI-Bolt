@@ -6,6 +6,7 @@ import {
   createLoadingMessage,
   createErrorMessage,
 } from "./demo-responses";
+import {MAX_CHAT_LENGTH} from "../../zakaria-ai/provider/requestLimits";
 import { demoProvider } from "../../zakaria-ai/provider/demo";
 import {
   liveProvider,
@@ -46,7 +47,7 @@ export function useZakariaChat() {
 
   const sendMessage = useCallback(async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || trimmed.length>4000 || busy.current) return;
+    if (!trimmed || trimmed.length>MAX_CHAT_LENGTH || busy.current) return;
     const controller=new AbortController();pending.current=controller;
 
     const ticket=++requestId.current;

@@ -1,3 +1,4 @@
+import {MAX_CHAT_LENGTH} from "../zakaria-ai/provider/requestLimits";
 import { SendIcon } from "./icons";
 import { examplePrompts } from "../data/pathways";
 import type { ChatMessage } from "../features/chat/types";
@@ -63,7 +64,7 @@ export function ChatSection({
             value={input}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
-            maxLength={4000}
+            maxLength={MAX_CHAT_LENGTH}
             rows={1}
             aria-label="Type your question"
             disabled={isLoading}
@@ -71,13 +72,14 @@ export function ChatSection({
           <button
             className="chat-send-btn"
             onClick={onSend}
-            disabled={!input.trim() || input.length>4000 || isLoading}
+            disabled={!input.trim() || input.length>MAX_CHAT_LENGTH || isLoading}
             aria-label="Send message"
           >
             <SendIcon />
           </button>
         </div>
 
+        <p className="chat-privacy-note">{input.length}/{MAX_CHAT_LENGTH} characters</p>
         <div className="chat-notice">
           <span className="chat-notice-dot" aria-hidden="true" />
           <span role="status" aria-live="polite">{CONNECTION_LABELS[connectionStatus]}</span>
