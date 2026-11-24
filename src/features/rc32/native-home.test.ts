@@ -44,3 +44,13 @@ describe("Native Home RC31 component integration — candidate",()=>{
   expect(content).not.toContain("<iframe");
  });
 });
+
+describe("RC35 direct original destinations",()=>{
+ it.each(["salah","jamaat","scholar","notebook","start-here","daily-reflection","community"])("opens a truthful fallback for %s",(path)=>{
+  const {content}=render("/"+path);
+  expect(content).toContain("Requested original destination:");
+  expect(content).not.toContain("A place to begin");
+  expect(content).not.toContain("<iframe");
+ });
+ it("does not silently display Home for unknown URLs",()=>expect(render("/unknown").content).toContain("Page not found"));
+});

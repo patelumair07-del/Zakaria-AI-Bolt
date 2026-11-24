@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type KeyboardEvent as ReactKeyboardEvent} from "react";
 import {Link} from "react-router-dom";
-import {RC31_ROUTE_IDS,type RC31RouteId} from "../features/rc32/route-registry";
+import {RC31_ROUTE_IDS,NATIVE_PREVIEW_PATHS,destinationFor,type RC31RouteId} from "../features/rc32/route-registry";
 import {PIN_KEY,RECENT_KEY,MAX_PINS,readRoutes,writeRoutes,nextRecent,nextPins} from "../features/rc32/quickPrefs";
 
 export const RC31_LABELS:Record<RC31RouteId,string>={
@@ -12,10 +12,7 @@ export const RC31_LABELS:Record<RC31RouteId,string>={
  notebook:"Notebook",account:"Account","how-it-works":"How It Works",help:"Help & Privacy",about:"About"
 };
 /** Preview destinations are NOT complete RC31 route migration. */
-export const RC31_PREVIEW_PATHS:Partial<Record<RC31RouteId,string>>={
- home:"/",chat:"/ask",explore:"/explore",about:"/about",
- "learning-goals":"/learning-goals",activities:"/activities",help:"/backup"
-};
+export const RC31_PREVIEW_PATHS=NATIVE_PREVIEW_PATHS;
 const ALIASES:Partial<Record<RC31RouteId,string>>={
  "learning-goals":"hifz naazirah tajweed alimiyyah sanatayn arabic revision student",
  activities:"tabligh dawah da'wah taleem gasht mashwarah khurooj",
@@ -24,8 +21,9 @@ const ALIASES:Partial<Record<RC31RouteId,string>>={
  "quran-references":"ayah verse quran",notebook:"notes saved private",home:"dashboard today"
 };
 export function findRC31Routes(query:string):RC31RouteId[]{
- const q=query.normalize("NFKD").toLocaleLowerCase("en-GB").trim().slice(0,100);
- return RC31_ROUTE_IDS.filter(id=>!q || (id+" "+RC31_LABELS[id]+" "+(ALIASES[id]??"")).toLocaleLowerCase("en-GB").includes(q));
+ const normalize=(value:string)=>value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("en-GB").replace(/[’\u0027]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ const tokens=normalize(query.slice(0,100)).split(/\s+/).filter(Boolean);
+ return RC31_ROUTE_IDS.filter(id=>{const hay=normalize(id+" "+RC31_LABELS[id]+" "+(ALIASES[id]??""));return tokens.every(token=>hay.includes(token));});
 }
 function getPrefs(key:string,limit:number){
  try{return readRoutes(window.localStorage,key,limit)}
@@ -81,7 +79,7 @@ export function HomeQuickFind(){
  };
  const trap=(e:ReactKeyboardEvent<HTMLElement>)=>{
   if(e.key!=="Tab")return;
-  const nodes=Array.from(dialog.current?.querySelectorAll<HTMLElement>('input,button,a[href],[tabindex]:not([tabindex="-1"])')??[]);
+  const nodes=Array.from(dialog.current?.querySelectorAll<HTMLElement>('input,button,a[href],[tabindex]:not([tabindex="-1"])')??[]).filter(node=>!node.matches(":disabled")&&node.getClientRects().length>0);
   const first=nodes[0],last=nodes[nodes.length-1];if(!first||!last)return;
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
@@ -93,6 +91,7 @@ export function HomeQuickFind(){
   <button type="button" className="rc32-home-action" ref={trigger} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setOpen(true);setNotice("");}}>
    Quick Find · 24 routes
   </button>
+  {(pins.items.length>0||recent.items.length>0)&&<div className="rc35-saved-navigation">{[{title:"Pinned pages",items:pins.items},{title:"Recent pages",items:recent.items}].map(group=>group.items.length>0&&<details key={group.title}><summary>{group.title} ({group.items.length})</summary><ul>{group.items.map(id=><li key={id}><Link to={destinationFor(id)} onClick={()=>remember(id)}>{RC31_LABELS[id]}</Link></li>)}</ul></details>)}</div>}
   {open&&<div className="rc32-quickfind-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}>
    <section ref={dialog} className="rc32-quickfind-dialog" role="dialog" aria-modal="true"
     aria-labelledby="rc32-quickfind-title" aria-describedby="rc32-quickfind-desc" onKeyDown={trap}>

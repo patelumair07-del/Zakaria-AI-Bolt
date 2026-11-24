@@ -7,13 +7,14 @@ export const ORIGINAL_RC31_BYTES=1215744;
 export async function isVerifiedRC31(file:{size:number;arrayBuffer():Promise<ArrayBuffer>}):Promise<boolean>{
  if(file.size!==ORIGINAL_RC31_BYTES || !globalThis.crypto?.subtle)return false;
  const bytes=await file.arrayBuffer();
+ if(bytes.byteLength!==ORIGINAL_RC31_BYTES)return false;
  const digest=await crypto.subtle.digest("SHA-256",bytes);
  const hash=Array.from(new Uint8Array(digest)).map(v=>v.toString(16).padStart(2,"0")).join("");
  return hash===ORIGINAL_RC31_SHA256;
 }
-export function RC31FallbackLauncher(){
+export function RC31FallbackLauncher({targetRoute}:{targetRoute?:string}={}){
  const {search}=useLocation();
- const target=new URLSearchParams(search).get("route")??"home";
+ const target=targetRoute??new URLSearchParams(search).get("route")??"home";
  const route=isRecognisedLegacyRoute(target)?target:"home";
  const [url,setUrl]=useState<string|null>(null),[status,setStatus]=useState("No file has been loaded or uploaded.");
  const [verified,setVerified]=useState(false);

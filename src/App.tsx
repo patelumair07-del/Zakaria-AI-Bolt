@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, useEffect } from "react";
 import { Header } from "./components/Header";
-import { Link, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { RC32TodayOverview } from "./components/RC32TodayOverview";
 import { RC32RevisionPlanner } from "./components/RC32RevisionPlanner";
 import { RC32ProgressDashboard } from "./components/RC32ProgressDashboard";
@@ -9,6 +9,7 @@ import { RC32NativeLearning } from "./components/RC32NativeLearning";
 import { RC32NativeDawah } from "./components/RC32NativeDawah";
 import { RC32EncryptedBackup } from "./components/RC32EncryptedBackup";
 import { RC31FallbackLauncher } from "./components/RC31FallbackLauncher";
+import { legacyDestination, NATIVE_PREVIEW_PATHS } from "./features/rc32/route-registry";
 import { HomeQuickFind } from "./components/HomeQuickFind";
 import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
@@ -30,7 +31,7 @@ function BoltLanding() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if(messages.length)messagesEndRef.current?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"instant":"smooth" });
   }, [messages]);
 
   useEffect(() => {
@@ -121,7 +122,11 @@ function BoltLanding() {
 
 /** Three URL-addressable native tools; no RC31 canonical route is yet replaced here. The original standalone RC31 and RC32 fallback remain external to this Bolt app. */
 export default function App(){
- const {pathname}=useLocation();
+ const {pathname,hash,search}=useLocation();
+ const original=legacyDestination(pathname,hash);
+ if(original&&NATIVE_PREVIEW_PATHS[original]&&(pathname!==NATIVE_PREVIEW_PATHS[original]||hash.startsWith("#/tab/"))&&!(pathname==="/home"&&original==="home"))return <Navigate replace to={NATIVE_PREVIEW_PATHS[original]+search}/>;
+ if(original&&!NATIVE_PREVIEW_PATHS[original])return <><Header/><main className="app-main"><RC31FallbackLauncher targetRoute={original}/></main><Footer/></>;
+ if(original==="home"&&hash.startsWith("#/tab/"))return <Navigate replace to="/"/>;
  if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
  if(pathname==='/learning-goals')return <><Header/><main className="app-main"><RC32NativeLearning/></main><Footer/></>;
  if(pathname==='/activities')return <><Header/><main className="app-main"><RC32NativeDawah/></main><Footer/></>;
@@ -130,5 +135,6 @@ export default function App(){
  if(pathname==='/revision')return <><Header/><main className="app-main"><RC32RevisionPlanner/></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main"><RC32ProgressDashboard/></main><Footer/></>;
  if(pathname==='/roadmap')return <><Header/><main className="app-main"><RC32FeatureRoadmap/></main><Footer/></>;
- return <BoltLanding/>;
+ if(["/","/home","/ask","/explore","/about"].includes(pathname))return <BoltLanding/>;
+ return <><Header/><main className="app-main"><section className="rc32-tool"><h1>Page not found</h1><p>This address is not a recognised Zakaria AI destination.</p><Link to="/">Return Home</Link> · <Link to="/legacy-fallback">Original route directory</Link></section></main><Footer/></>;
 }

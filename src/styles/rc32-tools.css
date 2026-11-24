@@ -143,3 +143,10 @@
 .rc32-legacy-frame{width:100%;min-height:760px;height:80vh;display:block;border:1px solid #b0cbb8;border-radius:12px;background:white;margin:1rem 0}
 .rc32-legacy-launcher input[type="file"]{min-height:48px}
 @media(max-width:560px){.rc32-legacy-frame{min-height:630px}}
+
+/* RC35 saved navigation: keyboard-visible, wrap-safe and touch-friendly. */
+.rc35-saved-navigation{grid-column:1/-1;display:grid;gap:.5rem;width:100%;min-width:0}
+.rc35-saved-navigation details{min-width:0;padding:.25rem .75rem;border:1px solid currentColor;border-radius:.65rem}
+.rc35-saved-navigation summary,.rc35-saved-navigation a{min-height:48px;display:flex;align-items:center;overflow-wrap:anywhere}
+.rc35-saved-navigation ul{margin:0;padding:0;list-style:none}
+.rc35-saved-navigation a:focus-visible{outline:2px solid currentColor;outline-offset:3px}

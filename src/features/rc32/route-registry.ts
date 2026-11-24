@@ -12,3 +12,19 @@ export const VERIFIED_RC31_NATIVE_ROUTES: readonly RC31RouteId[]=[];
 export function isRecognisedLegacyRoute(id:string):id is RC31RouteId {
  return (RC31_ROUTE_IDS as readonly string[]).includes(id);
 }
+
+/** Explicit canonical URL mapping; legacy-only paths must not render an unrelated landing page. */
+export const NATIVE_PREVIEW_PATHS:Partial<Record<RC31RouteId,string>>={
+ home:"/",chat:"/ask",explore:"/explore",about:"/about","learning-goals":"/learning-goals",activities:"/activities",help:"/backup"
+};
+export function destinationFor(id:RC31RouteId):string {
+ return NATIVE_PREVIEW_PATHS[id]??("/legacy-fallback?route="+id);
+}
+export function legacyDestination(path:string,hash=""):RC31RouteId|null {
+ const legacyHash=hash.match(/^#\/tab\/([a-z-]+)$/)?.[1];
+ if((path==="/"||path==="/home")&&legacyHash&&isRecognisedLegacyRoute(legacyHash))return legacyHash;
+ const id=path.replace(/^\//,"").replace(/\/$/,"");
+ if(id==="daily-reflection")return "daily-deen";
+ if(id==="community")return "updates";
+ return isRecognisedLegacyRoute(id)?id:null;
+}
