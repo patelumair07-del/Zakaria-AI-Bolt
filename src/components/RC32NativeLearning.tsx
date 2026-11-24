@@ -1,3 +1,4 @@
+import {compareStudyConflict} from "../features/rc42/studyConflict";
 import {RC41HifzReview} from "./RC41HifzReview";
 import {RC40HifzPractice} from "./RC40HifzPractice";
 import {useEffect,useState} from "react";
@@ -23,10 +24,12 @@ export function RC32NativeLearning(){
   read();const onStorage=(e:StorageEvent)=>{if(e.key===null||COURSES.some(id=>e.key===checkpointKey(id)))read()};
   window.addEventListener("storage",onStorage);return()=>window.removeEventListener("storage",onStorage);
  },[]);
+ const [comparison,setComparison]=useState<{course:CourseId;rows:ReturnType<typeof compareStudyConflict>}|null>(null);
  const current=records[selected],key="zakaria_revision_session_v1_"+selected;
- const changes=current.blocked?[]:reviewStudyChanges(selected,current.raw,current.value);
+ const safeChanges=(id:CourseId)=>{try{return reviewStudyChanges(id,records[id].raw,records[id].value)}catch{return []}};
+ const changes=safeChanges(selected);
  const checkpoint=checkpoints[selected];
- const dirty=COURSES.some(id=>!records[id].blocked&&reviewStudyChanges(id,records[id].raw,records[id].value).length>0);
+ const dirty=COURSES.some(id=>safeChanges(id).length>0);
  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[dirty]);
  useEffect(()=>{
   const changed=(e:StorageEvent)=>{
@@ -47,6 +50,7 @@ export function RC32NativeLearning(){
  },[]);
  const change=(patch:Partial<StudyValue>)=>{
   setRecords(prev=>({...prev,[selected]:{...prev[selected],value:{...prev[selected].value,...patch}}}));
+  setComparison(null);
   setNotice("Draft modified. Save explicitly to store your changes on this website.");
  };
  const save=()=>{
@@ -55,11 +59,13 @@ export function RC32NativeLearning(){
    const raw=writeExpected(window.localStorage,key,current.value,current.raw);
    setRecords(prev=>({...prev,[selected]:{...prev[selected],raw,blocked:false,notice:""}}));
    window.dispatchEvent(new Event("zakaria-personal-record-updated"));
+   setComparison(null);
    setNotice("Saved on this browser origin. Original record shape retained; exact RC31 parity unverified.");
   }catch(e){setNotice(e instanceof Error?e.message:"Save blocked.");}
  };
  const reload=()=>{
   if(!window.confirm("Discard this unsaved draft and reload the saved record?"))return;
+  setComparison(null);
   setRecords(prev=>({...prev,[selected]:loadCourse(selected)}));setNotice("Saved state reloaded; previous unsaved edits discarded.");
  };
  const exportDraft=()=>{
@@ -75,7 +81,8 @@ export function RC32NativeLearning(){
   <nav className="rc32-course-tabs" aria-label="Select personal study course">{COURSES.map(id=>
    <button type="button" key={id} aria-pressed={selected===id} onClick={()=>{setParams({course:id},{replace:true});setNotice("");}}>{COURSE_NAMES[id]}</button>)}</nav>
   <h2>{COURSE_NAMES[selected]}</h2>
-  {current.blocked&&<p role="alert" className="rc32-warning">{current.notice||"Saved record cannot be read. Saving blocked."}</p>}
+  {current.blocked&&<><p role="alert" className="rc32-warning">{current.notice||"Saved record cannot be read. Saving blocked."}</p><button type="button" onClick={()=>{try{const latest=window.localStorage.getItem(key);setComparison({course:selected,rows:compareStudyConflict(selected,current.raw,latest,current.value)});setNotice("Read-only comparison captured. No records changed.")}catch{setComparison(null);setNotice("Comparison unavailable: original or current saved record is unreadable. Export your draft if needed.")}}}>Compare saved record and draft</button></>}
+  {comparison?.course===selected&&<section className="rc37-learning-card"><h3>Read-only conflict comparison</h3><p>Snapshot only; another tab may change its record again. No merge or overwrite is performed.</p><div className="rc42-conflict-grid">{comparison.rows.map(row=><article key={row.task}><h4>{row.task}</h4><p>Original baseline: {row.base.done?"checked":"unchecked"} · {row.base.minutes} min</p><p>Current saved: {row.current.done?"checked":"unchecked"} · {row.current.minutes} min {row.changedSaved?"(changed)":""}</p><p>Your draft: {row.local.done?"checked":"unchecked"} · {row.local.minutes} min {row.changedDraft?"(changed)":""}</p></article>)}</div><button type="button" onClick={()=>setComparison(null)}>Hide conflict comparison</button></section>}
   <fieldset disabled={current.blocked} className="rc32-check-grid">
    <legend>Personal checklist · 3 tasks</legend>
    {COURSE_TASKS[selected].map((task,i)=><div className="rc32-check-row" key={task}>

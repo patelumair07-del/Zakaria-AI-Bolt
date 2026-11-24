@@ -380,8 +380,8 @@
       "category": "Dawah and Tabligh learning",
       "title": "Gasht preparation template variants",
       "acceptance": "Provide voluntary educational checklists that do not invent local appointments.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 three optional Gasht preparation variants, no local appointment implied. Full CI pending.",
       "authorizationRequired": false
     },
     {
@@ -389,8 +389,8 @@
       "category": "Dawah and Tabligh learning",
       "title": "Private Mashwarah agenda draft",
       "acceptance": "Create a personal agenda without impersonating organisers or staff.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 private session-only agenda and explicit plaintext local export, no transmission. Full CI pending.",
       "authorizationRequired": false
     },
     {
@@ -407,8 +407,8 @@
       "category": "Dawah and Tabligh learning",
       "title": "Khurooj personal packing planner",
       "acceptance": "Offer a personal equipment list without fabricating travel arrangements.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 optional personal packing planner and local export without travel confirmation. Full CI pending.",
       "authorizationRequired": false
     },
     {

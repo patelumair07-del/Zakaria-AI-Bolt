@@ -1,6 +1,7 @@
+import {RC42DawahDrafts} from "./RC42DawahDrafts";
 import {useEffect,useState} from "react";
 import {Link,useSearchParams} from "react-router-dom";
-import {AREAS,DAWAH_TASKS,blankDawah,readLegacy,writeExpected,draftExport,type DawahId,type DawahValue,type SavedRecord} from "../features/rc32/legacyRecords";
+import {AREAS,DAWAH_TASKS,blankDawah,canonicalRecord,readLegacy,writeExpected,draftExport,type DawahId,type DawahValue,type SavedRecord} from "../features/rc32/legacyRecords";
 const KEY="zakaria_dawah_prep_v1";
 function fromStorage():SavedRecord<DawahValue>{
  try{return readLegacy(window.localStorage,KEY,blankDawah)}
@@ -21,6 +22,8 @@ export function RC32NativeDawah(){
   };
   window.addEventListener("storage",changed);return()=>window.removeEventListener("storage",changed);
  },[]);
+ const dirty=(()=>{try{return canonicalRecord(KEY,record.value)!==(record.raw===null?canonicalRecord(KEY,blankDawah()):canonicalRecord(KEY,JSON.parse(record.raw)))}catch{return false}})();
+ useEffect(()=>{if(!dirty)return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=""};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[dirty]);
  const setCheck=(i:number,value:boolean)=>{
   setRecord(prev=>({...prev,value:{version:1,areas:{...prev.value.areas,[area]:prev.value.areas[area].map((v,j)=>i===j?value:v)}}}));
   setNotice("Draft modified. Save explicitly to keep your progress.");
@@ -31,7 +34,7 @@ export function RC32NativeDawah(){
    const raw=writeExpected(window.localStorage,KEY,record.value,record.raw);
    setRecord(prev=>({...prev,raw,blocked:false,notice:""}));
    window.dispatchEvent(new Event("zakaria-personal-record-updated"));
-   setNotice("Personal Dawah checklist saved in original RC31 format.");
+   setNotice("Personal Dawah checklist saved in recovered original format; RC31 parity unverified.");
   }catch(e){setNotice(e instanceof Error?e.message:"Saving blocked.");}
  };
  const reload=()=>{
@@ -65,6 +68,8 @@ export function RC32NativeDawah(){
    <button type="button" onClick={exportDraft}>Export draft</button>
    <button type="button" onClick={reload}>Reload saved</button>
    <button type="button" disabled={record.blocked} onClick={()=>{setRecord(prev=>({...prev,value:{...prev.value,areas:{...prev.value.areas,[area]:[false,false,false]}}}));setNotice("Current preparation draft reset. Saved record unchanged until you save.")}}>Reset current area draft</button></div>
+  <RC42DawahDrafts key={area} area={area}/>
+  {dirty&&<p role="status">Unsaved original preparation changes. Save or export before leaving.</p>}
   <p role="status">{notice}</p><p><Link to="/learning-goals">Study sessions</Link> · <Link to="/today">Today overview</Link> · <Link to="/backup">Encrypted backups</Link></p>
  </section>;
 }
