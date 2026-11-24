@@ -2,15 +2,18 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   liveProvider,
   ProviderNotConfiguredError,
+  configureAiSessionTokenSupplier,
 } from "../live";
 import type { AiProviderRequest } from "../types";
 
 beforeEach(() => {
   vi.stubEnv("VITE_SUPABASE_URL", "https://test.supabase.co");
   vi.stubEnv("VITE_SUPABASE_ANON_KEY", "test-anon-key");
+  configureAiSessionTokenSupplier(async () => "mock-user-session-token-for-tests-only");
 });
 
 afterEach(() => {
+  configureAiSessionTokenSupplier(null);
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
