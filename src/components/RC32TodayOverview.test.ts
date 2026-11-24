@@ -74,3 +74,21 @@ describe("RC31 Today component parity (not canonical 24-route certification)",()
   }finally{vi.unstubAllGlobals();}
  });
 });
+
+describe("RC33 revision workload display",()=>{
+ it("distinguishes checked, unchecked and total planned time",()=>{
+  withStorage({zakaria_revision_session_v1_hifz:revision()},html=>{
+   expect(html).toContain("20 min planned");
+   expect(html).toContain("50 minutes planned for unchecked tasks");
+   expect(html).toContain("Planned time for unchecked tasks");
+   expect(html).toContain("Checked tasks do not verify practice or attendance");
+  });
+ });
+ it("does not recommend another task when all saved checkmarks are set",()=>{
+  withStorage({zakaria_revision_session_v1_hifz:revision([true,true,true])},html=>{
+   expect(html).toContain("All saved session tasks checked");
+   expect(html).toContain("0 minutes planned for unchecked tasks");
+   expect(html).not.toContain("· 0 min planned");
+  });
+ });
+});
