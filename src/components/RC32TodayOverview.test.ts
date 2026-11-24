@@ -57,7 +57,8 @@ describe("RC31 Today component parity (not canonical 24-route certification)",()
  });
  it("labels all available next-step links honestly",()=>{
   withStorage({},html=>{
-   expect(html).toContain('href="/revision"');
+   expect(html).toContain('href="/learning-goals"');
+   expect(html).toContain('href="/activities"');
    expect(html).toContain('href="/explore#explore"');
    expect(html).toContain('href="/progress"');
    expect(html).toContain('href="/"');
