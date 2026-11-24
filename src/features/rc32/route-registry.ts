@@ -23,7 +23,7 @@ export function destinationFor(id:RC31RouteId):string {
 export function legacyDestination(path:string,hash=""):RC31RouteId|null {
  const legacyHash=hash.match(/^#\/tab\/([a-z-]+)$/)?.[1];
  if((path==="/"||path==="/home")&&legacyHash&&isRecognisedLegacyRoute(legacyHash))return legacyHash;
- const id=path.replace(/^\//,"").replace(/\/$/,"");
+ const id=path.replace(/^\//,"").replace(/\/+$/,"");
  if(id==="ask")return "chat";
  if(id==="backup")return "help";
  if(id==="daily-reflection")return "daily-deen";

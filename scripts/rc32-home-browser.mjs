@@ -136,6 +136,14 @@ try{
   check(await page.locator(".rc36-draft").count()===0,"Private draft not cleared");
   await page.goto(base+"/duas",{waitUntil:"networkidle"});
   await page.getByLabel("Search duas").fill("Increase me in knowledge");
+  const arabicBefore=await page.locator(".rc37-arabic").first().innerText();
+  await page.getByText("Reading display options",{exact:true}).click();
+  await page.getByLabel("Reading density").selectOption("spacious");
+  await page.getByLabel("High-contrast Arabic text").check();
+  check(await page.locator(".rc42-reading-spacious.rc42-arabic-contrast").count()===1,"Reading appearance not applied");
+  check(await page.locator(".rc37-arabic").first().innerText()===arabicBefore,"Reading preference changed Arabic text");
+  await page.getByLabel("Reading density").selectOption("compact");
+  check(await page.getByRole("button",{name:"Add to session favourites"}).evaluate(el=>el.getBoundingClientRect().height>=47.5),"Compact density shrank touch target");
   check(await page.getByRole("heading",{name:"Increase me in knowledge",exact:true}).count()===1,"Dua missing");
   await page.getByRole("button",{name:"Add to session favourites"}).click();
   await page.getByLabel("Session favourites only").check();

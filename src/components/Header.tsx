@@ -11,22 +11,34 @@ export function Header() {
   const location = useLocation();
   useEffect(()=>{try{recordVisit(window.localStorage,location.pathname,location.hash)}catch{}},[location.pathname,location.hash]);
   const menuTrigger=useRef<HTMLButtonElement>(null);
-  useEffect(()=>{if(!menuOpen)return;const key=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();setMenuOpen(false);menuTrigger.current?.focus()}};document.addEventListener("keydown",key);return()=>document.removeEventListener("keydown",key)},[menuOpen]);
+  const mobileNav=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    if(!menuOpen)return;
+    const links=()=>Array.from(mobileNav.current?.querySelectorAll<HTMLAnchorElement>("a[href]")??[]);
+    links()[0]?.focus();
+    const key=(event:KeyboardEvent)=>{
+      if(event.key==="Escape"){event.preventDefault();setMenuOpen(false);menuTrigger.current?.focus();return}
+      if(event.key!=="Tab")return;
+      const targets=[menuTrigger.current,...links()].filter((el):el is HTMLButtonElement|HTMLAnchorElement=>!!el&&el.getClientRects().length>0);
+      if(!targets.length)return;
+      const active=targets.indexOf(document.activeElement as HTMLButtonElement|HTMLAnchorElement);
+      if(active<0||(!event.shiftKey&&active===targets.length-1)||(event.shiftKey&&active===0)){event.preventDefault();targets[event.shiftKey?targets.length-1:0].focus()}
+    };
+    const resize=()=>{if(menuTrigger.current&&!menuTrigger.current.getClientRects().length)setMenuOpen(false)};
+    document.addEventListener("keydown",key);window.addEventListener("resize",resize);
+    return()=>{document.removeEventListener("keydown",key);window.removeEventListener("resize",resize)};
+  },[menuOpen]);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
 
-  useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
+  useEffect(()=>{
+    if(!menuOpen)return;
+    const previous=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    return()=>{if(document.body.style.overflow==="hidden")document.body.style.overflow=previous};
+  },[menuOpen]);
 
   return (
     <header className="header" role="banner">
@@ -81,6 +93,7 @@ export function Header() {
 
       {menuOpen && (
         <nav
+          ref={mobileNav}
           id="mobile-nav"
           className="mobile-nav"
           aria-label="Mobile navigation"
@@ -90,6 +103,7 @@ export function Header() {
               <NavLink
                 key={item.path}
                 to={item.path}
+                onClick={()=>{setMenuOpen(false);requestAnimationFrame(()=>document.getElementById("main-content")?.focus())}}
                 className={({ isActive }) =>
                   `mobile-nav-btn ${isActive ? "active" : ""}`
                 }
@@ -101,7 +115,7 @@ export function Header() {
           </div>
           <button
             className="mobile-nav-backdrop"
-            onClick={() => setMenuOpen(false)}
+            onClick={() => {setMenuOpen(false);menuTrigger.current?.focus()}}
             aria-label="Close menu"
             tabIndex={-1}
           />

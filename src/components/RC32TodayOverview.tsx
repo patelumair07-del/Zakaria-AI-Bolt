@@ -45,7 +45,7 @@ export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
   <header className="rc32-today-header">
    <div><p className="rc32-eyebrow">PERSONAL OVERVIEW · ON THIS BROWSER</p>
     {embedded?<h2 id="rc32-today-title">Your learning at a glance</h2>:<h1 id="rc32-today-title">Your learning at a glance</h1>}
-    <p>Saved study sessions and Dawah preparation. Not a measure of faith or a religious qualification.</p></div>
+    <p>Saved study sessions and Dawah preparation. All checkmarks are self-reported, not teacher-verified, and are not a measure of faith or a religious qualification.</p></div>
    <button type="button" onClick={refresh}>Refresh overview</button>
   </header>
   {refreshed&&<p role="status">{!state.available?"Refresh attempted; browser storage is unavailable. No data was changed.":state.invalidKeys.length?"Overview refreshed with some unreadable records. No data was changed.":"Saved learning overview refreshed. No data was changed."}</p>}
@@ -86,6 +86,6 @@ export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
    <Link to="/" className="rc32-native-action rc32-native-action-secondary">Back to home</Link>
   </nav>}
   {!embedded&&<p className="rc32-legacy-note">The React study and Dawah editors are partial migrations. Personal prayer timetables and seven-key encrypted backups use the recovered RC23 schema; exact RC31 parity remains unverified.</p>}
-  {embedded&&<p className="rc32-legacy-note">Private overview only: other original RC31 destinations and backups remain in the standalone app.</p>}
+  {embedded&&<p className="rc32-legacy-note">Private overview only: native candidates and encrypted backups are available; exact original feature parity remains unverified.</p>}
  </section>;
 }

@@ -470,8 +470,8 @@
       "category": "Accessibility and localisation",
       "title": "Custom reading-density preference",
       "acceptance": "Allow spacious and compact reading modes without shrinking touch targets.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 Dua reading density standard/compact/spacious, session-only; button minimum height 48px. Browser acceptance pending.",
       "authorizationRequired": false
     },
     {
@@ -479,8 +479,8 @@
       "category": "Accessibility and localisation",
       "title": "Arabic script contrast preview",
       "acceptance": "Apply accessible contrast without rewriting the underlying Qur'an text.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 optional high-contrast Arabic display without changing underlying text. Browser acceptance pending.",
       "authorizationRequired": false
     },
     {
