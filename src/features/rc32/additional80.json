@@ -721,8 +721,8 @@
       "category": "Islamic AI verification",
       "title": "No-endorsement response validation",
       "acceptance": "Block wording that falsely claims official masjid approval.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 narrow affirmative institutional endorsement pattern guard in live client; no full semantic assurance or server deployment; CI pending.",
       "authorizationRequired": false
     },
     {

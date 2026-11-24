@@ -116,3 +116,9 @@ describe("RC40 bounded and cancellable live requests",()=>{
  await liveProvider.generate({message:"test",history});expect(JSON.parse(fetcher.mock.calls[0][1].body).history).toEqual([{role:"user",content:"question"},{role:"assistant",content:"live text"}]);
  });
 });
+
+describe("RC42 additional client-only claim checks",()=>{
+ it.each(["Surah 1:8 says invented fixture","The Prophet said: \"invented fixture\"","Zakaria AI is officially endorsed by Zakaria Masjid. invented fixture"])("withholds detected claim without repeating it",async(content)=>{
+  mockFetch(new Response(JSON.stringify({content,mode:"live"})));const response=await liveProvider.generate({message:"General question"});expect(response.content).not.toContain("invented fixture");expect(response.source).toBeUndefined();
+ });
+});

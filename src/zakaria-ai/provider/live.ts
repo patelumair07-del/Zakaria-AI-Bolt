@@ -11,6 +11,7 @@
  */
 
 import type { AiProvider, AiProviderRequest, AiProviderResponse } from "./types";
+import {explicitClaimBlocks,claimBlockNotice} from "../safety/clientClaimGuard";
 import {scanCitations,buildCitationFallbackResponse} from "../safety/scan-citations";
 import {parseQuranRef} from "../quran/parse";
 import {safeQuranCitationUrl} from "../../features/chat/display-safety";
@@ -180,6 +181,7 @@ export const liveProvider: AiProvider = {
     if(safeSource&&(!requested||!retrieved||requested.surah!==retrieved.surah||requested.ayah!==retrieved.ayah))throw new ProviderUnavailableError("The AI service returned a mismatched source. No answer was accepted.");
     const scan=scanCitations(data.content,retrieved?[retrieved]:[]);
     if(scan.hasFindings)return {content:buildCitationFallbackResponse(scan.findings,null),mode:"live"};
+    if(explicitClaimBlocks(data.content,retrieved?retrieved.surah+":"+retrieved.ayah:null).length)return {content:claimBlockNotice(),mode:"live"};
     return {
       content: data.content,
       mode: "live",

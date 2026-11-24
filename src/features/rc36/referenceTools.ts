@@ -1,7 +1,8 @@
+import {normalizeReferenceDigits} from "../../zakaria-ai/safety/clientClaimGuard";
 import {SURAHS,type SurahMeta} from "../../zakaria-ai/quran/surahs";
 import {isValidRef} from "../../zakaria-ai/quran/parse";
 export function normalizeSearch(value:string):string{
- return value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[’']/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ return normalizeReferenceDigits(value).normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[’']/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 }
 export function findSurahs(query:string):SurahMeta[]{
  const text=normalizeSearch(query.slice(0,100));
@@ -11,6 +12,7 @@ export function findSurahs(query:string):SurahMeta[]{
  return SURAHS.filter(s=>{const hay=normalizeSearch(s.name+" "+s.englishName+" "+s.englishNameTranslation);return terms.every(t=>hay.includes(t));});
 }
 export function verseLink(surah:string,ayah:string):string|null{
+ surah=normalizeReferenceDigits(surah);ayah=normalizeReferenceDigits(ayah);
  if(!/^[1-9]\d{0,2}$/.test(surah)||!/^[1-9]\d{0,2}$/.test(ayah))return null;
  const s=Number(surah),a=Number(ayah);
  return isValidRef(s,a)?"https://quran.com/"+s+":"+a:null;
