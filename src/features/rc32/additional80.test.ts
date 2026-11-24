@@ -31,7 +31,7 @@ describe("80 requested extra feature proposals",()=>{
   expect(html).toContain("Additional 80 feature proposals");
   expect(html).toContain("300-item");
   expect(html).toContain("0 production-certified");
-  expect(html).toContain("1 tested preview, 79 still proposed");
+  expect(html).toContain("3 tested previews, 77 still proposed");
   expect((html.match(/<details/g)||[]).length).toBe(8);
   expect(html).toContain("Requires authorisation");
  });
