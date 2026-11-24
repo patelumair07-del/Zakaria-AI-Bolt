@@ -18,7 +18,7 @@ export function RC32EncryptedBackup(){
  },[preview]);
  const handleFile=async(e:ChangeEvent<HTMLInputElement>)=>{
   const ticket=++selection.current;
-  setPreview(null);setFile(null);setImportPass("");setStatus("");
+  setPreview(null);setFile(null);setImportPass("");setStatus("");setReceipt(null);
   const selected=e.target.files?.[0];
   if(!selected)return;
   if(selected.size>4_200_000){setStatus("Encrypted file exceeds 4.2 MB limit.");return;}
@@ -26,11 +26,13 @@ export function RC32EncryptedBackup(){
   catch{if(ticket===selection.current)setStatus("Cannot read the selected encrypted file.");}
  };
  const exportVault=async()=>{
-  setBusy(true);setStatus("");
+  setBusy(true);setStatus("");setReceipt(null);
+  const ticket=selection.current;
   try{
    if(pass!==confirm)throw Error("The export passphrases must match.");
    const entries=collectBackupEntries(window.localStorage,includePrayer);
    const text=await encryptLocalBackup(entries,pass);
+   if(ticket!==selection.current)return;
    const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
    const link=document.createElement("a");
    link.href=url;link.download="zakaria-personal-encrypted-vault.json";
@@ -43,18 +45,20 @@ export function RC32EncryptedBackup(){
   finally{setBusy(false);}
  };
  const previewVault=async()=>{
-  setBusy(true);setStatus("");setPreview(null);
+  setBusy(true);setStatus("");setPreview(null);setReceipt(null);
+  const ticket=selection.current;
   try{
    if(file===null)throw Error("Select an encrypted backup file.");
    const entries=await decryptLocalBackup(file,importPass);
+   if(ticket!==selection.current)return;
    const next=previewMissing(entries,window.localStorage);
    setPreview(next);setImportPass("");
    setStatus("Decryption succeeded locally. Inspect missing, identical, conflict and blocked statuses before restoring.");
-  }catch(e){setStatus(e instanceof Error?e.message:"Backup preview failed.");}
-  finally{setBusy(false);}
+  }catch(e){if(ticket===selection.current)setStatus(e instanceof Error?e.message:"Backup preview failed.");}
+  finally{setImportPass("");setBusy(false);}
  };
  const restore=()=>{
-  if(!preview)return;
+  if(!preview||busy)return;
   const count=preview.filter(row=>row.status==="missing").length;
   if(count===0){setStatus("No missing records to restore. Existing data remains untouched.");return;}
   if(!window.confirm("Restore "+count+" missing records? Existing records will not be overwritten."))return;
@@ -92,8 +96,8 @@ export function RC32EncryptedBackup(){
    <h2 id="rc32-backup-preview-heading">Restore preview — no records written yet</h2>
    <ul>{preview.map(row=><li key={row.key}><strong>{row.key}</strong><span>{row.status}</span></li>)}</ul>
    <p>Only records marked <strong>missing</strong> can be restored. Conflicting and unreadable records will remain untouched.</p>
-   <button type="button" onClick={restore}>Restore missing records only</button>
-   <button type="button" onClick={()=>{setPreview(null);setFile(null);setStatus("Preview cancelled. No records changed.");}}>Cancel</button>
+   <button type="button" disabled={busy} onClick={restore}>Restore missing records only</button>
+   <button type="button" disabled={busy} onClick={()=>{selection.current++;setPreview(null);setFile(null);setImportPass("");setStatus("Preview cancelled. No records changed.");}}>Cancel</button>
   </section>}
   {receipt&&<div className="rc32-backup-receipt">
     <p>Content-free local transfer receipt available. It does not prove cloud sync or official approval.</p>

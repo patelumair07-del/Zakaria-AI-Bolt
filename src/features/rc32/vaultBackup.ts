@@ -61,10 +61,18 @@ function validateEntries(entries:unknown):Record<string,string>{
 }
 export function collectBackupEntries(storage:Pick<LocalStore,"getItem">,includePrayer=false):Record<string,string>{
  const found:Record<string,string>={};
- for(const key of includePrayer?BACKUP_KEYS:LEGACY_KEYS){
+ const keys=includePrayer?BACKUP_KEYS:LEGACY_KEYS;
+ const baseline=new Map<string,string|null>();
+ for(const key of keys){
   const state=key===PRAYER_KEY?readLegacy(storage,key,blankPrayers):key==="zakaria_dawah_prep_v1"?readLegacy(storage,key,blankDawah):readLegacy(storage,key,blankStudy);
   if(state.blocked)throw Error("A saved record is unreadable. Backup aborted without exposing partial data.");
+  baseline.set(key,state.raw);
   if(state.raw!==null)found[key]=canonicalRecord(key,state.value);
+ }
+ // A second pass catches detectable changes while reading the snapshot. This is not a cross-tab atomic transaction.
+ for(const key of keys){
+  let current:string|null;try{current=storage.getItem(key)}catch{throw Error("A saved record is unreadable. Backup aborted without exposing partial data.")}
+  if(current!==baseline.get(key))throw Error("Saved records changed during backup collection. Retry the export.");
  }
  if(Object.keys(found).length===0)throw Error("No supported selected local records to back up.");
  return found;
@@ -111,7 +119,9 @@ export function restoreOnlyMissing(preview:readonly PreviewRow[],store:LocalStor
  if(preview.length>allowed.size||new Set(preview.map(row=>row.key)).size!==preview.length)throw Error("Duplicate or oversized preview; restore blocked.");
  for(const row of preview){
   if(!allowed.has(row.key)||canonicalRecord(row.key,JSON.parse(row.canonical))!==row.canonical)throw Error("Invalid preview; restore blocked.");
+  if(!["missing","identical","conflict","blocked"].includes(row.status))throw Error("Invalid preview status; restore blocked.");
   if(row.status==="missing"&&row.original!==null)throw Error("Invalid missing record; restore blocked.");
+  if(row.status==="blocked")continue; // Never read or write a row already flagged unreadable.
   if(store.getItem(row.key)!==row.original)throw Error("Saved records changed since preview. Unlock the backup again.");
  }
  const created:PreviewRow[]=[];
@@ -123,6 +133,8 @@ export function restoreOnlyMissing(preview:readonly PreviewRow[],store:LocalStor
    store.setItem(row.key,row.canonical);
    if(store.getItem(row.key)!==row.canonical)throw Error("Backup write could not be verified.");
   }
+  // Verify all attempted writes again after the final operation. A concurrent change must not be reported as success.
+  for(const row of created)if(store.getItem(row.key)!==row.canonical)throw Error("A restored record changed before verification.");
   return {restored:created.length,skipped:preview.length-created.length};
  }catch{
   let rolledBack=true;

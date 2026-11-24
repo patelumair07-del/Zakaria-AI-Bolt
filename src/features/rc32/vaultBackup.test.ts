@@ -112,3 +112,32 @@ it("round-trips all seven original keys without dropping a record",async()=>{
  expect(Object.fromEntries(local.rows)).toEqual(entries);
  expect(createTransferReceipt("missing-only-restore",7).recordCount).toBe(7);
 });
+
+describe("RC36 backup consistency and isolated blocked records",()=>{
+ it("rejects a changing snapshot including a newly created key",()=>{
+  const local=store({[KEY]:sample});
+  const changing={getItem:(key:string)=>{const value=local.getItem(key);if(key===DAWAH)local.setItem(KEY,"newer bytes");return value;}};
+  expect(()=>collectBackupEntries(changing)).toThrow(/changed during backup/);
+  expect(local.getItem(KEY)).toBe("newer bytes");
+ });
+ it("rejects a key that appears after its first read",()=>{
+  const local=store({[KEY]:sample}),second="zakaria_revision_session_v1_alim";
+  const changing={getItem:(key:string)=>{const value=local.getItem(key);if(key===DAWAH)local.setItem(second,sample);return value;}};
+  expect(()=>collectBackupEntries(changing)).toThrow(/changed during backup/);
+ });
+ it("restores readable missing records without touching a blocked key",()=>{
+  const local=store(),blocked="zakaria_revision_session_v1_alim";
+  const restricted={...local,getItem:(key:string)=>{if(key===blocked)throw Error("unreadable");return local.getItem(key);}};
+  const preview=previewMissing({[KEY]:sample,[blocked]:sample},restricted);
+  expect(preview.map(r=>r.status)).toEqual(["missing","blocked"]);
+  expect(restoreOnlyMissing(preview,restricted)).toEqual({restored:1,skipped:1});
+  expect(local.getItem(blocked)).toBeNull();
+ });
+ it("does not report success or overwrite newer bytes if a prior restored key changes",()=>{
+  const local=store(),other="zakaria_revision_session_v1_alim";
+  const preview=previewMissing({[KEY]:sample,[other]:sample},local);
+  const changing={...local,setItem:(key:string,value:string)=>{local.setItem(key,value);if(key===other)local.setItem(KEY,"newer bytes");}};
+  expect(()=>restoreOnlyMissing(preview,changing)).toThrow(/rollback is unverified/);
+  expect(local.getItem(KEY)).toBe("newer bytes");expect(local.getItem(other)).toBeNull();
+ });
+});
