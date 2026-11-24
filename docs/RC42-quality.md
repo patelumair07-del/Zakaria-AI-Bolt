@@ -1,0 +1,2 @@
+# RC42 usability and read-only prayer improvements
+Dua appearance options are session-only, with original scripture unchanged. Mobile menu focus/scroll restoration and canonical trailing slash handling improved. Personal Jamaat viewer reads only the existing optional prayer record; exact date and congregation vs beginning values are kept separate, with no official or calculated times. Browser tests added; full CI verification required. RC39 remains last fully verified. No new database keys or production deployment.

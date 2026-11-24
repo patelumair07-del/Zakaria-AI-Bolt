@@ -71,6 +71,15 @@ try{
   await page.getByRole("button",{name:"Save personal timetable"}).click();
   const savedPrayer=await page.evaluate(key=>localStorage.getItem(key),PRAYER);
   check(JSON.parse(savedPrayer).rows[0].times[0].join(",")==="06:00,06:30","Personal timetable did not preserve beginning/congregation pair");
+  await page.goto(base+"/jamaat",{waitUntil:"networkidle"});
+  await page.getByLabel("View UK service date").fill("2026-11-27");
+  check(await page.getByRole("heading",{name:"Disposable test mosque"}).count()===1,"Personal Jamaat row missing");
+  check((await page.locator(".rc42-prayer-row").innerText()).includes("06:30"),"Saved congregation time not shown");
+  await page.getByLabel("Display time format").selectOption("12");
+  check((await page.locator(".rc42-prayer-row").innerText()).includes("6:30 am"),"Personal congregation format wrong");
+  await page.getByLabel("View UK service date").fill("2026-11-28");
+  check(await page.locator(".rc42-prayer-row").count()===0,"Neighbouring date timetable leaked");
+  check(await page.evaluate(key=>localStorage.getItem(key),PRAYER)===savedPrayer,"Read-only Jamaat view changed saved prayer record");
   await page.goto(base+"/backup",{waitUntil:"networkidle"});
   await page.getByLabel("Include saved personal prayer timetables (optional)").check();
   check((await page.locator("h1").first().innerText()).includes("Encrypted personal learning backup"),"Backup screen missing");
