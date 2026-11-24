@@ -17,7 +17,7 @@ export function canonicalReview(value:unknown):string{
  if(!value||typeof value!=="object"||Array.isArray(value))throw Error("Unsupported review plan.");
  const v=value as Record<string,unknown>,keys=["version","selected","reviewed","daily","interval","start"];
  if(Object.keys(v).length!==keys.length||keys.some(k=>!Object.prototype.hasOwnProperty.call(v,k))||v.version!==1||typeof v.daily!=="number"||!Number.isInteger(v.daily)||v.daily<1||v.daily>10||typeof v.interval!=="number"||!(INTERVALS as readonly number[]).includes(v.interval)||typeof v.start!=="string")throw Error("Unsupported review plan.");
- dayNumber(v.start);
+ if(dayNumber(v.start)+30>dayNumber("2099-12-31"))throw Error("Choose a plan start no later than 2099-12-01.");
  return JSON.stringify({version:1,selected:juzList(v.selected),reviewed:juzList(v.reviewed),daily:v.daily,interval:v.interval,start:v.start});
 }
 export function blankReview(today:string):ReviewPlan{return JSON.parse(canonicalReview({version:1,selected:[],reviewed:[],daily:1,interval:3,start:today}))}
