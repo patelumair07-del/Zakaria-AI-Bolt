@@ -36,7 +36,7 @@ export function parseVault(text:string):{salt:Uint8Array;iv:Uint8Array;payload:U
  let data:unknown;try{data=JSON.parse(text)}catch{throw Error("Not a valid encrypted JSON file.")}
  if(typeof data!=="object"||data===null||Array.isArray(data))throw Error("Invalid encrypted vault structure.");
  const obj=data as Record<string,unknown>;
- if(Object.keys(obj).length!==8||FORMAT_KEYS.some(key=>!Object.hasOwn(obj,key))||
+ if(Object.keys(obj).length!==8||FORMAT_KEYS.some(key=>!Object.prototype.hasOwnProperty.call(obj,key))||
     obj.kind!=="zakaria-ai-local-encrypted-vault"||obj.version!==1||
     obj.cipher!=="AES-256-GCM"||obj.kdf!=="PBKDF2-SHA256"||obj.iterations!==310000)
   throw Error("Unsupported RC9 encrypted backup format.");
@@ -47,7 +47,7 @@ export function parseVault(text:string):{salt:Uint8Array;iv:Uint8Array;payload:U
 async function derive(passphrase:string,salt:Uint8Array,usage:KeyUsage[]):Promise<CryptoKey>{
  requirePassphrase(passphrase);
  const master=await crypto.subtle.importKey("raw",enc.encode(passphrase),"PBKDF2",false,["deriveKey"]);
- return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},master,
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt:new Uint8Array(salt).buffer as ArrayBuffer,iterations:310000,hash:"SHA-256"},master,
   {name:"AES-GCM",length:256},false,usage);
 }
 function validateEntries(entries:unknown):Record<string,string>{
@@ -62,8 +62,7 @@ function validateEntries(entries:unknown):Record<string,string>{
 export function collectBackupEntries(storage:Pick<LocalStore,"getItem">):Record<string,string>{
  const found:Record<string,string>={};
  for(const key of LEGACY_KEYS){
-  const blank=key==="zakaria_dawah_prep_v1"?blankDawah:blankStudy;
-  const state=readLegacy(storage,key,blank);
+  const state=key==="zakaria_dawah_prep_v1"?readLegacy(storage,key,blankDawah):readLegacy(storage,key,blankStudy);
   if(state.blocked)throw Error("A saved record is unreadable. Backup aborted without exposing partial data.");
   if(state.raw!==null)found[key]=canonicalRecord(key,state.value);
  }
@@ -78,7 +77,7 @@ export async function encryptLocalBackup(entries:Record<string,string>,passphras
  if(plain.byteLength>MAX_PLAINTEXT)throw Error("Backup exceeds plaintext limit.");
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const key=await derive(passphrase,salt,["encrypt"]);
- const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:AAD,tagLength:128},key,plain));
+ const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:new Uint8Array(iv).buffer as ArrayBuffer,additionalData:AAD,tagLength:128},key,plain));
  const envelope:EncryptedEnvelope={
   kind:"zakaria-ai-local-encrypted-vault",version:1,cipher:"AES-256-GCM",kdf:"PBKDF2-SHA256",
   iterations:310000,salt:toBase64(salt),iv:toBase64(iv),payload:toBase64(ciphertext)
@@ -88,7 +87,7 @@ export async function encryptLocalBackup(entries:Record<string,string>,passphras
 export async function decryptLocalBackup(text:string,passphrase:string):Promise<Record<string,string>>{
  const v=parseVault(text),key=await derive(passphrase,v.salt,["decrypt"]);
  let plain:ArrayBuffer;
- try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:v.iv,additionalData:AAD,tagLength:128},key,v.payload);}
+ try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(v.iv).buffer as ArrayBuffer,additionalData:AAD,tagLength:128},key,new Uint8Array(v.payload).buffer as ArrayBuffer);}
  catch{throw Error("Wrong passphrase or modified backup; no records were changed.");}
  if(plain.byteLength>MAX_PLAINTEXT)throw Error("Decrypted backup too large.");
  let data:unknown;try{data=JSON.parse(dec.decode(plain));}catch{throw Error("Invalid encrypted backup contents.")}
