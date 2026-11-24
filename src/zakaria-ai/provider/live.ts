@@ -13,7 +13,6 @@
 import type { AiProvider, AiProviderRequest, AiProviderResponse } from "./types";
 import type { ChatMessage } from "../../features/chat/types";
 
-const EDGE_FUNCTION_PATH = "/functions/v1/zakaria-ai-chat";
 const REQUEST_TIMEOUT_MS = 35_000;
 
 /**
