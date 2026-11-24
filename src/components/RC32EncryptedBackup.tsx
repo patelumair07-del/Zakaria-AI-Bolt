@@ -1,3 +1,4 @@
+import {RC42PrivacyInventory} from "./RC42PrivacyInventory";
 import {useEffect,useRef,useState,type ChangeEvent} from "react";
 import {Link} from "react-router-dom";
 import {collectBackupEntries,decryptLocalBackup,encryptLocalBackup,previewMissing,restoreOnlyMissing,secureCryptoAvailable,createTransferReceipt,type TransferReceipt,type PreviewRow} from "../features/rc32/vaultBackup";
@@ -108,6 +109,7 @@ export function RC32EncryptedBackup(){
     }}>Download content-free transfer receipt</button>
   </div>}
   <p role="status">{status}</p>
+  <RC42PrivacyInventory/>
   <p><Link to="/learning-goals">Study sessions</Link> · <Link to="/activities">Dawah checklist</Link> · <Link to="/today">Today</Link> · <Link to="/salah">Personal prayer timetable</Link></p>
  </section>;
 }
