@@ -34,7 +34,7 @@ describe("RC13 legacy Quick Find preference compatibility",()=>{
   const map=new Map<string,string>([[PIN_KEY,'["chat"]']]);
   let reads=0;
   const s={
-   getItem:(key:string)=>{reads++;if(reads===3)return "[\"tampered\"]";return map.get(key)??null},
+   getItem:(key:string)=>{reads++;if(reads===2)return "[\"tampered\"]";return map.get(key)??null},
    setItem:(key:string,val:string)=>{map.set(key,val)},
    removeItem:(key:string)=>{map.delete(key)}
   };
