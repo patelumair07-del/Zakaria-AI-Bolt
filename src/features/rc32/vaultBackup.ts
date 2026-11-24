@@ -108,8 +108,10 @@ export function previewMissing(entries:Record<string,string>,storage:Pick<LocalS
 }
 export function restoreOnlyMissing(preview:readonly PreviewRow[],store:LocalStore):{restored:number;skipped:number}{
  if(!preview.length)throw Error("No backup records were previewed.");
+ if(preview.length>allowed.size||new Set(preview.map(row=>row.key)).size!==preview.length)throw Error("Duplicate or oversized preview; restore blocked.");
  for(const row of preview){
   if(!allowed.has(row.key)||canonicalRecord(row.key,JSON.parse(row.canonical))!==row.canonical)throw Error("Invalid preview; restore blocked.");
+  if(row.status==="missing"&&row.original!==null)throw Error("Invalid missing record; restore blocked.");
   if(store.getItem(row.key)!==row.original)throw Error("Saved records changed since preview. Unlock the backup again.");
  }
  const created:PreviewRow[]=[];
@@ -117,7 +119,8 @@ export function restoreOnlyMissing(preview:readonly PreviewRow[],store:LocalStor
   for(const row of preview){
    if(row.status!=="missing")continue;
    if(store.getItem(row.key)!==null)throw Error("Another tab created a record during restore.");
-   store.setItem(row.key,row.canonical);created.push(row);
+   created.push(row); // Record the attempt before writing, in case storage mutates then throws.
+   store.setItem(row.key,row.canonical);
    if(store.getItem(row.key)!==row.canonical)throw Error("Backup write could not be verified.");
   }
   return {restored:created.length,skipped:preview.length-created.length};
