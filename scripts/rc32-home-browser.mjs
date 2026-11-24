@@ -52,7 +52,7 @@ try{
   check(await page.evaluate(()=>document.activeElement?.id==="rc32-quickfind-search"),"Quick Find did not focus search");
   await page.getByRole("searchbox",{name:"Search original destinations"}).fill("fatwa");
   check((await dialog.locator("li").count())===1,"Quick Find alias lookup not filtered");
-  await dialog.getByRole("button",{name:/Ask a Scholar/}).click();
+  await dialog.locator(".rc32-quick-result > button").first().click();
   check((await dialog.innerText()).includes("has not been migrated"),"Unmigrated route falsely navigated");
   await page.keyboard.press("Escape");
   check(await page.getByRole("dialog").count()===0,"Escape failed to close dialog");
