@@ -123,7 +123,7 @@ try{
     try{
      const response=await page.goto(new URL(entry.path,base).href,{waitUntil:"domcontentloaded",timeout:15000});
      check(response?.ok(),"Document failed: "+entry.path);
-     await page.waitForFunction(expected=>location.pathname===expected&&document.querySelectorAll("main h1").length===1,entry.expected,{timeout:10000});
+     await page.waitForFunction(expected=>location.pathname===expected.path&&(!expected.legacy||location.hash==="")&&document.querySelectorAll("main h1").length===1,{path:entry.expected,legacy:entry.kind==="legacy hash"},{timeout:10000});
      const main=page.getByRole("main");await main.waitFor({state:"visible"});
      check(await main.count()===1,"Expected one main landmark");
      check(await main.locator("h1").count()===1,"Expected one primary heading");
@@ -143,6 +143,7 @@ try{
    await page.goto(new URL("/surah",base).href,{waitUntil:"domcontentloaded"});
    await page.getByText("Surah recognition practice · 342 exercises",{exact:true}).click();
    const practice=page.locator("details").filter({has:page.getByText("Surah recognition practice · 342 exercises",{exact:true})});
+   check(await practice.count()===1,"Practice disclosure not unique");
    await practice.getByLabel("Surah range").selectOption("first");
    check(await practice.getByRole("heading",{name:"Question 1 of 30",exact:true}).count()===1,"First-30 scope failed");
    check(await practice.getByRole("button",{name:"Next surah question"}).isDisabled(),"Unanswered advance enabled");

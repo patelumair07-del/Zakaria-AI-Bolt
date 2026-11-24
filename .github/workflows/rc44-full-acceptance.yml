@@ -47,7 +47,6 @@ jobs:
     name: Actual built-app Chromium acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 35
-    needs: build
     env:
       VITE_ZAKARIA_STAGING_AUTH: 'false'
       VITE_ZAKARIA_STAGING_LIVE_AI: 'false'
@@ -75,6 +74,16 @@ jobs:
             sleep 1
           done
           if [ "$ready" -ne 1 ]; then cat /tmp/zakaria-rc44-preview.log; exit 1; fi
-          node scripts/rc44-all-route-browser.mjs
-          node scripts/rc32-home-browser.mjs
-          node scripts/rc32-native-storage-browser.mjs
+          result=0
+          node scripts/rc44-all-route-browser.mjs || result=1
+          node scripts/rc32-home-browser.mjs || result=1
+          node scripts/rc32-native-storage-browser.mjs || result=1
+          exit "$result"
+      - name: Preserve synthetic browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc44-browser-evidence
+          path: test-results/rc44/
+          if-no-files-found: warn
+          retention-days: 7

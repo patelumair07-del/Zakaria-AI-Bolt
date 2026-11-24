@@ -145,7 +145,6 @@ export default function App(){
  if(pathname==="/account")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC35Account/></main><Footer/></>;
  if(original&&hash.startsWith("#/tab/")&&(pathname==="/"||pathname==="/home"))return <Navigate replace to={destinationForHome(original)+search}/>;
  if(original&&!NATIVE_PREVIEW_PATHS[original])return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC31FallbackLauncher targetRoute={original}/></main><Footer/></>;
- if(original==="home"&&hash.startsWith("#/tab/"))return <Navigate replace to={"/"+search}/>;
  if(pathname==="/surah"||pathname==="/quran-references"||pathname==="/scholar"||pathname==="/source-review")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC36KnowledgeTools key={pathname} route={pathname.slice(1) as "surah"|"quran-references"|"scholar"|"source-review"}/></main><Footer/></>;
  if(RC37_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC37Learning key={pathname} route={pathname.slice(1) as LearningRoute}/></main><Footer/></>;
  if(RC38_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC38Community key={pathname} route={pathname.slice(1) as CommunityRoute}/></main><Footer/></>;
