@@ -9,3 +9,5 @@ describe("Study record conflict comparison",()=>{
  });
  it("does not invent current values for corrupt records",()=>expect(()=>compareStudyConflict("hifz",null,"{bad",blankStudy())).toThrow());
 });
+
+it("bounds oversized records before parsing",()=>expect(()=>compareStudyConflict("hifz"," ".repeat(1025),null,blankStudy())).toThrow(/Oversized/));

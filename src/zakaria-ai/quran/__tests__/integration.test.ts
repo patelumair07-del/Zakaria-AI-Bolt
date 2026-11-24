@@ -48,7 +48,7 @@ describe("Qur'an source retrieval integration flow", () => {
     expect(lookup.ok).toBe(true);
     if (lookup.ok) {
       const context = formatVerseAsSourceContext(lookup.verse);
-      expect(context).toContain("VERIFIED QUR'AN SOURCE");
+      expect(context).toContain("RETRIEVED QUR'AN TRANSLATION");
       expect(context).toContain("2:255");
       expect(context).toContain("Al-Baqara");
       expect(context).toContain("Saheeh International");
@@ -75,7 +75,7 @@ describe("Qur'an source retrieval integration flow", () => {
     const result = await lookupQuranVerse(2, 255);
     expect(result.ok).toBe(false);
     // No source context is generated — the caller will not inject any
-    // "VERIFIED QUR'AN SOURCE" block, so the model cannot claim verification.
+    // "RETRIEVED QUR'AN TRANSLATION" block, so the model cannot claim verification.
   });
 
   it("an ambiguous message does not trigger a lookup", async () => {

@@ -13,3 +13,10 @@ describe("Bounded response reader",()=>{
  it("cancels a stalled body without waiting for another chunk",async()=>{const controller=new AbortController();let cancelled=false;const response=new Response(new ReadableStream({cancel(){cancelled=true}}));const task=readBoundedJson(response,20,controller.signal);controller.abort();await expect(task).rejects.toMatchObject({name:"AbortError"});expect(cancelled).toBe(true)});
  it("rejects already-aborted calls before reading",async()=>{const controller=new AbortController();controller.abort();await expect(readBoundedJson(new Response("{}"),20,controller.signal)).rejects.toMatchObject({name:"AbortError"})});
 });
+
+it("handles many small chunks without retaining listeners after each read",async()=>{
+ const ctrl=new AbortController(),bytes=new TextEncoder().encode(JSON.stringify({value:"x".repeat(2000)}));
+ const response=new Response(new ReadableStream({start(c){for(const byte of bytes)c.enqueue(Uint8Array.of(byte));c.close()}}));
+ expect(await readBoundedJson(response,bytes.length,ctrl.signal)).toEqual({value:"x".repeat(2000)});
+ ctrl.abort();
+});

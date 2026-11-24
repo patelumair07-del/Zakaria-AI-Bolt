@@ -8,14 +8,18 @@ export async function readBoundedJson(response:Response,maxBytes:number,signal:A
  if(!response.body)throw Error("Missing response body.");
  const reader=response.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});
  let bytes=0,raw="",complete=false;
- let rejectAbort:(reason:unknown)=>void=()=>{};
- const abort=new Promise<never>((_resolve,reject)=>{rejectAbort=reject});
- const onAbort=()=>rejectAbort(new DOMException("Aborted","AbortError"));
- signal.addEventListener("abort",onAbort,{once:true});
+ async function nextChunk(){
+  if(signal.aborted)throw new DOMException("Aborted","AbortError");
+  let rejectAbort:(reason:unknown)=>void=()=>{};
+  const abort=new Promise<never>((_resolve,reject)=>{rejectAbort=reject});
+  const onAbort=()=>rejectAbort(new DOMException("Aborted","AbortError"));
+  signal.addEventListener("abort",onAbort,{once:true});
+  try{if(signal.aborted)onAbort();return await Promise.race([reader.read(),abort])}
+  finally{signal.removeEventListener("abort",onAbort)}
+ }
  try{
-  if(signal.aborted)onAbort();
   while(true){
-   const part=await Promise.race([reader.read(),abort]);
+   const part=await nextChunk();
    if(signal.aborted)throw new DOMException("Aborted","AbortError");
    if(part.done)break;
    bytes+=part.value.byteLength;if(bytes>maxBytes)throw Error("Response exceeds byte limit.");
@@ -23,7 +27,6 @@ export async function readBoundedJson(response:Response,maxBytes:number,signal:A
   }
   raw+=decoder.decode();const value:unknown=JSON.parse(raw);complete=true;return value;
  }finally{
-  signal.removeEventListener("abort",onAbort);
   if(!complete){try{void reader.cancel().catch(()=>{})}catch{}}
   try{reader.releaseLock()}catch{}
  }

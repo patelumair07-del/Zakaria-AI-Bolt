@@ -10,3 +10,5 @@ Read-only fixed-key local inventory added to backup page; hides guest inventory 
 Private optional Gasht variants, Mashwarah agenda and Khurooj packing tools are session-only, separate from original 18 checks. Read-only study conflict comparison distinguishes baseline/current saved/unsaved draft; no automatic merge. Draft unload warning now retains valid blocked course changes and covers the original Dawah checklist.
 
 Shared bounded JSON body reader adds strict UTF-8, byte cap and cancellation for the entire response, including standalone Qur’an lookup (client module only, no Edge deployment). Qur’an parser uses local names and exact expected edition label. Chat composer and local inventory clear on staging session transitions. Study comparison rejects oversized records.
+
+Follow-up review aligned original integration test label with retrieved/untrusted source wording, JSON-quotes retrieved text to avoid forged line-delimiters, and removes abort listener after each streamed read to avoid accumulating pending races. The separate deployed Edge source implementation has not been updated or verified.
