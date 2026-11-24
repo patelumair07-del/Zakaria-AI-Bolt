@@ -211,6 +211,21 @@ try{
   await page.getByRole("button",{name:"Clear private chat"}).click();
   check(await page.locator(".chat-messages").count()===0,"Private chat did not clear");
   check(await page.getByLabel("Type your question").inputValue()==="","Chat draft did not clear");
+  await page.goto(base+"/activities?area=mashwarah",{waitUntil:"networkidle"});
+  await page.getByLabel("Discussion topic").fill("Disposable topic");
+  check(await page.getByRole("button",{name:"Export private agenda draft"}).isEnabled(),"Private agenda unavailable");
+  await page.goto(base+"/activities?area=gasht",{waitUntil:"networkidle"});
+  await page.getByLabel("Preparation template").selectOption("accessibility");
+  check(await page.getByText("Plan a comfortable pace and rest opportunities.",{exact:true}).count()===1,"Gasht template missing");
+  await page.goto(base+"/activities?area=khurooj",{waitUntil:"networkidle"});
+  await page.getByLabel("Suitable clothing").check();
+  check((await page.locator("main").innerText()).includes("1 of 7 personal items checked"),"Packing checklist not interactive");
+  await page.goto(base+"/backup",{waitUntil:"networkidle"});
+  await page.getByText("Local storage and privacy review",{exact:true}).click();
+  await page.getByRole("button",{name:"Inspect local record types"}).click();
+  check((await page.locator("main").innerText()).includes("Personal Hifz rotation"),"Privacy inventory missing");
+  await page.getByRole("button",{name:"Hide local inventory"}).click();
+  check(await page.getByRole("button",{name:"Hide local inventory"}).count()===0,"Inventory not hidden");
   check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
   await context.close();
  }

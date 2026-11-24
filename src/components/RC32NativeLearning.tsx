@@ -26,7 +26,7 @@ export function RC32NativeLearning(){
  },[]);
  const [comparison,setComparison]=useState<{course:CourseId;rows:ReturnType<typeof compareStudyConflict>}|null>(null);
  const current=records[selected],key="zakaria_revision_session_v1_"+selected;
- const safeChanges=(id:CourseId)=>{try{return reviewStudyChanges(id,records[id].raw,records[id].value)}catch{return []}};
+ const safeChanges=(id:CourseId)=>{try{if((records[id].raw?.length??0)>1024)return [];return reviewStudyChanges(id,records[id].raw,records[id].value)}catch{return []}};
  const changes=safeChanges(selected);
  const checkpoint=checkpoints[selected];
  const dirty=COURSES.some(id=>safeChanges(id).length>0);

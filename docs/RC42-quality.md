@@ -12,3 +12,5 @@ Private optional Gasht variants, Mashwarah agenda and Khurooj packing tools are 
 Shared bounded JSON body reader adds strict UTF-8, byte cap and cancellation for the entire response, including standalone Qur’an lookup (client module only, no Edge deployment). Qur’an parser uses local names and exact expected edition label. Chat composer and local inventory clear on staging session transitions. Study comparison rejects oversized records.
 
 Follow-up review aligned original integration test label with retrieved/untrusted source wording, JSON-quotes retrieved text to avoid forged line-delimiters, and removes abort listener after each streamed read to avoid accumulating pending races. The separate deployed Edge source implementation has not been updated or verified.
+
+Offline harness expanded to cover private preparation, all five course comparison models, strict response decoding, and bounded abort-listener lifetime. Additional browser interaction tests cover three Dawah tools and local inventory. Fixed case-insensitive saved mosque filter and bounded blocked study draft review; clarified optional draft reset behavior.
