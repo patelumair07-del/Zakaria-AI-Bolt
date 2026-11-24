@@ -16,8 +16,8 @@
       "category": "Learning continuity",
       "title": "Resume interrupted study drafts",
       "acceptance": "A stopped session can resume only with user consent and must never overwrite an existing draft.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC39 explicit per-course checkpoint; no automatic resume, stale baseline and existing draft checks; original saved session untouched until explicit save.",
       "authorizationRequired": false
     },
     {
@@ -65,8 +65,8 @@
       "category": "Learning continuity",
       "title": "Selective study redaction preview",
       "acceptance": "Preview and remove personal identifiers before exporting learning notes.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC39 separate editable redaction preview with literal removal, visible output, confirmation and metadata exclusion; manual review required.",
       "authorizationRequired": false
     },
     {

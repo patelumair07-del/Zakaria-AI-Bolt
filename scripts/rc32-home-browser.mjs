@@ -93,6 +93,13 @@ try{
   check(JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria-ai.study-notebook.v1"))).items[0].title==="Disposable note","Notebook save failed");
   await page.reload({waitUntil:"networkidle"});
   check(await page.getByRole("heading",{name:"Disposable note"}).count()===1,"Notebook reload failed");
+  await page.getByRole("button",{name:"Review export copy"}).click();
+  await page.getByLabel("Exact text to remove").fill("Test-only");
+  await page.getByRole("button",{name:"Remove exact text"}).click();
+  check(!(await page.getByLabel("Redacted export preview").locator("pre").innerText()).includes("Test-only"),"Redaction preview leaked removed literal");
+  check(await page.getByRole("button",{name:"Export reviewed copy"}).isDisabled(),"Export permitted without review consent");
+  check(JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria-ai.study-notebook.v1"))).items[0].answer==="Test-only learning text","Redaction changed original notebook");
+  await page.getByRole("button",{name:"Close export preview"}).click();
   await page.getByLabel("Personally reviewed — not authenticated").check();
   await page.getByLabel("Needs personal review only").check();
   check(await page.getByRole("heading",{name:"Disposable note"}).count()===0,"Notebook review filter failed");

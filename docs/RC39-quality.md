@@ -1,0 +1,2 @@
+# RC39 functionality
+Optional per-course local plaintext checkpoint, distinct from original record keys and encrypted vault; exact baseline comparison and explicit resume/discard. Redaction copies only title, text, and stated reference; user review required, no automatic PII guarantee. Original notebook data remains untouched. Canonical URL alias repairs and skip-to-content focus. Two additional roadmap candidates, no certification. No production deployment.
