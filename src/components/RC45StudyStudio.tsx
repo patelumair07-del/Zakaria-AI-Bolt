@@ -20,7 +20,8 @@ export function RC45StudyStudio(){
  }
  function invalidate(){setPlan(null);setStatus("Settings changed. Generate a fresh preview.")}
  function checkCurrent(){
-  if(sessionStatus()!=="signed-out"||!snapshot||!studyInputsUnchanged(window.localStorage,snapshot.baseline,courses)){setPlan(null);setStatus("Saved records or session changed. Reload before continuing.");return false}return true;
+  let unchanged=false;try{unchanged=!!snapshot&&studyInputsUnchanged(window.localStorage,snapshot.baseline,courses)}catch{}
+  if(sessionStatus()!=="signed-out"||!unchanged){setPlan(null);setStatus("Saved records or session changed. Reload before continuing.");return false}return true;
  }
  function generate(){
   try{if(!snapshot||!courses.length||!checkCurrent())return;

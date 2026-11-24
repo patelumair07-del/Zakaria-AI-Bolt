@@ -1,4 +1,5 @@
 import {Link} from "react-router-dom";
+import {RC45ReleasePath} from "./RC45ReleasePath";
 import {implementation,launch,IP_PERCENT,LPR_PERCENT,type ScoreRow} from "../features/rc32/progress-rubric";
 function Metric({name,short,value,rows}:{name:string;short:string;value:number;rows:readonly ScoreRow[]}){
  return <section className="rc32-score" aria-label={name}>
@@ -18,6 +19,7 @@ export function RC32ProgressDashboard(){
    <Metric name="Implementation Progress" short="IP" value={IP_PERCENT} rows={implementation}/>
    <Metric name="Launch Production Readiness" short="LPR" value={LPR_PERCENT} rows={launch}/>
   </div>
+  <RC45ReleasePath/>
   <p role="note">All 24 original identities have native candidates. Exact original parity, authorised live AI, real account-isolation testing and committee approval are still outstanding.</p>
   <p><Link to="/today">Open Today overview</Link> · <Link to="/roadmap">Browse 80 new proposals</Link> · <Link to="/">Back to home</Link></p>
  </section>;

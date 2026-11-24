@@ -140,6 +140,26 @@ try{
    await page.goto(new URL("/?view=compact#/tab/home",base).href,{waitUntil:"domcontentloaded"});
    await page.waitForFunction(()=>location.pathname==="/"&&location.search==="?view=compact"&&location.hash==="");
    check(true,"Legacy home query preserved");
+   await page.goto(new URL("/revision",base).href,{waitUntil:"domcontentloaded"});
+   await page.getByRole("button",{name:"Load saved study records"}).click();
+   check((await page.locator("main").innerText()).includes("1 readable courses"),"Study studio did not read synthetic Hifz record");
+   await page.getByRole("button",{name:"Generate study schedule"}).click();
+   check(await page.getByRole("heading",{name:"Review your schedule"}).count()===1,"Study schedule not generated");
+   check((await page.locator("main").innerText()).includes("45 of 45 unfinished minutes planned"),"Study workload mismatch");
+   check(await page.evaluate(key=>localStorage.getItem(key),Object.keys(seed)[0])===Object.values(seed)[0],"Study studio modified saved record");
+   await page.getByLabel("Day 1 available minutes").selectOption("0");
+   check(await page.getByRole("heading",{name:"Review your schedule"}).count()===0,"Study settings did not invalidate old preview");
+   await page.getByRole("button",{name:"Generate study schedule"}).click();
+   check(await page.getByRole("heading",{name:"Review your schedule"}).count()===1,"Study regeneration failed");
+   const other=await context.newPage();
+   try{await other.goto(new URL("/revision",base).href,{waitUntil:"domcontentloaded"});await other.evaluate(key=>localStorage.setItem(key,JSON.stringify({version:1,done:[false,false,false],mins:[15,20,25]})),Object.keys(seed)[0]);
+   await page.waitForFunction(()=>document.body.innerText.includes("Saved study data changed."));
+   check(await page.getByRole("heading",{name:"Review your schedule"}).count()===0,"Cross-tab change retained stale preview");}
+   finally{await other.close()}
+   await page.evaluate(values=>{for(const [key,value] of Object.entries(values))localStorage.setItem(key,value)},seed);
+   await page.goto(new URL("/progress",base).href,{waitUntil:"domcontentloaded"});
+   check(await page.getByRole("heading",{name:"Major release milestone path"}).count()===1,"Release milestone path absent");
+   check((await page.locator("main").innerText()).includes("69% → 85%")&&(await page.locator("main").innerText()).includes("10% → 50%"),"Target allocation absent");
    await page.goto(new URL("/surah",base).href,{waitUntil:"domcontentloaded"});
    await page.getByText("Surah recognition practice · 342 exercises",{exact:true}).click();
    const practice=page.locator("details").filter({has:page.getByText("Surah recognition practice · 342 exercises",{exact:true})});
