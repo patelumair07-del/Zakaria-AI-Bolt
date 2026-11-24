@@ -10,6 +10,7 @@ import { RC32NativeDawah } from "./components/RC32NativeDawah";
 import { RC32EncryptedBackup } from "./components/RC32EncryptedBackup";
 import { RC31FallbackLauncher } from "./components/RC31FallbackLauncher";
 import { legacyDestination, NATIVE_PREVIEW_PATHS } from "./features/rc32/route-registry";
+import { RC35PrayerTools } from "./components/RC35PrayerTools";
 import { RC35Account } from "./components/RC35Account";
 import { HomeQuickFind } from "./components/HomeQuickFind";
 import "./styles/rc32-tools.css";
@@ -89,6 +90,8 @@ function BoltLanding() {
                 <Link to="/activities">Dawah &amp; Tabligh preparation</Link>
                 <Link to="/backup">Encrypted backups</Link>
                 <Link to="/account">Staging account</Link>
+                <Link to="/salah">Salah planning</Link>
+                <Link to="/jamaat">Jamaat source information</Link>
                 <Link to="/progress">IP / LPR progress</Link>
                 <Link to="/roadmap">Feature roadmap</Link>
                 <Link to="/legacy-fallback">Verified RC31 fallback</Link>
@@ -126,6 +129,7 @@ function BoltLanding() {
 export default function App(){
  const {pathname,hash,search}=useLocation();
  const original=legacyDestination(pathname,hash);
+ if(pathname==="/salah"||pathname==="/jamaat")return <><Header/><main className="app-main"><RC35PrayerTools jamaat={pathname==="/jamaat"}/></main><Footer/></>;
  if(pathname==="/account")return <><Header/><main className="app-main"><RC35Account/></main><Footer/></>;
  if(original&&NATIVE_PREVIEW_PATHS[original]&&(pathname!==NATIVE_PREVIEW_PATHS[original]||hash.startsWith("#/tab/"))&&!(pathname==="/home"&&original==="home"))return <Navigate replace to={NATIVE_PREVIEW_PATHS[original]+search}/>;
  if(original&&!NATIVE_PREVIEW_PATHS[original])return <><Header/><main className="app-main"><RC31FallbackLauncher targetRoute={original}/></main><Footer/></>;

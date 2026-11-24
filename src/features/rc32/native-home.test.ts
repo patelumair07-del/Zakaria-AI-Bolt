@@ -46,11 +46,31 @@ describe("Native Home RC31 component integration — candidate",()=>{
 });
 
 describe("RC35 direct original destinations",()=>{
- it.each(["salah","jamaat","scholar","notebook","start-here","daily-reflection","community"])("opens a truthful fallback for %s",(path)=>{
+ it.each(["scholar","notebook","start-here","daily-reflection","community"])("opens a truthful fallback for %s",(path)=>{
   const {content}=render("/"+path);
   expect(content).toContain("Requested original destination:");
   expect(content).not.toContain("A place to begin");
   expect(content).not.toContain("<iframe");
  });
  it("does not silently display Home for unknown URLs",()=>expect(render("/unknown").content).toContain("Page not found"));
+});
+
+describe("RC35 recovered prayer tool and staging account",()=>{
+ it("renders manual beginning-time controls without inventing any prayer times",()=>{
+  const {content}=render("/salah");
+  expect(content).toContain("Manually confirmed Salah beginning-time reminders");
+  expect(content).toContain("No live or authorised timetable is configured");
+  expect((content.match(/type="time"/g)||[])).toHaveLength(5);
+  expect(content).toContain('href="/legacy-fallback?route=salah"');
+ });
+ it("keeps congregation times distinct and links to preserved source",()=>{
+  const {content}=render("/jamaat");
+  expect(content).toContain("Jumuah times must be confirmed separately");
+  expect(content).not.toContain('type="time"');
+ });
+ it("leaves auth disabled by default",()=>{
+  const {content}=render("/account");
+  expect(content).toContain("Staging account access is disabled");
+  expect(content).not.toContain('type="password"');
+ });
 });

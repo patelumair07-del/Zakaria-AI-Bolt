@@ -9,10 +9,12 @@ describe("RC31 Quick Find index, without false parity claims",()=>{
     expect(findRC31Routes("dawah")).toContain("activities");
     expect(findRC31Routes("fiqh")).toContain("scholar");
     expect(findRC31Routes("revision")).toContain("learning-goals");
+    expect(findRC31Routes("STUDENT HIFZ")).toContain("learning-goals");
+    expect(findRC31Routes("Dá’wah")).toContain("activities");
   });
   it("marks only known preview destinations",()=>{
     expect(Object.keys(RC31_LABELS).sort()).toEqual([...RC31_ROUTE_IDS].sort());
-    expect(Object.keys(RC31_PREVIEW_PATHS).sort()).toEqual(["about","activities","chat","explore","help","home","learning-goals"]);
+    expect(Object.keys(RC31_PREVIEW_PATHS).sort()).toEqual(["about","account","activities","chat","explore","help","home","jamaat","learning-goals","salah"]);
     expect(VERIFIED_RC31_NATIVE_ROUTES).toEqual([]);
   });
   it("renders an accessible trigger without changing storage",()=>{

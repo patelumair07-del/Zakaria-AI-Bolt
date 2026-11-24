@@ -3,6 +3,7 @@ import {configureAiSessionTokenSupplier} from "../../zakaria-ai/provider/live";
 export type SessionStatus="signed-out"|"signed-in"|"expired";
 type Session={token:string;expiresAt:number};
 let active:Session|null=null,epoch=0;
+let expiryTimer:ReturnType<typeof setTimeout>|null=null;
 const listeners=new Set<()=>void>();
 export function subscribeSession(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn)}}
 function emit(){for(const fn of listeners)fn()}
@@ -27,7 +28,7 @@ async function call(path:string,body:unknown,token?:string){
  finally{clearTimeout(timer)}
 }
 function validateCredentials(email:string,password:string){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||password.length<12||password.length>256)throw Error("Enter a valid email and a password of 12–256 characters.")}
-function clear(){epoch++;active=null;configureAiSessionTokenSupplier(null);emit()}
+function clear(){if(expiryTimer!==null){clearTimeout(expiryTimer);expiryTimer=null;}epoch++;active=null;configureAiSessionTokenSupplier(null);emit()}
 export async function signIn(email:string,password:string){
  validateCredentials(email,password);
  if(active)throw Error("Sign out before changing accounts.");
@@ -37,6 +38,7 @@ export async function signIn(email:string,password:string){
  if(!data||typeof data.access_token!=="string"||!/^[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+$/.test(data.access_token)||data.access_token.length>4096||
  data.user?.is_anonymous!==false||typeof data.user?.id!=="string"||!Number.isFinite(data.expires_in)||data.expires_in<=15||data.expires_in>86400)throw Error("No valid nonanonymous staging session was returned.");
  active={token:data.access_token,expiresAt:Date.now()+data.expires_in*1000};
+ expiryTimer=setTimeout(()=>{configureAiSessionTokenSupplier(null);emit()},Math.max(0,data.expires_in*1000-15000));
  configureAiSessionTokenSupplier(async()=>sessionStatus()==="signed-in"?active?.token??null:null);
  emit();
 }
