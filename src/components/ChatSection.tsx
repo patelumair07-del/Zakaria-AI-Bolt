@@ -11,6 +11,7 @@ interface ChatSectionProps {
   onInputChange: (value: string) => void;
   onSend: () => void;
   onRetry: () => void;
+  onClear?: () => void;
   onExampleClick: (prompt: string) => void;
   messagesEndRef: React.RefObject<HTMLDivElement>;
 }
@@ -23,11 +24,12 @@ export function ChatSection({
   onInputChange,
   onSend,
   onRetry,
+  onClear,
   onExampleClick,
   messagesEndRef,
 }: ChatSectionProps) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode!==229) {
       e.preventDefault();
       onSend();
     }
@@ -44,6 +46,7 @@ export function ChatSection({
             <button
               key={prompt}
               className="chat-example-chip"
+              disabled={isLoading}
               onClick={() => onExampleClick(prompt)}
             >
               {prompt}
@@ -60,6 +63,7 @@ export function ChatSection({
             value={input}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
+            maxLength={4000}
             rows={1}
             aria-label="Type your question"
             disabled={isLoading}
@@ -67,7 +71,7 @@ export function ChatSection({
           <button
             className="chat-send-btn"
             onClick={onSend}
-            disabled={!input.trim() || isLoading}
+            disabled={!input.trim() || input.length>4000 || isLoading}
             aria-label="Send message"
           >
             <SendIcon />
@@ -79,6 +83,7 @@ export function ChatSection({
           <span role="status" aria-live="polite">{CONNECTION_LABELS[connectionStatus]}</span>
         </div>
 
+        {onClear&&(messages.length>0||input.length>0)&&<button type="button" onClick={()=>{if(window.confirm("Clear this chat and cancel any pending request? Already transmitted text cannot be recalled."))onClear()}}>Clear private chat</button>}
         <p className="chat-privacy-note">If AI is configured, your question may be sent to a staging service. Do not include private information. This independent prototype is not a Fatwa service.</p>
 
         {messages.length > 0 && (

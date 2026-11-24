@@ -20,6 +20,8 @@ export interface AiProviderRequest {
   history?: ChatMessage[];
   /** Optional category hint to scope retrieval. */
   category?: string;
+  /** Optional cancellation from the caller. */
+  signal?: AbortSignal;
 }
 
 export interface AiProviderResponse {

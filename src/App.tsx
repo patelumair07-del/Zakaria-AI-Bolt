@@ -32,7 +32,7 @@ function BoltLanding() {
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
-  const { messages, isLoading, connectionStatus, sendMessage, retryLastMessage } = useZakariaChat();
+  const { messages, isLoading, connectionStatus, sendMessage, retryLastMessage, clearChat } = useZakariaChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -117,6 +117,7 @@ function BoltLanding() {
           onInputChange={setInput}
           onSend={handleSend}
           onRetry={retryLastMessage}
+          onClear={()=>{clearChat();setInput("");}}
           onExampleClick={handleExampleClick}
           messagesEndRef={messagesEndRef}
         />

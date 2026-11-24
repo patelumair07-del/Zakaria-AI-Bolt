@@ -41,11 +41,13 @@ export function useZakariaChat() {
   const [connectionStatus, setConnectionStatus] = useState<ChatConnectionStatus>("unverified");
   const requestId = useRef(0);
   const busy = useRef(false);
+  const pending=useRef<AbortController|null>(null);
   const lastMessageRef = useRef<string>("");
 
   const sendMessage = useCallback(async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || busy.current) return;
+    if (!trimmed || trimmed.length>4000 || busy.current) return;
+    const controller=new AbortController();pending.current=controller;
 
     const ticket=++requestId.current;
     busy.current=true;
@@ -63,8 +65,10 @@ export function useZakariaChat() {
           result = await activeProvider.generate({
             message: trimmed,
             history: messages,
+            signal:controller.signal,
           });
         } catch (err) {
+          if(ticket!==requestId.current||controller.signal.aborted)return;
           if (err instanceof ProviderNotConfiguredError) {
             // Provider not configured — safe to fall back to demo.
             // Demo responses are always labelled as prototype.
@@ -101,12 +105,13 @@ export function useZakariaChat() {
         errorMsg,
       ]);
     } finally {
-      if(ticket===requestId.current){busy.current=false;setIsLoading(false);}
+      if(ticket===requestId.current){pending.current=null;busy.current=false;setIsLoading(false);}
     }
   }, [isLoading, messages]);
 
   const clearChat = useCallback(() => {
     requestId.current++;
+    pending.current?.abort();pending.current=null;
     busy.current=false;
     lastMessageRef.current="";
     setConnectionStatus("unverified");
@@ -114,7 +119,7 @@ export function useZakariaChat() {
     setIsLoading(false);
   }, []);
 
-  useEffect(()=>{const unsubscribe=subscribeSession(clearChat);return()=>{unsubscribe();requestId.current++;busy.current=false;}},[clearChat]);
+  useEffect(()=>{const unsubscribe=subscribeSession(clearChat);return()=>{unsubscribe();requestId.current++;pending.current?.abort();pending.current=null;busy.current=false;}},[clearChat]);
 
   const retryLastMessage = useCallback(() => {
     if (busy.current || !lastMessageRef.current) return;

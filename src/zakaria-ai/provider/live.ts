@@ -26,9 +26,12 @@ const REQUEST_TIMEOUT_MS = 35_000;
  */
 let sessionAccessToken: (() => Promise<string | null>) | null = null;
 let sessionGeneration = 0;
+const activeRequests=new Set<AbortController>();
 export function configureAiSessionTokenSupplier(next: (() => Promise<string | null>) | null): void {
   sessionAccessToken = next;
   sessionGeneration++;
+  for(const controller of activeRequests)controller.abort();
+  activeRequests.clear();
 }
 
 interface EdgeFunctionResponse {
@@ -97,14 +100,21 @@ export const liveProvider: AiProvider = {
   isLive: true,
 
   async generate(request: AiProviderRequest): Promise<AiProviderResponse> {
+    if(request.signal?.aborted)throw new ProviderUnavailableError("Request cancelled.");
     const url = getEdgeFunctionUrl();
     const generation=sessionGeneration;
     const headers = await getAuthHeaders();
     if(generation!==sessionGeneration)throw new ProviderNotConfiguredError();
-    const truncatedHistory = truncateHistory(request.history ?? [], 20);
+    if(request.signal?.aborted)throw new ProviderUnavailableError("Request cancelled.");
+    const truncatedHistory = truncateHistory((request.history??[]).filter(m=>m.role==="user"||m.status==="live").filter(m=>m.status!=="loading"&&m.status!=="error"&&m.content.trim()).map(m=>({...m,content:m.content.slice(0,4000)})),20);
 
     const controller = new AbortController();
+    const cancel=()=>controller.abort();
+    request.signal?.addEventListener("abort",cancel,{once:true});
+    activeRequests.add(controller);
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const cleanup=()=>{clearTimeout(timeout);activeRequests.delete(controller);request.signal?.removeEventListener("abort",cancel)};
+    try {
 
     let response: Response;
     try {
@@ -124,17 +134,18 @@ export const liveProvider: AiProvider = {
         signal: controller.signal,
       });
     } catch (err) {
-      clearTimeout(timeout);
+      cleanup();
+      if(request.signal?.aborted||generation!==sessionGeneration)throw new ProviderUnavailableError("Request cancelled or session changed.");
       if (err instanceof DOMException && err.name === "AbortError") {
         throw new ProviderUnavailableError("The request timed out. Please try again.");
       }
       throw new ProviderUnavailableError("Could not reach the AI service. Please check your connection and try again.");
     }
 
-    if(generation!==sessionGeneration){clearTimeout(timeout);throw new ProviderUnavailableError("Account session changed. Response discarded.");}
+    if(request.signal?.aborted||generation!==sessionGeneration){cleanup();throw new ProviderUnavailableError("Account session changed. Response discarded.");}
 
     if (!response.ok) {
-      clearTimeout(timeout);
+      cleanup();
       // Never expose raw error details to the user — return a generic message.
       if (response.status === 429) {
         throw new ProviderUnavailableError("Too many requests. Please wait a moment and try again.");
@@ -147,11 +158,16 @@ export const liveProvider: AiProvider = {
 
     let data: EdgeFunctionResponse;
     try {
-      data = await response.json();
+      if(!response.body)throw Error("Missing response body");
+      const reader=response.body.getReader(),decoder=new TextDecoder();let bytes=0,raw="";
+      try{
+       while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>96000){controller.abort();throw Error("Oversized response");}raw+=decoder.decode(part.value,{stream:true});}
+       raw+=decoder.decode();data=JSON.parse(raw);
+      }finally{reader.releaseLock();}
     } catch {
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
-    } finally {clearTimeout(timeout);}
-    if(generation!==sessionGeneration)throw new ProviderUnavailableError("Account session changed. Response discarded.");
+    } finally {cleanup();}
+    if(request.signal?.aborted||generation!==sessionGeneration)throw new ProviderUnavailableError("Request cancelled or account session changed. Response discarded.");
 
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
@@ -164,7 +180,8 @@ export const liveProvider: AiProvider = {
       throw new ProviderUnavailableError("The AI service returned an invalid answer. No live answer was accepted.");
     }
 
-    const safeSource=data.source&&safeQuranCitationUrl(data.source)?data.source:undefined;
+    if(data.source!==undefined&&!safeQuranCitationUrl(data.source))throw new ProviderUnavailableError("The AI service returned invalid source metadata.");
+    const safeSource=data.source;
     const requested=parseQuranRef(request.message);
     const retrieved=safeSource?parseQuranRef(safeSource.reference):null;
     // A source-shaped URL is not independent proof of retrieval. Reject mismatches and unsupported citation patterns.
@@ -176,5 +193,6 @@ export const liveProvider: AiProvider = {
       mode: "live",
       ...(safeSource ? { source: safeSource } : {}),
     };
+    } finally {cleanup();}
   },
 };

@@ -195,6 +195,14 @@ try{
   await page.keyboard.press("Escape");
   await page.goto(base+"/duas",{waitUntil:"networkidle"});
   check(JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria_quick_recent_v1")))[0]==="hadith-guide","Opt-out did not stop direct history");
+  await page.goto(base+"/ask",{waitUntil:"networkidle"});
+  await page.getByLabel("Type your question").fill("Disposable test question");
+  await page.getByRole("button",{name:"Send message"}).click();
+  await page.locator(".msg-user").waitFor();
+  page.once("dialog",dlg=>dlg.accept());
+  await page.getByRole("button",{name:"Clear private chat"}).click();
+  check(await page.locator(".chat-messages").count()===0,"Private chat did not clear");
+  check(await page.getByLabel("Type your question").inputValue()==="","Chat draft did not clear");
   check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
   await context.close();
  }
