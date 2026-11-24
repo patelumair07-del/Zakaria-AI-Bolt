@@ -22,8 +22,10 @@ const REQUEST_TIMEOUT_MS = 35_000;
  * The supplier is NEVER persisted, logged or placed inside a chat message.
  */
 let sessionAccessToken: (() => Promise<string | null>) | null = null;
+let sessionGeneration = 0;
 export function configureAiSessionTokenSupplier(next: (() => Promise<string | null>) | null): void {
   sessionAccessToken = next;
+  sessionGeneration++;
 }
 
 interface EdgeFunctionResponse {
@@ -68,10 +70,11 @@ function getEdgeFunctionUrl(): string {
 async function getAuthHeaders(): Promise<Record<string, string>> {
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
   if (!key || !sessionAccessToken) throw new ProviderNotConfiguredError();
+  const generation=sessionGeneration;
   let token: string | null;
   try { token = await sessionAccessToken(); }
   catch { throw new ProviderNotConfiguredError(); }
-  if (typeof token !== "string" || token.length < 16 || token.length > 4096 ||
+  if (generation!==sessionGeneration || typeof token !== "string" || token.length < 16 || token.length > 4096 ||
       !/^[A-Za-z0-9._~-]+$/.test(token) || token === key)
     throw new ProviderNotConfiguredError();
   return {
@@ -102,6 +105,9 @@ export const liveProvider: AiProvider = {
     try {
       response = await fetch(url, {
         method: "POST",
+        redirect: "error",
+        cache: "no-store",
+        credentials: "omit",
         headers,
         body: JSON.stringify({
           message: request.message,
@@ -140,6 +146,9 @@ export const liveProvider: AiProvider = {
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
     }
 
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new ProviderUnavailableError("Received an invalid response from the AI service.");
+    }
     if (data.mode === "not-configured") {
       throw new ProviderNotConfiguredError();
     }
