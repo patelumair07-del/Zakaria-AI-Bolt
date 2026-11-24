@@ -30,6 +30,39 @@ describe("RC13 legacy Quick Find preference compatibility",()=>{
   expect(()=>writeRoutes(s,RECENT_KEY,["home"],v.raw,7)).toThrow();
   expect(s.getItem(RECENT_KEY)).toBe("{bad");
  });
+ it("restores an existing original value when readback fails once",()=>{
+  const map=new Map<string,string>([[PIN_KEY,'["chat"]']]);
+  let reads=0;
+  const s={
+   getItem:(key:string)=>{reads++;if(reads===3)return "[\"tampered\"]";return map.get(key)??null},
+   setItem:(key:string,val:string)=>{map.set(key,val)},
+   removeItem:(key:string)=>{map.delete(key)}
+  };
+  expect(()=>writeRoutes(s,PIN_KEY,["home"],'["chat"]',6)).toThrow(/restored/);
+  expect(map.get(PIN_KEY)).toBe('["chat"]');
+ });
+ it("rolls back a new preference key if verified write fails",()=>{
+  const map=new Map<string,string>();
+  let reads=0;
+  const s={
+   getItem:(key:string)=>{reads++;if(reads===2)return "other";return map.get(key)??null},
+   setItem:(key:string,val:string)=>{map.set(key,val)},
+   removeItem:(key:string)=>{map.delete(key)}
+  };
+  expect(()=>writeRoutes(s,RECENT_KEY,["home"],null,7)).toThrow(/restored/);
+  expect(map.has(RECENT_KEY)).toBe(false);
+ });
+ it("does not overwrite a concurrent newer preference on rollback",()=>{
+  const map=new Map<string,string>([[PIN_KEY,'["chat"]']]);
+  let reads=0;
+  const s={
+   getItem:(key:string)=>{reads++;if(reads===2)map.set(key,'["help"]');return map.get(key)??null},
+   setItem:(key:string,val:string)=>{map.set(key,val)},
+   removeItem:(key:string)=>{map.delete(key)}
+  };
+  expect(()=>writeRoutes(s,PIN_KEY,["home"],'["chat"]',6)).toThrow(/unverified/);
+  expect(map.get(PIN_KEY)).toBe('["help"]');
+ });
  it("writes and confirms exact saved format",()=>{
   const s=storage();const raw=writeRoutes(s,PIN_KEY,["home","chat"],null,6);
   expect(raw).toBe('["home","chat"]');

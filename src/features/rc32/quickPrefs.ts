@@ -21,9 +21,27 @@ export function writeRoutes(store:SafeStore,key:string,next:readonly RC31RouteId
  const current=store.getItem(key);
  if(current!==expected)throw Error("Navigation preferences changed in another tab; reload before saving.");
  const serialized=JSON.stringify(next);
- store.setItem(key,serialized);
- if(store.getItem(key)!==serialized)throw Error("Saved preference read-back failed; check browser storage.");
- return serialized;
+ try{
+  store.setItem(key,serialized);
+  if(store.getItem(key)!==serialized)throw Error("Write verification failed.");
+  return serialized;
+ }catch{
+  // Attempt a conditional rollback only when our value is still current.
+  // Never overwrite another tab's newer value to "repair" our failed save.
+  let restored=false;
+  try{
+   const observed=store.getItem(key);
+   if(observed===serialized){
+    if(expected===null){
+     if(typeof store.removeItem==="function")store.removeItem(key);
+    }else store.setItem(key,expected);
+   }
+   restored=store.getItem(key)===expected;
+  }catch{}
+  throw Error(restored
+   ?"Navigation save failed; the original preference value was restored."
+   :"Navigation save failed; recovery could not be verified. Preserve your browser data.");
+ }
 }
 export function nextRecent(current:readonly RC31RouteId[],id:RC31RouteId):RC31RouteId[]{
  return [id,...current.filter(x=>x!==id)].slice(0,MAX_RECENT);
