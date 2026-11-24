@@ -1,0 +1,65 @@
+import {useEffect,useState} from "react";
+import {Link} from "react-router-dom";
+import {AREAS,DAWAH_TASKS,blankDawah,readLegacy,writeExpected,draftExport,type DawahId,type DawahValue,type SavedRecord} from "../features/rc32/legacyRecords";
+const KEY="zakaria_dawah_prep_v1";
+function fromStorage():SavedRecord<DawahValue>{
+ try{return readLegacy(window.localStorage,KEY,blankDawah)}
+ catch{return {...readLegacy({getItem:()=>null},KEY,blankDawah),blocked:true,notice:"Browser storage unavailable."}}
+}
+export function RC32NativeDawah(){
+ const [area,setArea]=useState<DawahId>("qualities"),[record,setRecord]=useState(fromStorage),[notice,setNotice]=useState("");
+ useEffect(()=>{
+  const changed=(e:StorageEvent)=>{
+   if(e.key!==KEY&&e.key!==null)return;
+   setRecord(prev=>{
+    try{return localStorage.getItem(KEY)!==prev.raw?
+      {...prev,blocked:true,notice:"Another tab changed your saved checklist. Your draft is preserved."}:prev}
+    catch{return {...prev,blocked:true,notice:"Saved checklist could not be read."}}
+   });
+  };
+  window.addEventListener("storage",changed);return()=>window.removeEventListener("storage",changed);
+ },[]);
+ const setCheck=(i:number,value:boolean)=>{
+  setRecord(prev=>({...prev,value:{version:1,areas:{...prev.value.areas,[area]:prev.value.areas[area].map((v,j)=>i===j?value:v)}}}));
+  setNotice("Draft modified. Save explicitly to keep your progress.");
+ };
+ const save=()=>{
+  if(record.blocked){setNotice(record.notice);return;}
+  try{
+   const raw=writeExpected(window.localStorage,KEY,record.value,record.raw);
+   setRecord(prev=>({...prev,raw,blocked:false,notice:""}));
+   window.dispatchEvent(new Event("zakaria-personal-record-updated"));
+   setNotice("Personal Dawah checklist saved in original RC31 format.");
+  }catch(e){setNotice(e instanceof Error?e.message:"Saving blocked.");}
+ };
+ const reload=()=>{
+  if(!window.confirm("Discard unsaved preparation edits and reload saved data?"))return;
+  setRecord(fromStorage());setNotice("Saved checklist reloaded.");
+ };
+ const exportDraft=()=>{
+  const text=["Zakaria AI — private Dawah preparation","Voluntary personal planning, not a religious assessment.",
+   ...AREAS.flatMap(key=>[DAWAH_TASKS[key].label,...DAWAH_TASKS[key].tasks.map((task,i)=>(record.value.areas[key][i]?"[x] ":"[ ] ")+task)])].join("\n");
+  try{draftExport("zakaria-dawah-draft.txt",text);setNotice("Draft exported locally. Nothing was uploaded.");}
+  catch(e){setNotice(e instanceof Error?e.message:"Export unavailable.");}
+ };
+ const completed=AREAS.flatMap(key=>record.value.areas[key]).filter(Boolean).length;
+ return <section className="rc32-tool rc32-editor" aria-labelledby="rc32-dawah-title">
+  <p className="rc32-eyebrow">NATIVE REACT DEVELOPMENT · LOCAL PREPARATION</p>
+  <h1 id="rc32-dawah-title">Dawah &amp; Tabligh preparation</h1>
+  <p>Six optional preparation topics, 18 private checklist items. Confirm any real meeting or travel arrangements with the organiser.</p>
+  <p><strong>{completed}/18</strong> personal checkmarks — not a measure of faith.</p>
+  <nav className="rc32-course-tabs" aria-label="Choose preparation area">{AREAS.map(id=>
+   <button key={id} type="button" aria-pressed={area===id} onClick={()=>{setArea(id);setNotice("");}}>{DAWAH_TASKS[id].label}</button>)}</nav>
+  {record.blocked&&<p role="alert" className="rc32-warning">{record.notice}</p>}
+  <fieldset className="rc32-check-grid" disabled={record.blocked}>
+   <legend>{DAWAH_TASKS[area].label} · 3 steps</legend>
+   {DAWAH_TASKS[area].tasks.map((task,i)=><label key={task} className="rc32-dawah-check">
+    <input type="checkbox" checked={record.value.areas[area][i]} onChange={e=>setCheck(i,e.target.checked)}/>{task}
+   </label>)}
+  </fieldset>
+  <div className="rc32-editor-controls"><button type="button" onClick={save} disabled={record.blocked}>Save preparation</button>
+   <button type="button" onClick={exportDraft}>Export draft</button>
+   <button type="button" onClick={reload}>Reload saved</button></div>
+  <p role="status">{notice}</p><p><Link to="/learning-goals">Study sessions</Link> · <Link to="/today">Today overview</Link></p>
+ </section>;
+}
