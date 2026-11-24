@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";
-import {Link} from "react-router-dom";
+import {Link,useSearchParams} from "react-router-dom";
 import {AREAS,DAWAH_TASKS,blankDawah,readLegacy,writeExpected,draftExport,type DawahId,type DawahValue,type SavedRecord} from "../features/rc32/legacyRecords";
 const KEY="zakaria_dawah_prep_v1";
 function fromStorage():SavedRecord<DawahValue>{
@@ -7,7 +7,9 @@ function fromStorage():SavedRecord<DawahValue>{
  catch{return {...readLegacy({getItem:()=>null},KEY,blankDawah),blocked:true,notice:"Browser storage unavailable."}}
 }
 export function RC32NativeDawah(){
- const [area,setArea]=useState<DawahId>("qualities"),[record,setRecord]=useState(fromStorage),[notice,setNotice]=useState("");
+ const [params,setParams]=useSearchParams();
+ const area:DawahId=AREAS.find(id=>id===params.get("area"))??"qualities";
+ const [record,setRecord]=useState(fromStorage),[notice,setNotice]=useState("");
  useEffect(()=>{
   const changed=(e:StorageEvent)=>{
    if(e.key!==KEY&&e.key!==null)return;
@@ -49,7 +51,7 @@ export function RC32NativeDawah(){
   <p>Six optional preparation topics, 18 private checklist items. Confirm any real meeting or travel arrangements with the organiser.</p>
   <p><strong>{completed}/18</strong> personal checkmarks — not a measure of faith.</p>
   <nav className="rc32-course-tabs" aria-label="Choose preparation area">{AREAS.map(id=>
-   <button key={id} type="button" aria-pressed={area===id} onClick={()=>{setArea(id);setNotice("");}}>{DAWAH_TASKS[id].label}</button>)}</nav>
+   <button key={id} type="button" aria-pressed={area===id} onClick={()=>{setParams({area:id},{replace:true});setNotice("");}}>{DAWAH_TASKS[id].label}</button>)}</nav>
   {record.blocked&&<p role="alert" className="rc32-warning">{record.notice}</p>}
   <fieldset className="rc32-check-grid" disabled={record.blocked}>
    <legend>{DAWAH_TASKS[area].label} · 3 steps</legend>
@@ -60,6 +62,6 @@ export function RC32NativeDawah(){
   <div className="rc32-editor-controls"><button type="button" onClick={save} disabled={record.blocked}>Save preparation</button>
    <button type="button" onClick={exportDraft}>Export draft</button>
    <button type="button" onClick={reload}>Reload saved</button></div>
-  <p role="status">{notice}</p><p><Link to="/learning-goals">Study sessions</Link> · <Link to="/today">Today overview</Link></p>
+  <p role="status">{notice}</p><p><Link to="/learning-goals">Study sessions</Link> · <Link to="/today">Today overview</Link> · <Link to="/backup">Encrypted backups</Link></p>
  </section>;
 }

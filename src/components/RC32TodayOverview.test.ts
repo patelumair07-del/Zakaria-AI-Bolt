@@ -32,6 +32,7 @@ describe("RC31 Today component parity (not canonical 24-route certification)",()
      expect(html).toContain("Combined planned time");
      expect(html).toContain("not verified practice");
      expect(html).toContain("Hifz");
+     expect(html).toContain('href="/learning-goals?course=hifz"');
    });
    expect(JSON.stringify(saved)).toBe(before);
  });

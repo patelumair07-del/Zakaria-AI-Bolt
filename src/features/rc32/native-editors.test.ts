@@ -31,3 +31,19 @@ describe("Native RC31 form rendering without background writes",()=>{
   expect(html).toContain("disabled");
  });
 });
+
+describe("RC34 integrated course and preparation links",()=>{
+ it.each([["hifz","Sabaq — new portion"],["alim","Review assigned lesson"],["sanatayn","Review assigned topic"],["naazirah","Practise teacher-assigned portion"],["arabic","Revise vocabulary"]])("opens %s directly without writing data",(id,task)=>{
+  const html=run(()=>renderToStaticMarkup(createElement(MemoryRouter,{initialEntries:["/learning-goals?course="+id]},createElement(RC32NativeLearning))));
+  expect(html).toContain(task);
+ });
+ it.each([["qualities","Review the topic with a trusted teacher"],["taleem","Confirm the reading material"],["mashwarah","Confirm the meeting details"],["gasht","Check the arrangements"],["khurooj","Confirm arrangements and dates"],["sharing","Check the original source"]])("opens %s preparation directly without writing data",(id,task)=>{
+  const html=run(()=>renderToStaticMarkup(createElement(MemoryRouter,{initialEntries:["/activities?area="+id]},createElement(RC32NativeDawah))));
+  expect(html).toContain(task);
+  expect(html).toContain('href="/backup"');
+ });
+ it("falls back to a supported course if the URL is invalid",()=>{
+  const html=run(()=>renderToStaticMarkup(createElement(MemoryRouter,{initialEntries:["/learning-goals?course=unknown"]},createElement(RC32NativeLearning))));
+  expect(html).toContain("Sabaq — new portion");
+ });
+});
