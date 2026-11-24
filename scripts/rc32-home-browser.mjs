@@ -107,6 +107,11 @@ try{
   await page.getByRole("button",{name:"Add to session favourites"}).click();
   await page.getByLabel("Session favourites only").check();
   check(await page.getByRole("button",{name:"Remove from session favourites"}).count()===1,"Favourite filter failed");
+  await page.getByRole("button",{name:"Save dua preferences"}).click();
+  check(JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria-ai.daily-dua.preferences.v1"))).favoriteIds.includes("increase-knowledge"),"Dua preference did not persist");
+  await page.reload({waitUntil:"networkidle"});
+  await page.getByLabel("Session favourites only").check();
+  check(await page.getByRole("heading",{name:"Increase me in knowledge",exact:true}).count()===1,"Saved dua favourite lost after reload");
   await page.goto(base+"/deen-tools",{waitUntil:"networkidle"});
   await page.getByRole("button",{name:"Count +1"}).click();
   check(await page.getByLabel("Session count").innerText()==="1","Counter increment failed");

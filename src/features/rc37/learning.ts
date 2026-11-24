@@ -28,3 +28,28 @@ export function readDuaPreferences(raw:string|null){
 }
 export const HADITH_STEPS=["Record the exact wording and where you found it.","Locate the collection, book and narration number; numbering can vary.","Compare wording, translation and context with the original source.","Ask a qualified scholar about authenticity, interpretation and application."];
 export function changeCounter(count:number,delta:1|-1){return Math.max(0,Math.min(99999,count+delta))}
+
+/** Explicit legacy preference save. Preserve historical completion data and unknown
+ * favourite IDs; reject unsupported fields rather than downgrade a newer schema. */
+export function saveDuaPreferences(store:Pick<Storage,"getItem"|"setItem"|"removeItem">,expected:string|null,favorites:readonly string[],transliteration:boolean){
+ const ids=new Set(DUAS.map(d=>d.id));
+ if(favorites.some(id=>!ids.has(id))||new Set(favorites).size!==favorites.length||typeof transliteration!=="boolean")throw Error("Invalid session preferences.");
+ let old:{favoriteIds:string[];completedDayKeys:string[];showTransliteration:boolean}={favoriteIds:[],completedDayKeys:[],showTransliteration:true};
+ if(expected!==null){
+  if(expected.length>100000)throw Error("Existing preferences are too large; save blocked.");
+  let value:unknown;try{value=JSON.parse(expected)}catch{throw Error("Existing preferences are unreadable; save blocked.")}
+  if(!value||typeof value!=="object"||Array.isArray(value))throw Error("Unsupported original preferences.");
+  const v=value as Record<string,unknown>;
+  if(Object.keys(v).length!==3||!Array.isArray(v.favoriteIds)||!v.favoriteIds.every(x=>typeof x==="string")||!Array.isArray(v.completedDayKeys)||!v.completedDayKeys.every(x=>typeof x==="string")||typeof v.showTransliteration!=="boolean")throw Error("Unsupported original preferences; existing data unchanged.");
+  old={favoriteIds:v.favoriteIds,completedDayKeys:v.completedDayKeys,showTransliteration:v.showTransliteration};
+ }
+ const next=JSON.stringify({favoriteIds:[...old.favoriteIds.filter(id=>!ids.has(id)),...favorites],completedDayKeys:old.completedDayKeys,showTransliteration:transliteration});
+ if(next.length>100000)throw Error("Preference limit exceeded.");
+ if(store.getItem(DUA_PREF_KEY)!==expected)throw Error("Preferences changed in another tab. Reload before saving.");
+ try{store.setItem(DUA_PREF_KEY,next);if(store.getItem(DUA_PREF_KEY)!==next)throw Error("Readback failed");return next}
+ catch{
+  let recovered=false;
+  try{if(store.getItem(DUA_PREF_KEY)===next){if(expected===null)store.removeItem(DUA_PREF_KEY);else store.setItem(DUA_PREF_KEY,expected)}recovered=store.getItem(DUA_PREF_KEY)===expected}catch{}
+  throw Error(recovered?"Save failed; original preferences restored.":"Save failed; original preference recovery could not be confirmed.");
+ }
+}

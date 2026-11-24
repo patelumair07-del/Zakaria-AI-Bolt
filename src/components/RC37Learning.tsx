@@ -1,18 +1,18 @@
 import {useState} from "react";
 import {Link} from "react-router-dom";
-import {DUAS,REFLECTIONS,CATEGORIES,DUA_PREF_KEY,filterDuas,dayIndex,readDuaPreferences,quranSourceValid,HADITH_STEPS,changeCounter} from "../features/rc37/learning";
+import {DUAS,REFLECTIONS,CATEGORIES,DUA_PREF_KEY,filterDuas,dayIndex,readDuaPreferences,quranSourceValid,HADITH_STEPS,changeCounter,saveDuaPreferences} from "../features/rc37/learning";
 import {draftExport} from "../features/rc32/legacyRecords";
 const Source=({url,label}:{url:string;label:string})=><a href={url} target="_blank" rel="noopener noreferrer">{label}</a>;
-function prefs(){try{return readDuaPreferences(window.localStorage.getItem(DUA_PREF_KEY))}catch{return readDuaPreferences("invalid")}}
+function prefs(){try{const raw=window.localStorage.getItem(DUA_PREF_KEY);return {...readDuaPreferences(raw),raw}}catch{return {...readDuaPreferences("invalid"),raw:null}}}
 function Duas(){
- const [old]=useState(prefs),[favorites,setFavorites]=useState(old.favorites),[translit,setTranslit]=useState(old.transliteration),[query,setQuery]=useState(""),[category,setCategory]=useState("all"),[only,setOnly]=useState(false),[limit,setLimit]=useState(8);
+ const [old,setOld]=useState(prefs),[notice,setNotice]=useState(""),[favorites,setFavorites]=useState(old.favorites),[translit,setTranslit]=useState(old.transliteration),[query,setQuery]=useState(""),[category,setCategory]=useState("all"),[only,setOnly]=useState(false),[limit,setLimit]=useState(8);
  const results=filterDuas(query,category,favorites,only);
  return <><h1>Qur’anic duas</h1><p>{DUAS.length} supplications recovered from RC23. Meanings are explanatory renderings, not certified translations. Check the linked source. No prescribed counts or promised rewards.</p>
- {old.warning&&<p role="alert">{old.warning}</p>}<p>Existing favourites are read without rewriting them. Changes are session-only and excluded from encrypted backups.</p>
+ {old.warning&&<p role="alert">{old.warning}</p>}<p>Existing favourites are loaded without rewriting them. Changes stay in this session unless you explicitly save preferences. Historical completion dates are retained. These preferences are excluded from encrypted backups.</p>
  <fieldset className="rc32-check-grid"><legend>Find supplications</legend><label>Search duas<input type="search" maxLength={100} value={query} onChange={e=>{setQuery(e.target.value);setLimit(8)}}/></label>
  <label>Category<select value={category} onChange={e=>{setCategory(e.target.value);setLimit(8)}}><option value="all">All categories</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label>
  <label><input type="checkbox" checked={only} onChange={e=>{setOnly(e.target.checked);setLimit(8)}}/> Session favourites only</label><label><input type="checkbox" checked={translit} onChange={e=>setTranslit(e.target.checked)}/> Show transliteration</label></fieldset>
- <p role="status">{results.length} matching duas</p>{results.slice(0,limit).map(d=><article className="rc37-learning-card" key={d.id}><h2>{d.title}</h2><p lang="ar" dir="rtl" className="rc37-arabic">{d.arabic}</p>{translit&&<p>{d.transliteration}</p>}<p><strong>Meaning:</strong> {d.meaning}</p><p>{d.context}</p>{quranSourceValid(d.source)&&<p><Source url={d.source} label={d.reference}/></p>}
+ <button type="button" disabled={!!old.warning} onClick={()=>{try{const raw=saveDuaPreferences(window.localStorage,old.raw,favorites,translit);setOld({...readDuaPreferences(raw),raw});setNotice("Dua preferences saved locally. Previous completion dates retained.")}catch(e){setNotice(e instanceof Error?e.message:"Save blocked.")}}}>Save dua preferences</button><p role="status">{notice}</p><p role="status">{results.length} matching duas</p>{results.slice(0,limit).map(d=><article className="rc37-learning-card" key={d.id}><h2>{d.title}</h2><p lang="ar" dir="rtl" className="rc37-arabic">{d.arabic}</p>{translit&&<p>{d.transliteration}</p>}<p><strong>Meaning:</strong> {d.meaning}</p><p>{d.context}</p>{quranSourceValid(d.source)&&<p><Source url={d.source} label={d.reference}/></p>}
  <button type="button" aria-pressed={favorites.includes(d.id)} onClick={()=>setFavorites(v=>v.includes(d.id)?v.filter(id=>id!==d.id):[...v,d.id])}>{favorites.includes(d.id)?"Remove from session favourites":"Add to session favourites"}</button></article>)}{results.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+8)}>Show 8 more</button>}</>;
 }
 function Daily(){
