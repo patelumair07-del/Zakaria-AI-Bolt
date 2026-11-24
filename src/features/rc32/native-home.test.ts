@@ -46,7 +46,7 @@ describe("Native Home RC31 component integration — candidate",()=>{
 });
 
 describe("RC35 direct original destinations",()=>{
- it.each(["notebook","start-here","daily-reflection","community"])("opens a truthful fallback for %s",(path)=>{
+ it.each(["notebook","community"])("opens a truthful fallback for %s",(path)=>{
   const {content}=render("/"+path);
   expect(content).toContain("Requested original destination:");
   expect(content).not.toContain("A place to begin");
@@ -83,4 +83,14 @@ describe("RC36 knowledge route candidates",()=>{
   expect(content).not.toContain("<iframe");
  });
  it("does not present scholar contact or verified rulings",()=>expect(render("/scholar").content).toContain("not a messaging service, a fatwa or an appointment"));
+});
+
+describe("RC37 native learning routes",()=>{
+ it.each([["daily-deen","Daily Deen reflection"],["duas","Qur’anic duas"],["hadith-guide","Hadith study guide"],["deen-tools","Personal Deen tools"],["journey","My learning journey"],["start-here","Start here"]])("renders %s with fallback",(route,label)=>{
+  const {content}=render("/"+route);expect(content).toContain(label);expect(content).toContain('href="/legacy-fallback?route='+route+'"');expect(content).not.toContain("<iframe");
+ });
+ it("preserves original dua preferences during rendering",()=>{
+ const key="zakaria-ai.daily-dua.preferences.v1",raw=JSON.stringify({favoriteIds:["increase-knowledge"],completedDayKeys:["2026-11-24"],showTransliteration:false});
+ expect(render("/duas",{[key]:raw}).data[key]).toBe(raw);
+ });
 });

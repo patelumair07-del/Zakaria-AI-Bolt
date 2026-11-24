@@ -11,6 +11,7 @@ import { RC32EncryptedBackup } from "./components/RC32EncryptedBackup";
 import { RC31FallbackLauncher } from "./components/RC31FallbackLauncher";
 import { legacyDestination, NATIVE_PREVIEW_PATHS } from "./features/rc32/route-registry";
 import { RC35PrayerTools } from "./components/RC35PrayerTools";
+import { RC37Learning, RC37_ROUTES, type LearningRoute } from "./components/RC37Learning";
 import { RC36KnowledgeTools } from "./components/RC36KnowledgeTools";
 import { RC35Account } from "./components/RC35Account";
 import { HomeQuickFind } from "./components/HomeQuickFind";
@@ -96,6 +97,7 @@ function BoltLanding() {
                 <Link to="/quran-references">Qur’an reference finder</Link>
                 <Link to="/scholar">Prepare a scholar question</Link>
                 <Link to="/source-review">Source review checklist</Link>
+                <Link to="/daily-deen">Daily Deen</Link><Link to="/duas">Qur’anic duas</Link><Link to="/hadith-guide">Hadith study guide</Link><Link to="/deen-tools">Personal Deen tools</Link><Link to="/journey">My learning journey</Link><Link to="/start-here">Start here</Link>
                 <Link to="/progress">IP / LPR progress</Link>
                 <Link to="/roadmap">Feature roadmap</Link>
                 <Link to="/legacy-fallback">Verified RC31 fallback</Link>
@@ -139,6 +141,7 @@ export default function App(){
  if(original&&!NATIVE_PREVIEW_PATHS[original])return <><Header/><main className="app-main"><RC31FallbackLauncher targetRoute={original}/></main><Footer/></>;
  if(original==="home"&&hash.startsWith("#/tab/"))return <Navigate replace to="/"/>;
  if(pathname==="/surah"||pathname==="/quran-references"||pathname==="/scholar"||pathname==="/source-review")return <><Header/><main className="app-main"><RC36KnowledgeTools key={pathname} route={pathname.slice(1) as "surah"|"quran-references"|"scholar"|"source-review"}/></main><Footer/></>;
+ if(RC37_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main"><RC37Learning key={pathname} route={pathname.slice(1) as LearningRoute}/></main><Footer/></>;
  if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
  if(pathname==='/learning-goals')return <><Header/><main className="app-main"><RC32NativeLearning/></main><Footer/></>;
  if(pathname==='/activities')return <><Header/><main className="app-main"><RC32NativeDawah/></main><Footer/></>;

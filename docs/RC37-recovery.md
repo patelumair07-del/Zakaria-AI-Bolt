@@ -1,0 +1,2 @@
+# RC37 source recovery
+Recovered 36 dua entries and 7 reflection records from indexed RC23 archive lines 8029 and 7992. Parsed as data without executing archive code. Existing favourite preferences are read-only; changes are session-only. No new backup keys or independent religious review. Six native candidates preserve original fallback.

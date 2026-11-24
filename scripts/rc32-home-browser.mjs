@@ -101,6 +101,27 @@ try{
   check((await page.locator(".rc36-draft").innerText()).includes("Disposable question for a teacher"),"Private scholar draft missing");
   await page.getByRole("button",{name:"Clear draft"}).click();
   check(await page.locator(".rc36-draft").count()===0,"Private draft not cleared");
+  await page.goto(base+"/duas",{waitUntil:"networkidle"});
+  await page.getByLabel("Search duas").fill("Increase me in knowledge");
+  check(await page.getByRole("heading",{name:"Increase me in knowledge",exact:true}).count()===1,"Dua missing");
+  await page.getByRole("button",{name:"Add to session favourites"}).click();
+  await page.getByLabel("Session favourites only").check();
+  check(await page.getByRole("button",{name:"Remove from session favourites"}).count()===1,"Favourite filter failed");
+  await page.goto(base+"/deen-tools",{waitUntil:"networkidle"});
+  await page.getByRole("button",{name:"Count +1"}).click();
+  check(await page.getByLabel("Session count").innerText()==="1","Counter increment failed");
+  await page.getByRole("button",{name:"Undo count"}).click();
+  check(await page.getByLabel("Session count").innerText()==="0","Counter undo failed");
+  await page.goto(base+"/hadith-guide",{waitUntil:"networkidle"});
+  await page.getByLabel("Record the exact wording and where you found it.").check();
+  check((await page.locator("main").innerText()).includes("1 of 4 study steps checked"),"Hadith review count wrong");
+  await page.goto(base+"/daily-deen",{waitUntil:"networkidle"});
+  const prior=await page.getByRole("heading",{name:"Qur’an reflection"}).locator("..").innerText();
+  await page.getByRole("button",{name:"Next reflection"}).click();
+  check(await page.getByRole("heading",{name:"Qur’an reflection"}).locator("..").innerText()!==prior,"Daily reflection navigation failed");
+  await page.goto(base+"/start-here",{waitUntil:"networkidle"});
+  await page.getByLabel("What would you like to do?").selectOption("sources");
+  check(await page.getByRole("link",{name:"Hadith guide",exact:true}).count()===1,"Onboarding source route missing");
   check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
   await context.close();
  }

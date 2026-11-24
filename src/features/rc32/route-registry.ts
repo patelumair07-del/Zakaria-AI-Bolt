@@ -15,7 +15,7 @@ export function isRecognisedLegacyRoute(id:string):id is RC31RouteId {
 
 /** Explicit canonical URL mapping; legacy-only paths must not render an unrelated landing page. */
 export const NATIVE_PREVIEW_PATHS:Partial<Record<RC31RouteId,string>>={
- home:"/",chat:"/ask",explore:"/explore",about:"/about","learning-goals":"/learning-goals",activities:"/activities",help:"/backup",account:"/account",salah:"/salah",jamaat:"/jamaat",surah:"/surah","quran-references":"/quran-references",scholar:"/scholar","source-review":"/source-review"
+ home:"/",chat:"/ask",explore:"/explore",about:"/about","learning-goals":"/learning-goals",activities:"/activities",help:"/backup",account:"/account",salah:"/salah",jamaat:"/jamaat","daily-deen":"/daily-deen",duas:"/duas","hadith-guide":"/hadith-guide","deen-tools":"/deen-tools",journey:"/journey","start-here":"/start-here",surah:"/surah","quran-references":"/quran-references",scholar:"/scholar","source-review":"/source-review"
 };
 export function destinationFor(id:RC31RouteId):string {
  return NATIVE_PREVIEW_PATHS[id]??("/legacy-fallback?route="+id);
