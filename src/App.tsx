@@ -7,6 +7,7 @@ import { RC32ProgressDashboard } from "./components/RC32ProgressDashboard";
 import { RC32FeatureRoadmap } from "./components/RC32FeatureRoadmap";
 import { RC32NativeLearning } from "./components/RC32NativeLearning";
 import { RC32NativeDawah } from "./components/RC32NativeDawah";
+import { RC32EncryptedBackup } from "./components/RC32EncryptedBackup";
 import { HomeQuickFind } from "./components/HomeQuickFind";
 import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
@@ -83,6 +84,7 @@ function BoltLanding() {
               <nav aria-label="Additional learning tools">
                 <Link to="/today">Today overview</Link>
                 <Link to="/activities">Dawah &amp; Tabligh preparation</Link>
+                <Link to="/backup">Encrypted backups</Link>
                 <Link to="/progress">IP / LPR progress</Link>
                 <Link to="/roadmap">Feature roadmap</Link>
               </nav>
@@ -121,6 +123,7 @@ export default function App(){
  if(pathname==='/today')return <><Header/><main className="app-main"><RC32TodayOverview/></main><Footer/></>;
  if(pathname==='/learning-goals')return <><Header/><main className="app-main"><RC32NativeLearning/></main><Footer/></>;
  if(pathname==='/activities')return <><Header/><main className="app-main"><RC32NativeDawah/></main><Footer/></>;
+ if(pathname==='/backup')return <><Header/><main className="app-main"><RC32EncryptedBackup/></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main"><RC32RevisionPlanner/></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main"><RC32ProgressDashboard/></main><Footer/></>;
  if(pathname==='/roadmap')return <><Header/><main className="app-main"><RC32FeatureRoadmap/></main><Footer/></>;

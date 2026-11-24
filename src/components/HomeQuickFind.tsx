@@ -14,7 +14,7 @@ export const RC31_LABELS:Record<RC31RouteId,string>={
 /** Preview destinations are NOT complete RC31 route migration. */
 export const RC31_PREVIEW_PATHS:Partial<Record<RC31RouteId,string>>={
  home:"/",chat:"/ask",explore:"/explore",about:"/about",
- "learning-goals":"/learning-goals",activities:"/activities"
+ "learning-goals":"/learning-goals",activities:"/activities",help:"/backup"
 };
 const ALIASES:Partial<Record<RC31RouteId,string>>={
  "learning-goals":"hifz naazirah tajweed alimiyyah sanatayn arabic revision student",
