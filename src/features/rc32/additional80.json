@@ -110,8 +110,8 @@
       "category": "Hifz practice support",
       "title": "Personal juz coverage map",
       "acceptance": "Render manually reported review coverage without assigning a mastery grade.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC41 separate self-reported 30-Juz review selection; no mastery score. Full CI acceptance pending.",
       "authorizationRequired": false
     },
     {
@@ -128,8 +128,8 @@
       "category": "Hifz practice support",
       "title": "Sabqi spacing preferences",
       "acceptance": "Offer user-adjustable revision intervals without unrequested notifications.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC41 adjustable Sabqi interval, date-only personal target and no notifications. Full CI acceptance pending.",
       "authorizationRequired": false
     },
     {
@@ -137,8 +137,8 @@
       "category": "Hifz practice support",
       "title": "Manzil rotation view",
       "acceptance": "Show a self-selected review rotation without declaring memorisation completion.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC41 explicit seven-day Manzil rotation, selected Juz groups and independent reviewed flags. Full CI acceptance pending.",
       "authorizationRequired": false
     },
     {

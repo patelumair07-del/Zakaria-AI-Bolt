@@ -29,6 +29,17 @@ try{
   await page.getByRole("button",{name:"Pause practice"}).click();
   check(await page.getByRole("button",{name:"Start or resume practice"}).isEnabled(),"Practice timer failed to pause");
   check(await page.evaluate(key=>localStorage.getItem(key),HIFZ)===initial[HIFZ],"Practice mutated saved assignment");
+  await page.getByRole("group",{name:"Manzil portions"}).getByRole("button",{name:"Juz 1",exact:true}).click();
+  await page.getByRole("group",{name:"Manzil portions"}).getByRole("button",{name:"Juz 2",exact:true}).click();
+  await page.getByLabel("Personally reviewed portions",{exact:true}).check();
+  await page.getByRole("group",{name:"Self-reported reviewed portions"}).getByRole("button",{name:"Juz 3",exact:true}).click();
+  check(await page.evaluate(()=>localStorage.getItem("zakaria_personal_hifz_review_v1"))===null,"Review draft saved without consent");
+  await page.getByRole("button",{name:"Save personal Hifz plan"}).click();
+  const personal=JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria_personal_hifz_review_v1")));
+  check(JSON.stringify(personal.selected)==="[1,2]"&&JSON.stringify(personal.reviewed)==="[3]","Manzil selection mixed with self-reported review");
+  check(await page.evaluate(key=>localStorage.getItem(key),HIFZ)===initial[HIFZ],"Review rotation changed original study session");
+  await page.reload({waitUntil:"networkidle"});
+  check(await page.getByRole("group",{name:"Manzil portions"}).getByRole("button",{name:"Juz 1",exact:true}).getAttribute("aria-pressed")==="true","Saved Manzil selection not restored");
   await page.getByRole("checkbox",{name:"Sabaq — new portion"}).check();
   check((await page.getByText("Review changes before saving",{exact:true}).count())===1,"Study change preview missing");
   await page.getByRole("button",{name:"Keep interrupted draft"}).click();
