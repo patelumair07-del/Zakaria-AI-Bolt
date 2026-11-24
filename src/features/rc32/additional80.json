@@ -119,8 +119,8 @@
       "category": "Hifz practice support",
       "title": "Sabaq portion boundary notes",
       "acceptance": "Allow manual ayah-range targets only after validating reference bounds.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC40 manual Hifz portion validates numeric ayah boundaries for every surah; no teacher assignment mutation.",
       "authorizationRequired": false
     },
     {
@@ -173,8 +173,8 @@
       "category": "Hifz practice support",
       "title": "Pause and resume a Hifz session",
       "acceptance": "Allow interrupted practice to continue without changing teacher assignments.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC40 session-only monotonic practice timer, explicit pause/resume/reset, automatic pause on hidden page. No saved assignment changes.",
       "authorizationRequired": false
     },
     {

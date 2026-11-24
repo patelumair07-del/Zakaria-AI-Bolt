@@ -18,6 +18,17 @@ try{
   await page.addInitScript(records=>{for(const [key,value] of Object.entries(records))if(localStorage.getItem(key)===null)localStorage.setItem(key,value);},initial);
   await page.goto(base+"/learning-goals",{waitUntil:"networkidle"});
   check((await page.locator("h1").first().innerText()).includes("Learning Goals"),"Learning UI not displayed");
+  await page.getByLabel("Last ayah",{exact:true}).fill("8");
+  await page.getByRole("button",{name:"Check portion boundaries"}).click();
+  check(await page.getByRole("link",{name:"Open portion reference"}).count()===0,"Invalid Hifz range accepted");
+  await page.getByLabel("Last ayah",{exact:true}).fill("7");
+  await page.getByRole("button",{name:"Check portion boundaries"}).click();
+  check(await page.getByRole("link",{name:"Open portion reference"}).getAttribute("href")==="https://quran.com/1/1-7","Hifz range link wrong");
+  await page.getByRole("button",{name:"Start or resume practice"}).click();
+  check(await page.getByRole("button",{name:"Pause practice"}).isEnabled(),"Practice timer failed to start");
+  await page.getByRole("button",{name:"Pause practice"}).click();
+  check(await page.getByRole("button",{name:"Start or resume practice"}).isEnabled(),"Practice timer failed to pause");
+  check(await page.evaluate(key=>localStorage.getItem(key),HIFZ)===initial[HIFZ],"Practice mutated saved assignment");
   await page.getByRole("checkbox",{name:"Sabaq — new portion"}).check();
   check((await page.getByText("Review changes before saving",{exact:true}).count())===1,"Study change preview missing");
   await page.getByRole("button",{name:"Keep interrupted draft"}).click();
