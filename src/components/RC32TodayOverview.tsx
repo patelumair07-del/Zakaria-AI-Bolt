@@ -10,7 +10,8 @@ function CourseCard({course}:{course:SavedCourse}){
  return <article className="rc32-course-card">
    <h2>{course.label}</h2>
    <progress max={3} value={course.completed} aria-label={course.label+" saved checklist progress"}/>
-   <p>{course.nextTask}</p>
+   <p>{course.nextTask}{course.nextTaskMinutes!==null&&<> · {course.nextTaskMinutes} min planned</>}</p>
+   <p>{course.remainingMinutes} minutes planned for unchecked tasks</p>
    <small>{course.plannedMinutes} minutes planned, not verified practice</small>
  </article>;
 }
@@ -46,7 +47,7 @@ export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
     <p>Saved study sessions and Dawah preparation. Not a measure of faith or a religious qualification.</p></div>
    <button type="button" onClick={refresh}>Refresh overview</button>
   </header>
-  {refreshed&&<p role="status">Saved learning overview refreshed. No data was changed.</p>}
+  {refreshed&&<p role="status">{!state.available?"Refresh attempted; browser storage is unavailable. No data was changed.":state.invalidKeys.length?"Overview refreshed with some unreadable records. No data was changed.":"Saved learning overview refreshed. No data was changed."}</p>}
   {!state.available?<p role="status" className="rc32-warning">Browser storage unavailable. Your saved overview cannot be displayed; nothing was changed.</p>:<>
    <div className="rc32-stats" aria-label="Saved learning statistics">
     <div><strong>{state.courses.length}</strong><span>Saved course sessions</span></div>
@@ -74,6 +75,7 @@ export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
       <strong>{course.plannedMinutes} min</strong>
     </li>)}</ul>
     <p>Combined planned time: <strong>{state.courses.reduce((sum,course)=>sum+course.plannedMinutes,0)} minutes</strong>.</p>
+    <p>Planned time for unchecked tasks: <strong>{state.courses.reduce((sum,course)=>sum+course.remainingMinutes,0)} minutes</strong>. Checked tasks do not verify practice or attendance.</p>
    </details>}
   {!embedded&&<nav className="rc32-action-grid" aria-label="Learning next steps">
    <Link to="/learning-goals" className="rc32-native-action">Continue personal revision</Link>
