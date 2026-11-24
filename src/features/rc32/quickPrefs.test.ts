@@ -60,7 +60,7 @@ describe("RC13 legacy Quick Find preference compatibility",()=>{
    setItem:(key:string,val:string)=>{map.set(key,val)},
    removeItem:(key:string)=>{map.delete(key)}
   };
-  expect(()=>writeRoutes(s,PIN_KEY,["home"],'["chat"]',6)).toThrow(/unverified/);
+  expect(()=>writeRoutes(s,PIN_KEY,["home"],'["chat"]',6)).toThrow(/recovery could not be verified/);
   expect(map.get(PIN_KEY)).toBe('["help"]');
  });
  it("writes and confirms exact saved format",()=>{
