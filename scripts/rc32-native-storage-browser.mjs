@@ -121,6 +121,10 @@ try{
   await page.getByRole("button",{name:"Decrypt and preview"}).click();
   await page.getByText(/Wrong passphrase or modified backup/).waitFor();
   check(await page.evaluate(key=>localStorage.getItem(key),HIFZ)===saved,"Wrong passphrase modified saved data");
+  check(await page.getByLabel("Backup passphrase").inputValue()==="","Failed decrypt retained passphrase");
+  await page.getByRole("button",{name:"Clear backup form"}).click();
+  check(await page.locator('input[type="file"]').inputValue()==="","Backup clear retained selected file");
+  check(await page.getByRole("button",{name:"Decrypt and preview"}).isDisabled(),"Cleared backup still decryptable");
   check(errors.length===0,"JavaScript errors: "+errors.join("; "));
   await context.close();
  }

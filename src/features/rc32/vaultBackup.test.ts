@@ -141,3 +141,12 @@ describe("RC36 backup consistency and isolated blocked records",()=>{
   expect(local.getItem(KEY)).toBe("newer bytes");expect(local.getItem(other)).toBeNull();
  });
 });
+
+describe("RC42 bounded local preview and unchanged format",()=>{
+ it("marks oversized local records blocked without retaining their contents in the preview",()=>{
+  const local=store({[KEY]:" ".repeat(1025)}),rows=previewMissing({[KEY]:sample},local);
+  expect(rows[0].status).toBe("blocked");expect(rows[0].original).toBeNull();expect(restoreOnlyMissing(rows,local)).toEqual({restored:0,skipped:1});expect(local.getItem(KEY)).toBe(" ".repeat(1025));
+ });
+ it("rejects forged receipt actions",()=>expect(()=>createTransferReceipt("forged" as never,1)).toThrow());
+ it("rejects oversized text before parsing",()=>expect(()=>parseVault(" ".repeat(4_200_001))).toThrow(/exceeds/));
+});

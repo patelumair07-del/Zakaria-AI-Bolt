@@ -1,3 +1,4 @@
+import {subscribeSession} from "../features/rc35/stagingSession";
 import {RC42PrivacyInventory} from "./RC42PrivacyInventory";
 import {useEffect,useRef,useState,type ChangeEvent} from "react";
 import {Link} from "react-router-dom";
@@ -7,9 +8,16 @@ export function RC32EncryptedBackup(){
  const [file,setFile]=useState<string|null>(null),[preview,setPreview]=useState<PreviewRow[]|null>(null);
  const [status,setStatus]=useState(""),[busy,setBusy]=useState(false);
  const [includePrayer,setIncludePrayer]=useState(false);
- const selection=useRef(0);
+ const selection=useRef(0),running=useRef(false),fileInput=useRef<HTMLInputElement>(null);
  useEffect(()=>()=>{selection.current++},[]);
  const [receipt,setReceipt]=useState<TransferReceipt|null>(null);
+ function clearForm(message:string){
+  selection.current++;setPass("");setConfirm("");setImportPass("");setPreview(null);setFile(null);setReceipt(null);
+  if(fileInput.current)fileInput.current.value="";
+  setStatus(message);
+ }
+ useEffect(()=>subscribeSession(()=>clearForm("Account session changed. Backup form cleared; any pending result discarded.")),[]);
+
  useEffect(()=>{
   if(preview===null)return;
   const changed=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith("zakaria_revision_session_v1_")||e.key==="zakaria_dawah_prep_v1"||e.key==="zakaria_portable_prayers_v1"){
@@ -27,7 +35,8 @@ export function RC32EncryptedBackup(){
   catch{if(ticket===selection.current)setStatus("Cannot read the selected encrypted file.");}
  };
  const exportVault=async()=>{
-  setBusy(true);setStatus("");setReceipt(null);
+  if(running.current)return;running.current=true;
+  setBusy(true);setStatus("");setReceipt(null);setPreview(null);setImportPass("");
   const ticket=selection.current;
   try{
    if(pass!==confirm)throw Error("The export passphrases must match.");
@@ -42,11 +51,12 @@ export function RC32EncryptedBackup(){
    setReceipt(createTransferReceipt("encrypted-export",Object.keys(entries).length));
    setPass("");setConfirm("");
    setStatus("Encrypted local file created. Keep the passphrase separately; losing it makes recovery impossible.");
-  }catch(e){setStatus(e instanceof Error?e.message:"Encrypted export failed; no plaintext fallback.");}
-  finally{setBusy(false);}
+  }catch(e){if(ticket===selection.current)setStatus(e instanceof Error?e.message:"Encrypted export failed; no plaintext fallback.");}
+  finally{running.current=false;setBusy(false);if(ticket===selection.current){setPass("");setConfirm("");}}
  };
  const previewVault=async()=>{
-  setBusy(true);setStatus("");setPreview(null);setReceipt(null);
+  if(running.current)return;running.current=true;
+  setBusy(true);setStatus("");setPreview(null);setReceipt(null);setPass("");setConfirm("");
   const ticket=selection.current;
   try{
    if(file===null)throw Error("Select an encrypted backup file.");
@@ -56,16 +66,16 @@ export function RC32EncryptedBackup(){
    setPreview(next);setImportPass("");
    setStatus("Decryption succeeded locally. Inspect missing, identical, conflict and blocked statuses before restoring.");
   }catch(e){if(ticket===selection.current)setStatus(e instanceof Error?e.message:"Backup preview failed.");}
-  finally{setImportPass("");setBusy(false);}
+  finally{running.current=false;setBusy(false);if(ticket===selection.current)setImportPass("");}
  };
  const restore=()=>{
-  if(!preview||busy)return;
+  if(!preview||busy||running.current)return;
   const count=preview.filter(row=>row.status==="missing").length;
   if(count===0){setStatus("No missing records to restore. Existing data remains untouched.");return;}
   if(!window.confirm("Restore "+count+" missing records? Existing records will not be overwritten."))return;
   try{
    const result=restoreOnlyMissing(preview,window.localStorage);
-   setPreview(null);setFile(null);
+   setPreview(null);setFile(null);setImportPass("");if(fileInput.current)fileInput.current.value="";
    window.dispatchEvent(new Event("zakaria-personal-record-updated"));
    setReceipt(createTransferReceipt("missing-only-restore",result.restored));
    setStatus(result.restored+" missing records restored. "+result.skipped+" existing or unreadable records left untouched.");
@@ -88,7 +98,7 @@ export function RC32EncryptedBackup(){
   </fieldset>
   <fieldset className="rc32-check-grid" disabled={!secureCryptoAvailable()||busy}>
    <legend>2. Preview encrypted import</legend>
-   <label className="rc32-vertical-label">Encrypted JSON backup<input type="file" accept=".json,application/json" onChange={handleFile}/></label>
+   <label className="rc32-vertical-label">Encrypted JSON backup<input ref={fileInput} type="file" accept=".json,application/json" onChange={handleFile}/></label>
    <label className="rc32-vertical-label">Backup passphrase<input type="password" autoComplete="off" value={importPass}
     onChange={e=>setImportPass(e.target.value)} maxLength={256}/></label>
    <button type="button" onClick={previewVault} disabled={!file||busy}>Decrypt and preview</button>
@@ -98,8 +108,9 @@ export function RC32EncryptedBackup(){
    <ul>{preview.map(row=><li key={row.key}><strong>{row.key}</strong><span>{row.status}</span></li>)}</ul>
    <p>Only records marked <strong>missing</strong> can be restored. Conflicting and unreadable records will remain untouched.</p>
    <button type="button" disabled={busy} onClick={restore}>Restore missing records only</button>
-   <button type="button" disabled={busy} onClick={()=>{selection.current++;setPreview(null);setFile(null);setImportPass("");setStatus("Preview cancelled. No records changed.");}}>Cancel</button>
+   <button type="button" disabled={busy} onClick={()=>clearForm("Preview cancelled. No records changed.")}>Cancel</button>
   </section>}
+  <button type="button" onClick={()=>clearForm(running.current?"Form cleared. The pending cryptographic result will be discarded; no additional records will be written.":"Backup form and temporary preview cleared.")}>Clear backup form</button>
   {receipt&&<div className="rc32-backup-receipt">
     <p>Content-free local transfer receipt available. It does not prove cloud sync or official approval.</p>
     <button type="button" onClick={()=>{

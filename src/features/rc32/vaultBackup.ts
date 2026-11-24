@@ -32,7 +32,7 @@ function fromBase64(value:unknown,maxChars:number):Uint8Array{
  return bytes;
 }
 export function parseVault(text:string):{salt:Uint8Array;iv:Uint8Array;payload:Uint8Array}{
- if(typeof text!=="string"||enc.encode(text).byteLength>MAX_FILE_BYTES)throw Error("Encrypted backup exceeds 4.2 MB limit.");
+ if(typeof text!=="string"||text.length>MAX_FILE_BYTES||enc.encode(text).byteLength>MAX_FILE_BYTES)throw Error("Encrypted backup exceeds 4.2 MB limit.");
  let data:unknown;try{data=JSON.parse(text)}catch{throw Error("Not a valid encrypted JSON file.")}
  if(typeof data!=="object"||data===null||Array.isArray(data))throw Error("Invalid encrypted vault structure.");
  const obj=data as Record<string,unknown>;
@@ -110,6 +110,8 @@ export function previewMissing(entries:Record<string,string>,storage:Pick<LocalS
   let original:string|null;
   try{original=storage.getItem(key)}catch{return {key,status:"blocked",original:null,canonical}};
   if(original===null)return {key,status:"missing",original,canonical};
+  const max=key===PRAYER_KEY?2_000_000:key==="zakaria_dawah_prep_v1"?2048:1024;
+  if(original.length>max)return {key,status:"blocked",original:null,canonical};
   try{return {key,status:canonicalRecord(key,JSON.parse(original))===canonical?"identical":"conflict",original,canonical};}
   catch{return {key,status:"blocked",original,canonical};}
  });
@@ -150,7 +152,7 @@ export function restoreOnlyMissing(preview:readonly PreviewRow[],store:LocalStor
 export type TransferReceipt={schema:"zakaria-ai-transfer-receipt-v1";action:"encrypted-export"|"missing-only-restore";
  recordedAt:string;recordCount:number;contentIncluded:false;credentialsIncluded:false;officialMasjidAuthorisation:false};
 export function createTransferReceipt(action:TransferReceipt["action"],recordCount:number,now=new Date()):TransferReceipt{
- if(!Number.isInteger(recordCount)||recordCount<0||recordCount>7)throw Error("Invalid receipt count.");
+ if(!["encrypted-export","missing-only-restore"].includes(action)||!Number.isInteger(recordCount)||recordCount<0||recordCount>7)throw Error("Invalid receipt count.");
  return {schema:"zakaria-ai-transfer-receipt-v1",action,recordedAt:now.toISOString(),recordCount,
  contentIncluded:false,credentialsIncluded:false,officialMasjidAuthorisation:false};
 }
