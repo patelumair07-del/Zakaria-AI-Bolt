@@ -44,3 +44,10 @@ test("explicit browser origin and media type",()=>{
  for(const value of ["null","https://evil.example.test","http://staging.example.test",configured+"/"])assert.equal(allowedBrowserOrigin(value,configured),false);
  assert.equal(allowedBrowserOrigin("https://not-configured.invalid","https://not-configured.invalid"),false);
 });
+
+test("rejecting a declared oversized body also cancels unread stream",async()=>{
+ let cancelled=false;
+ const stream=new ReadableStream({start(){},cancel(){cancelled=true}});
+ await assert.rejects(readBoundedJson(new Response(stream,{headers:{"content-length":"1000"}}),10,signal()),PayloadLimitError);
+ assert.equal(cancelled,true);
+});

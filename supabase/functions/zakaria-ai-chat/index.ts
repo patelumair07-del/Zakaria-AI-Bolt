@@ -716,6 +716,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: validation.error }, validation.status);
   }
 
+  if(req.signal.aborted)return jsonResponse({error:"Request cancelled."},408);
   const { message, history } = validation.data;
 
   // Check for provider API key in environment secrets.
