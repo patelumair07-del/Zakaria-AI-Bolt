@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {transformSync} from 'esbuild';
 const code=readFileSync(new URL('../supabase/functions/zakaria-ai-chat/index.ts',import.meta.url),'utf8');
 test('edge function verifies real Supabase auth user before provider call',()=>{
  assert.match(code,/supabaseClient\.auth\.getUser/);
@@ -19,4 +20,11 @@ test('spoofable forwarded IP headers are not rate keys',()=>{
 test('CORS origin cannot default to any website',()=>{
  assert.ok(!code.includes('"Access-Control-Allow-Origin": "*"'));
  assert.match(code,/ZAKARIA_ALLOWED_ORIGIN/);
+});
+
+test('Deno TypeScript handler parses as TypeScript',()=>{
+ assert.doesNotThrow(()=>transformSync(code,{loader:'ts',format:'esm',target:'es2020'}));
+});
+test('en.sahih verse retrieval checks returned edition explicitly',()=>{
+ assert.match(code,/data\.edition\?\.identifier !== QURAN_EDITION/);
 });

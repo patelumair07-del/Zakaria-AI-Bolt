@@ -162,7 +162,11 @@ export function parseAyahResponse(
     typeof surahObj !== "object" ||
     surahObj === null ||
     surahObj.number !== requestedSurah ||
-    data.numberInSurah !== requestedAyah
+    data.numberInSurah !== requestedAyah ||
+    data.edition?.identifier !== EDITION ||
+    typeof data.edition?.englishName !== "string" ||
+    typeof data.text !== "string" ||
+    !data.text.trim()
   ) {
     return {
       ok: false,

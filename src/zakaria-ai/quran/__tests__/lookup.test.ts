@@ -253,3 +253,19 @@ describe("formatVerseAsSourceContext", () => {
     expect(text).toContain("tafsir");
   });
 });
+
+describe("Qur'an translation edition integrity",()=>{
+  it("rejects a different translation returned for requested en.sahih",()=>{
+    const response=validApiResponseBody(2,255);
+    response.data.edition.identifier="en.pickthall";
+    const result=parseAyahResponse(response,2,255);
+    expect(result.ok).toBe(false);
+  });
+  it("rejects missing or blank translation metadata",()=>{
+    const response=validApiResponseBody(2,255);
+    response.data.edition.identifier="";
+    expect(parseAyahResponse(response,2,255).ok).toBe(false);
+    const another=validApiResponseBody(2,255);another.data.text="   ";
+    expect(parseAyahResponse(another,2,255).ok).toBe(false);
+  });
+});

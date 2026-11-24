@@ -46,10 +46,11 @@ Groq AI provider. It:
   instances do not share memory.
 */
 
- * Staging security hardening: verified non-anonymous JWT required; rate limiting
- * fails closed; client-supplied forwarding headers are never used as identities.
- * Requires explicit ZAKARIA_ALLOWED_ORIGIN config for browser clients.
- * Source-only change: do NOT deploy without live two-account acceptance.
+/* Staging security hardening: verified non-anonymous JWT required;
+ * rate limiting fails closed; forwarding headers are never identities.
+ * Explicit ZAKARIA_ALLOWED_ORIGIN is required for browser clients.
+ * Source-only change: do not deploy without live two-account acceptance.
+ */
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
@@ -215,7 +216,10 @@ async function lookupQuranVerse(
   if (
     typeof data.text !== "string" ||
     data.surah?.number !== surah ||
-    data.numberInSurah !== ayah
+    data.numberInSurah !== ayah ||
+    data.edition?.identifier !== QURAN_EDITION ||
+    typeof data.edition?.englishName !== "string" ||
+    !data.text.trim()
   ) {
     return { ok: false };
   }
