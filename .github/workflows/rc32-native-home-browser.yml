@@ -46,3 +46,4 @@ jobs:
           done
           if [ "$ready" -ne 1 ]; then cat /tmp/zakaria-home-preview.log; exit 1; fi
           node scripts/rc32-home-browser.mjs
+          node scripts/rc32-native-storage-browser.mjs
