@@ -96,6 +96,16 @@ try{
   await page.getByLabel("Personally reviewed — not authenticated").check();
   await page.getByLabel("Needs personal review only").check();
   check(await page.getByRole("heading",{name:"Disposable note"}).count()===0,"Notebook review filter failed");
+  await page.getByLabel("Needs personal review only").uncheck();
+  const original=JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria-ai.study-notebook.v1"))).items[0];
+  const archive={format:"zakaria-ai.study-notebook.backup",version:1,exportedAt:Date.now(),items:[{...original,answer:"Do not overwrite"},{id:"disposable-import-id",title:"Imported test note",answer:"Disposable archive content",addedAt:Date.now(),checkedByUser:false}]};
+  await page.getByLabel("Notebook JSON file").setInputFiles({name:"disposable-notebook.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(archive))});
+  await page.getByRole("heading",{name:"Import preview — nothing written"}).waitFor();
+  check(JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria-ai.study-notebook.v1"))).items.length===1,"Notebook import preview wrote records");
+  page.once("dialog",dlg=>dlg.accept());
+  await page.getByRole("button",{name:"Import missing notes only"}).click();
+  const merged=JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria-ai.study-notebook.v1"))).items;
+  check(merged.length===2&&merged[0].answer===original.answer,"Notebook import overwrote original or failed to add missing note");
   await page.goto(base+"/updates",{waitUntil:"networkidle"});
   await page.getByLabel("Search directory").fill("Rida");
   check(await page.getByRole("link",{name:/Open source: Rida/}).count()===3,"Directory search failed");

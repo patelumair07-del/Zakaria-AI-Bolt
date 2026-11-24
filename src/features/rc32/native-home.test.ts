@@ -3,6 +3,7 @@ import {renderToStaticMarkup} from "react-dom/server";
 import {createElement} from "react";
 import {MemoryRouter} from "react-router-dom";
 import App from "../../App";
+import {RC31_ROUTE_IDS,destinationFor} from "./route-registry";
 const record=JSON.stringify({version:1,done:[true,false,false],mins:[10,15,20]});
 afterEach(()=>vi.unstubAllGlobals());
 function render(path:string,storage:Record<string,string>={}){
@@ -105,4 +106,14 @@ describe("RC38 final native route candidates",()=>{
 it("renders an account-free weekly handout and an explicit local schedule warning",()=>{
  expect(render("/revision").content).toContain("Printable weekly study handout");
  expect(render("/activities").content).toContain("No authorised local Tabligh schedule is configured");
+});
+
+describe("All 24 native candidate destinations",()=>{
+ it.each(RC31_ROUTE_IDS)("renders canonical preview %s without an archive iframe",(id)=>{
+ const {content}=render(destinationFor(id));
+ expect((content.match(/<h1/g)||[]).length).toBe(1);
+ expect(content).not.toContain("Requested original destination:");
+ expect(content).not.toContain("Page not found");
+ expect(content).not.toContain("<iframe");
+ });
 });

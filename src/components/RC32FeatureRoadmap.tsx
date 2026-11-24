@@ -29,7 +29,7 @@ export function RC32FeatureRoadmap(){
       <p>{feature.acceptance}</p>
       {feature.authorizationRequired&&<small>Requires authorisation or specialist review before activation</small>}
       {feature.status==="prototype-tested"&&<small>Implemented as a local, read-only preview; not production certified</small>}
-      {feature.status==="integrated-candidate"&&<small>{feature.implementationEvidence}</small>}
+      {feature.status==="integrated-candidate"&&typeof feature.implementationEvidence==="string"&&<small>{feature.implementationEvidence}</small>}
      </li>)}</ol>
    </details>
   })}
