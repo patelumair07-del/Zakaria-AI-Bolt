@@ -56,3 +56,23 @@ describe("Content-free transfer receipts",()=>{
   expect(Object.values(receipt)).not.toContain(true);
  });
 });
+
+describe("RC34 failure injection",()=>{
+ it("rolls back a storage write that mutates before throwing",()=>{
+  const local=store();
+  const preview=previewMissing({[KEY]:sample},local);
+  const failing={...local,setItem:(key:string,value:string)=>{local.setItem(key,value);throw Error("injected failure")}};
+  expect(()=>restoreOnlyMissing(preview,failing)).toThrow(/rolled back/);
+  expect(local.getItem(KEY)).toBeNull();
+ });
+ it("rejects duplicate preview rows before any writes",()=>{
+  const local=store(),preview=previewMissing({[KEY]:sample},local);
+  expect(()=>restoreOnlyMissing([...preview,...preview],local)).toThrow(/Duplicate/);
+  expect(local.getItem(KEY)).toBeNull();
+ });
+ it("rejects a forged missing status for an existing record",()=>{
+  const local=store({[KEY]:sample}),preview=previewMissing({[KEY]:sample},local);
+  expect(()=>restoreOnlyMissing([{...preview[0],status:"missing"}],local)).toThrow(/Invalid missing/);
+  expect(local.getItem(KEY)).toBe(sample);
+ });
+});
