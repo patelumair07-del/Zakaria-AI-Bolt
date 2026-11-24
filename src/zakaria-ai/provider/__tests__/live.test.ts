@@ -245,3 +245,26 @@ describe("ProviderUnavailableError", () => {
     expect(err.message).toBe("Custom error message");
   });
 });
+
+describe("RC34 protected AI transport",()=>{
+ it("rejects a pending token after logout or account switch",async()=>{
+  let resolveToken:(value:string)=>void=()=>{};
+  configureAiSessionTokenSupplier(()=>new Promise<string>(resolve=>{resolveToken=resolve}));
+  const spy=vi.fn();vi.stubGlobal("fetch",spy);
+  const result=liveProvider.generate(mockRequest);
+  configureAiSessionTokenSupplier(null);
+  resolveToken("mock-user-session-token-for-tests-only");
+  await expect(result).rejects.toThrow(ProviderNotConfiguredError);
+  expect(spy).not.toHaveBeenCalled();
+ });
+ it("never follows redirects or sends ambient cookies",async()=>{
+  const spy=vi.fn().mockResolvedValue(new Response(JSON.stringify({content:"ok",mode:"live"})));
+  vi.stubGlobal("fetch",spy);
+  await liveProvider.generate(mockRequest);
+  expect(spy.mock.calls[0][1]).toMatchObject({redirect:"error",credentials:"omit",cache:"no-store"});
+ });
+ it.each(["null","[]","42"])("rejects malformed successful JSON %s",async(body)=>{
+  mockFetch(new Response(body,{status:200}));
+  await expect(liveProvider.generate(mockRequest)).rejects.toThrow(ProviderUnavailableError);
+ });
+});
