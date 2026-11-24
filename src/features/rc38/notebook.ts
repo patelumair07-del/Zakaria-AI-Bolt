@@ -24,7 +24,7 @@ export function newNote(id:string,title:string,answer:string,reference:string,no
  return item;
 }
 export function saveNotebook(store:Store,expected:string|null,items:NotebookItem[]){
- if(expected!==null){parseNotebook(expected);const old=JSON.parse(expected);if(Object.keys(old).length!==2||!Object.hasOwn(old,"version")||!Object.hasOwn(old,"items"))throw Error("Unsupported notebook fields; no changes saved.")}
+ if(expected!==null){parseNotebook(expected);const old=JSON.parse(expected);if(Object.keys(old).length!==2||!Object.prototype.hasOwnProperty.call(old,"version")||!Object.prototype.hasOwnProperty.call(old,"items"))throw Error("Unsupported notebook fields; no changes saved.")}
  const next=JSON.stringify({version:1,items});parseNotebook(next);
  if(store.getItem(NOTEBOOK_KEY)!==expected)throw Error("Notebook changed in another tab; reload before saving.");
  try{store.setItem(NOTEBOOK_KEY,next);if(store.getItem(NOTEBOOK_KEY)!==next)throw Error();return next}
@@ -36,4 +36,19 @@ export function saveNotebook(store:Store,expected:string|null,items:NotebookItem
 export function searchNotebook(items:NotebookItem[],query:string,unchecked:boolean){
  const q=query.trim().toLocaleLowerCase("en-GB").slice(0,100);
  return items.filter(n=>(!unchecked||!n.checkedByUser)&&[n.title,n.answer,n.sourceReference??""].some(v=>v.toLocaleLowerCase("en-GB").includes(q)));
+}
+
+/** Plaintext archive parser and missing-only merge; no overwrite or account transfer. */
+export function parseNotebookBackup(raw:string):NotebookItem[]{
+ if(raw.length>180000)throw Error("Notebook archive exceeds size limit.");
+ const v:unknown=JSON.parse(raw);
+ if(!object(v)||Object.keys(v).length!==4||v.format!=="zakaria-ai.study-notebook.backup"||v.version!==1||typeof v.exportedAt!=="number"||!Number.isSafeInteger(v.exportedAt)||v.exportedAt<1||v.exportedAt>8640000000000000)throw Error("Unsupported notebook archive.");
+ return parseNotebook(JSON.stringify({version:v.version,items:v.items}));
+}
+export function mergeMissingNotes(current:NotebookItem[],incoming:NotebookItem[]){
+ const ids=new Set(current.map(n=>n.id));
+ const added=incoming.filter(n=>!ids.has(n.id));
+ const result=[...current,...added];
+ parseNotebook(JSON.stringify({version:1,items:result}));
+ return {items:result,added:added.length,skipped:incoming.length-added.length};
 }

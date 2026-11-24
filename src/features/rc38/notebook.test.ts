@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {NOTEBOOK_KEY,parseNotebook,readNotebook,newNote,saveNotebook,searchNotebook} from "./notebook";
+import {NOTEBOOK_KEY,parseNotebook,readNotebook,newNote,saveNotebook,searchNotebook,parseNotebookBackup,mergeMissingNotes} from "./notebook";
 import {DIRECTORY,knownGroupsValid,directorySearch} from "./navigation";
 const note=newNote("test-id","Example title","Example note","2:255",1);
 function store(raw:string|null=null){let value=raw;return {getItem:()=>value,setItem:(_k:string,v:string)=>{value=v},removeItem:()=>{value=null}}}
@@ -16,4 +16,16 @@ describe("Recovered route groups and community directory",()=>{
  it("includes 24 unique canonical identities",()=>expect(knownGroupsValid()).toBe(true));
  it("includes seven fixed HTTPS directory sources",()=>{expect(DIRECTORY).toHaveLength(7);expect(DIRECTORY.every(d=>d.href.startsWith("https://"))).toBe(true)});
  it("filters archived schools without claiming current availability",()=>expect(directorySearch("Rida","Schools")).toHaveLength(2));
+});
+
+describe("Private notebook import",()=>{
+ it("preserves original existing content and imports missing identities only",()=>{
+  const second=newNote("another","Other title","Other text","",2);
+  const archive=JSON.stringify({format:"zakaria-ai.study-notebook.backup",version:1,exportedAt:3,items:[{...note,answer:"different"},second]});
+  expect(mergeMissingNotes([note],parseNotebookBackup(archive))).toEqual({items:[note,second],added:1,skipped:1});
+ });
+ it("rejects malformed archive and excess note limit",()=>{
+  expect(()=>parseNotebookBackup("{}")).toThrow();expect(()=>parseNotebookBackup(" ".repeat(180001))).toThrow();
+  const full=Array.from({length:30},(_,i)=>({...note,id:String(i)}));expect(()=>mergeMissingNotes(full,[note])).toThrow();
+ });
 });

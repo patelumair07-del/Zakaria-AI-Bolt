@@ -143,6 +143,11 @@ try{
   await page.goto(base+"/start-here",{waitUntil:"networkidle"});
   await page.getByLabel("What would you like to do?").selectOption("sources");
   check(await page.getByRole("link",{name:"Hadith guide",exact:true}).count()===1,"Onboarding source route missing");
+  await page.goto(base+"/surah",{waitUntil:"networkidle"});
+  await page.getByRole("button",{name:"1",exact:true}).click();
+  check((await page.locator("main").innerText()).includes("Correct reference."),"Surah practice feedback failed");
+  await page.getByRole("button",{name:"Next surah question"}).click();
+  check((await page.locator("main").innerText()).includes("Question 2 of 114"),"Surah practice navigation failed");
   check(pageErrors.length===0,"Browser page exceptions: "+pageErrors.join("; "));
   await context.close();
  }
