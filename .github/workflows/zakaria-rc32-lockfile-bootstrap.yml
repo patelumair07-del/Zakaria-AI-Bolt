@@ -64,6 +64,8 @@ jobs:
         run: test -s dist/index.html
       - name: Validate two-account RLS harness syntax (no credentials)
         run: node --check scripts/staging-vault-isolation.mjs
+      - name: Static AI edge security regression gates
+        run: node --test scripts/audit-ai-edge-security.test.mjs
       - name: Test the secret-detection guard
         run: node --test scripts/audit-production-bundle.test.mjs
       - name: Scan production bundle for leaked credentials

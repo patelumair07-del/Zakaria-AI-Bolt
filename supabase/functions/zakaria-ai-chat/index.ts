@@ -46,11 +46,16 @@ Groq AI provider. It:
   instances do not share memory.
 */
 
+ * Staging security hardening: verified non-anonymous JWT required; rate limiting
+ * fails closed; client-supplied forwarding headers are never used as identities.
+ * Requires explicit ZAKARIA_ALLOWED_ORIGIN config for browser clients.
+ * Source-only change: do NOT deploy without live two-account acceptance.
+
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+  "Access-Control-Allow-Origin": Deno.env.get("ZAKARIA_ALLOWED_ORIGIN") || "https://not-configured.invalid",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
 };
 
@@ -633,16 +638,19 @@ function extractGroqContent(data: unknown): string | null {
   return content;
 }
 
-function getClientIdentifier(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0].trim();
+/** Account-based rate key. Never trust request-supplied x-forwarded-for for quotas. */
+async function verifiedAccountId(req: Request): Promise<string | null> {
+  const header = req.headers.get("authorization") ?? "";
+  const match = /^Bearer ([A-Za-z0-9._-]{20,4096})$/.exec(header);
+  if (!match || !supabaseClient) return null;
+  try {
+    const { data, error } = await supabaseClient.auth.getUser(match[1]);
+    const user = data?.user;
+    if (error || !user || user.is_anonymous || !user.id) return null;
+    return user.id;
+  } catch {
+    return null;
   }
-  const realIp = req.headers.get("x-real-ip");
-  if (realIp) {
-    return realIp.trim();
-  }
-  return "unknown";
 }
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -654,13 +662,9 @@ const supabaseClient = supabaseUrl && supabaseServiceKey
     })
   : null;
 
-async function checkRateLimit(identifier: string): Promise<{ allowed: boolean }> {
-  if (!supabaseClient) {
-    // If the database client is unavailable, allow the request through.
-    // Rate limiting is a protection layer, not a hard dependency —
-    // failing closed would block all chat when the DB has a hiccup.
-    return { allowed: true };
-  }
+async function checkRateLimit(identifier: string): Promise<{ allowed: boolean; unavailable: boolean }> {
+  // Protect provider spend and avoid bypass during DB/API outages.
+  if (!supabaseClient) return { allowed: false, unavailable: true };
 
   const windowStart = Math.floor(Date.now() / RATE_LIMIT_WINDOW_MS) * RATE_LIMIT_WINDOW_MS;
 
@@ -670,14 +674,12 @@ async function checkRateLimit(identifier: string): Promise<{ allowed: boolean }>
       p_window_start: windowStart,
     });
 
-    if (error) {
-      return { allowed: true };
+    if (error || typeof data !== "number" || !Number.isFinite(data)) {
+      return { allowed: false, unavailable: true };
     }
-
-    const count = typeof data === "number" ? data : 1;
-    return { allowed: count <= RATE_LIMIT_MAX_REQUESTS };
+    return { allowed: data <= RATE_LIMIT_MAX_REQUESTS, unavailable: false };
   } catch {
-    return { allowed: true };
+    return { allowed: false, unavailable: true };
   }
 }
 
@@ -690,14 +692,17 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Method not allowed. Use POST." }, 405);
   }
 
-  // Rate limit check before any processing
-  const clientId = getClientIdentifier(req);
-  const rateLimitResult = await checkRateLimit(clientId);
+  // Require real auth, not merely a public publishable/anon JWT.
+  const userId = await verifiedAccountId(req);
+  if (!userId) {
+    return jsonResponse({ error: "Sign in with a verified account before using live AI." }, 401);
+  }
+  const rateLimitResult = await checkRateLimit(userId);
   if (!rateLimitResult.allowed) {
-    return jsonResponse(
-      { error: "Too many requests. Please wait a moment and try again." },
-      429,
-    );
+    if (rateLimitResult.unavailable) {
+      return jsonResponse({ error: "AI protection services are unavailable. Please try again later." }, 503);
+    }
+    return jsonResponse({ error: "Too many requests. Please wait a moment and try again." }, 429);
   }
 
   let parsedBody: unknown;
