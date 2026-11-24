@@ -12,7 +12,7 @@ describe("RC31 Quick Find index, without false parity claims",()=>{
   });
   it("marks only known preview destinations",()=>{
     expect(Object.keys(RC31_LABELS).sort()).toEqual([...RC31_ROUTE_IDS].sort());
-    expect(Object.keys(RC31_PREVIEW_PATHS).sort()).toEqual(["about","chat","explore","home"]);
+    expect(Object.keys(RC31_PREVIEW_PATHS).sort()).toEqual(["about","activities","chat","explore","home","learning-goals"]);
     expect(VERIFIED_RC31_NATIVE_ROUTES).toEqual([]);
   });
   it("renders an accessible trigger without changing storage",()=>{
