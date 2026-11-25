@@ -1,0 +1,10 @@
+import type {CourseId} from "../rc32/legacyRecords";
+import type {ReviewMark,Stage} from "../rc54/reviewSession";
+import type {ReviewEntry,ResolveRound} from "../rc55/portfolio.mjs";
+export type FollowUpItem={id:string;course:CourseId;label:string;mark:ReviewMark;stages:Stage[];observations:number};
+export type FollowUpPlan={unique:number;observations:number;teacher:FollowUpItem[];scheduled:FollowUpItem[];remaining:FollowUpItem[];plannedMinutes:number;budget:number};
+export function parseEnvelope(raw:string):{salt:Uint8Array;iv:Uint8Array;payload:Uint8Array};
+export function encryptPortfolio(raw:string,pass:string):Promise<string>;
+export function decryptPortfolio(raw:string,pass:string):Promise<string>;
+export function buildFollowUp(entries:ReviewEntry[],resolve:ResolveRound,validate:(entries:unknown,resolve:ResolveRound)=>ReviewEntry[],budget:number):FollowUpPlan;
+export function followUpText(plan:FollowUpPlan):string;
