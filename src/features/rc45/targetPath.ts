@@ -1,7 +1,7 @@
 import {implementation,launch,IP_PERCENT,LPR_PERCENT} from "../rc32/progress-rubric";
 export type TargetGate={metric:"IP"|"LPR";id:string;points:number;title:string;evidence:string};
 export const HISTORICAL_BASELINE={IP:69,LPR:10} as const;
-export const BASELINE={IP:78,LPR:12} as const;
+export const BASELINE={IP:79,LPR:14} as const;
 export const TARGET={IP:85,LPR:50} as const;
 export const TARGET_GATES:readonly TargetGate[]=[
   {
@@ -31,13 +31,6 @@ export const TARGET_GATES:readonly TargetGate[]=[
     "points": 1,
     "title": "Source integrity",
     "evidence": "Verify exact reference/edition provenance, uncertainty handling, reviewed content and adversarial retrieval tests."
-  },
-  {
-    "metric": "IP",
-    "id": "react",
-    "points": 1,
-    "title": "Unified application build",
-    "evidence": "Successful locked Node 22/24 installation, TypeScript, unit tests, production build and all-route acceptance on the same commit."
   },
   {
     "metric": "IP",
@@ -77,9 +70,9 @@ export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "LPR",
     "id": "deploy",
-    "points": 10,
+    "points": 8,
     "title": "Verified unified build and private hosting",
-    "evidence": "Restore build and browser gates, establish authorised restricted staging deployment, verify rollback and record immutable release evidence."
+    "evidence": "RC50 partial independent build proof recorded. Remaining: final full browser/Node matrix acceptance, authorised restricted exact-commit hosting, rollback and immutable release evidence."
   },
   {
     "metric": "LPR",

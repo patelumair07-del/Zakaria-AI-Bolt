@@ -14,7 +14,7 @@ const sample={
 };
 let checks=0;
 const check=(condition,message)=>{assert.ok(condition,message);checks++};
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.ZAKARIA_CHROMIUM_PATH?{executablePath:process.env.ZAKARIA_CHROMIUM_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]}:{})});
 try{
  for(const viewport of [{width:390,height:844},{width:768,height:1000},{width:1280,height:900}]){
   const context=await browser.newContext({viewport, reducedMotion:"reduce"});

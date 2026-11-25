@@ -2,7 +2,7 @@ import {TARGET_GATES,BASELINE,TARGET} from "../features/rc45/targetPath";
 export function RC45ReleasePath(){
  return <section className="rc37-learning-card" aria-labelledby="rc45-target-title">
  <h2 id="rc45-target-title">Major release milestone path</h2>
- <p><strong>Ultimate goals: 100% implementation and 100% launch readiness.</strong> The 85% and 50% allocations below are intermediate checkpoints, not the final release threshold. RC47 reassessed implementation to 76%; RC48 integrated timetable and privacy work brings it to 78%. RC49 adds partial staging security evidence: VP 42% and LPR 12%, not a production sign-off.</p>
+ <p><strong>Ultimate goals: 100% implementation and 100% launch readiness.</strong> The 85% and 50% allocations below are intermediate checkpoints, not the final release threshold. RC47 reassessed implementation to 76%; RC48 integrated timetable and privacy work brings it to 78%. RC49 added partial staging security evidence. RC50 independent build and partial browser acceptance raise IP to 79%, VP to 62% and LPR to 14%; not production sign-off.</p>
  <p>Proposed additional points under the existing rubric, not earned points or a production launch approval. Each requires reviewed evidence on the relevant release. Committee authorisation remains a separate hard gate regardless of the percentage.</p>
  {(["IP","LPR"] as const).map(metric=><details key={metric}><summary>{metric}: {BASELINE[metric]}% → {TARGET[metric]}% · {TARGET[metric]-BASELINE[metric]} points to earn</summary>
  <ul>{TARGET_GATES.filter(g=>g.metric===metric).map(g=><li key={g.id}><strong>{g.title} · up to +{g.points} points</strong><p>{g.evidence}</p><p>Not awarded in this release.</p></li>)}</ul></details>)}

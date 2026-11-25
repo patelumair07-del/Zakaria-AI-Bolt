@@ -9,7 +9,7 @@ const initial={
  [DAWAH]:JSON.stringify({version:1,areas:Object.fromEntries(["qualities","taleem","mashwarah","gasht","khurooj","sharing"].map(id=>[id,[false,false,false]]))})
 };
 let assertions=0;function check(value,reason){assert.ok(value,reason);assertions++;}
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.ZAKARIA_CHROMIUM_PATH?{executablePath:process.env.ZAKARIA_CHROMIUM_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]}:{})});
 try{
  for(const size of [390,1280]){
   const context=await browser.newContext({viewport:{width:size,height:900},acceptDownloads:true,reducedMotion:"reduce"});

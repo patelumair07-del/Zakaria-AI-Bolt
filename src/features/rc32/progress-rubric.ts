@@ -7,7 +7,7 @@ export const implementation:readonly ScoreRow[]=[
  {id:'data',title:'Privacy, backup and recovery',weight:13,earned:12,detail:"RC42 vault rehearsal, RC45 stale-record checks and RC48 guest prayer route isolation and missing-only guarded writes implemented. Physical device recovery and full acceptance remain outstanding."},
  {id:'sources',title:'Islamic sources and safeguards',weight:12,earned:8,detail:"RC42/46 bounded transport, edition checks and citation safeguards; RC47 structured personal review workspace. Not approved scholarly knowledge or a verified live pipeline."},
  {id:'interaction',title:'Mobile experience and accessibility',weight:10,earned:9,detail:"RC42 focus containment, scroll restoration and reading controls implemented; real-device and current full browser accessibility acceptance outstanding."},
- {id:'react',title:'Maintainable React source consolidation',weight:10,earned:5,detail:"RC43–47 native components and mandatory build/browser acceptance source integrated. Full application build still failing; exact RC31 parity remains outstanding."},
+ {id:'react',title:'Maintainable React source consolidation',weight:10,earned:6,detail:"RC50 independently rebuilt exact RC49 source with original lockfile, corrected mixed-runner test command and produced partial browser evidence. Final RC50 retest, Node 24 and exact RC31 parity outstanding."},
  {id:'connected',title:'Connected production services',weight:5,earned:1,detail:'Supabase staging RLS exists; real sign-in, verified AI and authorised publishing remain unproven.'}
 ];
 export const launch:readonly ScoreRow[]=[
@@ -16,7 +16,7 @@ export const launch:readonly ScoreRow[]=[
  {id:'ai',title:'Live Islamic AI and approved knowledge',weight:20,earned:0,detail:'No authorised reviewed end-to-end model/source pipeline.'},
  {id:'timetable',title:'Official timetable and publishing',weight:15,earned:0,detail:'No approved production feed or staff publishing permissions.'},
  {id:'physical',title:'Physical devices and accessibility',weight:10,earned:1,detail:'Chromium emulation exists; real Android, iOS and assistive-technology acceptance missing.'},
- {id:'deploy',title:'Locked unified React build and hosting',weight:10,earned:0,detail:'The React candidate branch is not deployed or production accepted.'},
+ {id:'deploy',title:'Locked unified React build and hosting',weight:10,earned:2,detail:'RC50 independently demonstrated locked Node 22 React production build, tests and bundle audit on RC49 source with tested command correction. Final candidate, protected current-version hosting and rollback acceptance outstanding.'},
  {id:'privacy',title:'Privacy and backups',weight:5,earned:4,detail:'Tested local protections; operational privacy and security review outstanding.'},
  {id:'evidence',title:'Regression and rollback evidence',weight:5,earned:5,detail:'Reproducible standalone release, archive tests and rollback paths exist.'}
 ];
@@ -65,15 +65,15 @@ export const verification:readonly ScoreRow[]=[
     "id": "current-build",
     "title": "Current locked build and unit tests",
     "weight": 15,
-    "earned": 0,
-    "detail": "Full CI failing; current exact release not verified."
+    "earned": 10,
+    "detail": "RC50 isolated Node 22.23.5/npm 10.9.9 runner: 223 hash-verified RC49 files, npm ci, typecheck, 1436 Vitest and 16 Node tests passed after command-only correction, production build and bundle audit. Node 24 and final RC50 full retest outstanding."
   },
   {
     "id": "current-browser",
     "title": "Current full Chromium acceptance",
     "weight": 15,
-    "earned": 0,
-    "detail": "Current route and interaction suites have not passed."
+    "earned": 10,
+    "detail": "RC50 standard Playwright Chromium with required system libraries/fonts: 1545 assertions passed, 162/165 route visits across three viewports. Three same-document hash HTTP-response checks failed; correction committed but retest blocked by sandbox expiry. Two separate older suites still outstanding."
   },
   {
     "id": "identity",

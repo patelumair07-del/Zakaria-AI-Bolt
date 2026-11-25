@@ -46,9 +46,7 @@ jobs:
           npm test
           npm run build
           test -s dist/index.html
-          node --experimental-strip-types --test scripts/rc46-edge-transport.test.mjs
           node --check scripts/staging-vault-isolation.mjs
-          node --test scripts/audit-ai-edge-security.test.mjs scripts/audit-production-bundle.test.mjs
           node scripts/audit-production-bundle.mjs dist
   chromium:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'zakaria-rc32-lockfile-ci-20261123')

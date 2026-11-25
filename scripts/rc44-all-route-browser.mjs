@@ -108,7 +108,7 @@ const report={schema:1,commit:process.env.GITHUB_SHA||null,checks:0,failures:[],
 const blocked=new Set();
 const out="test-results/rc44";mkdirSync(out,{recursive:true});
 function check(condition,message){assert.ok(condition,message);report.checks++;}
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.ZAKARIA_CHROMIUM_PATH?{executablePath:process.env.ZAKARIA_CHROMIUM_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]}:{})});
 try{
  for(const viewport of [{width:390,height:844},{width:768,height:1000},{width:1280,height:900}]){
   const context=await browser.newContext({viewport,reducedMotion:"reduce"});
@@ -121,8 +121,10 @@ try{
    for(const entry of cases){
     errors=[];
     try{
-     const response=await page.goto(new URL(entry.path,base).href,{waitUntil:"domcontentloaded",timeout:15000});
-     check(response?.ok(),"Document failed: "+entry.path);
+     const requested=new URL(entry.path,base),previous=new URL(page.url());
+     const sameDocumentHash=entry.kind==="legacy hash"&&previous.origin===requested.origin&&previous.pathname===requested.pathname&&previous.search===requested.search&&previous.hash!==requested.hash;
+     const response=await page.goto(requested.href,{waitUntil:"domcontentloaded",timeout:15000});
+     check(response===null?sameDocumentHash:response.ok(),"Document failed: "+entry.path);
      await page.waitForFunction(expected=>location.pathname===expected.path&&(!expected.legacy||location.hash==="")&&document.querySelectorAll("main h1").length===1,{path:entry.expected,legacy:entry.kind==="legacy hash"},{timeout:10000});
      const main=page.getByRole("main");await main.waitFor({state:"visible"});
      check(await main.count()===1,"Expected one main landmark");
@@ -197,7 +199,7 @@ try{
    await page.evaluate(k=>localStorage.removeItem(k),prayerKey);
    await page.goto(new URL("/progress",base).href,{waitUntil:"domcontentloaded"});
    check(await page.getByRole("heading",{name:"Major release milestone path"}).count()===1,"Release milestone path absent");
-   check((await page.locator("main").innerText()).includes("78% → 85%")&&(await page.locator("main").innerText()).includes("12% → 50%"),"Target allocation absent");
+   check((await page.locator("main").innerText()).includes("79% → 85%")&&(await page.locator("main").innerText()).includes("14% → 50%"),"Target allocation absent");
    check(await page.getByRole("heading",{name:"RC49 staging security evidence"}).count()===1,"Staging evidence panel missing");
    await page.goto(new URL("/surah",base).href,{waitUntil:"domcontentloaded"});
    await page.getByText("Surah recognition practice · 342 exercises",{exact:true}).click();
