@@ -1,5 +1,7 @@
 
 import {configureAiSessionTokenSupplier} from "../../zakaria-ai/provider/live";
+import {readBoundedJson} from "../../zakaria-ai/provider/boundedJson";
+import {parseStagingSession} from "../rc49/authSession.mjs";
 export type SessionStatus="signed-out"|"signed-in"|"expired";
 type Session={token:string;expiresAt:number};
 let active:Session|null=null,epoch=0;
@@ -21,9 +23,8 @@ async function call(path:string,body:unknown,token?:string){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
   const response=await fetch(c.base+"/auth/v1/"+path,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body),signal:controller.signal,redirect:"error",cache:"no-store",credentials:"omit"});
-  if(!response.ok)throw Error("Account request unsuccessful.");
-  if(path.startsWith("logout"))return null;
-  return await response.json();
+  if(!response.ok||path.startsWith("logout")){try{void response.body?.cancel().catch(()=>{})}catch{}if(!response.ok)throw Error("Account request unsuccessful.");return null;}
+  return await readBoundedJson(response,96000,controller.signal);
  }catch{throw Error("Account request could not be completed. Check your details or staging configuration.")}
  finally{clearTimeout(timer)}
 }
@@ -35,10 +36,9 @@ export async function signIn(email:string,password:string){
  const ticket=++epoch;
  const data=await call("token?grant_type=password",{email,password});
  if(ticket!==epoch)throw Error("Sign-in cancelled.");
- if(!data||typeof data.access_token!=="string"||!/^[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+$/.test(data.access_token)||data.access_token.length>4096||
- data.user?.is_anonymous!==false||typeof data.user?.id!=="string"||!Number.isFinite(data.expires_in)||data.expires_in<=15||data.expires_in>86400)throw Error("No valid nonanonymous staging session was returned.");
- active={token:data.access_token,expiresAt:Date.now()+data.expires_in*1000};
- expiryTimer=setTimeout(()=>{configureAiSessionTokenSupplier(null);emit()},Math.max(0,data.expires_in*1000-15000));
+ const parsed=parseStagingSession(data);
+ active={token:parsed.token,expiresAt:Date.now()+parsed.expiresIn*1000};
+ expiryTimer=setTimeout(()=>{configureAiSessionTokenSupplier(null);emit()},Math.max(0,parsed.expiresIn*1000-15000));
  configureAiSessionTokenSupplier(async()=>sessionStatus()==="signed-in"&&import.meta.env.VITE_ZAKARIA_STAGING_LIVE_AI==="true"&&import.meta.env.VITE_ZAKARIA_AI_FUNCTION==="zakaria-ai-chat-staging"?active?.token??null:null);
  emit();
 }

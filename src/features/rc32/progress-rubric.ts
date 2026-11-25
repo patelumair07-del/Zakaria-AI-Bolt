@@ -12,7 +12,7 @@ export const implementation:readonly ScoreRow[]=[
 ];
 export const launch:readonly ScoreRow[]=[
  {id:'permission',title:'Masjid committee authorisation',weight:20,earned:0,detail:'No institutional authorisation confirmed.'},
- {id:'identity',title:'Production identity and account isolation',weight:15,earned:0,detail:'Two-user live RLS isolation not verified; staging has no test users.'},
+ {id:'identity',title:'Production identity and account isolation',weight:15,earned:2,detail:'RC49 partial staging configuration evidence: 13 public tables with RLS, owner-restricted policies and client grants on three record tables, nine synthetic read-only policy-plan inspections. Real sign-in and two-account CRUD isolation, production configuration and review remain unverified.'},
  {id:'ai',title:'Live Islamic AI and approved knowledge',weight:20,earned:0,detail:'No authorised reviewed end-to-end model/source pipeline.'},
  {id:'timetable',title:'Official timetable and publishing',weight:15,earned:0,detail:'No approved production feed or staff publishing permissions.'},
  {id:'physical',title:'Physical devices and accessibility',weight:10,earned:1,detail:'Chromium emulation exists; real Android, iOS and assistive-technology acceptance missing.'},
@@ -77,10 +77,10 @@ export const verification:readonly ScoreRow[]=[
   },
   {
     "id": "identity",
-    "title": "Real two-account isolation",
+    "title": "Staging identity and two-account isolation",
     "weight": 5,
-    "earned": 0,
-    "detail": "Dedicated live test accounts and proof outstanding."
+    "earned": 2,
+    "detail": "RC49 live catalog/grant inspection and nine synthetic-role EXPLAIN checks. Actual JWT sign-in, real two-account CRUD isolation and cross-session browser checks still outstanding."
   },
   {
     "id": "live-ai",

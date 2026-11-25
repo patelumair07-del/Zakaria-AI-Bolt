@@ -39,6 +39,7 @@ jobs:
           npm --version
           node scripts/rc47-offline-check.mjs
           node scripts/rc48-offline-check.mjs
+          node scripts/rc49-offline-check.mjs
           npm ci --no-audit --no-fund
           npm run typecheck
           npm test

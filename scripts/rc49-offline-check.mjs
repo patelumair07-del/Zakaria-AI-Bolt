@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {parseStagingSession} from "../src/features/rc49/authSession.mjs";
+let checks=0;const eq=(a,b)=>{assert.deepEqual(a,b);checks++};const reject=x=>{assert.throws(()=>parseStagingSession(x));checks++};
+const good={access_token:"aaaa.bbbb.cccc",expires_in:3600,user:{id:"00000000-0000-4000-8000-000000000001",is_anonymous:false}};
+for(const n of [16,30,60,3600,86400])eq(parseStagingSession({...good,expires_in:n}).expiresIn,n);
+for(const n of [null,undefined,-1,0,15,15.5,86401,NaN,Infinity,"3600",3600.5])reject({...good,expires_in:n});
+for(const t of ["","a.b.c","abc.abc.abc","abc..abc","a".repeat(4096)+".bb.cc","aaaa.bbbb.cccc\n","aaaa.bbbb.cccc=","Bearer aaaa.bbbb.cccc",null])reject({...good,access_token:t});
+for(const a of [true,null,undefined,0,"false"])reject({...good,user:{...good.user,is_anonymous:a}});
+for(const id of ["","test-id","x".repeat(40),null,undefined])reject({...good,user:{...good.user,id}});
+for(const val of [null,undefined,[],{},1,"x",{...good,user:null},{...good,user:[]}])reject(val);
+eq(parseStagingSession({...good,refresh_token:"synthetic-not-retained"}),{token:good.access_token,expiresIn:3600});
+console.log("PASS",checks,"isolated response shape assertions; not live sign-in.");

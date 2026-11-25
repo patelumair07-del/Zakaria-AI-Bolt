@@ -197,7 +197,8 @@ try{
    await page.evaluate(k=>localStorage.removeItem(k),prayerKey);
    await page.goto(new URL("/progress",base).href,{waitUntil:"domcontentloaded"});
    check(await page.getByRole("heading",{name:"Major release milestone path"}).count()===1,"Release milestone path absent");
-   check((await page.locator("main").innerText()).includes("78% → 85%")&&(await page.locator("main").innerText()).includes("10% → 50%"),"Target allocation absent");
+   check((await page.locator("main").innerText()).includes("78% → 85%")&&(await page.locator("main").innerText()).includes("12% → 50%"),"Target allocation absent");
+   check(await page.getByRole("heading",{name:"RC49 staging security evidence"}).count()===1,"Staging evidence panel missing");
    await page.goto(new URL("/surah",base).href,{waitUntil:"domcontentloaded"});
    await page.getByText("Surah recognition practice · 342 exercises",{exact:true}).click();
    const practice=page.locator("details").filter({has:page.getByText("Surah recognition practice · 342 exercises",{exact:true})});

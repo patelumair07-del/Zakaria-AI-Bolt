@@ -1,7 +1,7 @@
 import {implementation,launch,IP_PERCENT,LPR_PERCENT} from "../rc32/progress-rubric";
 export type TargetGate={metric:"IP"|"LPR";id:string;points:number;title:string;evidence:string};
 export const HISTORICAL_BASELINE={IP:69,LPR:10} as const;
-export const BASELINE={IP:78,LPR:10} as const;
+export const BASELINE={IP:78,LPR:12} as const;
 export const TARGET={IP:85,LPR:50} as const;
 export const TARGET_GATES:readonly TargetGate[]=[
   {
@@ -49,9 +49,9 @@ export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "LPR",
     "id": "identity",
-    "points": 10,
+    "points": 8,
     "title": "Account security acceptance",
-    "evidence": "Dedicated confirmed test accounts; run both directions of RLS isolation, forged-owner rejection, sign-out and cross-session privacy tests."
+    "evidence": "Partial database configuration audit completed in RC49. Remaining: dedicated confirmed test accounts, bidirectional live RLS CRUD isolation, forged-owner rejection, sign-out and cross-session privacy tests."
   },
   {
     "metric": "LPR",

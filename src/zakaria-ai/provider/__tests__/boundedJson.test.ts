@@ -20,3 +20,5 @@ it("handles many small chunks without retaining listeners after each read",async
  expect(await readBoundedJson(response,bytes.length,ctrl.signal)).toEqual({value:"x".repeat(2000)});
  ctrl.abort();
 });
+
+it("cancels unread streams when declared length exceeds limit",async()=>{let cancelled=false;const response=new Response(new ReadableStream({cancel(){cancelled=true}}),{headers:{"content-length":"999"}});await expect(readBoundedJson(response,20,new AbortController().signal)).rejects.toThrow();expect(cancelled).toBe(true)});

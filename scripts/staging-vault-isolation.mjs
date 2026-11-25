@@ -17,8 +17,9 @@ if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.ZAKARIA_TEST_PUBLISHABLE_KEY))thr
 const projectRef=url.match(/^https:\/\/([^.]+)\./)?.[1];
 if(projectRef!=='xuibdmkeuuildziobylk')throw Error('Refusing to run outside the known Zakaria AI staging project.');
 const headers={apikey:env.ZAKARIA_TEST_PUBLISHABLE_KEY,'Content-Type':'application/json'};
+function denial(r){return [401,403].includes(r.status)||(r.ok&&Array.isArray(r.data)&&r.data.length===0)}
 async function request(path,token,method='GET',body=null,extra={}){
- const response=await fetch(url+path,{method,headers:{...headers,...(token?{Authorization:'Bearer '+token}:{}),...extra},body:body===null?undefined:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+ const response=await fetch(url+path,{method,headers:{...headers,...(token?{Authorization:'Bearer '+token}:{}),...extra},body:body===null?undefined:JSON.stringify(body),signal:AbortSignal.timeout(15000),redirect:'error',cache:'no-store',credentials:'omit'});
  let data=null;const raw=await response.text();if(raw){try{data=JSON.parse(raw)}catch{data=raw}}
  return {ok:response.ok,status:response.status,data};
 }
@@ -44,7 +45,7 @@ const encrypted=Buffer.concat([cipher.update(JSON.stringify({test:'ephemeral-sta
 const envelope={kind:'zakaria-ai-local-encrypted-vault',version:1,cipher:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:310000,salt:salt.toString('base64'),iv:iv.toString('base64'),payload:encrypted.toString('base64')};
 // Attempt impersonation before the owner slot exists: avoid a unique-key false positive.
 const forgedInsert=await request(table,b.token,'POST',{user_id:a.id,slot:'primary',envelope},{Prefer:'return=representation'});
-assert.ok(!forgedInsert.ok||!Array.isArray(forgedInsert.data)||forgedInsert.data.length===0,'B must not insert a vault belonging to A');
+assert.ok(denial(forgedInsert),'B impersonation denial not established; service failures do not count.');
 const afterForgery=await request(rowsQuery,a.token);
 assert.deepEqual(afterForgery.data,[],'B created a vault under A identity');
 let rowId=null;
@@ -56,12 +57,12 @@ try{
  const ownerView=await request(target,a.token);assert.equal(ownerView.data?.length,1,'Owner must see test vault');
  assert.deepEqual(ownerView.data[0].envelope,envelope,'Owner vault must preserve original encrypted payload');
  const forbiddenRead=await request(target,b.token);
- assert.ok(!forbiddenRead.ok||(Array.isArray(forbiddenRead.data)&&forbiddenRead.data.length===0),'B must never read A vault');
+ assert.ok(denial(forbiddenRead),'B read denial not established.');
  const anonymousRead=await request(target,null);
- assert.ok(!anonymousRead.ok||(Array.isArray(anonymousRead.data)&&anonymousRead.data.length===0),'Anonymous caller must never read A vault');
+ assert.ok(denial(anonymousRead),'Anonymous read denial not established.');
  const tampered={...envelope,payload:Buffer.from('this-is-a-different-encrypted-payload-for-denial-check').toString('base64')};
- await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'PATCH',{envelope:tampered},{Prefer:'return=representation'});
- await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'DELETE',null,{Prefer:'return=representation'});
+ assert.ok(denial(await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'PATCH',{envelope:tampered},{Prefer:'return=representation'})),'B update denial not established.');
+ assert.ok(denial(await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'DELETE',null,{Prefer:'return=representation'})),'B delete denial not established.');
  const ownerAfter=await request(target,a.token);
  assert.equal(ownerAfter.data?.length,1,'B deleted A vault');
  assert.deepEqual(ownerAfter.data[0].envelope,envelope,'B modified A encrypted payload');
@@ -72,9 +73,9 @@ try{
  try{
   const bTarget=table+'?id=eq.'+encodeURIComponent(bId)+'&select=id,user_id,slot,envelope';
   const aReadB=await request(bTarget,a.token);
-  assert.ok(!aReadB.ok||(Array.isArray(aReadB.data)&&aReadB.data.length===0),'A must never read B vault');
-  await request(table+'?id=eq.'+encodeURIComponent(bId),a.token,'PATCH',{envelope:tampered},{Prefer:'return=representation'});
-  await request(table+'?id=eq.'+encodeURIComponent(bId),a.token,'DELETE',null,{Prefer:'return=representation'});
+  assert.ok(denial(aReadB),'A read denial not established.');
+  assert.ok(denial(await request(table+'?id=eq.'+encodeURIComponent(bId),a.token,'PATCH',{envelope:tampered},{Prefer:'return=representation'})),'A update denial not established.');
+  assert.ok(denial(await request(table+'?id=eq.'+encodeURIComponent(bId),a.token,'DELETE',null,{Prefer:'return=representation'})),'A delete denial not established.');
   const bAfter=await request(bTarget,b.token);
   assert.equal(bAfter.data?.length,1,'A deleted B vault');
   assert.deepEqual(bAfter.data[0].envelope,envelope,'A modified B encrypted payload');
