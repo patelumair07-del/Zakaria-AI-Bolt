@@ -34,3 +34,5 @@ RC53 accepted: c76134f5ae449712d8f496b62d06f940cad0b19a, 244/244 files, 1,452 te
 Personal Hifz ayah-by-ayah outcomes (up to 30 valid ayahs), Sabaq/Sabqi/Manzil, five self-reported marks, prioritised follow-up, 6-item pages, copyable reflection; other four courses use original checklist tasks. Session-only, no new storage, no teacher/mastery claims, no automated recitation assessment. Timer changes ask before discarding progress, sparse Juz arrays rejected. Keep current release scores pending acceptance.
 
 RC54 continuation: direct priority navigation, accessible cross-page outcome focus and close/reload warning after marking a round. No permanent storage or account changes. See RC54-review-workshop.md for candidate acceptance status.
+
+RC54 targeted checkpoint: 69148052d7b7b12e30387c221bae914a33f4c233; 270 actual targeted Vitest tests passed, but full build/browser blocked by independent sandbox expiry and Vercel 403 challenge. Keep RC53 as last fully accepted baseline and 81/72/16. Prioritise full candidate acceptance before increasing scores. See RC54-review-workshop.md.
