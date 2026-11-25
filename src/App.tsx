@@ -18,6 +18,7 @@ import { RC35Account } from "./components/RC35Account";
 import { HomeQuickFind } from "./components/HomeQuickFind";
 import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
+import {RC52CommunityGateway} from "./components/RC52CommunityGateway";
 import { ChatSection } from "./components/ChatSection";
 import { Pathways } from "./components/Pathways";
 import { About } from "./components/About";
@@ -104,10 +105,11 @@ function BoltLanding() {
                 <Link to="/progress">IP / VP / LPR progress</Link>
                 <Link to="/roadmap">Feature roadmap</Link>
                 <Link to="/tools">All 24 learning tools</Link>
-                <Link to="/legacy-fallback">Verified RC31 fallback</Link>
+                <Link to="/legacy-fallback">Original application fallback</Link>
               </nav>
             </details>
           </section>
+          <RC52CommunityGateway/>
           <RC32TodayOverview embedded />
         </> : <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>}
         <details className="rc32-shortcuts"><summary>React preview and storage information</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / VP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>The original RC31 app and its 24 route IDs remain a separate preserved offline application. Saved data does not automatically cross website origins. Live AI and official publishing are not established.</p></details>

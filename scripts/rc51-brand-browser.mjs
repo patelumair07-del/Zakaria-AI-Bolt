@@ -17,9 +17,9 @@ try{
  check(await page.locator(".header-logo svg").count()===1,"brand mark");
  check(await page.locator(".footer-disclaimer").innerText().then(t=>t.includes("Not officially endorsed")),"disclaimer");
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+" horizontal overflow "+width+" "+mode);
- if(route==="/"){check(await page.locator(".zakaria-greeting").getAttribute("dir")==="rtl","Arabic direction");check(await page.locator(".hero h1").innerText()==="A place to begin","hero");}
- if(route==="/ask")check(await page.locator(".zakaria-chat-identity").count()===1,"chat brand");
- if(route==="/progress"){const expected=mode==="dark"?"rgb(23, 41, 42)":"rgb(255, 253, 247)";check(await page.locator(".rc32-score").first().evaluate(e=>getComputedStyle(e).backgroundColor)===expected,"score surface");}
+ if(route==="/"){check(await page.locator(".rc52-community-gateway").count()===1,"community gateway");check(await page.locator(".zakaria-greeting").getAttribute("dir")==="rtl","Arabic direction");check(await page.locator(".hero h1").innerText()==="A place to begin","hero");}
+ if(route==="/"){check(await page.locator(".header").evaluate(e=>getComputedStyle(e).backgroundColor)==="rgb(21, 17, 14)","website-inspired header");} if(route==="/ask")check(await page.locator(".zakaria-chat-identity").count()===1,"chat brand");
+ if(route==="/progress"){const expected=mode==="dark"?"rgb(33, 28, 23)":"rgb(255, 255, 255)";check(await page.locator(".rc32-score").first().evaluate(e=>getComputedStyle(e).backgroundColor)===expected,"score surface");}
  }
  check(remote.size===0,"Unexpected external requests: "+[...remote]);check(errors.length===0,"Page errors: "+errors.join(";"));
  // Directly exercise the user-visible theme toggle, preserving the existing storage key.

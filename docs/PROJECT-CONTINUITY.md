@@ -19,3 +19,6 @@ Read this file and the latest release evidence before changing the application. 
 
 ## RC51 verified continuation
 Candidate 173f20984d851aaa04fb1b4b26b9e30d862678d6: exact tree and both runtime builds passed; four Chromium suites total 2161 assertions, no failures. Design decisions and full evidence in RC51-savile-town-identity.md. New internal estimates 80/72/16, preserving ultimate 100/100/100. GitHub-hosted CI unresolved; independent runner is the tested workaround. Continue from latest PR head; retain both candidate and reporting patch history.
+
+## RC52 design correction — user clarified main website inspiration
+Primary reference is https://zakariamasjid.org.uk/ rather than building architecture. Public branding inspection on 25 November 2026 identified gold #B89A5F, near-black #15110E, accent #9C7F48, white, Plus Jakarta Sans and rounded buttons. Use accessible dark text on gold; darker links on white. Keep the independent original mark and local/offline font fallback, not copied official wordmark. RC51 remains rollback. Preserve source provenance, existing theme key, original data contracts and all 24 destinations. No live feed or official approval. New directory of nine dated public sources only; historical directory preserved. Latest scores remain 80/72/16 until verified evidence justifies change.

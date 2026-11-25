@@ -1,4 +1,5 @@
 import {RC39Redaction} from "./RC39Redaction";
+import {RC52SourceDirectory} from "./RC52CommunityGateway";
 import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {Link} from "react-router-dom";
 import {DIRECTORY,GROUPS,directorySearch,groupRoute,VISITOR_CHECKS} from "../features/rc38/navigation";
@@ -10,7 +11,7 @@ const External=({url,label}:{url:string;label:string})=><a href={url} target="_b
 function Community(){
  const [query,setQuery]=useState(""),[kind,setKind]=useState("all");
  const rows=directorySearch(query,kind);
- return <><h1>Community and education directory</h1><p>Independent learning project. No verified live announcements or official publishing feed is configured. These seven links were recovered from RC23 and have not been freshly checked.</p><fieldset className="rc32-check-grid"><legend>Find a source website</legend><label>Search directory<input type="search" value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/></label><label>Service category<select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All services</option>{[...new Set(DIRECTORY.map(d=>d.kind))].map(k=><option key={k}>{k}</option>)}</select></label></fieldset><p role="status">{rows.length} matching sources</p><ul className="rc36-directory">{rows.map(d=><li key={d.name}><div><strong>{d.name}</strong><p>{d.desc}</p><External url={d.href} label={"Open source: "+d.name}/></div></li>)}</ul><p><Link to="/visitor">Plan a visit</Link> · <Link to="/jamaat">Prayer source information</Link></p></>;
+ return <><h1>Community and education directory</h1><p>Independent learning project. No verified live announcements or official publishing feed is configured. The website reference directory below is separate from the seven historical RC23 links, which remain available and have not all been freshly checked.</p><RC52SourceDirectory/><fieldset className="rc32-check-grid"><legend>Find a source website</legend><label>Search directory<input type="search" value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/></label><label>Service category<select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All services</option>{[...new Set(DIRECTORY.map(d=>d.kind))].map(k=><option key={k}>{k}</option>)}</select></label></fieldset><p role="status">{rows.length} matching sources</p><ul className="rc36-directory">{rows.map(d=><li key={d.name}><div><strong>{d.name}</strong><p>{d.desc}</p><External url={d.href} label={"Open source: "+d.name}/></div></li>)}</ul><p><Link to="/visitor">Plan a visit</Link> · <Link to="/jamaat">Prayer source information</Link></p></>;
 }
 function Visitor(){
  const [checks,setChecks]=useState(VISITOR_CHECKS.map(()=>false));
