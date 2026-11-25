@@ -1,0 +1,71 @@
+/* RC51: original Savile Town identity, architecture-inspired, not official branding. */
+:root{--z-canvas:#f5f0e6;--z-surface:#fffdf7;--z-raised:#eaf3ef;--z-ink:#193c3a;--z-muted:#526662;--z-primary:#164c48;--z-on-primary:#fffdf7;--z-link:#185e65;--z-line:#9aada5;--z-focus:#176675;--z-warm-surface:#f5e8cb;--z-warm-ink:#63451b;
+ --green-900:#103533;--green-800:#164c48;--green-700:#205c59;--green-600:#24645f;--green-500:#357c77;--green-400:#548d87;--green-300:#8ebbb3;--green-200:#c9e3dc;--green-100:#dcece6;--green-50:#eaf3ef;
+ --cream-900:#715d3d;--cream-700:#c3af8c;--cream-500:#e8d9bc;--cream-300:#eee4d0;--cream-100:#f5eee2;--cream-50:var(--z-canvas);
+ --accent:#bd9558;--accent-light:#e1c78f;--ink:var(--z-ink);--ink-soft:var(--z-muted);--ink-muted:var(--z-muted);--line:var(--z-line);
+ --font-body:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--font-heading:Georgia,"Times New Roman",serif; color-scheme:light;
+}
+:root[data-theme="dark"]{--z-canvas:#101e20;--z-surface:#17292a;--z-raised:#203738;--z-ink:#eff2e8;--z-muted:#b9cbc5;--z-primary:#164c48;--z-on-primary:#fffdf7;--z-link:#9bd5dc;--z-line:#78958e;--z-focus:#9bd5dc;--z-warm-surface:#42351f;--z-warm-ink:#f5d89f;color-scheme:dark;
+ --green-800:#d7e7df;--green-700:#b0d9d2;--green-600:#24645f;--green-400:#9bd5dc;--green-200:#57736f;--green-100:#2d4949;--green-50:var(--z-raised);--cream-300:#d7c8aa;--cream-100:var(--z-raised);--cream-50:var(--z-canvas);
+}
+body{background:var(--z-canvas);color:var(--z-ink)}
+h1,h2,h3,h4{color:var(--z-ink)}
+a,.rc32-tool a,.msg-source-link{color:var(--z-link)}
+:focus-visible,.rc32-tool :focus-visible{outline:3px solid var(--z-focus);outline-offset:3px}
+.header,.footer,.about-section{background:#164c48;color:#fffdf7}
+.header{border-bottom:2px solid #bd9558}
+.header-title,.header-subtitle,.header-nav-btn,.header-nav-btn.active,.header-nav-btn:hover,.mobile-nav-btn{color:#fffdf7}
+.header-subtitle{font-size:.67rem;letter-spacing:.015em}
+.header-logo{width:42px;height:46px;border-radius:7px;background:#f5e8cb}
+.header-logo svg{width:34px;height:34px}
+.header .icon-btn:focus-visible,.header a:focus-visible,.footer a:focus-visible,.about-section a:focus-visible{outline-color:#e1c78f}
+.hero{background:#164c48;color:#fffdf7;padding:clamp(2.2rem,6vw,4.2rem) 1rem 2.1rem;border-bottom:4px solid #bd9558;isolation:isolate}
+.hero::before,.hero::after{border-radius:0;width:clamp(130px,32vw,310px);height:100%;top:0;bottom:auto;background-image:url("/zakaria-ai-pattern.svg");background-color:transparent;background-size:96px 96px;opacity:.26}
+.hero::before{right:0;mask-image:linear-gradient(to left,black,transparent)}
+.hero::after{left:0;mask-image:linear-gradient(to right,black,transparent)}
+.hero-inner{z-index:1}
+.hero-location{color:#f5e8cb;background:#103533;border:1px solid #78958e}
+.zakaria-hero-mark{width:78px;height:82px;margin:.1rem auto .5rem;padding:6px;background:#f5e8cb;border-radius:44px 44px 8px 8px;border:1px solid #d4ad6b}
+.zakaria-hero-mark svg{width:100%;height:100%}
+.zakaria-greeting{font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;color:#f5e8cb;font-size:clamp(1.45rem,5vw,2rem);line-height:1.7;margin:.2rem 0}
+.hero-heading{color:#fffdf7;font-size:clamp(1.85rem,5vw,3rem);line-height:1.18}
+.hero-subtitle{color:#e5f0e7;font-size:1.05rem}
+.zakaria-hero-note{max-width:440px;margin:.65rem auto 0;color:#e5f0e7;font-size:.83rem}
+.rc32-native-home,.rc32-tool,.chat-card,.pathway-card,.pathway-panel{background:var(--z-surface);color:var(--z-ink);border:1px solid var(--z-line);box-shadow:0 4px 18px #102e2a12}
+.rc32-native-home{margin:1rem auto 0;max-width:920px}
+.rc32-eyebrow{color:var(--z-link)}
+.rc32-native-home .rc32-home-action,.rc32-tool a.rc32-native-action,.rc32-tool button,.chat-send-btn{background:var(--z-primary);color:var(--z-on-primary)}
+.rc32-tool button:disabled,.chat-send-btn:disabled{opacity:.55}
+.rc32-tool input:not([type="checkbox"]):not([type="radio"]),.rc32-tool select,.rc32-tool textarea,.chat-input{background:var(--z-surface);color:var(--z-ink);border:1px solid var(--z-line);max-width:100%;min-width:0}
+.rc32-tool :is(input,textarea)::placeholder,.chat-input::placeholder{color:var(--z-muted)}
+.rc32-tool progress{accent-color:var(--z-focus)}
+.rc32-tool a:not(.rc32-native-action){color:var(--z-link)}
+.rc37-learning-card,.rc38-groups section,.rc42-conflict-grid article{border-color:var(--z-line);background:var(--z-surface)}
+.chat-section{margin-top:0;background:var(--z-canvas)}
+.zakaria-chat-identity{display:flex;align-items:center;gap:.75rem;padding:.25rem 0 1rem;margin-bottom:1rem;border-bottom:1px solid var(--z-line)}
+.zakaria-chat-mark{display:grid;place-items:center;width:46px;height:48px;border-radius:8px;background:#f5e8cb;flex:none}
+.zakaria-chat-mark svg,.msg-assistant .msg-avatar svg{width:80%;height:80%}
+.zakaria-chat-name{font-family:var(--font-heading);font-weight:700;font-size:1.2rem;color:var(--z-ink)}
+.zakaria-chat-role{font-size:.78rem;color:var(--z-muted)}
+.chat-section-heading,.chat-section-sub{text-align:left}
+.chat-example-chip{background:var(--z-raised);color:var(--z-ink);border-color:var(--z-line)}
+.chat-example-chip:hover{background:var(--z-warm-surface);color:var(--z-warm-ink)}
+.msg-assistant .msg-avatar{background:#f5e8cb}
+.msg-assistant .msg-bubble{background:var(--z-raised);color:var(--z-ink)}
+.msg-user .msg-bubble,.msg-user .msg-avatar{background:var(--z-primary);color:var(--z-on-primary)}
+.msg-error .msg-bubble{background:var(--z-warm-surface);color:var(--z-warm-ink);border-color:var(--z-line)}
+.msg-retry-btn{color:var(--z-warm-ink);border-color:var(--z-warm-ink)}
+.pathways-section{background:var(--z-raised)}
+.pathway-title,.pathway-prompts-label,.msg-source-ref{color:var(--z-ink)}
+.pathway-icon,.pathway-prompt{background:var(--z-raised);color:var(--z-ink)}
+.pathway-icon svg{color:var(--z-link)}
+.about-heading,.about-safety-title,.about-text,.about-safety-item,.footer-title,.footer-loc,.footer-disclaimer,.footer-nav-link,.zakaria-official-link{color:#fffdf7}
+.zakaria-official-link{text-decoration:underline}
+.zakaria-footer-mark{width:42px;height:46px;margin:0 auto .4rem;background:#f5e8cb;border-radius:8px}
+.zakaria-footer-mark svg{width:100%;height:100%}
+.rc37-arabic,[lang="ar"]{font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.95}
+.rc42-arabic-contrast .rc37-arabic{background:#fff!important;color:#111!important}
+@media(max-width:960px){.rc32-native-home,.rc32-tool{margin-left:12px;margin-right:12px}}
+@media(max-width:380px){.header-logo{width:34px;height:38px}.header-subtitle{font-size:.61rem}.header-inner{gap:.25rem}.hero{padding-top:1.6rem}}
+@media(prefers-reduced-motion:reduce){.hero,.zakaria-hero-mark,.chat-example-chip{transition:none;animation:none}}
+@media print{.hero,.zakaria-chat-identity,.zakaria-footer-mark{display:none}.rc38-handout{background:white!important;color:black!important}}

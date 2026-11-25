@@ -50,7 +50,7 @@ export function Header() {
           </span>
           <span>
             <div className="header-title">Zakaria AI</div>
-            <div className="header-subtitle">Dewsbury</div>
+            <div className="header-subtitle">Dewsbury · Independent</div>
           </span>
         </Link>
 

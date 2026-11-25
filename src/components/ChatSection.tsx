@@ -1,5 +1,5 @@
 import {MAX_CHAT_LENGTH} from "../zakaria-ai/provider/requestLimits";
-import { SendIcon } from "./icons";
+import { SendIcon, HeaderLogo } from "./icons";
 import { examplePrompts } from "../data/pathways";
 import type { ChatMessage } from "../features/chat/types";
 import { CONNECTION_LABELS, safeQuranCitationUrl, type ChatConnectionStatus } from "../features/chat/display-safety";
@@ -39,8 +39,9 @@ export function ChatSection({
   return (
     <section className="chat-section" id="chat" aria-label="Chat with Zakaria AI">
       <div className="chat-card">
+        <div className="zakaria-chat-identity"><span className="zakaria-chat-mark"><HeaderLogo/></span><div><p className="zakaria-chat-name">Zakaria AI</p><p className="zakaria-chat-role">Independent Islamic learning companion</p></div></div>
         <h2 className="chat-section-heading">Ask about Islamic learning</h2>
-        <p className="chat-section-sub">Tap a suggestion or type your own question</p>
+        <p className="chat-section-sub">Explore a topic, prepare a question or find a reference. Ask a qualified scholar for religious rulings.</p>
 
         <div className="chat-examples" role="group" aria-label="Example prompts">
           {examplePrompts.map((prompt) => (
@@ -105,7 +106,7 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
   if (message.status === "loading") {
     return (
       <div className="msg msg-assistant msg-loading" aria-label="Loading response">
-        <div className="msg-avatar">Z</div>
+        <div className="msg-avatar" aria-label="Zakaria AI"><HeaderLogo/></div>
         <div className="msg-bubble">
           <span className="loading-dot" />
           <span className="loading-dot" />
@@ -120,7 +121,7 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
 
   return (
     <div className={`msg ${isUser ? "msg-user" : "msg-assistant"} ${isError ? "msg-error" : ""}`}>
-      <div className="msg-avatar">{isUser ? "You" : "Z"}</div>
+      <div className="msg-avatar" aria-label={isUser?"You":"Zakaria AI"}>{isUser ? "You" : <HeaderLogo/>}</div>
       <div className="msg-bubble">
         {message.content}
         {!isUser && !isError && message.status === "demo" && (

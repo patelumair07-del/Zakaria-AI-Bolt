@@ -41,6 +41,7 @@ jobs:
           node scripts/rc48-offline-check.mjs
           node scripts/rc49-offline-check.mjs
           node scripts/rc49-isolation-evidence-check.mjs
+          node scripts/rc51-identity-check.mjs
           npm ci --no-audit --no-fund
           npm run typecheck
           npm test

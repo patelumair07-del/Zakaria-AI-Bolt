@@ -5,7 +5,7 @@ export function About() {
         <h2 className="about-heading">About Zakaria AI</h2>
         <p className="about-text">
           Zakaria AI is a digital companion concept for the Zakaria community in Dewsbury, West Yorkshire.
-          It is designed to help community members find general Islamic guidance and, in time, verified
+          Its design takes inspiration from the Education Centre’s stone architecture and geometric artwork. It is designed to help community members find general Islamic guidance and, in time, verified
           local information about Zakaria Masjid and community activities.
         </p>
         <p className="about-text">

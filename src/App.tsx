@@ -81,7 +81,7 @@ function BoltLanding() {
           <section className="rc32-native-home" aria-labelledby="rc32-home-actions-title">
             <p className="rc32-eyebrow">INDEPENDENT ISLAMIC LEARNING PREVIEW</p>
             <h2 id="rc32-home-actions-title">Start with what you need</h2>
-            <p>Choose an available tool. All 24 destinations have native candidates; the original fallback remains available.</p>
+            <p>Choose a starting point for your learning, worship preparation or personal revision.</p>
             <nav className="rc32-home-actions" aria-label="Home primary shortcuts">
               <Link className="rc32-home-action" to="/learning-goals">Continue personal revision</Link>
               <Link className="rc32-home-action" to="/ask">Ask Zakaria AI · preview</Link>
@@ -89,7 +89,7 @@ function BoltLanding() {
               <HomeQuickFind />
             </nav>
             <details className="rc32-home-secondary">
-              <summary>More development tools</summary>
+              <summary>More learning and community tools</summary>
               <nav aria-label="Additional learning tools">
                 <Link to="/today">Today overview</Link>
                 <Link to="/activities">Dawah &amp; Tabligh preparation</Link>
@@ -101,7 +101,7 @@ function BoltLanding() {
                 <Link to="/scholar">Prepare a scholar question</Link>
                 <Link to="/source-review">Source review checklist</Link>
                 <Link to="/daily-deen">Daily Deen</Link><Link to="/duas">Qur’anic duas</Link><Link to="/hadith-guide">Hadith study guide</Link><Link to="/deen-tools">Personal Deen tools</Link><Link to="/journey">My learning journey</Link><Link to="/start-here">Start here</Link>
-                <Link to="/progress">IP / LPR progress</Link>
+                <Link to="/progress">IP / VP / LPR progress</Link>
                 <Link to="/roadmap">Feature roadmap</Link>
                 <Link to="/tools">All 24 learning tools</Link>
                 <Link to="/legacy-fallback">Verified RC31 fallback</Link>
@@ -110,7 +110,7 @@ function BoltLanding() {
           </section>
           <RC32TodayOverview embedded />
         </> : <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>}
-        <details className="rc32-shortcuts"><summary>React preview and storage information</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>The original RC31 app and its 24 route IDs remain a separate preserved offline application. Saved data does not automatically cross website origins. Live AI and official publishing are not established.</p></details>
+        <details className="rc32-shortcuts"><summary>React preview and storage information</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / VP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>The original RC31 app and its 24 route IDs remain a separate preserved offline application. Saved data does not automatically cross website origins. Live AI and official publishing are not established.</p></details>
         <ChatSection
           connectionStatus={connectionStatus}
           messages={messages}
