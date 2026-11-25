@@ -1,4 +1,5 @@
 
+import {sessionStatus} from "../features/rc35/stagingSession";
 import {useEffect,useState} from "react";
 import {removePrayerRow,prayerPreferences} from "../features/rc42/prayerView";
 import {Link} from "react-router-dom";
@@ -11,13 +12,14 @@ export function RC35PortablePrayerEditor(){
  const [status,setStatus]=useState(""),[dirty,setDirty]=useState(false),[filter,setFilter]=useState(""),[limit,setLimit]=useState(50);
  useEffect(()=>{
   const update=(e:StorageEvent)=>{if(e.key===null||e.key===PRAYER_KEY)setSaved(old=>({...old,blocked:true,notice:"Prayer storage changed in another tab. Reload before saving; your draft is preserved."}))};
-  window.addEventListener("storage",update);return()=>window.removeEventListener("storage",update);
+  const sameTab=()=>setSaved(old=>({...old,blocked:true,notice:"Saved timetable changed. Reload before saving; your draft is preserved."}));
+  window.addEventListener("storage",update);window.addEventListener("zakaria-timetable-batch-updated",sameTab);return()=>{window.removeEventListener("storage",update);window.removeEventListener("zakaria-timetable-batch-updated",sameTab)};
  },[]);
  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[dirty]);
  function edit(next:PrayerRow){setDraft(next);setDirty(true);setStatus("Unsaved personal timetable draft.")}
  function select(row:PrayerRow){if(dirty&&!window.confirm("Discard the current unsaved timetable draft?"))return;setDraft({...row,times:row.times.map(pair=>[...pair])});setDirty(false);setStatus("Saved row loaded.")}
  function persist(value:typeof saved.value,message:string){
-  if(saved.blocked)return false;
+  if(saved.blocked||sessionStatus()!=="signed-out")return false;
   try{
    const raw=writeExpected(window.localStorage,PRAYER_KEY,value,saved.raw);
    setSaved({value:JSON.parse(raw),raw,blocked:false,notice:""});setStatus(message);
@@ -35,7 +37,7 @@ export function RC35PortablePrayerEditor(){
  const names=[...new Set(saved.value.rows.map(row=>row.mosque))].sort((a,b)=>a.localeCompare(b,"en-GB"));
  const matching=saved.value.rows.filter(row=>(row.mosque+" "+row.date).toLowerCase().includes(filter.toLowerCase()));
  function save(){
-  if(saved.blocked)return;
+  if(saved.blocked||sessionStatus()!=="signed-out")return;
   if(!draft.times.some(pair=>pair.some(Boolean))){setStatus("Enter at least one time.");return;}
   const rows=saved.value.rows.filter(row=>prayerIdentity(row)!==prayerIdentity(draft));
   if(rows.length!==saved.value.rows.length&&!window.confirm("Replace this personal mosque/date row?"))return;

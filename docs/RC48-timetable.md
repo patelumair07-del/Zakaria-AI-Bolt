@@ -1,0 +1,3 @@
+# RC48 — personal timetable preparation and guest boundary
+
+Integrated read-only batch preview, up to 31 manually transcribed tab-separated rows, exact date/time and UK spring-clock validation, per-field conflict comparison, unchanged-row detection, missing-only explicit save through inherited canonical record and expected-byte write, coverage report, stale event invalidation, and session-gated Salah/Jamaat routes. Original seven-key backup and prayer schema unchanged. Source is user-entered; no official feed, verified prayer time or published schedule. 83288 isolated direct assertions against generated core functions (calendar dates across 2025–2100, coverage, conflicts and 9 rejected inputs). Vitest and full UI integration not yet executed.
