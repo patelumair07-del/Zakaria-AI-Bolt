@@ -1,12 +1,16 @@
 /**
  * Opt-in staging-only integration acceptance. Run only with two dedicated disposable
  * confirmed accounts; never with real students or real saved records.
+ * Node 22+: node --experimental-strip-types scripts/staging-vault-isolation.mjs
  * No privileged or service-role keys are accepted, no JWTs/passwords are printed.
  * Required: ZAKARIA_TEST_SUPABASE_URL, ZAKARIA_TEST_PUBLISHABLE_KEY,
  * ZAKARIA_TEST_A_EMAIL, ZAKARIA_TEST_A_PASSWORD, ZAKARIA_TEST_B_EMAIL,
  * ZAKARIA_TEST_B_PASSWORD. Nothing runs without all six.
  */
 import assert from 'node:assert/strict';
+import {readBoundedJson} from '../src/zakaria-ai/provider/boundedJson.ts';
+import {parseStagingSession} from '../src/features/rc49/authSession.mjs';
+import {isExpectedDenial} from '../src/features/rc49/isolationEvidence.mjs';
 import {randomBytes, pbkdf2Sync, createCipheriv} from 'node:crypto';
 const names=['ZAKARIA_TEST_SUPABASE_URL','ZAKARIA_TEST_PUBLISHABLE_KEY','ZAKARIA_TEST_A_EMAIL','ZAKARIA_TEST_A_PASSWORD','ZAKARIA_TEST_B_EMAIL','ZAKARIA_TEST_B_PASSWORD'];
 if(names.some(name=>!process.env[name]))throw Error('Missing required staging-only environment configuration; no live test was run.');
@@ -17,16 +21,19 @@ if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.ZAKARIA_TEST_PUBLISHABLE_KEY))thr
 const projectRef=url.match(/^https:\/\/([^.]+)\./)?.[1];
 if(projectRef!=='xuibdmkeuuildziobylk')throw Error('Refusing to run outside the known Zakaria AI staging project.');
 const headers={apikey:env.ZAKARIA_TEST_PUBLISHABLE_KEY,'Content-Type':'application/json'};
-function denial(r){return [401,403].includes(r.status)||(r.ok&&Array.isArray(r.data)&&r.data.length===0)}
+const denial=isExpectedDenial;
 async function request(path,token,method='GET',body=null,extra={}){
- const response=await fetch(url+path,{method,headers:{...headers,...(token?{Authorization:'Bearer '+token}:{}),...extra},body:body===null?undefined:JSON.stringify(body),signal:AbortSignal.timeout(15000),redirect:'error',cache:'no-store',credentials:'omit'});
- let data=null;const raw=await response.text();if(raw){try{data=JSON.parse(raw)}catch{data=raw}}
+ const signal=AbortSignal.timeout(15000);
+ const response=await fetch(url+path,{method,headers:{...headers,...(token?{Authorization:'Bearer '+token}:{}),...extra},body:body===null?undefined:JSON.stringify(body),signal,redirect:'error',cache:'no-store',credentials:'omit'});
+ if(!response.ok||response.status===204){try{void response.body?.cancel().catch(()=>{})}catch{}return {ok:response.ok,status:response.status,data:null};}
+ const data=await readBoundedJson(response,96000,signal);
  return {ok:response.ok,status:response.status,data};
 }
 async function login(email,password){
  const r=await request('/auth/v1/token?grant_type=password',null,'POST',{email,password});
- if(!r.ok||!r.data?.access_token||!r.data?.user?.id||r.data.user.is_anonymous)throw Error('Staging test account sign-in failed.');
- return {token:r.data.access_token,id:r.data.user.id};
+ if(!r.ok)throw Error('Staging test account sign-in failed.');
+ const parsed=parseStagingSession(r.data);
+ return {token:parsed.token,id:r.data.user.id};
 }
 const a=await login(env.ZAKARIA_TEST_A_EMAIL,env.ZAKARIA_TEST_A_PASSWORD);
 const b=await login(env.ZAKARIA_TEST_B_EMAIL,env.ZAKARIA_TEST_B_PASSWORD);
@@ -45,8 +52,9 @@ const encrypted=Buffer.concat([cipher.update(JSON.stringify({test:'ephemeral-sta
 const envelope={kind:'zakaria-ai-local-encrypted-vault',version:1,cipher:'AES-256-GCM',kdf:'PBKDF2-SHA256',iterations:310000,salt:salt.toString('base64'),iv:iv.toString('base64'),payload:encrypted.toString('base64')};
 // Attempt impersonation before the owner slot exists: avoid a unique-key false positive.
 const forgedInsert=await request(table,b.token,'POST',{user_id:a.id,slot:'primary',envelope},{Prefer:'return=representation'});
-assert.ok(denial(forgedInsert),'B impersonation denial not established; service failures do not count.');
+assert.ok(denial(forgedInsert,'insert'),'B impersonation denial not established; service failures do not count.');
 const afterForgery=await request(rowsQuery,a.token);
+assert.ok(afterForgery.ok,'Owner read after attempted forgery failed');
 assert.deepEqual(afterForgery.data,[],'B created a vault under A identity');
 let rowId=null;
 try{
@@ -59,7 +67,7 @@ try{
  const forbiddenRead=await request(target,b.token);
  assert.ok(denial(forbiddenRead),'B read denial not established.');
  const anonymousRead=await request(target,null);
- assert.ok(denial(anonymousRead),'Anonymous read denial not established.');
+ assert.ok(denial(anonymousRead,'anonymous-read'),'Anonymous read denial not established.');
  const tampered={...envelope,payload:Buffer.from('this-is-a-different-encrypted-payload-for-denial-check').toString('base64')};
  assert.ok(denial(await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'PATCH',{envelope:tampered},{Prefer:'return=representation'})),'B update denial not established.');
  assert.ok(denial(await request(table+'?id=eq.'+encodeURIComponent(rowId),b.token,'DELETE',null,{Prefer:'return=representation'})),'B delete denial not established.');
@@ -82,11 +90,15 @@ try{
  }finally{
   const removedB=await request(table+'?id=eq.'+encodeURIComponent(bId),b.token,'DELETE',null,{Prefer:'return=representation'});
   if(!removedB.ok)throw Error('Staging B vault cleanup failed; inspect the disposable test user before retry.');
+  const remainingB=await request(rowsQuery,b.token);assert.ok(remainingB.ok&&Array.isArray(remainingB.data)&&remainingB.data.length===0,'B cleanup not verified');
  }
- console.log('PASS: both authenticated accounts isolated for read, insert, update, delete, and anonymous reads.');
+ // Report only after cleanup and final positive account checks below.
 }finally{
  if(rowId!==null){
   const removed=await request(table+'?id=eq.'+encodeURIComponent(rowId),a.token,'DELETE',null,{Prefer:'return=representation'});
   if(!removed.ok)throw Error('Staging A vault cleanup failed; remove disposable account A vault before retry.');
+  const remainingA=await request(rowsQuery,a.token);assert.ok(remainingA.ok&&Array.isArray(remainingA.data)&&remainingA.data.length===0,'A cleanup not verified');
  }
 }
+
+console.log('PASS: disposable accounts passed bidirectional read/update/delete, B-to-A forged insert, anonymous read and cleanup checks.');
