@@ -68,11 +68,19 @@ export function retrieveKnowledge(
   category?: KnowledgeCategory,
   limit = 5,
 ): RetrievalResult {
-  const searchCategories: KnowledgeCategory[] = category
-    ? ALL_CATEGORIES.includes(category) ? [category] : []
-    : ALL_CATEGORIES;
+  const searchCategories: KnowledgeCategory[] = category === undefined
+    ? ALL_CATEGORIES
+    : ALL_CATEGORIES.includes(category) ? [category] : [];
 
-  const eligible = searchCategories.flatMap((cat) => modules[cat].filter(doc => !!doc && doc.category === cat)).filter(isVerified).filter(hasValidProvenance);
+  // Quarantine duplicate IDs across the entire approved corpus, not just
+  // within the requested category. A category filter must not bypass it.
+  const corpus = ALL_CATEGORIES.flatMap(cat => modules[cat].filter(doc => !!doc && doc.category === cat))
+    .filter(isVerified).filter(hasValidProvenance);
+  const counts = new Map<string, number>();
+  for (const doc of corpus) {
+    if (typeof doc.id === "string" && doc.id.trim()) counts.set(doc.id, (counts.get(doc.id) ?? 0) + 1);
+  }
+  const eligible = corpus.filter(doc => counts.get(doc.id) === 1 && searchCategories.includes(doc.category));
   const results = rankApproved(question, eligible, limit);
 
   if (results.length > 0) {
