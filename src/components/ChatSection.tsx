@@ -1,4 +1,5 @@
 import {RC53LocalGuide} from "./RC53LocalGuide";
+import {RC57SourceAssistant} from "./RC57SourceAssistant";
 import {MAX_CHAT_LENGTH} from "../zakaria-ai/provider/requestLimits";
 import { SendIcon, HeaderLogo } from "./icons";
 import { examplePrompts } from "../data/pathways";
@@ -44,6 +45,7 @@ export function ChatSection({
         <h2 className="chat-section-heading">Ask about Islamic learning</h2>
         <p className="chat-section-sub">Explore a topic, prepare a question or find a reference. Ask a qualified scholar for religious rulings.</p>
 
+        <RC57SourceAssistant/>
         <RC53LocalGuide/>
         <div className="chat-examples" role="group" aria-label="Example prompts">
           {examplePrompts.map((prompt) => (

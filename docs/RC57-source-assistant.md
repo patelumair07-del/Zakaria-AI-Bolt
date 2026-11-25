@@ -1,0 +1,5 @@
+# RC57 — source-first answer orchestration
+
+New offline assistant in existing chat. Explicit modes prevent ambiguity: reviewed knowledge excerpts, exact Qur’an reference navigation, dated Zakaria website sources, personal study routes. Approved records require correct provenance, reviewer, bounded verbatim content and a complete reference; no model interpretation. Qur’an batches are atomic, limited to six, use existing reference resolver and metadata, and never claim verse text was checked. Public website IDs are restricted to the RC52 directory. Reports are manual plaintext copies, not AI answers or private submissions. Account changes clear the temporary assistant. No network, persistence, paid model or backend mutation. The legacy website guide and chat remain intact.
+
+1612 isolated precommit core assertions passed in JavaScript with repository metadata and source-directory fixtures. New Vitest integration tests added, not executed. Existing knowledge modules remain empty. Full React build and Chromium acceptance outstanding; latest RC56 CI failed. No new production approval; 81/72/16 unchanged.

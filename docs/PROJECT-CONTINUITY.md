@@ -48,3 +48,6 @@ New private editorial intake on source-review, all eight knowledge categories/fo
 RC56 second review: read-only reviewed knowledge search UI, multilingual combining-mark fix, complete escaped-packet roundtrip and malformed record fail-closed guards. 56 further isolated checks passed; eight actual modules confirmed empty. Full app acceptance still outstanding; unchanged scores.
 
 RC56 third review: 214 further isolated wrapper assertions, global duplicate-ID quarantine and invalid category fail-closed fix. Real Vitest module integration suite added but not executed. Release scores unchanged.
+
+## RC57 source-first assistant
+Separate private offline assistant in existing chat: reviewed library excerpts with complete source metadata, atomic exact Qur’an reference sets (up to six), public website directory, existing personal learning routes, manually copyable evidence report. No generated rulings, live calls, chat history, persistence or changes to legacy content. 1612 isolated core checks passed using existing 114-surah metadata, fixture approval records and the existing nine-source directory. Actual Vitest/build/browser pending. RC53 fully accepted rollback; 81/72/16 unchanged.
