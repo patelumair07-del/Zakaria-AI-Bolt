@@ -1,5 +1,5 @@
 import {compareStudyConflict} from "../features/rc42/studyConflict";
-import {RC54ReviewWorkshop} from "./RC54ReviewWorkshop";
+import {RC55LearningPortfolio} from "./RC55LearningPortfolio";
 import {RC41HifzReview} from "./RC41HifzReview";
 import {RC40HifzPractice} from "./RC40HifzPractice";
 import {useEffect,useState} from "react";
@@ -101,7 +101,7 @@ export function RC32NativeLearning(){
    <button type="button" onClick={reload}>Reload saved</button>
    <button type="button" disabled={current.blocked} onClick={()=>{change(blankStudy());setNotice("Draft reset. Saved data remains unchanged until you save.")}}>Reset current draft</button></div>
   {selected==="hifz"&&<><RC40HifzPractice/><RC41HifzReview/></>}
-  <RC54ReviewWorkshop key={selected} course={selected}/>
+  <RC55LearningPortfolio course={selected}/>
   <section className="rc37-learning-card"><h3>Interrupted study recovery</h3><p>Optional plaintext checkpoint on this browser. It is separate from saved progress and encrypted backups. Nothing is stored until you choose to keep it.</p>
    {checkpoint===undefined?<p>Checkpoint storage unavailable or not yet loaded.</p>:checkpoint===null?<button type="button" disabled={current.blocked||!changes.length} onClick={()=>{try{const raw=keepCheckpoint(window.localStorage,selected,current.raw,current.value);setCheckpoints(old=>({...old,[selected]:raw}));setNotice("Draft checkpoint kept. Saved session unchanged.")}catch(e){setNotice(e instanceof Error?e.message:"Checkpoint failed.")}}}>Keep interrupted draft</button>:<>
    <p>Saved checkpoint available for this course. It will not replace an unsaved draft.</p><button type="button" disabled={current.blocked||changes.length>0} onClick={()=>{try{if(window.localStorage.getItem(checkpointKey(selected))!==checkpoint||window.localStorage.getItem(key)!==current.raw)throw Error("Saved data changed; reload before resuming.");const value=resumeCheckpoint(checkpoint,selected,current.raw,changes.length>0);if(!window.confirm("Resume this checkpoint as an unsaved draft?"))return;change(value);setNotice("Checkpoint resumed. Save session explicitly; checkpoint retained until discarded.")}catch(e){setNotice(e instanceof Error?e.message:"Resume blocked.")}}}>Resume interrupted draft</button>
