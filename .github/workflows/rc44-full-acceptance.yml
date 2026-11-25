@@ -87,6 +87,7 @@ jobs:
           node scripts/rc32-home-browser.mjs || result=1
           node scripts/rc32-native-storage-browser.mjs || result=1
           node scripts/rc51-brand-browser.mjs || result=1
+          node scripts/rc52-source-browser.mjs || result=1
           exit "$result"
       - name: Preserve synthetic browser evidence
         if: always()
