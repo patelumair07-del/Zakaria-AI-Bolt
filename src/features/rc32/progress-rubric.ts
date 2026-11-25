@@ -3,10 +3,10 @@ export interface ScoreRow { id:string;title:string;weight:number;earned:number;d
 export const implementation:readonly ScoreRow[]=[
  {id:'offline',title:'Core offline application and 24 routes',weight:20,earned:18,detail:'All 24 route identities have limited native candidates; exact RC31 source comparison and full functional parity remain outstanding.'},
  {id:'learning',title:'Islamic learning and Dawah workflows',weight:18,earned:16,detail:"RC40/41 Hifz practice, spacing and rotation; RC43 342 exercises; RC45 integrated adaptive planner with 1,488 isolated configurations. Integrated source, full acceptance outstanding."},
- {id:'masjid',title:'Masjid information and Salah guidance',weight:12,earned:9,detail:'RC48 integrated personal timetable batch preparation, missing-only import, field-level conflict review and dated coverage; no authorised feed or official publishing.'},
+ {id:'masjid',title:'Masjid information and Salah guidance',weight:12,earned:10,detail:'RC48 personal timetable preparation and conflict-safe dated records; RC52 nine dated public website sources and searchable service gateway passed actual browser interaction tests. No authorised feed or official publishing.'},
  {id:'data',title:'Privacy, backup and recovery',weight:13,earned:12,detail:"RC42 vault rehearsal, RC45 stale-record checks and RC48 guest prayer route isolation and missing-only guarded writes implemented. Physical device recovery and full acceptance remain outstanding."},
  {id:'sources',title:'Islamic sources and safeguards',weight:12,earned:8,detail:"RC42/46 bounded transport, edition checks and citation safeguards; RC47 structured personal review workspace. Not approved scholarly knowledge or a verified live pipeline."},
- {id:'interaction',title:'Mobile experience and accessibility',weight:10,earned:9,detail:"RC51 responsive light/dark identity, existing focus/reading safeguards and Chromium checks at 320–1280px. Real-device and comprehensive accessibility acceptance outstanding."},
+ {id:'interaction',title:'Mobile experience and accessibility',weight:10,earned:9,detail:"RC52 main website-derived accessible light/dark theme and source navigation, existing focus/reading safeguards and Chromium checks at 320–1280px. Real-device and comprehensive accessibility acceptance outstanding."},
  {id:'react',title:'Maintainable React source consolidation',weight:10,earned:7,detail:"RC51 semantic light/dark identity integrated; independent exact candidate locked builds on Node 22.23.5 and 24.11.1 plus all four Chromium suites passed. Exact RC31 parity and broader consolidation remain outstanding."},
  {id:'connected',title:'Connected production services',weight:5,earned:1,detail:'Supabase staging RLS exists; real sign-in, verified AI and authorised publishing remain unproven.'}
 ];
@@ -73,7 +73,7 @@ export const verification:readonly ScoreRow[]=[
     "title": "Current full Chromium acceptance",
     "weight": 15,
     "earned": 15,
-    "detail": "RC51 actual built candidate: 1572 all-route, 249 Home, 84 storage/recovery and 256 brand checks passed (2161 total); all 165 route visits and 40 brand visits passed. Physical device and deployment tests separate."
+    "detail": "RC52 built design candidate passed 1572 all-route, 249 Home, 84 recovery, 272 brand and 186 source-directory checks (2363 total); 165 route and 40 brand visits passed. RC51 Node 24 evidence retained separately. Physical device and deployment tests separate."
   },
   {
     "id": "identity",

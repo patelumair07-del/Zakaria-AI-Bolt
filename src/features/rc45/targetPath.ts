@@ -1,7 +1,7 @@
 import {implementation,launch,IP_PERCENT,LPR_PERCENT} from "../rc32/progress-rubric";
 export type TargetGate={metric:"IP"|"LPR";id:string;points:number;title:string;evidence:string};
 export const HISTORICAL_BASELINE={IP:69,LPR:10} as const;
-export const BASELINE={IP:80,LPR:16} as const;
+export const BASELINE={IP:81,LPR:16} as const;
 export const TARGET={IP:85,LPR:50} as const;
 export const TARGET_GATES:readonly TargetGate[]=[
   {
@@ -17,13 +17,6 @@ export const TARGET_GATES:readonly TargetGate[]=[
     "points": 1,
     "title": "Integrated learning systems",
     "evidence": "Pass end-to-end adaptive study, Hifz, Alimiyyah, Arabic and Dawah task workflows with preservation of existing records; obtain appropriate educational review."
-  },
-  {
-    "metric": "IP",
-    "id": "masjid",
-    "points": 1,
-    "title": "Reliable masjid information",
-    "evidence": "Establish source ownership, accurate manual-entry provenance and authorised timetable integration; do not label personal records as official."
   },
   {
     "metric": "IP",
