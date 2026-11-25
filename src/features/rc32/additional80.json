@@ -9,7 +9,7 @@
   },
   "additionalCount": 80,
   "combinedProposalCount": 300,
-  "notice": "77 newly proposed features and 3 tested development previews (including the existing workload view); none of the 80 new concepts is production-certified. No IP or LPR increase.",
+  "notice": "Current counts are derived from individual feature status records; implementation and launch estimates are maintained separately in the RC47 progress rubric. No production-certified additions.",
   "features": [
     {
       "id": "ZK-EXT-11-01",

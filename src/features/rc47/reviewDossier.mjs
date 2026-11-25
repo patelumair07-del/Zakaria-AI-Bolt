@@ -7,7 +7,7 @@ function cleanField(value,max,required=false){
 }
 function normalizeDigits(s){return s.replace(/[\u0660-\u0669\u06f0-\u06f9]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<0x06f0?0x0660:0x06f0)))}
 export function canonicalReference(s){
- const normalized=normalizeDigits(cleanField(s,40)).replace(/\s+/g,"");
+ const normalized=normalizeDigits(cleanField(s,40)).replace(/\s*([:\-–])\s*/g,"$1");
  if(!normalized)return null;
  const m=/^([1-9]\d{0,2}):([1-9]\d{0,2})(?:[-–]([1-9]\d{0,2}))?$/.exec(normalized);
  if(!m)throw Error("Use a reference such as 2:255 or 1:1-7.");

@@ -1,6 +1,7 @@
 import {implementation,launch,IP_PERCENT,LPR_PERCENT} from "../rc32/progress-rubric";
 export type TargetGate={metric:"IP"|"LPR";id:string;points:number;title:string;evidence:string};
-export const BASELINE={IP:69,LPR:10} as const;
+export const HISTORICAL_BASELINE={IP:69,LPR:10} as const;
+export const BASELINE={IP:76,LPR:10} as const;
 export const TARGET={IP:85,LPR:50} as const;
 export const TARGET_GATES:readonly TargetGate[]=[
   {
@@ -13,7 +14,7 @@ export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "IP",
     "id": "learning",
-    "points": 3,
+    "points": 1,
     "title": "Integrated learning systems",
     "evidence": "Pass end-to-end adaptive study, Hifz, Alimiyyah, Arabic and Dawah task workflows with preservation of existing records; obtain appropriate educational review."
   },
@@ -27,28 +28,21 @@ export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "IP",
     "id": "data",
-    "points": 2,
+    "points": 1,
     "title": "Storage and recovery",
     "evidence": "Run full browser recovery, concurrency and malformed-input tests across supported records and real devices."
   },
   {
     "metric": "IP",
     "id": "sources",
-    "points": 3,
+    "points": 1,
     "title": "Source integrity",
     "evidence": "Verify exact reference/edition provenance, uncertainty handling, reviewed content and adversarial retrieval tests."
   },
   {
     "metric": "IP",
-    "id": "interaction",
-    "points": 1,
-    "title": "Mobile and accessible interaction",
-    "evidence": "Pass responsive keyboard, focus, Arabic reading direction and zoom checks; resolve all blocking usability defects."
-  },
-  {
-    "metric": "IP",
     "id": "react",
-    "points": 2,
+    "points": 1,
     "title": "Unified application build",
     "evidence": "Successful locked Node 22/24 installation, TypeScript, unit tests, production build and all-route acceptance on the same commit."
   },

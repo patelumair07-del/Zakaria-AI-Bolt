@@ -1,5 +1,6 @@
 import {useMemo,useState} from "react";
 import {Link} from "react-router-dom";
+import {IP_PERCENT,VP_PERCENT,LPR_PERCENT} from "../features/rc32/progress-rubric";
 import proposalCatalog from "../features/rc32/additional80.json";
 
 const features=proposalCatalog.features;
@@ -13,7 +14,7 @@ export function RC32FeatureRoadmap(){
   <p className="rc32-eyebrow">PLANNING CATALOGUE · CANDIDATES ARE NOT CERTIFIED</p>
   <h1 id="rc32-roadmap-title">Additional 80 feature proposals</h1>
   <p>These are ideas added to the existing 220-record catalogue, making a 300-item <strong>planning catalogue</strong>, not 300 implemented features. The original 220 records are preserved separately.</p>
-  <p>IP remains 69% and LPR remains 10%. Sensitive or official features need appropriate review and authorisation.</p>
+  <p>IP {IP_PERCENT}% · VP {VP_PERCENT}% evidence coverage · LPR {LPR_PERCENT}%. Sensitive or official features need appropriate review and authorisation.</p>
   <label className="rc32-roadmap-search">Search new proposals
    <input type="search" value={term} onChange={event=>setTerm(event.target.value)} placeholder="Search features or requirements" aria-describedby="rc32-roadmap-count"/>
   </label>

@@ -1,6 +1,6 @@
 import {Link} from "react-router-dom";
 import {RC45ReleasePath} from "./RC45ReleasePath";
-import {implementation,launch,IP_PERCENT,LPR_PERCENT,type ScoreRow} from "../features/rc32/progress-rubric";
+import {implementation,launch,verification,IP_PERCENT,LPR_PERCENT,VP_PERCENT,type ScoreRow} from "../features/rc32/progress-rubric";
 function Metric({name,short,value,rows}:{name:string;short:string;value:number;rows:readonly ScoreRow[]}){
  return <section className="rc32-score" aria-label={name}>
   <div className="rc32-score-heading"><div><strong>{short}</strong><small>{name}</small></div><strong className="rc32-score-percent">{value}%</strong></div>
@@ -12,11 +12,12 @@ function Metric({name,short,value,rows}:{name:string;short:string;value:number;r
 }
 export function RC32ProgressDashboard(){
  return <section className="rc32-tool" aria-labelledby="rc32-progress-title">
-  <p className="rc32-eyebrow">ZAKARIA AI · DEVELOPMENT ESTIMATES · 24 NOV 2026</p>
+  <p className="rc32-eyebrow">ZAKARIA AI · DEVELOPMENT ESTIMATES · 25 NOV 2026</p>
   <h1 id="rc32-progress-title">Implementation &amp; launch readiness</h1>
-  <p>The percentages below come from the original RC32 weighted planning criteria, not a count of 220 proposed features or an independent production audit.</p>
+  <p>Implementation uses the original weighted criteria reassessed for integrated source. Verification measures a separate weighted evidence checklist, including historical and isolated tests; it is not a percentage of features tested. Launch readiness retains its operational gates. None is an independent production audit.</p>
   <div className="rc32-progress-grid">
    <Metric name="Implementation Progress" short="IP" value={IP_PERCENT} rows={implementation}/>
+   <Metric name="Verification Progress · evidence coverage" short="VP" value={VP_PERCENT} rows={verification}/>
    <Metric name="Launch Production Readiness" short="LPR" value={LPR_PERCENT} rows={launch}/>
   </div>
   <RC45ReleasePath/>

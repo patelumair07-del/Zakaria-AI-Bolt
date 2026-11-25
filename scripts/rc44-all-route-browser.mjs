@@ -157,9 +157,23 @@ try{
    check(await page.getByRole("heading",{name:"Review your schedule"}).count()===0,"Cross-tab change retained stale preview");}
    finally{await other.close()}
    await page.evaluate(values=>{for(const [key,value] of Object.entries(values))localStorage.setItem(key,value)},seed);
+   await page.goto(new URL("/source-review",base).href,{waitUntil:"domcontentloaded"});
+   await page.getByText("Structured source review workspace",{exact:true}).click();
+   await page.getByLabel("Claim or question",{exact:true}).fill("Synthetic source question");
+   await page.getByLabel("Qur’an verse or range").fill("1:8");
+   await page.getByRole("button",{name:"Add source review item"}).click();
+   check((await page.locator("main").innerText()).includes("Reference is outside the surah or reversed"),"Invalid source range accepted");
+   await page.getByLabel("Qur’an verse or range").fill("١:١-٧");
+   await page.getByRole("button",{name:"Add source review item"}).click();
+   check((await page.locator("main").innerText()).includes("1/12 items"),"Source item missing");
+   await page.getByRole("button",{name:"Preview personal dossier"}).click();
+   check((await page.locator("main").innerText()).includes("UNVERIFIED personal notes"),"Source export disclaimer absent");
+   await page.reload({waitUntil:"domcontentloaded"});
+   await page.getByText("Structured source review workspace",{exact:true}).click();
+   check((await page.locator("main").innerText()).includes("0/12 items"),"Private source draft persisted unexpectedly");
    await page.goto(new URL("/progress",base).href,{waitUntil:"domcontentloaded"});
    check(await page.getByRole("heading",{name:"Major release milestone path"}).count()===1,"Release milestone path absent");
-   check((await page.locator("main").innerText()).includes("69% → 85%")&&(await page.locator("main").innerText()).includes("10% → 50%"),"Target allocation absent");
+   check((await page.locator("main").innerText()).includes("76% → 85%")&&(await page.locator("main").innerText()).includes("10% → 50%"),"Target allocation absent");
    await page.goto(new URL("/surah",base).href,{waitUntil:"domcontentloaded"});
    await page.getByText("Surah recognition practice · 342 exercises",{exact:true}).click();
    const practice=page.locator("details").filter({has:page.getByText("Surah recognition practice · 342 exercises",{exact:true})});

@@ -2,12 +2,12 @@
 export interface ScoreRow { id:string;title:string;weight:number;earned:number;detail:string }
 export const implementation:readonly ScoreRow[]=[
  {id:'offline',title:'Core offline application and 24 routes',weight:20,earned:18,detail:'All 24 route identities have limited native candidates; exact RC31 source comparison and full functional parity remain outstanding.'},
- {id:'learning',title:'Islamic learning and Dawah workflows',weight:18,earned:14,detail:'Study sessions, revision, Dawah preparation and calendars exist; not complete course delivery.'},
+ {id:'learning',title:'Islamic learning and Dawah workflows',weight:18,earned:16,detail:"RC40/41 Hifz practice, spacing and rotation; RC43 342 exercises; RC45 integrated adaptive planner with 1,488 isolated configurations. Integrated source, full acceptance outstanding."},
  {id:'masjid',title:'Masjid information and Salah guidance',weight:12,earned:8,detail:'Official links and personal planner exist; no authorised live timetable feed.'},
- {id:'data',title:'Privacy, backup and recovery',weight:13,earned:10,detail:'Encrypted local exports and strict validation exist; real-device recovery requires acceptance.'},
- {id:'sources',title:'Islamic sources and safeguards',weight:12,earned:6,detail:'Source-link gates and contracts exist. Reviewed scholarly knowledge remains incomplete.'},
- {id:'interaction',title:'Mobile experience and accessibility',weight:10,earned:8,detail:'Touch and reduced-motion tests exist in browser emulation, not physical devices.'},
- {id:'react',title:'Maintainable React source consolidation',weight:10,earned:4,detail:'Native candidate coverage spans all 24 identities; acceptance and canonical feature parity remain unfinished.'},
+ {id:'data',title:'Privacy, backup and recovery',weight:13,earned:11,detail:"RC42 isolated vault rehearsal and conflict/recovery protection; RC45 read-only stale-record checks. Physical device recovery and current full browser acceptance remain outstanding."},
+ {id:'sources',title:'Islamic sources and safeguards',weight:12,earned:8,detail:"RC42/46 bounded transport, edition checks and citation safeguards; RC47 structured personal review workspace. Not approved scholarly knowledge or a verified live pipeline."},
+ {id:'interaction',title:'Mobile experience and accessibility',weight:10,earned:9,detail:"RC42 focus containment, scroll restoration and reading controls implemented; real-device and current full browser accessibility acceptance outstanding."},
+ {id:'react',title:'Maintainable React source consolidation',weight:10,earned:5,detail:"RC43–47 native components and mandatory build/browser acceptance source integrated. Full application build still failing; exact RC31 parity remains outstanding."},
  {id:'connected',title:'Connected production services',weight:5,earned:1,detail:'Supabase staging RLS exists; real sign-in, verified AI and authorised publishing remain unproven.'}
 ];
 export const launch:readonly ScoreRow[]=[
@@ -30,3 +30,85 @@ export function score(rows:readonly ScoreRow[]):number{
 }
 export const IP_PERCENT=score(implementation);
 export const LPR_PERCENT=score(launch);
+
+/** RC47: separate evidence coverage rubric; not the proportion of features tested. */
+export const verification:readonly ScoreRow[]=[
+  {
+    "id": "baseline",
+    "title": "Historical full-app baseline",
+    "weight": 10,
+    "earned": 10,
+    "detail": "RC39 recorded 843 unit tests and 251 browser assertions. Not current release verification."
+  },
+  {
+    "id": "learning",
+    "title": "Isolated learning and reference logic",
+    "weight": 10,
+    "earned": 10,
+    "detail": "RC43, RC45 and RC47 direct generated-function checks against synthetic or existing metadata; not React acceptance."
+  },
+  {
+    "id": "transport",
+    "title": "Isolated transport security",
+    "weight": 10,
+    "earned": 10,
+    "detail": "RC46 exact blob strict TypeScript and Node stream tests; no deployed endpoint test."
+  },
+  {
+    "id": "recovery",
+    "title": "Isolated storage and recovery",
+    "weight": 10,
+    "earned": 10,
+    "detail": "RC42 isolated vault and offline recovery checks; not real device verification."
+  },
+  {
+    "id": "current-build",
+    "title": "Current locked build and unit tests",
+    "weight": 15,
+    "earned": 0,
+    "detail": "Full CI failing; current exact release not verified."
+  },
+  {
+    "id": "current-browser",
+    "title": "Current full Chromium acceptance",
+    "weight": 15,
+    "earned": 0,
+    "detail": "Current route and interaction suites have not passed."
+  },
+  {
+    "id": "identity",
+    "title": "Real two-account isolation",
+    "weight": 5,
+    "earned": 0,
+    "detail": "Dedicated live test accounts and proof outstanding."
+  },
+  {
+    "id": "live-ai",
+    "title": "Authorised live model and source retrieval",
+    "weight": 5,
+    "earned": 0,
+    "detail": "No end-to-end staging acceptance."
+  },
+  {
+    "id": "devices",
+    "title": "Physical device and assistive technology",
+    "weight": 10,
+    "earned": 0,
+    "detail": "Android, iOS and accessibility acceptance outstanding."
+  },
+  {
+    "id": "parity",
+    "title": "Exact original feature and storage parity",
+    "weight": 5,
+    "earned": 0,
+    "detail": "Exact RC31 archive recovery and comparison outstanding."
+  },
+  {
+    "id": "scholar",
+    "title": "Qualified scholarly review",
+    "weight": 5,
+    "earned": 0,
+    "detail": "Independent content review outstanding."
+  }
+];
+export const VP_PERCENT=score(verification);
