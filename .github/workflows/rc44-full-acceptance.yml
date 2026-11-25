@@ -28,6 +28,8 @@ jobs:
           echo "Runner ready"
           uname -a
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
           node-version: ${{ matrix.node }}
@@ -44,6 +46,8 @@ jobs:
           node scripts/rc51-identity-check.mjs
           node scripts/rc52-sources-check.mjs
           node scripts/rc53-guide-check.mjs
+          node scripts/rc58-crypto-check.mjs
+          node scripts/rc58-followup-check.mjs
           npm ci --no-audit --no-fund
           npm run typecheck
           npm test
@@ -63,6 +67,8 @@ jobs:
       - name: Runner health
         run: echo "Browser runner ready"
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
           node-version: '22.16.0'
@@ -91,6 +97,10 @@ jobs:
           node scripts/rc52-source-browser.mjs || result=1
           node scripts/rc53-guide-browser.mjs || result=1
           node scripts/rc54-review-browser.mjs || result=1
+          node scripts/rc55-portfolio-browser.mjs || result=1
+          node scripts/rc56-knowledge-browser.mjs || result=1
+          node scripts/rc57-source-assistant-browser.mjs || result=1
+          node scripts/rc58-portfolio-browser.mjs || result=1
           exit "$result"
       - name: Preserve synthetic browser evidence
         if: always()
