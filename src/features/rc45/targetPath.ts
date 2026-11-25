@@ -1,7 +1,7 @@
 import {implementation,launch,IP_PERCENT,LPR_PERCENT} from "../rc32/progress-rubric";
 export type TargetGate={metric:"IP"|"LPR";id:string;points:number;title:string;evidence:string};
 export const HISTORICAL_BASELINE={IP:69,LPR:10} as const;
-export const BASELINE={IP:76,LPR:10} as const;
+export const BASELINE={IP:78,LPR:10} as const;
 export const TARGET={IP:85,LPR:50} as const;
 export const TARGET_GATES:readonly TargetGate[]=[
   {
@@ -21,16 +21,9 @@ export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "IP",
     "id": "masjid",
-    "points": 2,
+    "points": 1,
     "title": "Reliable masjid information",
     "evidence": "Establish source ownership, accurate manual-entry provenance and authorised timetable integration; do not label personal records as official."
-  },
-  {
-    "metric": "IP",
-    "id": "data",
-    "points": 1,
-    "title": "Storage and recovery",
-    "evidence": "Run full browser recovery, concurrency and malformed-input tests across supported records and real devices."
   },
   {
     "metric": "IP",
