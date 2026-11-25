@@ -12,10 +12,14 @@ export function guide(question){
  if(typeof question!=="string"||!question.trim()||question.length>500)return {status:"invalid",ids:[],message:"Enter a website question of 1–500 characters."};
  const q=question.normalize("NFKC").toLowerCase().replace(/[’'ʻʼ]/gu,"").replace(/[\u064b-\u065f\u0670]/gu,"").replace(/[\p{P}\p{S}]+/gu," ").replace(/\s+/gu," ").trim();
  if(!q)return {status:"invalid",ids:[],message:"Enter a website question of 1–500 characters."};
- const matched=RULES.filter(r=>r.terms.test(q));
+ const aliases=[["salah",/(?:نماز|جماعت|جمعہ|الصلاة|صلاة|الفجر|الجمعة)/u],["madrasah",/(?:مدرسہ|مدرسه|حفظ|ناظرہ|ناظرة)/u],["sanatayn",/(?:سنتین|سنتان)/u],["contact",/(?:رابطہ|رابطه|اتصال)/u]];
+ const matched=RULES.filter(r=>r.terms.test(q)||aliases.some(([id,pattern])=>id===r.id&&pattern.test(q)));
  // The general "Zakaria" match is a fallback, not an extra result on every local query.
  const selected=matched.some(r=>r.id!=="about")?matched.filter(r=>r.id!=="about"):matched;
- const ids=[...new Set(selected.flatMap(r=>r.ids))].filter(id=>SOURCE_DIRECTORY.some(s=>s.id===id&&safeSourceUrl(s.url))).slice(0,5);
+ const ordered=[...new Set(selected.flatMap(r=>r.ids))];
+ // For broad queries, reserve the limited result slots for topic-specific sources.
+ const priority=ordered.length>5?[...new Set([...selected.map(r=>r.ids[0]),...ordered])]:ordered;
+ const ids=priority.filter(id=>SOURCE_DIRECTORY.some(s=>s.id===id&&safeSourceUrl(s.url))).slice(0,5);
  const disclaimer="This is an offline website guide, not a live timetable, service booking or religious ruling. Confirm current details directly at the source.";
  if(!ids.length)return {status:"unmatched",ids:["home","contact"],message:"I couldn't identify a relevant website section. Start with the homepage or contact the centre. "+disclaimer};
  return {status:"matched",ids,message:"These public website references may help. "+disclaimer};

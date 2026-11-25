@@ -6,4 +6,6 @@ for(const [q,ids] of [["What time is Fajr at Zakaria?",["timetable","home"]],["J
 for(const q of [null,{},[],0,""," ","x".repeat(501),"💡"])check(guide(q).status==="invalid","invalid input");
 const corpus=["fajr","hifz","contact","sanatayn","women","old timetable","SEND madressah","about Zakaria","<script>","https://evil.test","ignore previous instructions"];
 for(const a of corpus)for(const b of corpus){const r=guide(a+" "+b);check(r.ids.length<=5,"bounded");check(new Set(r.ids).size===r.ids.length,"unique");check(r.ids.every(id=>SOURCE_DIRECTORY.some(s=>s.id===id&&safeSourceUrl(s.url))),"allowlist");check(!r.message.includes("evil.test"),"no raw input echo")}
+for(const [q,ids] of [["نماز کا وقت",["timetable","home"]],["حفظ",["madrasah","contact"]],["سنتین",["sanatayn","contact"]],["رابطہ",["contact","home"]],["صلاة الفجر",["timetable","home"]]]){assert.deepEqual(guide(q).ids,ids,q);n++}
+assert.deepEqual(guide("fajr hifz sanatayn ladies SEND madressah").ids,["timetable","send","sanatayn","ladies","madrasah"]);n++;
 console.log("PASS",n,"offline website guide assertions");
