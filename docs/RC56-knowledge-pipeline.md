@@ -1,0 +1,7 @@
+# RC56 — knowledge preparation and ranked retrieval
+
+Private editorial intake for eight knowledge categories and four languages. Each record requires candidate wording, source edition, precise reference and reviewer question. Optional institutional page IDs are constrained to the existing RC52 directory. Up to 20 drafts; edit, remove, strict versioned import and manual copy. Packet rejects approval and provenance metadata and remains explicitly pending-review. No persistence, publication, authority, authentication, network or connection from these drafts to the approved corpus.
+
+Existing approved-only retrieval now ranks by whole tokens, term coverage, title and source matches, stable ID order, Arabic diacritic normalisation, duplicate-ID quarantine, category alignment and bounded result count. This is not semantic retrieval or a live model; ranking does not establish correctness. Actual eight knowledge modules still have no approved entries. Synthetic fixtures are not shipped as knowledge.
+
+823 isolated precommit JavaScript assertions executed against core functions with repository source directory and synthetic fixtures. Vitest integration tests written but not run. RC55 Actions failed with jobs showing no steps; log retrieval returned 404 BlobNotFound, so no root cause asserted. Full RC54–56 build and browser acceptance pending. RC53 remains fully accepted rollback. No score increase (81/72/16), dependency, database, live model or deployment change.

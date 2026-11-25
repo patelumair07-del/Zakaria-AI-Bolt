@@ -1,3 +1,4 @@
+import {rankApproved} from "../../features/rc56/knowledgePipeline.mjs";
 import {
   type KnowledgeCategory,
   type KnowledgeDocument,
@@ -63,30 +64,17 @@ export function hasValidProvenance(doc: KnowledgeDocument): boolean {
   return expected !== undefined && doc.provenance === expected;
 }
 
-function matchesQuery(doc: KnowledgeDocument, query: string): boolean {
-  const q = query.toLowerCase();
-  return (
-    doc.title.toLowerCase().includes(q) ||
-    doc.content.toLowerCase().includes(q) ||
-    (doc.subcategory?.toLowerCase().includes(q) ?? false)
-  );
-}
-
 export function retrieveKnowledge(
   question: string,
   category?: KnowledgeCategory,
   limit = 5,
 ): RetrievalResult {
   const searchCategories: KnowledgeCategory[] = category
-    ? [category]
+    ? ALL_CATEGORIES.includes(category) ? [category] : []
     : ALL_CATEGORIES;
 
-  const results = searchCategories
-    .flatMap((cat) => modules[cat])
-    .filter(isVerified)
-    .filter(hasValidProvenance)
-    .filter((doc) => matchesQuery(doc, question))
-    .slice(0, limit);
+  const eligible = searchCategories.flatMap((cat) => modules[cat].filter(doc => doc.category === cat)).filter(isVerified).filter(hasValidProvenance);
+  const results = rankApproved(question, eligible, limit);
 
   if (results.length > 0) {
     return {
