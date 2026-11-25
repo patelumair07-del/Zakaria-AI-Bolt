@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 export VITE_ZAKARIA_STAGING_AUTH=false VITE_ZAKARIA_STAGING_LIVE_AI=false
 node --version
 npm --version
+node scripts/rc58-crypto-check.mjs
+node scripts/rc58-followup-check.mjs
 npm ci --no-audit --no-fund
 node scripts/rc47-offline-check.mjs
 node scripts/rc48-offline-check.mjs
@@ -34,5 +36,5 @@ ready=0
 for attempt in $(seq 1 45); do if curl -fsS http://127.0.0.1:4173/ >/dev/null; then ready=1; break; fi; sleep 1; done
 test "$ready" = 1
 result=0
-for suite in rc44-all-route-browser rc32-home-browser rc32-native-storage-browser rc51-brand-browser rc52-source-browser rc53-guide-browser rc54-review-browser rc55-portfolio-browser rc56-knowledge-browser rc57-source-assistant-browser; do node "scripts/$suite.mjs" || result=1; done
+for suite in rc44-all-route-browser rc32-home-browser rc32-native-storage-browser rc51-brand-browser rc52-source-browser rc53-guide-browser rc54-review-browser rc55-portfolio-browser rc56-knowledge-browser rc57-source-assistant-browser rc58-portfolio-browser; do node "scripts/$suite.mjs" || result=1; done
 exit "$result"

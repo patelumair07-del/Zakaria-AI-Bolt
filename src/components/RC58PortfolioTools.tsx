@@ -10,7 +10,7 @@ export function RC58PortfolioTools({entries,onImport}:{entries:ReviewEntry[];onI
  const generation=useRef(0),running=useRef(false);
  const clear=()=>{generation.current++;setPass("");setRepeat("");setCipher("");setIncoming("");setUnlock("");setPreview(null);setShowPlan(false)};
  useEffect(()=>{const off=subscribeSession(()=>{clear();setBudget(30);setNotice("Account session changed; transfer cleared.")});return()=>{off();generation.current++}},[]);
- useEffect(()=>{generation.current++;setCipher("");setPreview(null)},[entries]);
+ useEffect(()=>{generation.current++;setCipher("");setPreview(null);setPass("");setRepeat("");setUnlock("");setNotice("")},[entries]);
  const plan=buildFollowUp(entries,resolveReviewRound,validateEntries,budget);
  async function encrypt(){
   if(running.current)return;
@@ -37,7 +37,7 @@ export function RC58PortfolioTools({entries,onImport}:{entries:ReviewEntry[];onI
  <h3>Encrypted portfolio transfer</h3><p>Separate from the original seven-record encrypted backup. No upload, automatic sync or storage. Copy ciphertext to transfer between devices manually. Losing the passphrase prevents recovery.</p>
  <fieldset disabled={busy}><legend>Encrypt current portfolio</legend><label>Portfolio passphrase<input type="password" autoComplete="new-password" maxLength={256} value={pass} onChange={e=>setPass(e.target.value)}/></label><label>Repeat portfolio passphrase<input type="password" autoComplete="new-password" maxLength={256} value={repeat} onChange={e=>setRepeat(e.target.value)}/></label><button type="button" disabled={!entries.length||pass.length<12||pass!==repeat} onClick={encrypt}>Encrypt portfolio text</button></fieldset>
  {cipher&&<label>Encrypted portfolio text (copy manually)<textarea readOnly rows={6} value={cipher}/></label>}
- <fieldset disabled={busy}><legend>Unlock encrypted portfolio</legend><label>Paste encrypted portfolio text<textarea rows={5} maxLength={50000} value={incoming} onChange={e=>{setIncoming(e.target.value);setPreview(null)}}/></label><label>Unlock portfolio passphrase<input type="password" autoComplete="off" maxLength={256} value={unlock} onChange={e=>setUnlock(e.target.value)}/></label><button type="button" disabled={!incoming.trim()||unlock.length<12} onClick={decrypt}>Decrypt and validate portfolio</button></fieldset>
+ <fieldset disabled={busy}><legend>Unlock encrypted portfolio</legend><label>Paste encrypted portfolio text<textarea rows={5} maxLength={50000} value={incoming} onChange={e=>{setIncoming(e.target.value);setPreview(null);setNotice("")}}/></label><label>Unlock portfolio passphrase<input type="password" autoComplete="off" maxLength={256} value={unlock} onChange={e=>{setUnlock(e.target.value);setPreview(null)}}/></label><button type="button" disabled={!incoming.trim()||unlock.length<12} onClick={decrypt}>Decrypt and validate portfolio</button></fieldset>
  {preview&&<section><p role="status">{preview.length} validated snapshots. No changes applied.</p><button type="button" disabled={busy} onClick={()=>{if(window.confirm("Replace only the temporary review portfolio? The active workshop and saved study records remain unchanged.")){onImport(preview);clear();setNotice("Encrypted portfolio imported.")}}}>Replace temporary portfolio</button></section>}
  <button type="button" onClick={()=>{clear();setNotice("Private transfer cleared. Pending results will be discarded.")}}>Clear secure transfer</button><p role="status">{notice}</p>
  </details>
