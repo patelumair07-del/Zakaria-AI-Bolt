@@ -13,7 +13,7 @@ export function RC54ReviewWorkshop({course,onCapture,restore}:{course:CourseId;o
  const panel=useRef<HTMLDetailsElement>(null);
  const clear=()=>{setFocusIndex(null);setLastFocus(-1);setRound(null);setMarks([]);setPage(0);setNotice("");setShowReport(false)};
  useEffect(()=>subscribeSession(()=>{clear();setSurah("1");setStart("1");setEnd("7");setStage("Sabaq")}),[]);
- useEffect(()=>{if(!restore||restore.target.course!==course)return;const t=restore.target;if(t.course==="hifz"){setSurah(String(t.surah));setStart(String(t.start));setEnd(String(t.end));setStage(t.stage)}setRound(resolveReviewRound(t));setMarks([...restore.marks]);setPage(0);setLastFocus(-1);setFocusIndex(null);setShowReport(false);setNotice("Portfolio snapshot opened as a temporary review round.")},[restore,course]);
+ useEffect(()=>{if(!restore||restore.target.course!==course)return;const t=restore.target;if(t.course==="hifz"){setSurah(String(t.surah));setStart(String(t.start));setEnd(String(t.end));setStage(t.stage)}setRound(resolveReviewRound(t));setMarks([...restore.marks]);setPage(0);setLastFocus(-1);setFocusIndex(null);setShowReport(false);setNotice("Portfolio snapshot opened as a temporary review round.");if(panel.current){panel.current.open=true;panel.current.querySelector("summary")?.focus()}},[restore,course]);
  const hasMarks=marks.some(m=>m!=="unreviewed");
  useEffect(()=>{if(!hasMarks)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[hasMarks]);
  useEffect(()=>{if(focusIndex===null)return;panel.current?.querySelector<HTMLSelectElement>('[data-review-index="'+focusIndex+'"]')?.focus();setFocusIndex(null)},[focusIndex,page]);

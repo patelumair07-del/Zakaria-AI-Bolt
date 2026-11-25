@@ -39,3 +39,5 @@ RC54 targeted checkpoint: 69148052d7b7b12e30387c221bae914a33f4c233; 270 actual t
 
 ## RC55 personal review portfolio
 Adds a bounded cross-course temporary portfolio to Learning Goals: up to 12 canonical review snapshots, explicit replacement and removal, same-course workshop reopening, aggregate self-reported counts, strict portable versioned JSON import/export with no storage or network. Account session changes and route exit clear the portfolio. Copy text manually; plaintext and not included in encrypted backups. No changes to legacy data, backend, dependencies or official content. Core codec exercised in isolated JavaScript with 330 assertions (fixture resolver); actual Vitest integration, full runtime build and Chromium acceptance pending. Keep 81/72/16 and RC53 fully accepted rollback until real evidence changes the estimates.
+
+RC55 second review: 8,625 committed-core checks with all 114 repository surah bounds passed; browser harness added to independent acceptance. React integration and browser run remain pending. Scores unchanged.
