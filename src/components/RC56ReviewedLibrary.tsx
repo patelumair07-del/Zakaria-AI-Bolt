@@ -1,0 +1,17 @@
+import {useEffect,useState} from "react";
+import {CATEGORY_LABELS,type KnowledgeCategory,type RetrievalResult} from "../zakaria-ai/knowledge/types";
+import {retrieveKnowledge,ALL_KNOWLEDGE_CATEGORIES} from "../zakaria-ai/knowledge/retrieval";
+import {subscribeSession} from "../features/rc35/stagingSession";
+export function RC56ReviewedLibrary(){
+ const [query,setQuery]=useState(""),[category,setCategory]=useState<KnowledgeCategory|"all">("all"),[result,setResult]=useState<RetrievalResult|null>(null);
+ useEffect(()=>subscribeSession(()=>{setQuery("");setCategory("all");setResult(null)}),[]);
+ return <details className="rc37-learning-card rc56-library"><summary><strong>Search reviewed knowledge library</strong></summary>
+ <h2>Reviewed knowledge search</h2><p>Searches only the repository’s approved, correctly attributed records. No personal draft is searched, no AI answer is generated, and nothing is uploaded. Even a reviewed record is not a personalised religious ruling.</p>
+ <form className="rc32-check-grid" onSubmit={e=>{e.preventDefault();if(query.trim())setResult(retrieveKnowledge(query,category==="all"?undefined:category))}}>
+ <label>Search reviewed knowledge<input type="search" required maxLength={1200} value={query} onChange={e=>{setQuery(e.target.value);setResult(null)}}/></label>
+ <label>Filter reviewed category<select value={category} onChange={e=>{setCategory(e.target.value as KnowledgeCategory|"all");setResult(null)}}><option value="all">All eight categories</option>{ALL_KNOWLEDGE_CATEGORIES.map(k=><option key={k} value={k}>{CATEGORY_LABELS[k]}</option>)}</select></label>
+ <button type="submit" disabled={!query.trim()}>Search approved records</button><button type="button" onClick={()=>{setQuery("");setCategory("all");setResult(null)}}>Clear knowledge search</button>
+ </form>
+ {result&&<section aria-label="Reviewed knowledge results"><p role="status">{result.message}</p>{result.documents.map(d=><article key={d.id}><h3 dir="auto">{d.title}</h3><p>{CATEGORY_LABELS[d.category]} · {d.provenance}</p><p dir="auto">{d.content}</p><p>Source: {d.sourceTitle}{d.sourceReference?.kind==="text"?" · "+d.sourceReference.reference:d.sourceReference?.kind==="url"?" · "+d.sourceReference.url:""}</p><p>Recorded reviewer: {d.approvedBy}{d.approvedAt?" · "+d.approvedAt:""}</p></article>)}</section>}
+ <p>No results means no reviewed matching record is available here. Check the original source or ask a qualified scholar; the editorial preparation tool does not change this library.</p></details>;
+}

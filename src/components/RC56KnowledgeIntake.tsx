@@ -38,7 +38,7 @@ export function RC56KnowledgeIntake(){
  {rows.map((r,i)=><details key={i}><summary>{i+1}. {r.title} — pending review</summary><p>{names[r.category]} · {r.language}</p><p dir="auto">{r.claim}</p><p>{r.sourceTitle} · {r.sourceReference}</p><p>{r.reviewQuestion}</p><button type="button" onClick={()=>edit(i)}>Edit pending draft {i+1}</button><button type="button" onClick={()=>{if(window.confirm("Remove this draft and discard any active form changes?")){setRows(old=>old.filter((_,j)=>j!==i));reset();setShow(false)}}}>Remove pending draft {i+1}</button></details>)}
  <button type="button" disabled={!rows.length||dirty} onClick={()=>setShow(v=>!v)}>{show?"Hide review packet":"Prepare review packet text"}</button>
  {show&&rows.length>0&&!dirty&&<label>Pending-review packet (plaintext; copy manually)<textarea readOnly rows={8} value={encodePacket(rows,SOURCE_DIRECTORY)}/></label>}
- <label>Paste pending-review packet<textarea maxLength={90000} rows={4} value={raw} onChange={e=>setRaw(e.target.value)}/></label>
+ <label>Paste pending-review packet<textarea maxLength={180000} rows={4} value={raw} onChange={e=>setRaw(e.target.value)}/></label>
  <button type="button" disabled={!raw.trim()} onClick={importPacket}>Validate and import pending packet</button>
  <button type="button" onClick={()=>{if(window.confirm("Clear all packet and form contents?")){setRows([]);reset();setRaw("");setShow(false);setNotice("Private packet cleared.")}}}>Clear knowledge packet</button>
  <p role="status">{notice}</p><p>Private temporary workspace. No automatic storage, submission, cloud access or approval. Copy your packet before leaving; plain text is not encrypted.</p>

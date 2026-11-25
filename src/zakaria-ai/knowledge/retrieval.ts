@@ -50,16 +50,15 @@ const ALL_CATEGORIES: KnowledgeCategory[] = [
 
 export function isVerified(doc: KnowledgeDocument): boolean {
   return (
+    !!doc && typeof doc === "object" &&
     doc.approved === true &&
     doc.verificationStatus === "verified" &&
-    !!doc.approvedBy?.trim() &&
-    !!doc.sourceTitle.trim() &&
-    !!doc.title.trim() &&
-    !!doc.content.trim()
+    [doc.approvedBy, doc.sourceTitle, doc.title, doc.content].every(value => typeof value === "string" && value.trim().length > 0)
   );
 }
 
 export function hasValidProvenance(doc: KnowledgeDocument): boolean {
+  if (!doc || !Object.prototype.hasOwnProperty.call(PROVENANCE_BY_CATEGORY, doc.category)) return false;
   const expected = PROVENANCE_BY_CATEGORY[doc.category];
   return expected !== undefined && doc.provenance === expected;
 }
@@ -73,7 +72,7 @@ export function retrieveKnowledge(
     ? ALL_CATEGORIES.includes(category) ? [category] : []
     : ALL_CATEGORIES;
 
-  const eligible = searchCategories.flatMap((cat) => modules[cat].filter(doc => doc.category === cat)).filter(isVerified).filter(hasValidProvenance);
+  const eligible = searchCategories.flatMap((cat) => modules[cat].filter(doc => !!doc && doc.category === cat)).filter(isVerified).filter(hasValidProvenance);
   const results = rankApproved(question, eligible, limit);
 
   if (results.length > 0) {

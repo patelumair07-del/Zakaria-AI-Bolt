@@ -4,6 +4,7 @@ import {SURAHS,getSurahMeta} from "../zakaria-ai/quran/surahs";
 import {findSurahs,verseLink,QUESTION_TOPICS,scholarDraft,REVIEW_STEPS} from "../features/rc36/referenceTools";
 import {RC47SourceWorkspace} from "./RC47SourceWorkspace";
 import {RC56KnowledgeIntake} from "./RC56KnowledgeIntake";
+import {RC56ReviewedLibrary} from "./RC56ReviewedLibrary";
 import {RC43SurahPractice} from "./RC43SurahPractice";
 import {draftExport} from "../features/rc32/legacyRecords";
 function QuranDirectory({browse}:{browse:boolean}){
@@ -51,6 +52,7 @@ function SourceReview(){
  <p role="status">{checks.filter(Boolean).length} of {REVIEW_STEPS.length} personal review steps checked. No source has been verified by this tool.</p>
  <button type="button" onClick={()=>setChecks(REVIEW_STEPS.map(()=>false))}>Reset review checklist</button>
  <RC47SourceWorkspace/>
+ <RC56ReviewedLibrary/>
  <RC56KnowledgeIntake/>
  <p><Link to="/quran-references">Find a Qur’an reference</Link> · <Link to="/scholar">Prepare a scholar question</Link></p></>;
 }
