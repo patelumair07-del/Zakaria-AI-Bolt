@@ -1,15 +1,15 @@
 import {implementation,launch,IP_PERCENT,LPR_PERCENT} from "../rc32/progress-rubric";
 export type TargetGate={metric:"IP"|"LPR";id:string;points:number;title:string;evidence:string};
 export const HISTORICAL_BASELINE={IP:69,LPR:10} as const;
-export const BASELINE={IP:79,LPR:14} as const;
+export const BASELINE={IP:80,LPR:16} as const;
 export const TARGET={IP:85,LPR:50} as const;
 export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "IP",
     "id": "offline",
-    "points": 2,
+    "points": 1,
     "title": "Canonical route parity",
-    "evidence": "Recover the exact RC31 archive; compare every original route, controls, and storage contract. Record independent feature parity acceptance."
+    "evidence": "Recover the exact RC31 archive; compare every original route, controls, and storage contract. Record independent feature parity acceptance. Intermediate allocation reduced by one to accommodate verified RC51 React consolidation; ultimate full parity still required."
   },
   {
     "metric": "IP",
@@ -70,9 +70,9 @@ export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "LPR",
     "id": "deploy",
-    "points": 8,
+    "points": 6,
     "title": "Verified unified build and private hosting",
-    "evidence": "RC50 partial independent build proof recorded. Remaining: final full browser/Node matrix acceptance, authorised restricted exact-commit hosting, rollback and immutable release evidence."
+    "evidence": "RC51 independent Node 22/24 and full local Chromium acceptance passed. Remaining: authorised restricted exact-commit hosting, deployment rollback and immutable release evidence."
   },
   {
     "metric": "LPR",

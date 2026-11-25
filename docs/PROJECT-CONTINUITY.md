@@ -16,3 +16,6 @@ Read this file and the latest release evidence before changing the application. 
 - RC45 adaptive study studio and release path; RC46 bounded source/AI transport; RC47 source comparison workspace and separate evidence rubric; RC48 personal timetable safe import; RC49 real staging catalog/query plan evidence.
 - RC50 independent CI workaround: exact 223 files from RC49, locked install, typecheck, 1452 unit/Node tests, Vite build, 1545 browser checks with three hash-navigation test failures; corrected test source committed, final retest pending. See RC50-independent-ci.md. GitHub Actions runner remains unresolved.
 - Prior immutable RC50 commit: 935c079205d50ef7f6a4a7a5d4c387628f27a687. RC51 first design commit: a7f9f96033e8e18845c59e751c800ace5dfd849a. Consult GitHub PR 21 for latest exact head and current evidence. Keep score changes grounded in observed results.
+
+## RC51 verified continuation
+Candidate 173f20984d851aaa04fb1b4b26b9e30d862678d6: exact tree and both runtime builds passed; four Chromium suites total 2161 assertions, no failures. Design decisions and full evidence in RC51-savile-town-identity.md. New internal estimates 80/72/16, preserving ultimate 100/100/100. GitHub-hosted CI unresolved; independent runner is the tested workaround. Continue from latest PR head; retain both candidate and reporting patch history.

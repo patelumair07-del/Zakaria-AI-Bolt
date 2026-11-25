@@ -23,6 +23,7 @@ export function RC32ProgressDashboard(){
   </div>
   <RC49EvidencePanel/>
   <section className="rc37-learning-card"><h2>RC50 independent build evidence</h2><p>223/223 RC49 files verified; locked Node 22 install, TypeScript, 1,452 tests and production build passed after test-command correction. Chromium passed 1,545 checks and 162/165 route visits; three same-document hash checks require retesting. Not a current deployment or final RC50 certification.</p></section>
+  <section className="rc37-learning-card"><h2>RC51 Savile Town identity and independent acceptance</h2><p>232/232 candidate files verified. Locked Node 22 and 24 builds, 1,452 unit/Node tests per runtime and four Chromium suites (2,161 assertions) passed. Includes light/dark branding at four viewport widths. Recorded candidate evidence, not hosted production or physical-device acceptance.</p></section>
   <RC45ReleasePath/>
   <p role="note">All 24 original identities have native candidates. Exact original parity, authorised live AI, real account-isolation testing and committee approval are still outstanding.</p>
   <p><Link to="/today">Open Today overview</Link> · <Link to="/roadmap">Browse 80 new proposals</Link> · <Link to="/">Back to home</Link></p>
