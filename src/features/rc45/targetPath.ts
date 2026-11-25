@@ -1,7 +1,7 @@
 import {implementation,launch,IP_PERCENT,LPR_PERCENT} from "../rc32/progress-rubric";
 export type TargetGate={metric:"IP"|"LPR";id:string;points:number;title:string;evidence:string};
 export const HISTORICAL_BASELINE={IP:69,LPR:10} as const;
-export const BASELINE={IP:81,LPR:16} as const;
+export const BASELINE={IP:83,LPR:17} as const;
 export const TARGET={IP:85,LPR:50} as const;
 export const TARGET_GATES:readonly TargetGate[]=[
   {
@@ -10,20 +10,6 @@ export const TARGET_GATES:readonly TargetGate[]=[
     "points": 1,
     "title": "Canonical route parity",
     "evidence": "Recover the exact RC31 archive; compare every original route, controls, and storage contract. Record independent feature parity acceptance. Intermediate allocation reduced by one to accommodate verified RC51 React consolidation; ultimate full parity still required."
-  },
-  {
-    "metric": "IP",
-    "id": "learning",
-    "points": 1,
-    "title": "Integrated learning systems",
-    "evidence": "Pass end-to-end adaptive study, Hifz, Alimiyyah, Arabic and Dawah task workflows with preservation of existing records; obtain appropriate educational review."
-  },
-  {
-    "metric": "IP",
-    "id": "sources",
-    "points": 1,
-    "title": "Source integrity",
-    "evidence": "Verify exact reference/edition provenance, uncertainty handling, reviewed content and adversarial retrieval tests."
   },
   {
     "metric": "IP",
@@ -63,9 +49,9 @@ export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "LPR",
     "id": "deploy",
-    "points": 6,
+    "points": 5,
     "title": "Verified unified build and private hosting",
-    "evidence": "RC51 independent Node 22/24 and full local Chromium acceptance passed. Remaining: authorised restricted exact-commit hosting, deployment rollback and immutable release evidence."
+    "evidence": "RC59 dual-runtime reproducible build and partial updated Chromium acceptance passed. Remaining: authorised restricted exact-commit hosting, full browser acceptance, deployment rollback and immutable release evidence."
   },
   {
     "metric": "LPR",

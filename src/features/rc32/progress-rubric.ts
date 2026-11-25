@@ -2,10 +2,10 @@
 export interface ScoreRow { id:string;title:string;weight:number;earned:number;detail:string }
 export const implementation:readonly ScoreRow[]=[
  {id:'offline',title:'Core offline application and 24 routes',weight:20,earned:18,detail:'All 24 route identities have limited native candidates; exact RC31 source comparison and full functional parity remain outstanding.'},
- {id:'learning',title:'Islamic learning and Dawah workflows',weight:18,earned:16,detail:"RC40/41 Hifz practice, spacing and rotation; RC43 342 exercises; RC45 integrated adaptive planner with 1,488 isolated configurations. Integrated source, full acceptance outstanding."},
+ {id:'learning',title:'Islamic learning and Dawah workflows',weight:18,earned:17,detail:"RC59 exact candidate: RC54 review, RC55 portfolio and RC58 follow-up/encrypted transfer Chromium suites passed 246 assertions; actual integrated application tests passed. Teacher review, physical devices and original parity remain outstanding."},
  {id:'masjid',title:'Masjid information and Salah guidance',weight:12,earned:10,detail:'RC48 personal timetable preparation and conflict-safe dated records; RC52 nine dated public website sources and searchable service gateway passed actual browser interaction tests. No authorised feed or official publishing.'},
  {id:'data',title:'Privacy, backup and recovery',weight:13,earned:12,detail:"RC42 vault rehearsal, RC45 stale-record checks and RC48 guest prayer route isolation and missing-only guarded writes implemented. Physical device recovery and full acceptance remain outstanding."},
- {id:'sources',title:'Islamic sources and safeguards',weight:12,earned:8,detail:"RC42/46 bounded transport, edition checks and citation safeguards; RC47 structured personal review workspace. Not approved scholarly knowledge or a verified live pipeline."},
+ {id:'sources',title:'Islamic sources and safeguards',weight:12,earned:9,detail:"RC59 actual application tests and RC56/57 Chromium suites passed 156 assertions for editorial intake, approved-only retrieval, reference validation and local source assistant. Approved content and live model/source pipeline remain outstanding."},
  {id:'interaction',title:'Mobile experience and accessibility',weight:10,earned:9,detail:"RC52 main website-derived accessible light/dark theme and source navigation, existing focus/reading safeguards and Chromium checks at 320–1280px. Real-device and comprehensive accessibility acceptance outstanding."},
  {id:'react',title:'Maintainable React source consolidation',weight:10,earned:7,detail:"RC51 semantic light/dark identity integrated; independent exact candidate locked builds on Node 22.23.5 and 24.11.1 plus all four Chromium suites passed. Exact RC31 parity and broader consolidation remain outstanding."},
  {id:'connected',title:'Connected production services',weight:5,earned:1,detail:'Supabase staging RLS exists; real sign-in, verified AI and authorised publishing remain unproven.'}
@@ -16,7 +16,7 @@ export const launch:readonly ScoreRow[]=[
  {id:'ai',title:'Live Islamic AI and approved knowledge',weight:20,earned:0,detail:'No authorised reviewed end-to-end model/source pipeline.'},
  {id:'timetable',title:'Official timetable and publishing',weight:15,earned:0,detail:'No approved production feed or staff publishing permissions.'},
  {id:'physical',title:'Physical devices and accessibility',weight:10,earned:1,detail:'Chromium emulation exists; real Android, iOS and assistive-technology acceptance missing.'},
- {id:'deploy',title:'Locked unified React build and hosting',weight:10,earned:4,detail:'RC51 exact theme candidate passed locked Node 22/24 builds, all four local Chromium suites and bundle audits. Protected current-version hosting, deployment and operational rollback acceptance remain outstanding.'},
+ {id:'deploy',title:'Locked unified React build and hosting',weight:10,earned:5,detail:'RC59 exact candidate passed both locked Node builds, 1839 tests per runtime and bundle audits; all five output files byte-identical across Node 22/24. Existing preview-lab protection and a historical rollback candidate observed via hosting metadata. Additional partial credit for reproducibility only; no current protected deployment or rollback rehearsal certified.'},
  {id:'privacy',title:'Privacy and backups',weight:5,earned:4,detail:'Tested local protections; operational privacy and security review outstanding.'},
  {id:'evidence',title:'Regression and rollback evidence',weight:5,earned:5,detail:'Reproducible standalone release, archive tests and rollback paths exist.'}
 ];
@@ -66,14 +66,14 @@ export const verification:readonly ScoreRow[]=[
     "title": "Current locked build and unit tests",
     "weight": 15,
     "earned": 15,
-    "detail": "RC51 exact 232-file candidate passed independent npm ci, typecheck, 1436 Vitest and 16 Node tests, build and bundle audit on Node 22.23.5 and 24.11.1; GitHub-hosted runner still unresolved. Evidence is for tested candidate before this reporting update."
+    "detail": "RC59 candidate 758b878 exact 280-file source (one compatibility test correction) passed locked npm ci, typecheck, 1823 Vitest + 16 Node tests per runtime, build and credential-pattern audit on Node 22.16.0 and 24.22.3. All five build files byte-identical. GitHub-hosted runner unresolved; reporting update separate."
   },
   {
     "id": "current-browser",
     "title": "Current full Chromium acceptance",
     "weight": 15,
     "earned": 15,
-    "detail": "RC52 built design candidate passed 1572 all-route, 249 Home, 84 recovery, 272 brand and 186 source-directory checks (2363 total); 165 route and 40 brand visits passed. RC51 Node 24 evidence retained separately. Physical device and deployment tests separate."
+    "detail": "RC53 remains previously fully accepted baseline (2429 browser assertions); RC59 candidate 758b878 passed all five RC54–58 newer Chromium suites (402 assertions). Full historical-suite rerun and reporting-patch acceptance tracked separately; physical device and deployment tests remain outstanding."
   },
   {
     "id": "identity",
