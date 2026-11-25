@@ -51,3 +51,5 @@ RC56 third review: 214 further isolated wrapper assertions, global duplicate-ID 
 
 ## RC57 source-first assistant
 Separate private offline assistant in existing chat: reviewed library excerpts with complete source metadata, atomic exact Qur’an reference sets (up to six), public website directory, existing personal learning routes, manually copyable evidence report. No generated rulings, live calls, chat history, persistence or changes to legacy content. 1612 isolated core checks passed using existing 114-surah metadata, fixture approval records and the existing nine-source directory. Actual Vitest/build/browser pending. RC53 fully accepted rollback; 81/72/16 unchanged.
+
+RC57 second review: 6511 isolated assertions passed using committed reference resolver, all verse bounds and real public-directory guide. Atomic separators fixed, Arabic delimiters supported, oversized retrieval result sets blocked, browser suite added but not run. Scores unchanged.

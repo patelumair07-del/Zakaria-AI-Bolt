@@ -32,15 +32,16 @@ export function sourceAnswer(request,deps){
   if(category!=="all"&&!CATEGORIES.includes(category))return result(mode,"invalid","Choose a supported knowledge category.");
   let response;try{response=deps.retrieve(query,category==="all"?undefined:category,5)}catch{return result(mode,"unavailable","The reviewed library could not be searched. No answer was generated.")}
   if(!response||response.status!=="found"||!Array.isArray(response.documents))return result(mode,"unavailable","No approved matching source is available. No religious answer was generated. Consult a qualified scholar or check the original source.");
-  const docs=response.documents.slice(0,20),counts=new Map();
+  if(response.documents.length>20)return result(mode,"unavailable","The reviewed library returned an invalid result set. No answer was generated.");
+  const docs=response.documents,counts=new Map();
   for(const d of docs)if(d&&typeof d.id==="string")counts.set(d.id,(counts.get(d.id)||0)+1);
   const records=docs.filter(d=>d&&counts.get(d.id)===1&&(category==="all"||d.category===category)).map(approvedEvidence).filter(Boolean).slice(0,5);
   if(!records.length)return result(mode,"unavailable","No matching record has complete approved source metadata. No religious answer was generated.");
   return result(mode,"found","These are existing reviewed records, reproduced without AI interpretation. They are not a personalised ruling.",{records});
  }
  if(mode==="quran"){
-  const parts=query.split(/[,;\n]+/u).map(s=>s.trim()).filter(Boolean);
-  if(parts.length<1||parts.length>6)return result(mode,"invalid","Enter one to six exact Qur’an references separated by commas, for example 2:255, 1:1-7.");
+  const parts=query.split(/[,;،؛\n]/u).map(s=>s.trim());
+  if(parts.length<1||parts.length>6||parts.some(s=>!s))return result(mode,"invalid","Enter one to six exact Qur’an references separated by commas, for example 2:255, 1:1-7.");
   const references=[];
   try{for(const part of parts){const ref=deps.reference(part);if(!ref||!Number.isInteger(ref.surah)||!Number.isInteger(ref.first)||!Number.isInteger(ref.last)||ref.surah<1||ref.surah>114||ref.first<1||ref.last<ref.first||ref.last>286)throw Error("invalid");const label=ref.surah+":"+ref.first+(ref.first===ref.last?"":"-"+ref.last);const url="https://quran.com/"+ref.surah+"/"+ref.first+(ref.first===ref.last?"":"-"+ref.last);if(ref.label!==label||ref.url!==url)throw Error("invalid");if(!references.some(r=>r.label===label))references.push({label,url});}}
   catch{return result(mode,"invalid","At least one reference is invalid. Check every surah and ayah range; no partial set was accepted.")}
