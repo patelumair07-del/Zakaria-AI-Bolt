@@ -45,7 +45,7 @@ export function RC55LearningPortfolio({course}:{course:CourseId}){
    <button type="button" disabled={!input.trim()} onClick={importPortfolio}>Validate and import portfolio</button>
    <button type="button" disabled={!input} onClick={()=>setInput("")}>Clear pasted text</button>
    <p role="status">{notice}</p>
-   <RC58PortfolioTools entries={entries} onImport={rows=>{setEntries(rows);setInput("");setShowExport(false);setNotice("Encrypted transfer imported into temporary portfolio.")}}/>
   </details>
+   <RC58PortfolioTools entries={entries} onImport={rows=>{setEntries(rows);setInput("");setShowExport(false);setNotice("Encrypted transfer imported into temporary portfolio.")}}/>
  </>;
 }

@@ -8,3 +8,5 @@ Cross-course follow-up deduplicates overlapping Hifz ayahs across Sabaq/Sabqi/Ma
 
 ## Track 3: Release verification
 First commit 269655604f3b8feebaf6d8c26a34c6b3627a3a44. 5,209 isolated planner assertions passed with the existing RC55 validator and bounds extracted from repository metadata. Exact crypto/planner module locally reconstructed; git hash-object matched connector blob SHA 5d63787449a840e7511e4773477f006fd53485e6. Node 22.16.0 real WebCrypto 71 assertions passed (randomisation, authenticated rejection, format, 24 KB and multilingual round-trip). Local test used identical crypto test body with a local import path. Added dependency-free Node scripts, Vitest and Chromium suite (browser and full build not run). CI remained failing at RC57. Keep RC53 accepted rollback and 81/72/16 unchanged. No production deployment, account creation, paid model use or database change.
+
+Third review: RC58 controls moved to a sibling details panel so the original RC55 single-summary interaction and selectors remain intact; browser test still covers both panels. Static review only. No full browser result claimed.
