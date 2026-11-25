@@ -12,6 +12,7 @@ node scripts/rc49-offline-check.mjs
 node scripts/rc49-isolation-evidence-check.mjs
 node scripts/rc51-identity-check.mjs
 node scripts/rc52-sources-check.mjs
+node scripts/rc53-guide-check.mjs
 npm run typecheck
 npm test
 npm run build
