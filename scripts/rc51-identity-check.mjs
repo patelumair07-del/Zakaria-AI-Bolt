@@ -17,4 +17,7 @@ assert.ok(html.includes('/zakaria-ai-mark.svg'));assert.ok(!/fonts\.google|bolt\
 assert.ok(read("src/components/Hero.tsx").includes('lang="ar" dir="rtl"'));assert.ok(read("src/components/Hero.tsx").includes("An independent learning companion"));assert.ok(read("src/components/Footer.tsx").includes("Not officially endorsed"));n+=3;
 assert.ok(read("src/components/ChatSection.tsx").includes("CONNECTION_LABELS[connectionStatus]"));assert.ok(read("src/components/ChatSection.tsx").includes("safeQuranCitationUrl"));n+=2;
 assert.ok(read("src/features/theme/use-theme.ts").includes('zakaria.theme'));n++;
+const native=read("src/styles/rc32-tools.css");
+assert.ok(!/background:white(?=[;}])/.test(native));assert.ok(native.includes("background:white!important"));assert.ok(native.includes(".rc42-arabic-contrast"));n+=3;
+assert.ok(css.includes("max-height:calc(100dvh - 90px)"));assert.ok(css.includes('.rc32-course-tabs button[aria-pressed="true"]'));n+=2;
 console.log("PASS",n,"identity source and contrast checks; not full rendered accessibility acceptance.");

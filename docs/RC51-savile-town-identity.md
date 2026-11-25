@@ -4,3 +4,5 @@ Original independent Zakaria AI brand inspired by local architecture and geometr
 - Semantic light/dark palettes, readable contrast pairs, native tool colors migrated to shared tokens, existing print and explicit Arabic contrast rules retained. Removed Google Fonts requests and generic Bolt social preview assets; local system font fallbacks are intentional.
 - Existing route names, interaction controls, storage keys, content/source safeguards, current backend and RC50 independent runner preserved. No live AI, timetable import or publishing enabled.
 - 20 generated palette contrast comparisons passed, minimum 5.79:1. Reproduction check added to both CI and independent acceptance; actual full application/browser retest remains required. Keep RC50 79/62/14 estimates unchanged until review; do not mistake new source changes for a tested release.
+
+Review pass: fixed residual literal white backgrounds on study and progress cards in dark mode; restored visually distinct course selections; improved mobile menu scrolling and theme-colour metadata. Added 40 route/viewport/mode visits in dedicated brand browser suite. No claim of passing that suite until executed.
