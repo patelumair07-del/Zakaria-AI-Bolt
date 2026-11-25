@@ -5,7 +5,7 @@ import {hifzRound,courseRound,initialMarks,updateMark,reviewSummary,reviewText,M
 describe("RC54 bounded personal review workshop",()=>{
  it.each(SURAHS)("uses valid first and last boundaries for surah $number",s=>{
  const last=s.numberOfAyahs,first=Math.max(1,last-29),round=hifzRound(String(s.number),String(first),String(last),"Sabqi");
- expect(round.items.length).toBe(last-first+1);expect(round.items.at(-1)).toBe(s.number+":"+last);expect(()=>hifzRound(String(s.number),"1",String(last+1),"Sabaq")).toThrow();
+ expect(round.items.length).toBe(last-first+1);expect(round.items[round.items.length-1]).toBe(s.number+":"+last);expect(()=>hifzRound(String(s.number),"1",String(last+1),"Sabaq")).toThrow();
  });
  it.each([["2","1","31"],["1","7","1"],["1","0","1"],["115","1","1"],["1","1.2","7"]])("rejects invalid or oversized portions %s %s %s",(s,a,b)=>expect(()=>hifzRound(s,a,b,"Sabaq")).toThrow());
  it.each(["alim","sanatayn","naazirah","arabic"] as const)("uses existing course tasks for %s",c=>expect(courseRound(c).items).toEqual(COURSE_TASKS[c]));
