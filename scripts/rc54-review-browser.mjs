@@ -22,6 +22,8 @@ try{for(const width of [320,390,1280])for(const mode of ["light","dark"]){
  check((await w.innerText()).includes("3 of 7 reviewed"),"review count");
  check(await w.locator(".rc54-priority li").first().innerText()==="2:1 — Ask my teacher","teacher priority");
  check(await w.locator(".rc54-priority li").count()===6,"focus count");
+ await w.getByRole("button",{name:"Go to next follow-up"}).click();check(await w.getByLabel("Review outcome for 2:1",{exact:true}).evaluate(el=>el===document.activeElement),"focus teacher item across pages");
+ await w.getByRole("button",{name:"Go to next follow-up"}).click();check(await w.getByLabel("Review outcome for 2:2",{exact:true}).evaluate(el=>el===document.activeElement),"next focus item");
  await w.getByRole("button",{name:"Prepare personal reflection"}).click();
  check((await w.getByLabel("Personal reflection text (copy manually)").inputValue()).includes("2:7 — Reviewed independently"),"reflection");
  page.once("dialog",d=>d.dismiss());await w.getByRole("button",{name:"Clear review round"}).click();

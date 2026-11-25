@@ -42,3 +42,15 @@ export function reviewText(round:ReviewRound,marks:readonly ReviewMark[]){
  if(round.items.length!==summary.total)throw Error("Review does not match its portion.");
  return ["Zakaria AI — personal study reflection",round.title,"Self-reported; not a teacher grade or recitation assessment.",summary.reviewed+" of "+summary.total+" reviewed",...round.items.map((item,i)=>item+" — "+MARK_LABELS[marks[i]]),"Follow up: "+(summary.priority.length?summary.priority.map(i=>round.items[i]).join(", "):"No follow-up flagged; continue your teacher’s revision plan.")].join("\n");
 }
+
+export function nextFocus(marks:readonly ReviewMark[],after=-1):number|null{
+ const {priority}=reviewSummary(marks);
+ if(!Number.isInteger(after)||after< -1||after>=marks.length)throw Error("Invalid focus position.");
+ if(!priority.length)return null;
+ const position=priority.indexOf(after);
+ return priority[(position+1)%priority.length];
+}
+export function reviewPage(index:number,length:number,pageSize=6):number{
+ if(!Number.isInteger(length)||length<1||length>30||!Number.isInteger(index)||index<0||index>=length||!Number.isInteger(pageSize)||pageSize<1||pageSize>30)throw Error("Invalid review page.");
+ return Math.floor(index/pageSize);
+}
