@@ -136,3 +136,19 @@ a,.rc32-tool a,.msg-source-link{color:var(--z-link)}
 .rc53-guide-result li{padding:.75rem;background:var(--z-raised);border:1px solid var(--z-line);border-radius:8px;overflow-wrap:anywhere}
 .rc53-guide-result a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;color:var(--z-link)}
 @media(max-width:480px){.rc53-local-guide form{grid-template-columns:minmax(0,1fr)}}
+
+/* RC54 personal review workshop: shared website identity; no grade colours. */
+.rc54-workshop summary{min-height:44px;padding:.65rem 0;cursor:pointer;overflow-wrap:anywhere}
+.rc54-settings,.rc54-review-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.75rem}
+.rc54-settings label,.rc54-review-rows label,.rc54-report{display:grid;gap:.35rem;min-width:0}
+.rc54-settings select,.rc54-settings input,.rc54-review-rows select,.rc54-report textarea{width:100%;max-width:100%;min-height:44px;min-width:0;font:inherit}
+.rc54-review-rows label{border:1px solid var(--z-line);border-radius:8px;padding:.65rem;background:var(--z-raised);overflow-wrap:anywhere}
+.rc54-workshop progress{width:100%;height:.85rem;accent-color:var(--z-focus)}
+.rc54-page-controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.rc54-page-controls button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.rc54-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.5rem}
+.rc54-counts div{padding:.55rem;border:1px solid var(--z-line);border-radius:8px;background:var(--z-raised)}
+.rc54-counts dt{font-size:.8rem}.rc54-counts dd{font-weight:700;font-size:1.2rem;margin:0}
+.rc54-priority{max-height:240px;overflow:auto;overscroll-behavior:contain;padding-left:1.5rem}
+.rc54-report textarea{resize:vertical;overflow-wrap:anywhere}
+@media print{.rc54-workshop{display:none}}

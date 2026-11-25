@@ -10,7 +10,7 @@ export function dayNumber(value:string){
 }
 export function dateAt(day:number){if(!Number.isInteger(day))throw Error("Invalid day.");const date=new Date(day*86400000).toISOString().slice(0,10);dayNumber(date);return date}
 function juzList(value:unknown):number[]{
- if(!Array.isArray(value)||value.length>30||value.some(n=>!Number.isInteger(n)||n<1||n>30)||new Set(value).size!==value.length)throw Error("Invalid Juz selection.");
+ if(!Array.isArray(value)||value.length>30||Array.from(value).some(n=>!Number.isInteger(n)||n<1||n>30)||new Set(value).size!==value.length)throw Error("Invalid Juz selection.");
  return [...value].sort((a,b)=>a-b);
 }
 export function canonicalReview(value:unknown):string{

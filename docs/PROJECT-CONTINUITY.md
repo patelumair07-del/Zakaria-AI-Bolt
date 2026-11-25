@@ -29,3 +29,6 @@ RC52 acceptance: 237/237 candidate files hash-verified, 1452 tests, 140 source/i
 Continue RC52 gold/ink identity. Dedicated local guide inside chat, explicit opt-in, separate input and state, no external request or history forwarding, source IDs constrained to RC52 allowlist. No approved knowledge, live answers or religious ruling capability claimed. Keep 81/72/16 until independent evidence warrants reassessment.
 
 RC53 accepted: c76134f5ae449712d8f496b62d06f940cad0b19a, 244/244 files, 1,452 tests per Node 22/24 runtime, 680 guide/identity/source assertions, six Chromium suites with 2,429 assertions, all passed. Guide stays local and distinct from AI history; fixed multi-topic priorities and selected Arabic/Urdu matching. Maintain 81/72/16; no new live or production evidence. See RC53-local-guide.md. Continue from latest draft PR head.
+
+## RC54 review workshop
+Personal Hifz ayah-by-ayah outcomes (up to 30 valid ayahs), Sabaq/Sabqi/Manzil, five self-reported marks, prioritised follow-up, 6-item pages, copyable reflection; other four courses use original checklist tasks. Session-only, no new storage, no teacher/mastery claims, no automated recitation assessment. Timer changes ask before discarding progress, sparse Juz arrays rejected. Keep current release scores pending acceptance.

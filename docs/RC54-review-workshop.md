@@ -1,0 +1,3 @@
+# RC54 — Hifz and Madrasah review workshop
+
+Adds a distinct, session-only review round to existing Learning Goals. Each valid single-surah portion has up to 30 ayahs, and each of the four other courses uses its existing three task labels. Outcomes are self-reported; progress measures review coverage, not mastery. Follow-up ordering is teacher questions, repetition, prompted recall and unreviewed items. No changes to stored checklists, rotation records, encrypted backups, account backend or live AI. Copyable report only; no upload or automatic download. Added confirmation when changing timed portions, and strict sparse Juz list rejection. New Vitest and Chromium tests added, not yet executed at initial commit. Preserve RC53 rollback and gold/ink theme.

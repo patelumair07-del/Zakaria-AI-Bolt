@@ -1,0 +1,33 @@
+import {useEffect,useState} from "react";
+import {SURAHS,getSurahMeta} from "../zakaria-ai/quran/surahs";
+import {type CourseId} from "../features/rc32/legacyRecords";
+import {STAGES,MARKS,MARK_LABELS,hifzRound,courseRound,initialMarks,updateMark,reviewSummary,reviewText,type Stage,type ReviewRound,type ReviewMark} from "../features/rc54/reviewSession";
+import {subscribeSession} from "../features/rc35/stagingSession";
+const PAGE_SIZE=6;
+export function RC54ReviewWorkshop({course}:{course:CourseId}){
+ const [surah,setSurah]=useState("1"),[start,setStart]=useState("1"),[end,setEnd]=useState("7"),[stage,setStage]=useState<Stage>("Sabaq");
+ const [round,setRound]=useState<ReviewRound|null>(null),[marks,setMarks]=useState<ReviewMark[]>([]),[page,setPage]=useState(0),[notice,setNotice]=useState(""),[showReport,setShowReport]=useState(false);
+ const clear=()=>{setRound(null);setMarks([]);setPage(0);setNotice("");setShowReport(false)};
+ useEffect(()=>subscribeSession(()=>{clear();setSurah("1");setStart("1");setEnd("7");setStage("Sabaq")}),[]);
+ function begin(){
+  try{const next=course==="hifz"?hifzRound(surah,start,end,stage):courseRound(course);setRound(next);setMarks(initialMarks(next.items.length));setPage(0);setShowReport(false);setNotice("Personal review round ready. Nothing has been saved.")}
+  catch(e){setNotice(e instanceof Error?e.message:"Unable to begin review.")}
+ }
+ const summary=round?reviewSummary(marks):null;
+ const pages=round?Math.ceil(round.items.length/PAGE_SIZE):1;
+ return <details className="rc37-learning-card rc54-workshop"><summary><strong>{course==="hifz"?"Hifz ayah-by-ayah review workshop":"Madrasah lesson reflection workshop"}</strong></summary>
+ <p>Record what you personally noticed during practice. No audio analysis, recitation grading or teacher approval. This round is temporary, separate from saved checklists and encrypted backups; switching courses, leaving the page or changing account sessions clears it.</p>
+ {!round?<>{course==="hifz"&&<fieldset className="rc54-settings"><legend>Choose your review portion</legend><label>Review category<select value={stage} onChange={e=>setStage(e.target.value as Stage)}>{STAGES.map(s=><option key={s}>{s}</option>)}</select></label><label>Review surah<select value={surah} onChange={e=>{setSurah(e.target.value);setStart("1");setEnd("1")}}>{SURAHS.map(s=><option key={s.number} value={s.number}>{s.number}. {s.englishName}</option>)}</select></label><label>Review first ayah<input type="number" min={1} max={getSurahMeta(Number(surah))?.numberOfAyahs??1} value={start} onChange={e=>setStart(e.target.value)}/></label><label>Review last ayah<input type="number" min={1} max={getSurahMeta(Number(surah))?.numberOfAyahs??1} value={end} onChange={e=>setEnd(e.target.value)}/></label></fieldset>}<button type="button" onClick={begin}>Start personal review round</button></>:<>
+ <h4>{round.title}</h4>{round.reference&&<p><a href={round.reference} target="_blank" rel="noopener noreferrer">Open review portion reference</a> · Confirm numbering and recitation with your teacher.</p>}
+ <p role="status">{summary?.reviewed} of {summary?.total} reviewed (self-reported)</p>
+ <progress max={summary?.total} value={summary?.reviewed} aria-label="Personal review coverage"/>
+ <div className="rc54-review-rows">{round.items.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map((item,i)=>{const index=page*PAGE_SIZE+i;return <label key={index}><span>{course==="hifz"?"Ayah ":""}{item}</span><select aria-label={"Review outcome for "+item} value={marks[index]} onChange={e=>{setMarks(previous=>updateMark(previous,index,e.target.value as ReviewMark));setShowReport(false)}}>{MARKS.map(m=><option key={m} value={m}>{MARK_LABELS[m]}</option>)}</select></label>})}</div>
+ <div className="rc54-page-controls"><button type="button" disabled={page===0} onClick={()=>setPage(p=>Math.max(0,p-1))}>Previous review page</button><span>Page {page+1} of {pages}</span><button type="button" disabled={page+1===pages} onClick={()=>setPage(p=>Math.min(pages-1,p+1))}>Next review page</button></div>
+ <h4>Personal follow-up</h4><dl className="rc54-counts">{MARKS.map(m=><div key={m}><dt>{MARK_LABELS[m]}</dt><dd>{summary?.counts[m]}</dd></div>)}</dl>
+ {summary&&summary.priority.length>0?<ol className="rc54-priority">{summary.priority.map(i=><li key={i}>{round.items[i]} — {MARK_LABELS[marks[i]]}</li>)}</ol>:<p>No follow-up flagged in this round. Continue your teacher's revision plan.</p>}
+ <p>Teacher questions first, then repetition, prompted recall and unreviewed items. These are planning suggestions, not mastery grades.</p>
+ <div className="rc54-page-controls"><button type="button" onClick={()=>setShowReport(v=>!v)}>{showReport?"Hide personal reflection":"Prepare personal reflection"}</button><button type="button" onClick={()=>{if(!marks.some(m=>m!=="unreviewed")||window.confirm("Clear this temporary review round? Saved study records will not change."))clear()}}>Clear review round</button></div>
+ {showReport&&<label className="rc54-report">Personal reflection text (copy manually)<textarea readOnly rows={7} value={reviewText(round,marks)}/></label>}
+ </>}
+ <p role="status">{notice}</p></details>
+}
