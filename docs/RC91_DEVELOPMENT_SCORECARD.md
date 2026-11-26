@@ -22,7 +22,7 @@ These percentages are planning estimates, not automated measurements or claims t
 ### Overall estimates
 
 - **Product/build progress: 59%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). The weighted mean is 58.5%, rounded to 59%. Deployment is tracked separately.
-- **Verification progress: 50%** — planning estimate for completion of the verification workstream, not a pass rate. The earlier RC88 baseline had passing isolated build/unit/browser evidence, but later RC90, RC91 and RC92 changes have not been executed in a test environment. Latest RC92 workflow attempts (RC44 run #94, real-build run #190 and Windows fallback #17) all failed before recorded steps; every job returned no step records and no logs.
+- **Verification progress: 50%** — planning estimate for completion of the verification workstream, not a pass rate. The earlier RC88 baseline had passing isolated build/unit/browser evidence, but later RC90, RC91 and RC92 changes have not been executed in a test environment. Latest observed RC92 workflow attempts (RC44 run #97, real-build run #193 and Windows fallback #20) all failed before recorded steps; every job returned no step records and no logs. The newest provenance-test commit has no subsequent workflow evidence yet.
 - **Launch readiness: 27%** — deployment, exact-commit QA, staging isolation, approved knowledge content and operational credentials remain major blockers.
 
 These numbers are intentionally conservative. They should move only when evidence changes, not merely when code is committed.
