@@ -3,8 +3,10 @@ import {configureAiSessionTokenSupplier} from "../../zakaria-ai/provider/live";
 import {readBoundedJson} from "../../zakaria-ai/provider/boundedJson";
 import {parseStagingSession} from "../rc49/authSession.mjs";
 import {createAttemptGate} from "../rc61/attemptGate.mjs";
+import {createVaultClient,type CloudRow} from "../rc62/cloudVault.mjs";
+import {parseVault,type EncryptedEnvelope} from "../rc32/vaultBackup";
 export type SessionStatus="signed-out"|"signed-in"|"expired";
-type Session={token:string;expiresAt:number};
+type Session={token:string;expiresAt:number;userId:string};
 let active:Session|null=null,epoch=0;
 const attempts=createAttemptGate();
 let expiryTimer:ReturnType<typeof setTimeout>|null=null;
@@ -42,7 +44,7 @@ export async function signIn(email:string,password:string){
   const data=await call("token?grant_type=password",{email,password},undefined,attempt.controller.signal);
   if(ticket!==epoch||!attempts.valid(attempt))throw Error("Sign-in cancelled.");
   const parsed=parseStagingSession(data);
-  const session={token:parsed.token,expiresAt:Date.now()+parsed.expiresIn*1000};
+  const session={token:parsed.token,expiresAt:Date.now()+parsed.expiresIn*1000,userId:stagingUserId(data)};
   active=session;
   expiryTimer=setTimeout(()=>{if(active!==session)return;configureAiSessionTokenSupplier(null);emit()},Math.max(0,parsed.expiresIn*1000-15000));
   configureAiSessionTokenSupplier(async()=>active===session&&sessionStatus()==="signed-in"&&import.meta.env.VITE_ZAKARIA_STAGING_LIVE_AI==="true"&&import.meta.env.VITE_ZAKARIA_AI_FUNCTION==="zakaria-ai-chat-staging"?session.token:null);
@@ -64,4 +66,18 @@ export function cancelPendingAccountRequest(){attempts.cancel()}
 export async function signOut(){
  const token=active?.token;clear();
  if(token)await call("logout?scope=local",{},token);
+}
+
+function stagingUserId(data:unknown):string{const parsed=data as {user:{id:string}};return parsed.user.id}
+export function stagingVaultEnabled(){return stagingAuthEnabled()&&import.meta.env.VITE_ZAKARIA_STAGING_VAULT==="true"}
+function vaultClient(){
+ const c=config(),s=active;
+ if(!c||!s||!stagingVaultEnabled()||sessionStatus()!=="signed-in")throw Error("Staging cloud backup is disabled or sign-in required.");
+ return createVaultClient({...c,userId:s.userId,token:s.token,current:()=>active===s&&sessionStatus()==="signed-in"&&stagingVaultEnabled()},readBoundedJson);
+}
+export async function readStagingVault(signal:AbortSignal):Promise<CloudRow|null>{
+ const row=await vaultClient().read(signal);if(row)parseVault(JSON.stringify(row.envelope));return row;
+}
+export async function createStagingVault(envelope:EncryptedEnvelope,signal:AbortSignal):Promise<CloudRow>{
+ parseVault(JSON.stringify(envelope));return vaultClient().create(envelope,signal);
 }

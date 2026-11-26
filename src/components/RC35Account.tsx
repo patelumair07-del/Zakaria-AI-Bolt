@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState,useSyncExternalStore,type FormEvent} from "react";
 import {Link} from "react-router-dom";
 import {RC60PrivacyControls} from "./RC60PrivacyControls";
+import {RC62CloudVault} from "./RC62CloudVault";
 import {sessionStatus,subscribeSession,stagingAuthEnabled,signIn,signOut,register,cancelPendingAccountRequest} from "../features/rc35/stagingSession";
 export function RC35Account(){
  const status=useSyncExternalStore(subscribeSession,sessionStatus,()=>"signed-out" as const);
@@ -39,6 +40,6 @@ export function RC35Account(){
    <label>Password <input type="password" disabled={busy} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required minLength={12} maxLength={256}/></label>
    <div className="rc32-editor-controls"><button disabled={busy} type="submit">Sign in to staging</button><button disabled={busy} type="button" onClick={signup}>Register test account</button>{busy&&cancellable.current&&<button type="button" onClick={cancel}>Cancel pending account request</button>}</div>
   </form>:<><p role="status">Session: {status==="expired"?"expired; sign out and sign in again":"signed in to staging"}</p><button type="button" disabled={busy} onClick={logout}>Sign out</button></>}
-  <p role="status">{notice}</p><RC60PrivacyControls/><p><Link to="/ask">Ask Zakaria AI</Link> · <Link to="/legacy-fallback?route=account">Original account fallback</Link> · <Link to="/">Home</Link></p>
+  <p role="status">{notice}</p><RC62CloudVault/><RC60PrivacyControls/><p><Link to="/ask">Ask Zakaria AI</Link> · <Link to="/legacy-fallback?route=account">Original account fallback</Link> · <Link to="/">Home</Link></p>
  </section>
 }
