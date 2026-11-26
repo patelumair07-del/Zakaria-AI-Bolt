@@ -63,7 +63,7 @@ describe("isVerified — fail-closed", () => {
 
   it("rejects undefined approvedBy", () => {
     const doc = makeDoc();
-    delete doc.approvedBy;
+    delete (doc as Partial<KnowledgeDocument>).approvedBy;
     expect(isVerified(doc)).toBe(false);
   });
 
