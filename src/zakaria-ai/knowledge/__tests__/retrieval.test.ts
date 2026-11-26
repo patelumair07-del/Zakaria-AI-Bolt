@@ -115,6 +115,10 @@ describe("isVerified — fail-closed", () => {
     expect(isVerified(makeDoc({ lastCheckedAt: "not-a-date" }))).toBe(false);
   });
 
+  it("rejects review timestamps without an explicit timezone", () => {
+    expect(isVerified(makeDoc({ lastCheckedAt: "2026-01-02T10:00:00" }))).toBe(false);
+  });
+
   it("rejects missing review timestamp", () => {
     const doc = makeDoc();
     delete (doc as Partial<KnowledgeDocument>).lastCheckedAt;
