@@ -48,12 +48,42 @@ const ALL_CATEGORIES: KnowledgeCategory[] = [
   "community",
 ];
 
+function isValidTimestamp(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T/.test(value)) return false;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp);
+}
+
+export function hasTraceableSource(doc: KnowledgeDocument): boolean {
+  const reference = doc?.sourceReference;
+  if (!reference || typeof reference !== "object") return false;
+
+  if (reference.kind === "text") {
+    return typeof reference.reference === "string" && reference.reference.trim().length > 0;
+  }
+
+  if (reference.kind === "url") {
+    if (typeof reference.url !== "string" || !reference.url.trim()) return false;
+    try {
+      const url = new URL(reference.url);
+      return url.protocol === "https:" && !url.username && !url.password && !!url.hostname;
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 export function isVerified(doc: KnowledgeDocument): boolean {
   return (
     !!doc && typeof doc === "object" &&
     doc.approved === true &&
     doc.verificationStatus === "verified" &&
-    [doc.approvedBy, doc.sourceTitle, doc.title, doc.content].every(value => typeof value === "string" && value.trim().length > 0)
+    [doc.approvedBy, doc.sourceTitle, doc.title, doc.content].every(value => typeof value === "string" && value.trim().length > 0) &&
+    isValidTimestamp(doc.approvedAt) &&
+    isValidTimestamp(doc.lastCheckedAt) &&
+    hasTraceableSource(doc)
   );
 }
 
