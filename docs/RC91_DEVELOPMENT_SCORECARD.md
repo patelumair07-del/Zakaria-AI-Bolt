@@ -77,7 +77,7 @@ Verified in that isolated environment:
 
 The targeted execution uncovered and fixed an over-escaped timestamp regular expression that rejected valid timestamps. It also identified stale integration fixtures missing the newly required source/approval/review metadata; those fixtures now use synthetic metadata and no real religious content.
 
-GitHub runner fallback was also changed to Ubuntu 22.04 and Windows 2022. This did not solve runner allocation: latest exact-head runs #199, #103 and #26 all completed in about two seconds with runner_id=0, empty runner names and zero steps. This is infrastructure evidence, not an application test failure.
+GitHub runner fallback was also changed to Ubuntu 22.04 and Windows 2022. This did not solve runner allocation: latest exact-head runs #199, #103 and #26 all completed in about two seconds with runner_id=0, empty runner names and zero steps. This is infrastructure evidence, not an application test failure. The public [GitHub Status page](https://www.githubstatus.com/) reported Actions operational and no incident for 26 November 2026, so this project does not attribute the failures to a confirmed global outage; the precise runner-allocation cause remains unknown.
 
 **Still not verified:** full-repository `npm test`, full `npm run typecheck`, production build/bundle audit, full Chromium/browser acceptance, database migration/concurrency/permission tests and staging acceptance. The isolated sandbox did not contain the entire repository.
 
