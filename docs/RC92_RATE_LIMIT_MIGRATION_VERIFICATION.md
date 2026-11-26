@@ -17,7 +17,7 @@ The test database created `anon`, `authenticated` and `service_role` roles. The 
 
 ## Results
 
-**7/7 targeted checks passed.**
+**7/7 initial targeted checks passed.**
 
 | Check | Result |
 |---|---|
@@ -30,6 +30,21 @@ The test database created `anon`, `authenticated` and `service_role` roles. The 
 | 600 stale rows are pruned 500 on first call and remaining 100 on second call | Pass |
 
 The bounded-retention check confirms the per-call deletion cap: one invocation does not remove more than 500 stale rows.
+
+## Expanded follow-up checks
+
+A second, independent run against the same four repository migration files passed **6/6 additional checks**:
+
+| Check | Result |
+|---|---|
+| RLS is enabled and no table policies exist | Pass |
+| Anon/authenticated lack SELECT, INSERT, UPDATE, DELETE and TRUNCATE table privileges | Pass |
+| Service role retains SELECT, INSERT, UPDATE and DELETE table privileges | Pass |
+| Empty and 129-character identifiers are rejected; 1- and 128-character boundaries are accepted | Pass |
+| Null, zero and negative window timestamps are rejected | Pass |
+| Rows exactly at the 24-hour cutoff and newer are preserved | Pass |
+
+**Combined isolated result: 13/13 targeted checks passed across the two runs.** The expanded run adds grant-boundary and retention-cutoff coverage; it does not add multi-session or real-service coverage.
 
 ## Limitations
 
