@@ -1,11 +1,11 @@
 # Zakaria AI — RC91 development scorecard
 
-**Snapshot:** 26 November 2026  
+**Snapshot:** 26 November 2026 — RC92 follow-up  
 **Source of truth:** `patelumair07-del/Zakaria-AI-Bolt`  
 **Active application candidate:** PR #22, branch `fix/rc88-vite-6.4.6-security`  
 **Documentation candidate:** PR #23, branch `docs/rc89-staging-security-clarity`
 
-These percentages are planning estimates, not automated measurements or claims that the latest candidate has passed acceptance. A capability counts as complete only when it is implemented, appropriately tested, and verified in the target environment. A feature that is coded but has no approved data, credentials, or deployment is not counted as launch-ready.
+These percentages are planning estimates, not automated measurements or claims that the latest candidate has passed acceptance. Verification progress is reported separately from product/build progress and launch readiness. A capability counts as complete only when it is implemented, appropriately tested, and verified in the target environment. A feature that is coded but has no approved data, credentials, or deployment is not counted as launch-ready.
 
 ## Progress estimates
 
@@ -22,6 +22,7 @@ These percentages are planning estimates, not automated measurements or claims t
 ### Overall estimates
 
 - **Product/build progress: 59%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). The weighted mean is 58.5%, rounded to 59%. Deployment is tracked separately.
+- **Verification progress: 50%** — planning estimate for completion of the verification workstream, not a pass rate. The earlier RC88 baseline had passing isolated build/unit/browser evidence, but later RC90, RC91 and RC92 changes have not been executed in a test environment. Latest RC92 workflow attempts (RC44 run #94, real-build run #190 and Windows fallback #17) all failed before recorded steps; every job returned no step records and no logs.
 - **Launch readiness: 27%** — deployment, exact-commit QA, staging isolation, approved knowledge content and operational credentials remain major blockers.
 
 These numbers are intentionally conservative. They should move only when evidence changes, not merely when code is committed.
@@ -48,3 +49,14 @@ PR #22 includes migration `20261126180500_bounded_rate_limit_retention.sql` (com
 - No provider secrets have been inspected or configured.
 - No religious/community content has been published or represented as officially approved.
 - SSO and all authentication boundaries remain intact.
+
+
+## RC92 source-provenance hardening (26 November 2026)
+
+The application draft now tightens the knowledge retrieval trust boundary:
+- Knowledge documents require a traceable source reference, a named approver, an approval timestamp and a last-reviewed timestamp at the type level.
+- Runtime eligibility rejects missing or malformed approval/review timestamps, missing source references, non-HTTPS URLs and URLs containing embedded credentials. Documentary references remain supported when non-empty.
+- Existing verified-status, explicit approval and category-to-provenance matching remain required.
+- Regression coverage now includes missing references, unsafe URLs, embedded credentials, missing approval/review timestamps and a valid HTTPS reference.
+
+This is a code and test change only. It has not been executed because the latest GitHub Actions jobs again failed before steps. The eight Zakaria knowledge modules remain intentionally empty; no mosque timetable, announcement, programme, contact detail or religious source content has been added.
