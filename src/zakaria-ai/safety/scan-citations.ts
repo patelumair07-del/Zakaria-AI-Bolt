@@ -76,11 +76,23 @@ function quranRefPatterns(): RegExp[] {
   ];
 }
 
+function hasNearbyReligiousContext(text: string, start: number, end: number): boolean {
+  const context = text.slice(Math.max(0, start - 96), Math.min(text.length, end + 40));
+  return /\b(qur'?an|surah|ayah|ayat|verse)\b/i.test(context);
+}
+
+function isTimeLikeReference(text: string, start: number, end: number): boolean {
+  const before = text.slice(Math.max(0, start - 64), start);
+  const after = text.slice(end, Math.min(text.length, end + 16));
+  return (
+    /^\s*(?:a\.?m\.?|p\.?m\.?)\b/i.test(after) ||
+    /\b(?:time|class|meeting|lesson|prayer|session|event|appointment)\b[^.!?]{0,48}\b(?:is|will be|at|around|from|until|till|between|starts?|starting|begins?|beginning|ends?|ending|scheduled for|:)\s*$/i.test(before)
+  );
+}
+
 export function findQuranReferences(text: string): QuranRef[] {
   const refs: QuranRef[] = [];
   const seen = new Set<string>();
-  const lower = text.toLowerCase();
-  const hasReligiousContext = /\b(qur'?an|surah|ayah|ayat|verse|hadith|prophet|islam|muslim|sunnah|deen|religion)\b/i.test(lower);
   for (const pattern of quranRefPatterns()) {
     for (const match of text.matchAll(pattern)) {
       const surah = parseInt(match[1], 10);
@@ -93,7 +105,9 @@ export function findQuranReferences(text: string): QuranRef[] {
       // text contains a religious-context keyword. Prefixed patterns are
       // always high-confidence.
       const isPrefixed = /surah|quran/i.test(match[0]);
-      if (!isPrefixed && !hasReligiousContext) continue;
+      const start = match.index ?? 0;
+      const end = start + match[0].length;
+      if (!isPrefixed && (!hasNearbyReligiousContext(text, start, end) || isTimeLikeReference(text, start, end))) continue;
       seen.add(key);
       refs.push({ surah, ayah });
     }

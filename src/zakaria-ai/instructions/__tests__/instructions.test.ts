@@ -72,7 +72,7 @@ describe("Qur'an verification rules", () => {
 
   it("ties verified citations to the retrieved source block only", () => {
     const joined = ZAKARIA_AI_QURAN_VERIFICATION.join(" ");
-    expect(joined).toContain("VERIFIED QUR'AN SOURCE");
+    expect(joined).toContain("RETRIEVED QUR'AN TRANSLATION");
     expect(joined).toContain("server successfully retrieved");
   });
 

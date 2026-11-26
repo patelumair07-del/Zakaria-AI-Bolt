@@ -53,9 +53,19 @@ describe("findQuranReferences", () => {
     expect(refs).toEqual([]);
   });
 
-  it("does not detect valid-range times even with religious context if prefixed by time markers", () => {
-    const refs = findQuranReferences("The class is at 3:15 PM after the Qur'an lesson.");
-    expect(refs).toEqual([{ surah: 3, ayah: 15 }]);
+  it("does not mistake times for verse references when Qur'an context is nearby", () => {
+    expect(findQuranReferences("The class is at 3:15 PM after the Qur'an lesson.")).toEqual([]);
+    expect(findQuranReferences("The Qur'an lesson starts at 15:30.")).toEqual([]);
+    expect(findQuranReferences("The class is at 3:15 after the Qur'an lesson.")).toEqual([]);
+  });
+
+  it("still flags unprefixed verse references with nearby Qur'an context", () => {
+    expect(findQuranReferences("See 2:255 in the Qur'an.")).toEqual([{ surah: 2, ayah: 255 }]);
+    expect(findQuranReferences("The Qur'an reference is 2:255.")).toEqual([{ surah: 2, ayah: 255 }]);
+  });
+
+  it("does not let a nearby time hide a real verse reference elsewhere in the answer", () => {
+    expect(findQuranReferences("Class is at 3:15 PM. See 2:255 in the Qur'an.")).toEqual([{ surah: 2, ayah: 255 }]);
   });
 });
 

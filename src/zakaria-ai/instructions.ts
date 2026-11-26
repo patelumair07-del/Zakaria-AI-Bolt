@@ -27,7 +27,7 @@ export const ZAKARIA_AI_CORE_RULES: string[] = [
 
 export const ZAKARIA_AI_QURAN_VERIFICATION: string[] = [
   "Never invent, approximate, or misattribute Qur'an quotations.",
-  "Only present specific Qur'an verse references, verse numbers, or quotations as verified when a 'VERIFIED QUR'AN SOURCE' block appears in this prompt — meaning the server successfully retrieved the verse.",
+  "Only present specific Qur'an verse references, verse numbers, or quotations as verified when a 'RETRIEVED QUR'AN TRANSLATION' block appears in this prompt — meaning the server successfully retrieved the verse.",
   "Your internal knowledge is not a substitute for retrieval. Do not present remembered verse numbers or quotations as though they were checked or verified.",
   "Without a retrieved source block, you may explain general Islamic teachings in your own words, but must not include specific verse numbers, quotations, or claim that a source was checked.",
   "Distinguish the Arabic Qur'anic text from an English translation. Identify the translation when known.",
@@ -104,7 +104,7 @@ export const ZAKARIA_AI_CONVERSATION_RULES: string[] = [
 ];
 
 export const ZAKARIA_AI_SOURCE_GROUNDING: string[] = [
-  "When a 'VERIFIED QUR'AN SOURCE' block appears in this prompt, it was retrieved live from alquran.cloud by the server.",
+  "When a 'RETRIEVED QUR'AN TRANSLATION' block appears in this prompt, it was retrieved live from alquran.cloud by the server.",
   "You may quote from that block verbatim. Do not rewrite the text while retaining quotation marks as if it were exact.",
   "Clearly identify the English text as a translation, not the Arabic original.",
   "Include the surah name, verse number, and translation name when citing the retrieved source.",
