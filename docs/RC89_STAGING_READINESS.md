@@ -57,7 +57,7 @@ No staging deployment, production deployment, database mutation, secret inspecti
 - GitHub Actions run 166 (`45866330546`) was triggered for this documentation branch and completed as failed approximately three seconds after creation.
 - Both matrix jobs (Node 22 and Node 24) completed as failed. The workflow-job API returned an empty step list for both jobs; no checkout, dependency installation, test, typecheck or build step is recorded.
 - The job-log endpoint did not return a retrievable log artifact. This is consistent with a pre-step runner/startup failure, but this run does not expose enough job metadata to independently confirm the runner ID. Do not classify it as an application test failure or a passing CI run.
-- The workflow definition uses GitHub-hosted `ubuntu-latest` runners. Repeated retries of the same runner allocation path are not a useful workaround; use an authorised self-hosted runner or trusted authorised checkout environment when one is available.
+- The workflow definition uses GitHub-hosted `ubuntu-24.04` runners. Repeated retries of the same runner allocation path are not a useful workaround; use an authorised self-hosted runner or trusted authorised checkout environment when one is available.
 
 ## Follow-up CI observations — runs 167–168 and RC44 run 72
 
