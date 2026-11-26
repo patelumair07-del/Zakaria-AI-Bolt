@@ -21,7 +21,7 @@ These percentages are planning estimates, not automated measurements or claims t
 
 ### Overall estimates
 
-- **Product/build progress: 58%** — weighted planning estimate across core app, AI, religious safety, local knowledge, security and QA. Deployment is tracked separately so an undeployed app is not double-penalised.
+- **Product/build progress: 60%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (15%), security (10%) and QA (10%). The weighted mean is 60.3%, rounded to 60%; the remaining 10% of the scorecard is reserved for integration/maintainability work not yet separately scored. Deployment is tracked separately.
 - **Launch readiness: 27%** — deployment, exact-commit QA, staging isolation, approved knowledge content and operational credentials remain major blockers.
 
 These numbers are intentionally conservative. They should move only when evidence changes, not merely when code is committed.
