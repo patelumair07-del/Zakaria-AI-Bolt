@@ -1,83 +1,65 @@
 # Zakaria AI
 
-A mobile-first web app for the Zakaria Masjid community in Dewsbury, West Yorkshire.
+Zakaria AI is a mobile-first digital companion prototype for the Zakaria Masjid community in Dewsbury, West Yorkshire. It is a project concept, not an official Zakaria Masjid service or representative.
 
-## What this is
+## Current implementation
 
-Zakaria AI is a **digital companion concept** — a prototype that provides a calm, welcoming interface for community members to ask questions and explore five community pathways.
+- React 18, TypeScript and Vite application.
+- Community-facing interface and chat experience.
+- Server-side Supabase Edge Function source for the AI request path. The function requires a verified, non-anonymous Supabase account and applies a database-backed limit of 10 requests per 60-second window per account.
+- Explicit allowed-origin checks, bounded request/provider payloads, request timeouts and server-side provider credentials.
+- The provider returns a clear `not-configured` response when `ZAKARIA_AI_PROVIDER_KEY` is absent. Live AI must not be described as operational until an authorised isolated environment has been configured and verified.
+- Explicit Qur'an verse-reference lookup is implemented through alquran.cloud. A successful text lookup verifies the returned verse/reference, not tafsir, interpretation or every claim made about it.
+- Hadith retrieval is not implemented. The assistant must not present hadith wording, references or authenticity grades as verified.
+- The knowledge retrieval layer supports eight categories: general Islamic knowledge, Qur'an, hadith, worship, Tabligh, Zakaria Masjid, Rida and community. All eight content modules are intentionally empty until reviewed material is approved.
 
-**Current stage:** Frontend prototype with demo chat responses. No live AI, database, or external service is connected.
+## Knowledge and religious-safety requirements
 
-## Features
+A knowledge document is eligible for retrieval only when it has:
+- Explicit approval and a named approver.
+- A recorded approval timestamp and last-reviewed timestamp.
+- A traceable HTTPS source URL (without embedded credentials) or a non-empty documentary reference.
+- A verified status and provenance matching its category.
 
-- **Homepage** with the tagline "A place to begin" and subtitle "Your companion for the Zakaria community"
-- **Chat input** with send button, example prompts, message bubbles, loading indicators, and error states
-- **Five interactive pathway cards:** Masjid, Islamic Learning, Tabligh & Da'wah, Rida Boys & Rida Girls, Community
-- **Navigation:** Home, Explore, and About sections
-- **About section** with safety commitments
-- **Green-and-cream design** with rounded cards, subtle shadows, and generous spacing
+Missing or unverified information must remain unavailable rather than being guessed. General Islamic material must remain distinct from official Zakaria community information. Religious rulings, disputed matters and high-stakes personal questions should be referred to an appropriately qualified scholar.
 
-## How the chat works
+## Security and release status
 
-The chat uses a **demo response system** — all responses are clearly labelled as prototype content. The chat logic is kept separate from the UI in `src/features/chat/` so a real AI backend can be connected later by replacing the demo response generator.
+The Edge Function source includes custom Supabase Auth token validation, account-based fail-closed rate limiting, explicit-origin checks and server-side provider-key handling. The Supabase gateway setting `verify_jwt = false` is paired with that custom validation in the handler; it does not mean the endpoint accepts anonymous users.
 
-## Safety commitments
+The current application and documentation changes are in draft pull requests. The latest candidate still requires exact-commit test execution, database migration/concurrency verification and isolated staging acceptance. No production deployment, staging deployment, database migration application, provider-secret configuration or official content publication is claimed by this repository checkpoint.
 
-- Zakaria AI is not an Imam, Mufti, scholar, or human
-- It is not officially endorsed by Zakaria Masjid
-- It never invents local prayer times, Jumu'ah times, announcements, programmes, contacts, or services
-- It never fabricates Qur'an verses, hadith, quotations, or religious rulings
-- It distinguishes verified official Zakaria information from general Islamic information
-- If verified local information is unavailable, it says so plainly
-- For religious rulings or scholarly judgement, it refers to a qualified scholar
+Do not:
+- Put provider credentials in frontend code or commit secrets.
+- Point a staging endpoint at production as a workaround.
+- Disable authentication, origin controls or SSO.
+- Add mosque prayer times, events, contacts, programmes or announcements without authorised source material and approval.
+- Merge or release a draft solely because code has been committed.
 
-## Project structure
+## Local development
 
-```
-src/
-├── App.tsx                      # Main app — layout and navigation
-├── main.tsx                     # Entry point
-├── styles/global.css            # Green-and-cream design system
-├── components/
-│   ├── Header.tsx               # Sticky header with nav
-│   ├── Hero.tsx                 # Hero section with heading
-│   ├── ChatSection.tsx          # Chat input, messages, examples
-│   ├── Pathways.tsx             # Five pathway cards + detail panel
-│   ├── About.tsx                # About section with safety commitments
-│   ├── Footer.tsx               # Footer with disclaimer
-│   └── icons.tsx                # SVG icon components
-├── features/chat/
-│   ├── types.ts                 # Chat message types
-│   ├── demo-responses.ts        # Demo response generator (replaceable)
-│   └── use-zakaria-chat.ts      # Chat state management hook
-├── data/
-│   └── pathways.ts              # Pathway card data and example prompts
-└── zakaria-ai/
-    ├── instructions.ts           # System instructions (identity + safety rules)
-    └── knowledge/
-        ├── types.ts              # Knowledge document types
-        ├── retrieval.ts          # Retrieval layer (searches empty modules)
-        ├── zakaria/index.ts      # Zakaria module (empty)
-        ├── islamic/index.ts      # Islamic module (empty)
-        └── tabligh/index.ts      # Tabligh module (empty)
-```
-
-## What remains to be connected
-
-1. **AI provider** — Replace the demo response generator with a real AI backend (e.g., a Supabase edge function calling an AI API). The system instructions in `src/zakaria-ai/instructions.ts` are ready to use.
-2. **Knowledge base** — Populate the three knowledge modules (`zakaria`, `islamic`, `tabligh`) with verified, approved content. The retrieval layer is in place but all modules are currently empty.
-3. **Supabase** — Connect a database for storing chat history, knowledge documents, or other persistent data.
-
-## Development
+Use the lockfile for reproducible installs:
 
 ```bash
-npm install      # Install dependencies
-npm run dev      # Start dev server
-npm run build    # Type-check and build for production
+npm ci
+npm run dev
 ```
 
-## Tech stack
+Verification commands:
 
-- React 18 + TypeScript
-- Vite 6
-- No external dependencies beyond React
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+The build command includes TypeScript compilation, the Vite production build and bundle/performance audit scripts. A successful local command is evidence only for the exact source and environment on which it was run.
+
+## Technology
+
+- React 18 and React DOM
+- TypeScript
+- Vite 6.4.6
+- React Router
+- Vitest
+- Supabase Edge Function source for the server-side AI boundary
