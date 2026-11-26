@@ -277,10 +277,12 @@ describe("RC34 protected AI transport",()=>{
  it("discards a response body read when the account session changes",async()=>{
   let markBodyRead:()=>void=()=>{};
   const bodyReading=new Promise<void>(resolve=>{markBodyRead=resolve});
-  const body=new ReadableStream<Uint8Array>({
-   pull(){markBodyRead();}
+  const spy=vi.fn().mockImplementation(()=>{
+   const body=new ReadableStream<Uint8Array>({
+    pull(){markBodyRead();return new Promise<void>(()=>{});}
+   },{highWaterMark:0});
+   return Promise.resolve(new Response(body,{status:200,headers:{"Content-Type":"application/json"}}));
   });
-  const spy=vi.fn().mockResolvedValue(new Response(body,{status:200,headers:{"Content-Type":"application/json"}}));
   vi.stubGlobal("fetch",spy);
   const result=liveProvider.generate(mockRequest);
   await bodyReading;
