@@ -101,6 +101,7 @@ jobs:
           node scripts/rc56-knowledge-browser.mjs || result=1
           node scripts/rc57-source-assistant-browser.mjs || result=1
           node scripts/rc58-portfolio-browser.mjs || result=1
+          node scripts/rc60-privacy-browser.mjs || result=1
           exit "$result"
       - name: Preserve synthetic browser evidence
         if: always()

@@ -2,8 +2,10 @@
 const MAX_RECORD=2400000;
 function eligible(records,key){
  if(!Array.isArray(records)||typeof key!=="string")return null;
- const matches=records.filter(r=>r&&r.key===key&&r.group!=="Navigation and appearance");
- return matches.length===1?matches[0]:null;
+ const matches=records.filter(r=>r&&r.key===key);
+ if(matches.length!==1)return null;
+ const row=matches[0];
+ return ["Encrypted vault eligible","Separate plaintext records"].includes(row.group)&&typeof row.label==="string"&&typeof row.vault==="boolean"?row:null;
 }
 export function prepareLocalRemoval(store,records,key,guest){
  if(typeof guest!=="function"||guest()!==true)throw Error("Sign out before preparing a guest record removal.");
@@ -21,6 +23,7 @@ export function prepareLocalRemoval(store,records,key,guest){
   let current;
   try{current=store.getItem(key)}catch{cancel();throw Error("Storage is unavailable. No removal attempted.")}
   if(current!==original){cancel();throw Error("Record changed since preview. No removal attempted.")}
+  if(guest()!==true){cancel();throw Error("Account session changed. Removal blocked.")}
   cancel();
   // No rollback: restoring a deliberately removed or concurrently changed value is unsafe.
   try{store.removeItem(key)}catch{return {status:"uncertain"}}

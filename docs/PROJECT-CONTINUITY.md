@@ -68,3 +68,5 @@ RC59 final evidence: 1,572 all-route Chromium assertions and 165 route visits al
 
 ## RC60 privacy control and exact-candidate release gate
 Guest-only selective removal of 15 known personal local record types, one at a time, explicit acknowledgement and REMOVE phrase, stale-value/session checks, read-back, no automatic backup or unknown key deletion. Navigation/preferences remain untouched. Separate 12-gate evidence evaluator checks exact candidate SHA and refuses stale/missing/failed evidence; even complete submitted evidence is not authenticated or production authorisation. 8499 isolated assertions passed against actual RC42 inventory and all 4096 release evidence subsets. Actual full integration/browser acceptance remains pending. RC59 scores 83/72/17 unchanged; no live services, actual personal removal or deployment. See RC60-privacy-release-controls.md.
+
+RC60 second review: Node 22.16 five actual test cases passed, including 12,288 release subset assertions plus invalid/stale and removal tests. Strengthened allowed-group checks and session boundary; new Chromium suite wired into CI and independent runner, not executed. Scores unchanged at 83/72/17.
