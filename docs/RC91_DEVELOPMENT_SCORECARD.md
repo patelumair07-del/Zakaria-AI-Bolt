@@ -16,7 +16,7 @@ These percentages are planning estimates, not automated measurements or claims t
 | Religious safety and source grounding | 75% | Explicit Qur'an verse retrieval, citation scanning, fallback responses, and hadith citation restrictions exist. Hadith retrieval and independent scholarly/source review are not implemented. |
 | Zakaria-specific knowledge | 10% | Safety rules explicitly prevent guessing local information. Approved mosque/community source ingestion, provenance review, freshness and retrieval are still outstanding. |
 | Security and privacy controls | 75% | Verified-account auth, fail-closed DB rate limits, explicit-origin CORS, bounded payloads and session cancellation protections exist in code. Latest changes are untested; staging isolation and live two-account acceptance remain outstanding. |
-| Automated QA and release verification | 55% | Targeted knowledge retrieval, integration and source-packet suites now pass in an isolated Linux sandbox; focused strict TypeScript checks covering the provider and its safety/request dependencies, lockfile install and dependency audit pass. Full application build, broad browser acceptance and database tests remain outstanding.
+| Automated QA and release verification | 55% | Targeted knowledge retrieval, integration and source-packet suites now pass in an isolated Linux sandbox; focused strict TypeScript checks covering the provider and its safety/request dependencies, lockfile install and dependency audit pass. Full application build, broad browser acceptance and database tests remain outstanding. |
 | Staging and production release path | 10% | Staging plan and safe configuration gates are documented. No separately verified staging endpoint, approved credentials, release acceptance or deployment exists. |
 
 ### Overall estimates
@@ -113,3 +113,15 @@ The existing `src/zakaria-ai/provider/__tests__/boundedJson.test.ts` suite was i
 - The full available `src` Vitest set in this partial sandbox passed. A separate focused strict TypeScript no-emit check for `boundedJson.ts` and its test file also passed. The sandbox remains a selected source snapshot, not a complete repository checkout; this does not establish full `npm test`, full project typecheck, production build, browser acceptance or staging verification.
 
 No application source was changed in this follow-up. The six-test file already exists on the application candidate branch; the new result closes a verification gap in the previous 89-test report. No credentials, external AI requests, database changes, deployment or release actions occurred.
+
+
+## RC93 bounded-reader edge-case test expansion (26 November 2026)
+
+Application PR #22 now contains three additional Vitest cases in `src/zakaria-ai/provider/__tests__/boundedJson.test.ts`, committed as `4f788036d8614bd8f9856e46952d366d42714f23`:
+- Reject invalid byte limits (zero, negative, fractional, above the 1 MB ceiling and NaN).
+- Reject malformed `Content-Length` values rather than trusting them.
+- Confirm that streamed overflow cancels the response body immediately.
+
+The updated test file was fetched back from GitHub and its blob SHA verified. A separate Node 22 built-in test harness exercised seven bounded-reader behaviours against a local copy of the current reader implementation: split UTF-8 decoding, header/body overflow, invalid JSON, malformed UTF-8, already-aborted signal, cancellation during a stalled read, invalid limits, malformed content length and streamed-overflow cancellation. **7/7 local harness tests passed.** This is a narrow, manually constructed check, not a Vitest run of the newly committed file. The three new Vitest cases remain pending execution on an authorised environment; the previous 95/95 Vitest result applies to the earlier test-file revision only.
+
+No application runtime source changed. GitHub Actions reported no status checks for the new commit at the time of inspection. Full repository acceptance, exact-commit Vitest execution, full build, browser acceptance and staging verification remain outstanding. No secrets, provider calls, database changes, deployment, merge or religious-content publication occurred.
