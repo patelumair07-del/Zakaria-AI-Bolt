@@ -64,7 +64,7 @@ test("client and edge prompts agree on the retrieved Quran source marker and cor
  }
  assert.ok(!instructionsCode.includes("VERIFIED QUR'AN SOURCE"));
 });
-test('client and edge Qur'an scanner implementations remain in parity',()=>{
+test("client and edge Quran scanner implementations remain in parity",()=>{
  const normalize=s=>s.replace(/^\s*\/\/.*$/gm,'').replace(/\s+/g,' ').trim();
  const pairs=[
   ['hasNearbyReligiousContext','hasNearbyReligiousContext',[]],
