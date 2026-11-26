@@ -155,6 +155,9 @@ export const liveProvider: AiProvider = {
     try {
       data = await readBoundedJson(response,96000,controller.signal) as EdgeFunctionResponse;
     } catch {
+      if(controller.signal.aborted||request.signal?.aborted||generation!==sessionGeneration) {
+        throw new ProviderUnavailableError("Request cancelled, timed out or account session changed. Response discarded.");
+      }
       throw new ProviderUnavailableError("Received an invalid response from the AI service.");
     } finally {cleanup();}
     if(controller.signal.aborted||request.signal?.aborted||generation!==sessionGeneration)throw new ProviderUnavailableError("Request cancelled, timed out or account session changed. Response discarded.");
