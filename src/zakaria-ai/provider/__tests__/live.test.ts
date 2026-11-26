@@ -274,6 +274,20 @@ describe("RC34 protected AI transport",()=>{
   await expect(result).rejects.toThrow("Account session changed. Response discarded.");
   expect(spy).toHaveBeenCalledTimes(1);
  });
+ it("discards a response body read when the account session changes",async()=>{
+  let markBodyRead:()=>void=()=>{};
+  const bodyReading=new Promise<void>(resolve=>{markBodyRead=resolve});
+  const body=new ReadableStream<Uint8Array>({
+   pull(){markBodyRead();}
+  });
+  const spy=vi.fn().mockResolvedValue(new Response(body,{status:200,headers:{"Content-Type":"application/json"}}));
+  vi.stubGlobal("fetch",spy);
+  const result=liveProvider.generate(mockRequest);
+  await bodyReading;
+  configureAiSessionTokenSupplier(null);
+  await expect(result).rejects.toThrow("Request cancelled, timed out or account session changed. Response discarded.");
+  expect(spy).toHaveBeenCalledTimes(1);
+ });
  it("never follows redirects or sends ambient cookies",async()=>{
   const spy=vi.fn().mockResolvedValue(new Response(JSON.stringify({content:"ok",mode:"live"})));
   vi.stubGlobal("fetch",spy);
