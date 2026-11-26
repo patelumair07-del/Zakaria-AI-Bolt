@@ -8,11 +8,11 @@ export const implementation:readonly ScoreRow[]=[
  {id:'sources',title:'Islamic sources and safeguards',weight:12,earned:9,detail:"RC59 actual application tests and RC56/57 Chromium suites passed 156 assertions for editorial intake, approved-only retrieval, reference validation and local source assistant. Approved content and live model/source pipeline remain outstanding."},
  {id:'interaction',title:'Mobile experience and accessibility',weight:10,earned:9,detail:"RC52 main website-derived accessible light/dark theme and source navigation, existing focus/reading safeguards and Chromium checks at 320–1280px. Real-device and comprehensive accessibility acceptance outstanding."},
  {id:'react',title:'Maintainable React source consolidation',weight:10,earned:7,detail:"RC51 semantic light/dark identity integrated; independent exact candidate locked builds on Node 22.23.5 and 24.11.1 plus all four Chromium suites passed. Exact RC31 parity and broader consolidation remain outstanding."},
- {id:'connected',title:'Connected production services',weight:5,earned:1,detail:'Supabase staging RLS exists; real sign-in, verified AI and authorised publishing remain unproven.'}
+ {id:'connected',title:'Connected production services',weight:5,earned:3,detail:'RC62 default-off account lifecycle and encrypted cloud backup/recovery are implemented and passed actual application integration and synthetic two-account Chromium acceptance. Real JWT sign-in, server CRUD acceptance, live AI and authorised publishing remain unproven.'}
 ];
 export const launch:readonly ScoreRow[]=[
  {id:'permission',title:'Masjid committee authorisation',weight:20,earned:0,detail:'No institutional authorisation confirmed.'},
- {id:'identity',title:'Production identity and account isolation',weight:15,earned:2,detail:'RC49 partial staging configuration evidence: 13 public tables with RLS, owner-restricted policies and client grants on three record tables, nine synthetic read-only policy-plan inspections. Real sign-in and two-account CRUD isolation, production configuration and review remain unverified.'},
+ {id:'identity',title:'Production identity and account isolation',weight:15,earned:4,detail:'RC49/61 live catalog and grant checks; RC62 tested account lifecycle, owner-bound vault transport, logout clearing and foreign-response rejection in actual Chromium with synthetic accounts. Two additional engineering points, not real JWT or server CRUD certification. Production identity review remains outstanding.'},
  {id:'ai',title:'Live Islamic AI and approved knowledge',weight:20,earned:0,detail:'No authorised reviewed end-to-end model/source pipeline.'},
  {id:'timetable',title:'Official timetable and publishing',weight:15,earned:0,detail:'No approved production feed or staff publishing permissions.'},
  {id:'physical',title:'Physical devices and accessibility',weight:10,earned:1,detail:'Chromium emulation exists; real Android, iOS and assistive-technology acceptance missing.'},
@@ -66,7 +66,7 @@ export const verification:readonly ScoreRow[]=[
     "title": "Current locked build and unit tests",
     "weight": 15,
     "earned": 15,
-    "detail": "RC59 candidate 758b878 exact 280-file source (one compatibility test correction) passed locked npm ci, typecheck, 1823 Vitest + 16 Node tests per runtime, build and credential-pattern audit on Node 22.16.0 and 24.22.3. All five build files byte-identical. GitHub-hosted runner unresolved; reporting update separate."
+    "detail": "RC62 exact 302-file candidate a4aca061 passed locked install, TypeScript, 1843 Vitest and 27 Node tests, production build and bundle credential audit on Node 24. RC59 dual-runtime byte reproducibility remains historical; current Node 22 and GitHub CI rerun outstanding."
   },
   {
     "id": "current-browser",
@@ -79,8 +79,8 @@ export const verification:readonly ScoreRow[]=[
     "id": "identity",
     "title": "Staging identity and two-account isolation",
     "weight": 5,
-    "earned": 2,
-    "detail": "RC49 live catalog/grant inspection and nine synthetic-role EXPLAIN checks. Actual JWT sign-in, real two-account CRUD isolation and cross-session browser checks still outstanding."
+    "earned": 3,
+    "detail": "RC49/61 live catalog and grant inspection plus RC62 actual six-configuration synthetic two-account Chromium acceptance. Actual JWT sign-in, live CRUD isolation and production sign-off remain outstanding."
   },
   {
     "id": "live-ai",

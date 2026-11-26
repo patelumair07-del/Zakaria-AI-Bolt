@@ -1,8 +1,8 @@
 import {implementation,launch,IP_PERCENT,LPR_PERCENT} from "../rc32/progress-rubric";
 export type TargetGate={metric:"IP"|"LPR";id:string;points:number;title:string;evidence:string};
 export const HISTORICAL_BASELINE={IP:69,LPR:10} as const;
-export const BASELINE={IP:83,LPR:17} as const;
-export const TARGET={IP:85,LPR:50} as const;
+export const BASELINE={IP:85,LPR:19} as const;
+export const TARGET={IP:90,LPR:50} as const;
 export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "IP",
@@ -18,12 +18,14 @@ export const TARGET_GATES:readonly TargetGate[]=[
     "title": "Staging service integration",
     "evidence": "Prove authenticated staging sessions and safe failure behaviour with real integration evidence."
   },
+  {metric:"IP",id:"sources",points:1,title:"Reviewed knowledge pipeline",evidence:"Verify authorised editorial and source review workflows against qualified reviewers and approved sample content."},
+  {metric:"IP",id:"react",points:2,title:"Unified React consolidation",evidence:"Complete missing native interactions, remove duplicate implementation only after parity evidence, verify reproducible builds and accessibility."},
   {
     "metric": "LPR",
     "id": "identity",
-    "points": 8,
+    "points": 6,
     "title": "Account security acceptance",
-    "evidence": "Partial database configuration audit completed in RC49. Remaining: dedicated confirmed test accounts, bidirectional live RLS CRUD isolation, forged-owner rejection, sign-out and cross-session privacy tests."
+    "evidence": "RC62 synthetic browser acceptance completed. Remaining: dedicated confirmed test accounts, bidirectional live RLS CRUD isolation, forged-owner rejection and live cross-session privacy."
   },
   {
     "metric": "LPR",
