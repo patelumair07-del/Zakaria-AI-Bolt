@@ -12,7 +12,7 @@ jobs:
   verify:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/rc88-vite-6.4.6-security')
     name: Windows / Node ${{ matrix.node }}
-    runs-on: windows-2025
+    runs-on: windows-2022
     timeout-minutes: 30
     strategy:
       fail-fast: false
