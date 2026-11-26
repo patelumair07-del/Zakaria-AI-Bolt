@@ -100,10 +100,9 @@ export function findQuranReferences(text: string): QuranRef[] {
       if (!isValidQuranRef(surah, ayah)) continue;
       const key = `${surah}:${ayah}`;
       if (seen.has(key)) continue;
-      // The bare "N:N" pattern (no surah/quran prefix) is ambiguous — it
-      // could be a time, ratio, or date. Only flag it when the surrounding
-      // text contains a religious-context keyword. Prefixed patterns are
-      // always high-confidence.
+      // Bare "N:N" references are ambiguous: require nearby Qur'an context
+      // and reject time-like expressions even when religious context exists.
+      // Explicit Surah/Qur'an prefixes remain high-confidence.
       const isPrefixed = /surah|quran/i.test(match[0]);
       const start = match.index ?? 0;
       const end = start + match[0].length;

@@ -8,7 +8,7 @@ const instructionsCode=readFileSync(new URL('../src/zakaria-ai/instructions.ts',
 function functionBlock(source,name){
  const start=source.indexOf(`function ${name}(`);
  if(start<0)return null;
- const end=source.indexOf('\\n}',start);
+ const end=source.indexOf(String.fromCharCode(10)+'}',start);
  return end<0?null:source.slice(start,end+2);
 }
 test('edge function verifies real Supabase auth user before provider call',()=>{
@@ -63,4 +63,21 @@ test('client and edge prompts agree on the retrieved Qur'an source marker and co
   assert.ok(code.includes(phrase),'edge prompt missing: '+phrase);
  }
  assert.ok(!instructionsCode.includes("VERIFIED QUR'AN SOURCE"));
+});
+test('client and edge Qur'an scanner implementations remain in parity',()=>{
+ const normalize=s=>s.replace(/^\s*\/\/.*$/gm,'').replace(/\s+/g,' ').trim();
+ const pairs=[
+  ['hasNearbyReligiousContext','hasNearbyReligiousContext',[]],
+  ['isTimeLikeReference','isTimeLikeReference',[]],
+  ['quranRefPatterns','scanQuranRefPatterns', [['function quranRefPatterns','function scanQuranRefPatterns'],['WORD_BOUNDARY','WB']]],
+  ['isValidQuranRef','isValidQuranRef',[]],
+  ['findQuranReferences','findScanQuranRefs', [['function findQuranReferences','function findScanQuranRefs'],['quranRefPatterns()','scanQuranRefPatterns()']]],
+ ];
+ for(const [clientName,edgeName,replacements] of pairs){
+  const client=functionBlock(scannerCode,clientName);
+  assert.ok(client,'client function exists: '+clientName);
+  let normalized=client;
+  for(const [from,to] of replacements)normalized=normalized.replaceAll(from,to);
+  assert.equal(normalize(functionBlock(code,edgeName)),normalize(normalized),'edge implementation must match client: '+clientName);
+ }
 });
