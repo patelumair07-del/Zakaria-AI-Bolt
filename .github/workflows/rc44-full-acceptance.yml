@@ -90,15 +90,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/zakaria-rc44-preview.log 2>&1 &
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/zakaria-rc44-preview.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          ready=0
-          for attempt in $(seq 1 45); do
-            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then ready=1; break; fi
-            sleep 1
-          done
-          if [ "$ready" -ne 1 ]; then cat /tmp/zakaria-rc44-preview.log; exit 1; fi
+          node scripts/rc67-preview-ready.mjs 4173 dist/index.html "$server_pid" || { cat /tmp/zakaria-rc44-preview.log; exit 1; }
           result=0
           node scripts/rc44-all-route-browser.mjs || result=1
           node scripts/rc32-home-browser.mjs || result=1

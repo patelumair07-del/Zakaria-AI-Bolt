@@ -30,11 +30,9 @@ npm install --prefix "$browser_dir" --no-save --no-package-lock --ignore-scripts
 test ! -e node_modules/playwright
 ln -s "$browser_dir/node_modules/playwright" node_modules/playwright
 if [[ -z "${ZAKARIA_CHROMIUM_PATH:-}" ]]; then "$browser_dir/node_modules/.bin/playwright" install chromium --only-shell; fi
-npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/zakaria-independent-preview.log 2>&1 &
+./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort > "$browser_dir/preview.log" 2>&1 &
 server_pid=$!
-ready=0
-for attempt in $(seq 1 45); do if curl -fsS http://127.0.0.1:4173/ >/dev/null; then ready=1; break; fi; sleep 1; done
-test "$ready" = 1
+node scripts/rc67-preview-ready.mjs 4173 dist/index.html "$server_pid" || { cat "$browser_dir/preview.log"; exit 1; }
 result=0
 for suite in rc44-all-route-browser rc32-home-browser rc32-native-storage-browser rc51-brand-browser rc52-source-browser rc53-guide-browser rc54-review-browser rc55-portfolio-browser rc56-knowledge-browser rc57-source-assistant-browser rc58-portfolio-browser rc60-privacy-browser; do node "scripts/$suite.mjs" || result=1; done
 bash scripts/rc62-synthetic-acceptance.sh || result=1
