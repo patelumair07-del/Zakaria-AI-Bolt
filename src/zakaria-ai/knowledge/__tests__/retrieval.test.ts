@@ -119,6 +119,26 @@ describe("isVerified — fail-closed", () => {
     expect(isVerified(makeDoc({ lastCheckedAt: "2026-01-02T10:00:00" }))).toBe(false);
   });
 
+  it("rejects impossible calendar dates", () => {
+    expect(isVerified(makeDoc({ lastCheckedAt: "2026-02-30T10:00:00Z" }))).toBe(false);
+  });
+
+  it("accepts a valid leap-day timestamp", () => {
+    expect(isVerified(makeDoc({ lastCheckedAt: "2024-02-29T10:00:00Z" }))).toBe(true);
+  });
+
+  it("rejects a non-leap-year February 29", () => {
+    expect(isVerified(makeDoc({ lastCheckedAt: "2025-02-29T10:00:00Z" }))).toBe(false);
+  });
+
+  it("rejects timezone offsets beyond ISO 8601's 14-hour limit", () => {
+    expect(isVerified(makeDoc({ lastCheckedAt: "2026-01-02T10:00:00+15:00" }))).toBe(false);
+  });
+
+  it("accepts a valid timezone offset", () => {
+    expect(isVerified(makeDoc({ lastCheckedAt: "2026-01-02T10:00:00+05:30" }))).toBe(true);
+  });
+
   it("rejects missing review timestamp", () => {
     const doc = makeDoc();
     delete (doc as Partial<KnowledgeDocument>).lastCheckedAt;
