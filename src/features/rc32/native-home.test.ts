@@ -1,5 +1,6 @@
 import {describe,it,expect,vi,afterEach} from "vitest";
 import {renderToPipeableStream} from "react-dom/server";
+// @ts-expect-error Node 22 supplies this built-in at test runtime; the app intentionally has no @types/node dependency.
 import {PassThrough} from "node:stream";
 import {createElement} from "react";
 import {MemoryRouter} from "react-router-dom";
