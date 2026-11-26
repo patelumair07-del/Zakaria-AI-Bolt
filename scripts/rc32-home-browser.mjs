@@ -13,10 +13,11 @@ const sample={
  "zakaria_dawah_prep_v1":JSON.stringify({version:1,areas:Object.fromEntries(["qualities","taleem","mashwarah","gasht","khurooj","sharing"].map(k=>[k,[true,false,false]]))})
 };
 let checks=0;
+const viewports=process.env.ZAKARIA_BROWSER_WIDTH?[{width:Number(process.env.ZAKARIA_BROWSER_WIDTH),height:Number(process.env.ZAKARIA_BROWSER_WIDTH)===390?844:Number(process.env.ZAKARIA_BROWSER_WIDTH)===768?1000:900}]:[{width:390,height:844},{width:768,height:1000},{width:1280,height:900}];
 const check=(condition,message)=>{assert.ok(condition,message);checks++};
 const browser=await chromium.launch({headless:true,...(process.env.ZAKARIA_CHROMIUM_PATH?{executablePath:process.env.ZAKARIA_CHROMIUM_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]}:{})});
 try{
- for(const viewport of [{width:390,height:844},{width:768,height:1000},{width:1280,height:900}]){
+ for(const viewport of viewports){
   const context=await browser.newContext({viewport, reducedMotion:"reduce"});
   const page=await context.newPage();
   const pageErrors=[];page.on("pageerror",error=>pageErrors.push(String(error)));
@@ -70,6 +71,7 @@ try{
   await page.getByRole("searchbox",{name:"Search original destinations"}).fill("notebook");
   await page.getByRole("dialog").getByRole("link",{name:/Notebook/}).click();
   await page.waitForURL(/\/notebook$/);
+  await page.getByRole("heading",{name:"Private study notebook"}).waitFor({state:"visible",timeout:10000});
   check(await page.getByRole("heading",{name:"Private study notebook"}).count()===1,"Notebook candidate not rendered");
   await page.getByRole("link",{name:"Original preserved route"}).click();
   await page.waitForURL(/legacy-fallback\?route=notebook$/);
@@ -80,6 +82,7 @@ try{
   await page.getByRole("link",{name:"Back to native Home"}).click();
   await page.getByRole("link",{name:"Continue personal revision"}).first().click();
   await page.waitForURL(/\/learning-goals$/);
+  await page.getByRole("heading",{name:/Learning Goals/}).waitFor({state:"visible",timeout:10000});
   check((await page.locator("h1").first().innerText()).includes("Learning Goals"),"Native study destination broken");
   const after=await page.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)])),Object.keys(sample));
   check(JSON.stringify(after)===JSON.stringify(sample),"Navigation modified a saved record");
