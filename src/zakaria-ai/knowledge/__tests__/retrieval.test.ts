@@ -15,9 +15,12 @@ function makeDoc(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument 
     category: "islamic",
     provenance: "general-islamic",
     sourceTitle: "Verified Islamic Reference",
+    sourceReference: { kind: "text", reference: "Approved reference record REF-001" },
     verificationStatus: "verified",
     approved: true,
     approvedBy: "Scholar A",
+    approvedAt: "2026-01-01T10:00:00.000Z",
+    lastCheckedAt: "2026-01-02T10:00:00.000Z",
     language: "en",
     createdAt: "2026-01-01",
     updatedAt: "2026-01-01",
@@ -78,10 +81,44 @@ describe("isVerified — fail-closed", () => {
     expect(isVerified(doc)).toBe(false);
   });
 
-  it("accepts a document without sourceReference (URL not required)", () => {
+  it("rejects a document without a traceable source reference", () => {
     const doc = makeDoc();
-    delete doc.sourceReference;
-    expect(isVerified(doc)).toBe(true);
+    delete (doc as Partial<KnowledgeDocument>).sourceReference;
+    expect(isVerified(doc)).toBe(false);
+  });
+
+  it("rejects an insecure source URL", () => {
+    expect(isVerified(makeDoc({
+      sourceReference: { kind: "url", url: "http://example.com/source" },
+    }))).toBe(false);
+  });
+
+  it("rejects a source URL containing credentials", () => {
+    expect(isVerified(makeDoc({
+      sourceReference: { kind: "url", url: "https://user:pass@example.com/source" },
+    }))).toBe(false);
+  });
+
+  it("accepts a traceable HTTPS source URL", () => {
+    expect(isVerified(makeDoc({
+      sourceReference: { kind: "url", url: "https://example.org/source" },
+    }))).toBe(true);
+  });
+
+  it("rejects missing approval timestamp", () => {
+    const doc = makeDoc();
+    delete (doc as Partial<KnowledgeDocument>).approvedAt;
+    expect(isVerified(doc)).toBe(false);
+  });
+
+  it("rejects invalid review timestamp", () => {
+    expect(isVerified(makeDoc({ lastCheckedAt: "not-a-date" }))).toBe(false);
+  });
+
+  it("rejects missing review timestamp", () => {
+    const doc = makeDoc();
+    delete (doc as Partial<KnowledgeDocument>).lastCheckedAt;
+    expect(isVerified(doc)).toBe(false);
   });
 
   it("rejects a document with sourceReference but unverified status", () => {
