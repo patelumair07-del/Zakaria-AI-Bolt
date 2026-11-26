@@ -1,24 +1,27 @@
 # Zakaria AI — Edge Function Configuration
 #
-# The zakaria-ai-chat function is a public chat endpoint for a no-auth app.
-# verify_jwt = false because the app has no sign-in screen — the frontend
-# only has the anon key (a publishable key, not a Supabase Auth JWT).
+# The function keeps Supabase gateway JWT verification disabled because the
+# handler performs its own stricter verification with auth.getUser(accessToken).
+# It rejects missing, invalid, expired, and anonymous sessions before any
+# provider work. This is not an unauthenticated public chat endpoint.
 #
-# Protections in place:
-#   1. Rate limiting — database-backed fixed-window counter (10 requests
-#      per 60 seconds per IP). Shared across all edge function instances
-#      via the rate_limit_windows table. Fails open if the DB is unreachable.
-#   2. Input validation — message length, history size, per-message content
-#      length, total payload size, role validation.
-#   3. Provider key safety — ZAKARIA_AI_PROVIDER_KEY stays server-side in
-#      edge function secrets, never exposed to the client.
+# Runtime protections implemented in index.ts:
+#   1. Verified non-anonymous account identity is required.
+#   2. Database-backed fixed-window rate limit: 10 requests per 60 seconds
+#      per verified account. The RPC fails closed when unavailable or invalid.
+#   3. Request origin must match ZAKARIA_ALLOWED_ORIGIN. If the environment
+#      variable is missing, the sentinel origin prevents browser origins
+#      from being accepted. There is no wildcard CORS policy.
+#   4. Bounded JSON payloads, strict message/history validation, timeouts,
+#      safe provider error handling, and no user-message logging.
+#   5. Provider credentials remain in server-side Supabase secrets.
 #
-# The anon key is NOT a secret and does NOT protect against abuse. It is
-# embedded in the frontend bundle and visible to anyone who opens the page.
+# The browser publishable key is not a secret. It is sent as the apikey
+# header; the user's verified access token is sent separately as Bearer auth.
 #
-# CORS is set to "*" — see the edge function source for details on why
-# this is appropriate for this endpoint and what CORS does and does not
-# protect against.
+# Staging note: this config declares only zakaria-ai-chat. The frontend's
+# optional zakaria-ai-chat-staging target must not be enabled until a separately
+# reviewed staging function and project configuration exist and pass acceptance.
 
 [functions.zakaria-ai-chat]
 verify_jwt = false
