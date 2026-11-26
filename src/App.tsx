@@ -1,32 +1,43 @@
-import { useCallback, useRef, useState, useEffect } from "react";
+import { lazy, Suspense, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
 import { Header } from "./components/Header";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { RC32TodayOverview } from "./components/RC32TodayOverview";
-import { RC32RevisionPlanner } from "./components/RC32RevisionPlanner";
-import { RC32ProgressDashboard } from "./components/RC32ProgressDashboard";
-import { RC32FeatureRoadmap } from "./components/RC32FeatureRoadmap";
-import { RC32NativeLearning } from "./components/RC32NativeLearning";
-import { RC32NativeDawah } from "./components/RC32NativeDawah";
-import { RC32EncryptedBackup } from "./components/RC32EncryptedBackup";
-import { RC31FallbackLauncher } from "./components/RC31FallbackLauncher";
 import { legacyDestination, NATIVE_PREVIEW_PATHS, destinationFor as destinationForHome } from "./features/rc32/route-registry";
-import { RC35PrayerTools } from "./components/RC35PrayerTools";
-import { RC38Community, RC38_ROUTES, AllTools, type CommunityRoute } from "./components/RC38Community";
-import { RC37Learning, RC37_ROUTES, type LearningRoute } from "./components/RC37Learning";
-import { RC36KnowledgeTools } from "./components/RC36KnowledgeTools";
-import { RC35Account } from "./components/RC35Account";
 import { HomeQuickFind } from "./components/HomeQuickFind";
 import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
-import {RC52CommunityGateway} from "./components/RC52CommunityGateway";
 import { ChatSection } from "./components/ChatSection";
 import { Pathways } from "./components/Pathways";
 import { About } from "./components/About";
 import { Footer } from "./components/Footer";
-import { subscribeSession,stagingLiveAiAvailable } from "./features/rc35/stagingSession";
+import { subscribeSession, stagingLiveAiAvailable } from "./features/rc35/stagingSession";
 import { useZakariaChat } from "./features/chat/use-zakaria-chat";
 import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
+
+const RC32TodayOverview = lazy(() => import("./components/RC32TodayOverview").then(m => ({ default: m.RC32TodayOverview })));
+const RC32RevisionPlanner = lazy(() => import("./components/RC32RevisionPlanner").then(m => ({ default: m.RC32RevisionPlanner })));
+const RC32ProgressDashboard = lazy(() => import("./components/RC32ProgressDashboard").then(m => ({ default: m.RC32ProgressDashboard })));
+const RC32FeatureRoadmap = lazy(() => import("./components/RC32FeatureRoadmap").then(m => ({ default: m.RC32FeatureRoadmap })));
+const RC32NativeLearning = lazy(() => import("./components/RC32NativeLearning").then(m => ({ default: m.RC32NativeLearning })));
+const RC32NativeDawah = lazy(() => import("./components/RC32NativeDawah").then(m => ({ default: m.RC32NativeDawah })));
+const RC32EncryptedBackup = lazy(() => import("./components/RC32EncryptedBackup").then(m => ({ default: m.RC32EncryptedBackup })));
+const RC31FallbackLauncher = lazy(() => import("./components/RC31FallbackLauncher").then(m => ({ default: m.RC31FallbackLauncher })));
+const RC35PrayerTools = lazy(() => import("./components/RC35PrayerTools").then(m => ({ default: m.RC35PrayerTools })));
+const RC38Community = lazy(() => import("./components/RC38Community").then(m => ({ default: m.RC38Community })));
+const AllTools = lazy(() => import("./components/RC38Community").then(m => ({ default: m.AllTools })));
+const RC37Learning = lazy(() => import("./components/RC37Learning").then(m => ({ default: m.RC37Learning })));
+const RC36KnowledgeTools = lazy(() => import("./components/RC36KnowledgeTools").then(m => ({ default: m.RC36KnowledgeTools })));
+const RC35Account = lazy(() => import("./components/RC35Account").then(m => ({ default: m.RC35Account })));
+const RC52CommunityGateway = lazy(() => import("./components/RC52CommunityGateway").then(m => ({ default: m.RC52CommunityGateway })));
+
+const RC37_ROUTES = ["daily-deen", "duas", "hadith-guide", "deen-tools", "journey", "start-here"] as const;
+type LearningRoute = typeof RC37_ROUTES[number];
+const RC38_ROUTES = ["updates", "visitor", "notebook", "how-it-works"] as const;
+type CommunityRoute = typeof RC38_ROUTES[number];
+
+function Deferred({ children, label = "Loading page…" }: { children: ReactNode; label?: string }) {
+  return <Suspense fallback={<p className="rc32-preview-note" role="status" aria-live="polite">{label}</p>}>{children}</Suspense>;
+}
 
 function BoltLanding() {
   const { hash, pathname } = useLocation();
@@ -116,8 +127,8 @@ function BoltLanding() {
               </nav>
             </details>
           </section>
-          <RC52CommunityGateway/>
-          <RC32TodayOverview embedded />
+          <Deferred label="Loading community directory…"><RC52CommunityGateway/></Deferred>
+          <Deferred label="Loading today overview…"><RC32TodayOverview embedded /></Deferred>
         </> : <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>}
         <details className="rc32-shortcuts"><summary>React preview and storage information</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / VP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>The original RC31 app and its 24 route IDs remain a separate preserved offline application. Saved data does not automatically cross website origins. Live AI and official publishing are not established.</p></details>
         <ChatSection
@@ -151,22 +162,22 @@ export default function App(){
  const {pathname,hash,search}=useLocation();
  const original=legacyDestination(pathname,hash);
  if(original&&NATIVE_PREVIEW_PATHS[original]&&pathname!==NATIVE_PREVIEW_PATHS[original]&&!(pathname==="/home"&&original==="home"))return <Navigate replace to={NATIVE_PREVIEW_PATHS[original]+search}/>;
- if(pathname==="/salah"||pathname==="/jamaat")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC35PrayerTools jamaat={pathname==="/jamaat"}/></main><Footer/></>;
- if(pathname==="/account")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC35Account/></main><Footer/></>;
+ if(pathname==="/salah"||pathname==="/jamaat")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading prayer tools…"><RC35PrayerTools jamaat={pathname==="/jamaat"}/></Deferred></main><Footer/></>;
+ if(pathname==="/account")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading account tools…"><RC35Account/></Deferred></main><Footer/></>;
  if(original&&hash.startsWith("#/tab/")&&(pathname==="/"||pathname==="/home"))return <Navigate replace to={destinationForHome(original)+search}/>;
- if(original&&!NATIVE_PREVIEW_PATHS[original])return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC31FallbackLauncher targetRoute={original}/></main><Footer/></>;
- if(pathname==="/surah"||pathname==="/quran-references"||pathname==="/scholar"||pathname==="/source-review")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC36KnowledgeTools key={pathname} route={pathname.slice(1) as "surah"|"quran-references"|"scholar"|"source-review"}/></main><Footer/></>;
- if(RC37_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC37Learning key={pathname} route={pathname.slice(1) as LearningRoute}/></main><Footer/></>;
- if(RC38_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC38Community key={pathname} route={pathname.slice(1) as CommunityRoute}/></main><Footer/></>;
- if(pathname==="/tools")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><AllTools/></main><Footer/></>;
- if(pathname==='/today')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32TodayOverview/></main><Footer/></>;
- if(pathname==='/learning-goals')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32NativeLearning/></main><Footer/></>;
- if(pathname==='/activities')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32NativeDawah/></main><Footer/></>;
- if(pathname==='/backup')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32EncryptedBackup/></main><Footer/></>;
- if(pathname==='/legacy-fallback')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC31FallbackLauncher/></main><Footer/></>;
- if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32RevisionPlanner/></main><Footer/></>;
- if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32ProgressDashboard/></main><Footer/></>;
- if(pathname==='/roadmap')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32FeatureRoadmap/></main><Footer/></>;
+ if(original&&!NATIVE_PREVIEW_PATHS[original])return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading preserved route…"><RC31FallbackLauncher targetRoute={original}/></Deferred></main><Footer/></>;
+ if(pathname==="/surah"||pathname==="/quran-references"||pathname==="/scholar"||pathname==="/source-review")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading knowledge tools…"><RC36KnowledgeTools key={pathname} route={pathname.slice(1) as "surah"|"quran-references"|"scholar"|"source-review"}/></Deferred></main><Footer/></>;
+ if(RC37_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading learning tools…"><RC37Learning key={pathname} route={pathname.slice(1) as LearningRoute}/></Deferred></main><Footer/></>;
+ if(RC38_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading community tools…"><RC38Community key={pathname} route={pathname.slice(1) as CommunityRoute}/></Deferred></main><Footer/></>;
+ if(pathname==="/tools")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading tools directory…"><AllTools/></Deferred></main><Footer/></>;
+ if(pathname==='/today')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading today overview…"><RC32TodayOverview/></Deferred></main><Footer/></>;
+ if(pathname==='/learning-goals')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading learning workspace…"><RC32NativeLearning/></Deferred></main><Footer/></>;
+ if(pathname==='/activities')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading Dawah tools…"><RC32NativeDawah/></Deferred></main><Footer/></>;
+ if(pathname==='/backup')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading encrypted backup tools…"><RC32EncryptedBackup/></Deferred></main><Footer/></>;
+ if(pathname==='/legacy-fallback')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading preserved route directory…"><RC31FallbackLauncher/></Deferred></main><Footer/></>;
+ if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading revision planner…"><RC32RevisionPlanner/></Deferred></main><Footer/></>;
+ if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading progress dashboard…"><RC32ProgressDashboard/></Deferred></main><Footer/></>;
+ if(pathname==='/roadmap')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading feature roadmap…"><RC32FeatureRoadmap/></Deferred></main><Footer/></>;
  if(["/","/home","/ask","/explore","/about"].includes(pathname))return <BoltLanding/>;
  return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><section className="rc32-tool"><h1>Page not found</h1><p>This address is not a recognised Zakaria AI destination.</p><Link to="/">Return Home</Link> · <Link to="/legacy-fallback">Original route directory</Link></section></main><Footer/></>;
 }
