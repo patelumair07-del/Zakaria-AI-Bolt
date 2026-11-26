@@ -73,6 +73,7 @@ try{
   check(await page.getByRole("heading",{name:"Private study notebook"}).count()===1,"Notebook candidate not rendered");
   await page.getByRole("link",{name:"Original preserved route"}).click();
   await page.waitForURL(/legacy-fallback\?route=notebook$/);
+  await page.getByRole("heading",{name:"Open the preserved RC31 application"}).waitFor();
   check((await page.locator("main").innerText()).includes("Requested original destination: notebook"),"Fallback route selection lost");
   check(await page.locator("iframe").count()===0,"Unverified legacy file executed");
   check(JSON.parse(await page.evaluate(()=>localStorage.getItem("zakaria_quick_recent_v1"))).includes("notebook"),"Fallback recent route not remembered");
