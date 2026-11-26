@@ -58,3 +58,11 @@ No staging deployment, production deployment, database mutation, secret inspecti
 - Both matrix jobs (Node 22 and Node 24) completed as failed. The workflow-job API returned an empty step list for both jobs; no checkout, dependency installation, test, typecheck or build step is recorded.
 - The job-log endpoint did not return a retrievable log artifact. This is consistent with a pre-step runner/startup failure, but this run does not expose enough job metadata to independently confirm the runner ID. Do not classify it as an application test failure or a passing CI run.
 - The workflow definition uses GitHub-hosted `ubuntu-latest` runners. Repeated retries of the same runner allocation path are not a useful workaround; use an authorised self-hosted runner or trusted authorised checkout environment when one is available.
+
+## Follow-up CI observations — runs 167–168 and RC44 run 72
+
+- Run 167 (`45866934088`) on this documentation branch failed in both Node matrix jobs. The job-step API returned no recorded steps and logs were unavailable; this is not application test evidence.
+- Review of the RC44 workflow found its pull-request trigger was restricted to PRs targeting `main`, and its job conditions only admitted the older RC32 lockfile branch. That meant RC88 PR #22, targeting the RC66 checkpoint, would not receive the full build and Chromium acceptance jobs even if runners were healthy.
+- Corrected RC44 in commit `a84a4ac817f07e40c0583ced6914458cf116a9f5`: pull requests can now target the checkpoint branch, and both build and Chromium jobs explicitly include the RC88 head branch while retaining the older RC32 branch condition.
+- The correction successfully caused RC44 run 72 (`45867492416`) to start for PR #22, alongside real-build run 168 (`45867492198`). Both workflows failed before recorded steps: RC44's Chromium job and both Node build jobs had no step records/logs; the separate real-build Node 22/24 jobs also had no step records/logs. This indicates the runner/startup problem persists, but confirms the RC44 workflow now selects the intended RC88 PR.
+- The RC32 browser wait and RC44 trigger correction remain unverified by execution. Do not infer a passing build or browser run from the workflow being triggered.
