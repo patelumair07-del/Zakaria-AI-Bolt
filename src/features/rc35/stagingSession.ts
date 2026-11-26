@@ -23,6 +23,7 @@ export function stagingConfig(base:unknown,key:unknown,enabled:unknown){
 }
 function config(){return stagingConfig(import.meta.env.VITE_SUPABASE_URL,import.meta.env.VITE_SUPABASE_ANON_KEY,import.meta.env.VITE_ZAKARIA_STAGING_AUTH)}
 export function stagingAuthEnabled(){return !!config()}
+export function stagingLiveAiAvailable(){return stagingAuthEnabled()&&sessionStatus()==="signed-in"&&import.meta.env.VITE_ZAKARIA_STAGING_LIVE_AI==="true"&&import.meta.env.VITE_ZAKARIA_AI_FUNCTION==="zakaria-ai-chat-staging"}
 async function call(path:string,body:unknown,token?:string,external?:AbortSignal){
  const c=config();if(!c)throw Error("Staging sign-in is not enabled in this build.");
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);

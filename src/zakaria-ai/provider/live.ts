@@ -136,9 +136,10 @@ export const liveProvider: AiProvider = {
       throw new ProviderUnavailableError("Could not reach the AI service. Please check your connection and try again.");
     }
 
-    if(request.signal?.aborted||generation!==sessionGeneration){cleanup();throw new ProviderUnavailableError("Account session changed. Response discarded.");}
+    if(request.signal?.aborted||controller.signal.aborted||generation!==sessionGeneration){try{void response.body?.cancel().catch(()=>{})}catch{}cleanup();throw new ProviderUnavailableError("Account session changed. Response discarded.");}
 
     if (!response.ok) {
+      try{void response.body?.cancel().catch(()=>{})}catch{}
       cleanup();
       // Never expose raw error details to the user — return a generic message.
       if (response.status === 429) {

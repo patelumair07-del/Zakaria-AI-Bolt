@@ -13,6 +13,7 @@ interface ChatSectionProps {
   input: string;
   onInputChange: (value: string) => void;
   onSend: () => void;
+  onLiveSend?:()=>void;
   onRetry: () => void;
   onClear?: () => void;
   onExampleClick: (prompt: string) => void;
@@ -26,6 +27,7 @@ export function ChatSection({
   input,
   onInputChange,
   onSend,
+  onLiveSend,
   onRetry,
   onClear,
   onExampleClick,
@@ -84,14 +86,15 @@ export function ChatSection({
           </button>
         </div>
 
-        <p className="chat-privacy-note">{input.length}/{MAX_CHAT_LENGTH} characters</p>
+        {onLiveSend&&<button type="button" disabled={!input.trim()||input.length>MAX_CHAT_LENGTH||isLoading} onClick={onLiveSend}>Send this question to staging AI</button>}
+        <p className="chat-privacy-note">{input.length}/{MAX_CHAT_LENGTH} characters · regular Send uses the local prototype.</p>
         <div className="chat-notice">
           <span className="chat-notice-dot" aria-hidden="true" />
           <span role="status" aria-live="polite">{CONNECTION_LABELS[connectionStatus]}</span>
         </div>
 
         {onClear&&(messages.length>0||input.length>0)&&<button type="button" onClick={()=>{if(window.confirm("Clear this chat and cancel any pending request? Already transmitted text cannot be recalled."))onClear()}}>Clear private chat</button>}
-        <p className="chat-privacy-note">If AI is configured, your question may be sent to a staging service. Do not include private information. This independent prototype is not a Fatwa service.</p>
+        <p className="chat-privacy-note">Regular Send, example prompts and learning shortcuts stay local. The separate staging AI action sends only the current question after confirmation, without conversation history. Do not include private information. This independent prototype is not a Fatwa service.</p>
 
         {messages.length > 0 && (
           <div className="chat-messages" role="log" aria-live="polite" aria-label="Chat messages">

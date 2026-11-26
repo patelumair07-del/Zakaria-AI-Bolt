@@ -23,7 +23,7 @@ import { ChatSection } from "./components/ChatSection";
 import { Pathways } from "./components/Pathways";
 import { About } from "./components/About";
 import { Footer } from "./components/Footer";
-import { subscribeSession } from "./features/rc35/stagingSession";
+import { subscribeSession,stagingLiveAiAvailable } from "./features/rc35/stagingSession";
 import { useZakariaChat } from "./features/chat/use-zakaria-chat";
 import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
@@ -59,6 +59,13 @@ function BoltLanding() {
     sendMessage(input);
     setInput("");
   }, [input, sendMessage]);
+
+  const handleLiveSend=useCallback(()=>{
+    if(!input.trim()||isLoading||!stagingLiveAiAvailable())return;
+    if(!window.confirm("Send only this question to the staging AI service? No conversation history is included. Do not send private information. A request may incur provider usage."))return;
+    if(!stagingLiveAiAvailable())return;
+    void sendMessage(input,"staging-live");setInput("");
+  },[input,isLoading,sendMessage]);
 
   const handleExampleClick = useCallback((prompt: string) => {
     sendMessage(prompt);
@@ -120,6 +127,7 @@ function BoltLanding() {
           input={input}
           onInputChange={setInput}
           onSend={handleSend}
+          onLiveSend={stagingLiveAiAvailable()?handleLiveSend:undefined}
           onRetry={retryLastMessage}
           onClear={()=>{clearChat();setInput("");}}
           onExampleClick={handleExampleClick}
