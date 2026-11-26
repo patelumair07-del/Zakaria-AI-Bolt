@@ -58,6 +58,7 @@ The application draft now tightens the knowledge retrieval trust boundary:
 - Runtime eligibility rejects missing or malformed approval/review timestamps, missing source references, non-HTTPS URLs and URLs containing embedded credentials. Documentary references remain supported when non-empty.
 - Existing verified-status, explicit approval and category-to-provenance matching remain required.
 - Corrected stale comments in `supabase/config.toml` that still described the endpoint as unauthenticated, IP-limited, fail-open and wildcard-CORS. The comments now match verified-account auth, fail-closed account rate limiting, explicit-origin control and server-side provider secrets; the actual function settings were not changed.
+- Replaced the obsolete root README, which described an earlier demo-only app and three knowledge modules, with the current React/Edge Function architecture, eight empty knowledge categories, actual security gates, provider-not-configured state, verification commands and release limitations.
 - Regression coverage now includes missing references, unsafe URLs, embedded credentials, missing approval/review timestamps and a valid HTTPS reference.
 
 This is a code and test change only. It has not been executed because the latest GitHub Actions jobs again failed before steps. The eight Zakaria knowledge modules remain intentionally empty; no mosque timetable, announcement, programme, contact detail or religious source content has been added.
