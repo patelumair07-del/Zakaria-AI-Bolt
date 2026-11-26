@@ -22,6 +22,7 @@ jobs:
     env:
       VITE_ZAKARIA_STAGING_AUTH: 'false'
       VITE_ZAKARIA_STAGING_LIVE_AI: 'false'
+      VITE_ZAKARIA_STAGING_VAULT: 'false'
     steps:
       - name: Runner health
         run: |
@@ -63,6 +64,7 @@ jobs:
     env:
       VITE_ZAKARIA_STAGING_AUTH: 'false'
       VITE_ZAKARIA_STAGING_LIVE_AI: 'false'
+      VITE_ZAKARIA_STAGING_VAULT: 'false'
     steps:
       - name: Runner health
         run: echo "Browser runner ready"
