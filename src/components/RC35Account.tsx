@@ -7,29 +7,29 @@ export function RC35Account(){
  const status=useSyncExternalStore(subscribeSession,sessionStatus,()=>"signed-out" as const);
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
  const enabled=stagingAuthEnabled();
- const request=useRef(0),mounted=useRef(false);
+ const request=useRef(0),mounted=useRef(false),running=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;request.current++;cancelPendingAccountRequest()}},[]);
  const current=(id:number)=>mounted.current&&request.current===id;
- function cancel(){request.current++;cancelPendingAccountRequest();setPassword("");setBusy(false);setNotice("Local request cancelled. A previously submitted registration may still complete on the server.")}
+ function cancel(){request.current++;running.current=false;cancelPendingAccountRequest();setPassword("");setBusy(false);setNotice("Local request cancelled. A previously submitted registration may still complete on the server.")}
  async function submit(e:FormEvent<HTMLFormElement>){
-  e.preventDefault();if(busy||!enabled)return;
-  const id=++request.current;setBusy(true);setNotice("");
+  e.preventDefault();if(running.current||!enabled)return;
+  const id=++request.current;running.current=true;setBusy(true);setNotice("");
   try{await signIn(email.trim(),password);if(current(id))setNotice("Signed in to staging for this tab. No local records were uploaded.")}
   catch(error){if(current(id))setNotice(error instanceof Error?error.message:"Sign-in failed.")}
-  finally{if(current(id)){setPassword("");setBusy(false)}}
+  finally{if(current(id)){running.current=false;setPassword("");setBusy(false)}}
  }
  async function signup(){
-  if(busy||!enabled||!window.confirm("Create a disposable staging account and request email confirmation? Do not use student data."))return;
-  setBusy(true);setNotice("");
+  if(running.current||!enabled||!window.confirm("Create a disposable staging account and request email confirmation? Do not use student data."))return;
+  const id=++request.current;running.current=true;setBusy(true);setNotice("");
   try{await register(email.trim(),password);if(current(id))setNotice("Registration request completed. Check your email for confirmation if required, then sign in separately.")}
   catch(error){if(current(id))setNotice(error instanceof Error?error.message:"Registration failed.")}
-  finally{if(current(id)){setPassword("");setBusy(false)}}
+  finally{if(current(id)){running.current=false;setPassword("");setBusy(false)}}
  }
  async function logout(){
-  if(busy)return;const id=++request.current;setBusy(true);setNotice("");
+  if(running.current)return;const id=++request.current;running.current=true;setBusy(true);setNotice("");
   try{await signOut();if(current(id))setNotice("Signed out of this tab. Local study records were not deleted.")}
   catch{if(current(id))setNotice("Local session cleared. Server logout could not be confirmed; the access token may remain valid until expiry.")}
-  finally{if(current(id)){setPassword("");setEmail("");setBusy(false)}}
+  finally{if(current(id)){running.current=false;setPassword("");setEmail("");setBusy(false)}}
  }
  return <section className="rc32-tool rc32-editor">
   <p className="rc32-eyebrow">STAGING ONLY · NO AUTOMATIC SYNC</p><h1>Account</h1>
