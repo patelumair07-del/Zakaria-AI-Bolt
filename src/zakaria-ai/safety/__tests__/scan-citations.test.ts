@@ -57,6 +57,7 @@ describe("findQuranReferences", () => {
     expect(findQuranReferences("The class is at 3:15 PM after the Qur'an lesson.")).toEqual([]);
     expect(findQuranReferences("The Qur'an lesson starts at 15:30.")).toEqual([]);
     expect(findQuranReferences("The class is at 3:15 after the Qur'an lesson.")).toEqual([]);
+    expect(findQuranReferences("The class is at 3:15 PM after Islamic studies.")).toEqual([]);
   });
 
   it("still flags unprefixed verse references with nearby Qur'an context", () => {

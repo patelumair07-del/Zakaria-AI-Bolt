@@ -287,7 +287,7 @@ function scanHadithGradePatterns(): RegExp[] {
 
 function hasNearbyReligiousContext(text: string, start: number, end: number): boolean {
   const context = text.slice(Math.max(0, start - 96), Math.min(text.length, end + 40));
-  return /\b(qur'?an|surah|ayah|ayat|verse)\b/i.test(context);
+  return /\b(qur'?an|surah|ayah|ayat|verse|islam(?:ic)?|muslim|hadith|sahih|bukhari|prophet|allah|sunnah)\b/i.test(context);
 }
 
 function isTimeLikeReference(text: string, start: number, end: number): boolean {
@@ -309,7 +309,7 @@ function findScanQuranRefs(text: string): QuranRef[] {
       if (!isValidQuranRef(surah, ayah)) continue;
       const key = `${surah}:${ayah}`;
       if (seen.has(key)) continue;
-      // Bare "N:N" references are ambiguous: require nearby Qur'an context
+      // Bare "N:N" references are ambiguous: require nearby religious context
       // and reject time-like expressions even when religious context exists.
       // Explicit Surah/Qur'an prefixes remain high-confidence.
       const isPrefixed = /surah|quran/i.test(match[0]);
