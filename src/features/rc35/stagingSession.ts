@@ -5,6 +5,7 @@ import {parseStagingSession} from "../rc49/authSession.mjs";
 import {createAttemptGate} from "../rc61/attemptGate.mjs";
 import {createVaultClient,type CloudRow} from "../rc62/cloudVault.mjs";
 import {parseVault,type EncryptedEnvelope} from "../rc32/vaultBackup";
+import {fetchReviewSnapshot,type Snapshot} from "../rc63/timetableReview.mjs";
 export type SessionStatus="signed-out"|"signed-in"|"expired";
 type Session={token:string;expiresAt:number;userId:string};
 let active:Session|null=null,epoch=0;
@@ -80,4 +81,11 @@ export async function readStagingVault(signal:AbortSignal):Promise<CloudRow|null
 }
 export async function createStagingVault(envelope:EncryptedEnvelope,signal:AbortSignal):Promise<CloudRow>{
  parseVault(JSON.stringify(envelope));return vaultClient().create(envelope,signal);
+}
+
+export function stagingTimetableEnabled(){return stagingAuthEnabled()&&import.meta.env.VITE_ZAKARIA_STAGING_TIMETABLE==="true"}
+export async function readStagingTimetable(signal:AbortSignal):Promise<Snapshot>{
+ const c=config(),s=active;
+ if(!c||!s||!stagingTimetableEnabled()||sessionStatus()!=="signed-in")throw Error("Staging timetable review is disabled or sign-in required.");
+ return fetchReviewSnapshot({...c,token:s.token,current:()=>active===s&&sessionStatus()==="signed-in"&&stagingTimetableEnabled()},readBoundedJson,signal);
 }

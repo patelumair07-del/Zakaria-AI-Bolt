@@ -2,7 +2,7 @@
 # Independent acceptance, run in an isolated private checkout with no live credentials.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export VITE_ZAKARIA_STAGING_AUTH=false VITE_ZAKARIA_STAGING_LIVE_AI=false VITE_ZAKARIA_STAGING_VAULT=false
+export VITE_ZAKARIA_STAGING_AUTH=false VITE_ZAKARIA_STAGING_LIVE_AI=false VITE_ZAKARIA_STAGING_VAULT=false VITE_ZAKARIA_STAGING_TIMETABLE=false
 node --version
 npm --version
 node scripts/rc58-crypto-check.mjs
