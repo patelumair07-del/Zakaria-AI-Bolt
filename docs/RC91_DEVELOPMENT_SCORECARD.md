@@ -102,3 +102,14 @@ This remains focused verification against a partial source snapshot, not a full 
 
 
 The live-provider suite was extended with two caller-signal cancellation regressions: an already-aborted caller signal must prevent fetch entirely, and aborting during an in-flight fetch must cancel transport. The final combined targeted run passed **4 suites / 89 tests**, with the focused TypeScript check still passing. The follow-up test commit is `ab2d2e3a92119606eee9af1cb6fd0ebace4f0038`.
+
+
+## RC93 bounded-response reader verification follow-up (26 November 2026)
+
+The existing `src/zakaria-ai/provider/__tests__/boundedJson.test.ts` suite was included in a fresh isolated Vercel Linux sandbox run alongside all four previously targeted suites.
+
+- **5 Vitest suites, 95/95 tests passed**: retrieval (43), retrieval integration (11), knowledge-pipeline integration (6), live-provider transport (29), and bounded JSON reader (6).
+- Bounded-reader coverage includes multi-byte UTF-8 split across chunks, declared content-length rejection, streamed byte-limit enforcement, invalid JSON, malformed UTF-8, pre-aborted signals, abort during a stalled body read, unread-stream cancellation and many-small-chunk decoding.
+- The full available `src` Vitest set in this partial sandbox passed. The sandbox remains a selected source snapshot, not a complete repository checkout; this does not establish full `npm test`, full project typecheck, production build, browser acceptance or staging verification.
+
+No application source was changed in this follow-up. The six-test file already exists on the application candidate branch; the new result closes a verification gap in the previous 89-test report. No credentials, external AI requests, database changes, deployment or release actions occurred.
