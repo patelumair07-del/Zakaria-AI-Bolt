@@ -1,4 +1,3 @@
-
 import {describe,it,expect} from "vitest";
 import {readBoundedJson} from "../boundedJson";
 describe("Bounded response reader",()=>{
@@ -22,3 +21,26 @@ it("handles many small chunks without retaining listeners after each read",async
 });
 
 it("cancels unread streams when declared length exceeds limit",async()=>{let cancelled=false;const response=new Response(new ReadableStream({cancel(){cancelled=true}}),{headers:{"content-length":"999"}});await expect(readBoundedJson(response,20,new AbortController().signal)).rejects.toThrow();expect(cancelled).toBe(true)});
+
+it("rejects invalid byte limits before acquiring the response stream",async()=>{
+ for(const limit of [0,-1,1.5,1_000_001,Number.NaN]){
+  await expect(readBoundedJson(new Response("{}"),limit,new AbortController().signal)).rejects.toThrow("Invalid response limit.");
+ }
+});
+
+it("rejects malformed Content-Length values",async()=>{
+ for(const value of ["-1","1.5","not-a-number"]){
+  await expect(readBoundedJson(new Response("{}",{headers:{"Content-Length":value}}),20,new AbortController().signal)).rejects.toThrow("Response exceeds byte limit.");
+ }
+});
+
+it("cancels the stream immediately after streamed bytes exceed the limit",async()=>{
+ let cancelled=false;
+ const body=new ReadableStream<Uint8Array>({
+  start(controller){controller.enqueue(new TextEncoder().encode('{"a":'));controller.enqueue(new TextEncoder().encode('"123456789"}'));},
+  cancel(){cancelled=true;}
+ },{highWaterMark:0});
+ await expect(readBoundedJson(new Response(body),10,new AbortController().signal)).rejects.toThrow("Response exceeds byte limit.");
+ await Promise.resolve();
+ expect(cancelled).toBe(true);
+});
