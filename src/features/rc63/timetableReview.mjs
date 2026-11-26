@@ -37,7 +37,8 @@ export async function fetchReviewSnapshot(config,readJson,signal,fetcher=globalT
  try{
   const response=await fetcher(BASE+"/functions/v1/zakaria-timetable-staging",{method:"GET",headers:{apikey:config.key,Authorization:"Bearer "+config.token,Accept:"application/json"},cache:"no-store",redirect:"error",credentials:"omit",signal:controller.signal});
   if(!response.ok){try{void response.body?.cancel().catch(()=>{})}catch{}throw Error("Staging source unavailable. No times supplied.")}
-  check(controller.signal);const data=await readJson(response,16000,controller.signal);check(controller.signal);return reviewSnapshot(data,clock());
+  try{check(controller.signal)}catch(e){try{void response.body?.cancel().catch(()=>{})}catch{}throw e;}
+  const data=await readJson(response,16000,controller.signal);check(controller.signal);return reviewSnapshot(data,clock());
  }finally{clearTimeout(timer);signal.removeEventListener("abort",abort)}
 }
 export function reviewHandoff(snapshot,now){

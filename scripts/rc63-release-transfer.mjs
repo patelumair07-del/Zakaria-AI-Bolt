@@ -1,6 +1,6 @@
 // Bounded deterministic transport for already-built offline artifacts. Never deploys.
 import {createHash} from "node:crypto";
-import {readdirSync,readFileSync,lstatSync,realpathSync,mkdirSync,writeFileSync,existsSync} from "node:fs";
+import {readdirSync,readFileSync,lstatSync,realpathSync,mkdirSync,writeFileSync,existsSync,rmSync} from "node:fs";
 import {resolve,join,relative,dirname,sep} from "node:path";
 import {fileURLToPath} from "node:url";
 import {inspectBundle} from "./audit-production-bundle.mjs";
@@ -31,7 +31,7 @@ function audit(dir){const result=inspectBundle(dir);check(result.problems.length
 export function packRelease(root,output,candidate){
  check(sha(candidate),"Expected exact Git commit SHA.");root=realDir(root);output=fresh(output);
  check(!output.startsWith(root+sep),"Output must be outside the artifact root.");
- const files=inventory(root);audit(root);let index=0,total=0;
+ const files=inventory(root);audit(root);check(files.some(f=>f.path==="index.html"&&f.data.length>0)&&files.some(f=>/^assets\/[^/]+\.js$/.test(f.path)&&f.data.length>0),"Missing nonempty application entries.");let index=0,total=0;
  const parts=[],entries=files.map(({path,data})=>{
   const chunks=[];total+=data.length;
   for(let start=0;start<data.length;start+=CHUNK){
@@ -42,7 +42,7 @@ export function packRelease(root,output,candidate){
  });
  const manifest={format:"zakaria-release-transfer-v1",candidate,chunkBytes:CHUNK,files:entries,totalBytes:total};
  const raw=Buffer.from(JSON.stringify(manifest));check(raw.length<=2_000_000,"Manifest exceeds limit.");
- mkdirSync(output);for(const p of parts)writeFileSync(join(output,p.name),p.data,{flag:"wx"});writeFileSync(join(output,"manifest.json"),raw,{flag:"wx"});
+ mkdirSync(output);try{for(const p of parts)writeFileSync(join(output,p.name),p.data,{flag:"wx"});writeFileSync(join(output,"manifest.json"),raw,{flag:"wx"});}catch(e){rmSync(output,{recursive:true,force:true});throw e;}
  return {candidate,manifestSha256:hash(raw),files:entries.length,chunks:parts.length,bytes:total,productionApproval:false};
 }
 export function restoreRelease(input,output,candidate,expected){
@@ -65,9 +65,9 @@ export function restoreRelease(input,output,candidate,expected){
   const data=Buffer.concat(buffers);total+=data.length;check(total<=MAX_BYTES&&data.length===f.bytes&&hash(data)===f.sha256&&hash(data,"sha1")===f.sha1,"Artifact digest mismatch.");files.push({path:f.path,data});
  }
  check(total===m.totalBytes&&readdirSync(input).length===names.size&&readdirSync(input).every(n=>names.has(n)),"Unexpected transfer files or byte total.");
- check(paths.has("index.html")&&[...paths].some(p=>/^assets\/[^/]+\.js$/.test(p)),"Missing application entries.");
- mkdirSync(output);for(const f of files){const path=join(output,f.path);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,f.data,{flag:"wx"});}
- audit(output);return {candidate,manifestSha256:expected,files:files.length,chunks:index,bytes:total,productionApproval:false};
+ check(files.some(f=>f.path==="index.html"&&f.data.length>0)&&files.some(f=>/^assets\/[^/]+\.js$/.test(f.path)&&f.data.length>0),"Missing nonempty application entries.");
+ mkdirSync(output);try{for(const f of files){const path=join(output,f.path);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,f.data,{flag:"wx"});}audit(output);}catch(e){rmSync(output,{recursive:true,force:true});throw e;}
+ return {candidate,manifestSha256:expected,files:files.length,chunks:index,bytes:total,productionApproval:false};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [action,input,output,candidate,expected,...extra]=process.argv.slice(2);

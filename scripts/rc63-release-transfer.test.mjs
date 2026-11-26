@@ -25,3 +25,11 @@ test("symlinks and secret-shaped bundle data blocked",()=>fixture((root,dist)=>{
  symlinkSync(join(dist,"index.html"),join(dist,"alias.html"));assert.throws(()=>packRelease(dist,join(root,"a"),candidate),/Symlink/);rmSync(join(dist,"alias.html"));
  writeFileSync(join(dist,"assets/app.js"),"sb_"+"secret_"+"A".repeat(30));assert.throws(()=>packRelease(dist,join(root,"b"),candidate),/audit/);
 }));
+
+test("empty application and audit-failing restored output are not certified",()=>fixture((root,dist)=>{
+ const entry=join(dist,"index.html");writeFileSync(entry,"");assert.throws(()=>packRelease(dist,join(root,"empty"),candidate),/nonempty/);
+ writeFileSync(entry,"<html></html>");const a=join(root,"a"),p=packRelease(dist,a,candidate),manifest=JSON.parse(readFileSync(join(a,"manifest.json"),"utf8"));
+ const file=manifest.files.find(f=>f.path==="index.html"),chunk=file.chunks[0];const secret=Buffer.from("sk-"+"proj-"+"A".repeat(24));const digest=(b,alg="sha256")=>createHash(alg).update(b).digest("hex");
+ manifest.totalBytes+=secret.length-file.bytes;file.bytes=secret.length;file.sha256=digest(secret);file.sha1=digest(secret,"sha1");chunk.bytes=secret.length;chunk.sha256=digest(secret);writeFileSync(join(a,chunk.name),secret.toString("base64"));
+ const raw=JSON.stringify(manifest);writeFileSync(join(a,"manifest.json"),raw);assert.throws(()=>restoreRelease(a,join(root,"out"),candidate,digest(raw)),/audit/);assert.ok(!readdirSync(root).includes("out"));assert.ok(p.files===3);
+}));
