@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node --test scripts/rc68-bundle-audit.test.mjs scripts/rc69-performance-budget.test.mjs && node scripts/audit-production-bundle.mjs dist && node scripts/audit-performance-budget.mjs dist",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run src && node --experimental-strip-types --test scripts/*.test.mjs"
