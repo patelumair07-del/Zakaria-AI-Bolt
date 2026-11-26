@@ -23,7 +23,11 @@ export function reviewSnapshot(value,now){
  return {serviceDate:value.serviceDate,sourceUrl:value.sourceUrl,fetchedAt:value.fetchedAt,expiresAt:fetched+MAX_AGE,rows:NAMES.map((name,i)=>({name,time:times[i]})),approval:"not-confirmed"};
 }
 export function isCurrentSnapshot(snapshot,now){
- try{return !!snapshot&&Number.isFinite(now)&&snapshot.serviceDate===londonDate(now)&&Number.isFinite(snapshot.expiresAt)&&now>=Date.parse(snapshot.fetchedAt)&&now<=snapshot.expiresAt}catch{return false}
+ try{
+  if(!exact(snapshot,["serviceDate","sourceUrl","fetchedAt","expiresAt","rows","approval"])||snapshot.approval!=="not-confirmed"||!Array.isArray(snapshot.rows)||snapshot.rows.length!==NAMES.length||snapshot.rows.some((r,i)=>!exact(r,["name","time"])||r.name!==NAMES[i]))return false;
+  const checked=reviewSnapshot({serviceDate:snapshot.serviceDate,sourceLabel:"",sourceUrl:snapshot.sourceUrl,evidenceKind:"parsed-public-website-table",mosqueApproval:snapshot.approval,verifiedAt:snapshot.fetchedAt,fetchedAt:snapshot.fetchedAt,...Object.fromEntries(snapshot.rows.map(r=>[r.name,r.time])),jumuah:null},now);
+  return checked.expiresAt===snapshot.expiresAt;
+ }catch{return false}
 }
 export async function fetchReviewSnapshot(config,readJson,signal,fetcher=globalThis.fetch,clock=Date.now){
  if(!config||config.base!==BASE||typeof config.key!=="string"||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.key)||typeof config.token!=="string"||config.token.length<12||config.token.length>4096||!/^[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+\.[-_A-Za-z0-9]+$/.test(config.token)||typeof config.current!=="function")throw Error("Staging timetable review unavailable.");

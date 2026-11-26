@@ -1,0 +1,27 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,readdirSync,symlinkSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {randomBytes,createHash} from "node:crypto";
+import {packRelease,restoreRelease} from "./rc63-release-transfer.mjs";
+const candidate="a".repeat(40);
+function fixture(fn){const root=mkdtempSync(join(tmpdir(),"zakaria-release-"));try{const dist=join(root,"dist");mkdirSync(join(dist,"assets"),{recursive:true});writeFileSync(join(dist,"index.html"),'<script type="module" src="/assets/app.js"></script>');writeFileSync(join(dist,"assets/app.js"),"/*"+"x".repeat(545530)+"*/");writeFileSync(join(dist,"assets/icon.bin"),randomBytes(13337));fn(root,dist)}finally{rmSync(root,{recursive:true,force:true})}}
+test("large binary and JS chunk transfer, byte exact and deterministic",()=>fixture((root,dist)=>{
+ const a=join(root,"a"),b=join(root,"b"),out=join(root,"restored");const p=packRelease(dist,a,candidate),q=packRelease(dist,b,candidate);assert.deepEqual(p,q);assert.ok(p.chunks>90);assert.equal(p.productionApproval,false);assert.deepEqual(restoreRelease(a,out,candidate,p.manifestSha256),p);
+ for(const name of ["index.html","assets/app.js","assets/icon.bin"])assert.deepEqual(readFileSync(join(out,name)),readFileSync(join(dist,name)));
+ assert.throws(()=>restoreRelease(a,out,candidate,p.manifestSha256),/already exists/);
+}));
+test("truncation, tampering, extra parts, wrong commit and untrusted manifest fail closed",()=>fixture((root,dist)=>{
+ const a=join(root,"a"),p=packRelease(dist,a,candidate),out=join(root,"out"),part=join(a,"000000.part"),original=readFileSync(part);
+ assert.throws(()=>restoreRelease(a,out,"b".repeat(40),p.manifestSha256),/manifest/);assert.throws(()=>restoreRelease(a,out,candidate,"0".repeat(64)),/digest/);
+ writeFileSync(part,original.subarray(0,original.length-4));assert.throws(()=>restoreRelease(a,out,candidate,p.manifestSha256),/truncated/);writeFileSync(part,original);
+ const altered=Buffer.from(original);altered[0]=altered[0]===65?66:65;writeFileSync(part,altered);assert.throws(()=>restoreRelease(a,out,candidate,p.manifestSha256),/digest/);writeFileSync(part,original);
+ writeFileSync(join(a,"unexpected"),"x");assert.throws(()=>restoreRelease(a,out,candidate,p.manifestSha256),/Unexpected/);rmSync(join(a,"unexpected"));
+ const m=JSON.parse(readFileSync(join(a,"manifest.json"),"utf8"));m.files[0].path="../escape";const raw=JSON.stringify(m);writeFileSync(join(a,"manifest.json"),raw);assert.throws(()=>restoreRelease(a,out,candidate,createHash("sha256").update(raw).digest("hex")),/Invalid file/);
+ assert.ok(!readdirSync(root).includes("out"));
+}));
+test("symlinks and secret-shaped bundle data blocked",()=>fixture((root,dist)=>{
+ symlinkSync(join(dist,"index.html"),join(dist,"alias.html"));assert.throws(()=>packRelease(dist,join(root,"a"),candidate),/Symlink/);rmSync(join(dist,"alias.html"));
+ writeFileSync(join(dist,"assets/app.js"),"sb_"+"secret_"+"A".repeat(30));assert.throws(()=>packRelease(dist,join(root,"b"),candidate),/audit/);
+}));

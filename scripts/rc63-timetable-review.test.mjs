@@ -7,6 +7,7 @@ const config={base:"https://xuibdmkeuuildziobylk.supabase.co",key:"sb_publishabl
 const sig=()=>new AbortController().signal,read=r=>r.json();
 test("exact deployed reply contract and safe handoff",()=>{
  const snap=reviewSnapshot(raw,now);assert.equal(snap.rows.length,5);assert.equal(snap.approval,"not-confirmed");assert.equal(snap.expiresAt,now-1000+MAX_AGE);assert.equal(isCurrentSnapshot(snap,now),true);assert.equal(isCurrentSnapshot(snap,snap.expiresAt+1),false);assert.match(reviewHandoff(snap,now),/NOT AN APPROVED TIMETABLE/);assert.throws(()=>reviewHandoff(snap,snap.expiresAt+1));
+ for(const patch of [{expiresAt:now+999999},{approval:"confirmed"},{sourceUrl:"https://evil.example/"},{rows:[]},{rows:[...snap.rows].reverse()}]){assert.equal(isCurrentSnapshot({...snap,...patch},now),false);assert.throws(()=>reviewHandoff({...snap,...patch},now));}
  for(const k of Object.keys(raw)){const bad={...raw};delete bad[k];assert.throws(()=>reviewSnapshot(bad,now))}
  for(const patch of [{mosqueApproval:"confirmed"},{evidenceKind:"official"},{sourceUrl:"https://evil.example/"},{jumuah:"13:00"},{fajr:"6:00"},{asr:"12:00"},{isha:"24:00"},{serviceDate:"2026-11-25"},{sourceLabel:42},{verifiedAt:"bad"},{extra:"x"}])assert.throws(()=>reviewSnapshot({...raw,...patch},now))
 });
