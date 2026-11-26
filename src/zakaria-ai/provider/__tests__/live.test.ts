@@ -257,6 +257,23 @@ describe("RC34 protected AI transport",()=>{
   await expect(result).rejects.toThrow(ProviderNotConfiguredError);
   expect(spy).not.toHaveBeenCalled();
  });
+ it("discards an in-flight response when the account session changes",async()=>{
+  let markStarted:()=>void=()=>{};
+  let resolveFetch:(response:Response)=>void=()=>{};
+  const started=new Promise<void>(resolve=>{markStarted=resolve});
+  const pendingResponse=new Promise<Response>(resolve=>{resolveFetch=resolve});
+  const spy=vi.fn().mockImplementation(()=>{
+   markStarted();
+   return pendingResponse;
+  });
+  vi.stubGlobal("fetch",spy);
+  const result=liveProvider.generate(mockRequest);
+  await started;
+  configureAiSessionTokenSupplier(null);
+  resolveFetch(new Response(JSON.stringify({content:"stale account response",mode:"live"}),{status:200}));
+  await expect(result).rejects.toThrow("Account session changed. Response discarded.");
+  expect(spy).toHaveBeenCalledTimes(1);
+ });
  it("never follows redirects or sends ambient cookies",async()=>{
   const spy=vi.fn().mockResolvedValue(new Response(JSON.stringify({content:"ok",mode:"live"})));
   vi.stubGlobal("fetch",spy);
