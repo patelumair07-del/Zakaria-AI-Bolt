@@ -83,3 +83,12 @@ No staging deployment, production deployment, database mutation, secret inspecti
 - This is an additional verification route, not a replacement for Linux Chromium acceptance. It uses read-only repository permissions, no secrets, no staging or production credentials, and no deployment steps.
 - The workflow is restricted to same-repository pull requests whose head is `fix/rc88-vite-6.4.6-security`, plus manual dispatch. Its first run must be observed before treating the alternative as viable.
 - Commit adding the workflow: `2b12ea9617d824170a9c267fb33a5fb165d56b0b`.
+
+
+### RC90 Windows fallback first-run result
+
+- Windows fallback run #1 (`45868439421`) was triggered for PR #22 after the workflow commit.
+- Both Windows / Node 22.16.0 and Windows / Node 24 jobs failed before any step was recorded. The job metadata returned `steps: null` and no log URLs.
+- The Linux real-build run #174 (`45868439316`) and RC44 acceptance run #78 (`45868439813`) failed in the same pre-step/no-log state.
+- Therefore changing runner OS did not solve the current execution blocker. No Windows or Linux build/test result is available. This points to a broader hosted-runner provisioning/dispatch issue, but the available metadata does not establish its exact cause.
+- Do not continue blind retries. Next legitimate alternatives are an authorised self-hosted runner or an independently authorised build environment with access to this private repository.
