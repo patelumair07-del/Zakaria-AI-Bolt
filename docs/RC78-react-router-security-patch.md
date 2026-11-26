@@ -1,0 +1,3 @@
+# RC78 — React Router security patch
+
+Production dependency audit identified two moderate advisories in React Router versions through 7.17.0. The patched 7.18.7 version was resolved remotely in Node 22 with `npm install --package-lock-only --ignore-scripts --save-exact react-router-dom@7.18.7`. The generated lockfile was reconstructed from four bounded Vercel log segments and parsed; both `react-router-dom` and `react-router` resolve to 7.18.7. Package files are committed in RC78 on top of RC77, preserving its GitHub Actions workflow changes. Run the complete test suite, typecheck, production build and moderate-threshold production audit before calling the upgrade verified. Browser QA remains outstanding.
