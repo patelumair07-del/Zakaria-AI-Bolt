@@ -75,3 +75,11 @@ No staging deployment, production deployment, database mutation, secret inspecti
 - These runs provide no evidence that checkout, dependency installation, tests, typecheck, build or browser acceptance executed. Treat them as another runner/startup failure, not application test failures.
 - The newly added in-flight session-change regression test remains unexecuted. Do not mark it as passing.
 - The latest RC88 PR head is `f8f42a749579a95d289ce97cf91474c7bcfb957a`. RC88 remains a draft PR and is not merged.
+
+
+## RC90 alternate verification route — 26 November 2026
+
+- Added `.github/workflows/rc90-windows-verification.yml` on the RC88 branch to run the dependency audit, TypeScript check, complete npm test script and production build on GitHub-hosted Windows 2025 runners, across Node 22.16.0 and Node 24.
+- This is an additional verification route, not a replacement for Linux Chromium acceptance. It uses read-only repository permissions, no secrets, no staging or production credentials, and no deployment steps.
+- The workflow is restricted to same-repository pull requests whose head is `fix/rc88-vite-6.4.6-security`, plus manual dispatch. Its first run must be observed before treating the alternative as viable.
+- Commit adding the workflow: `2b12ea9617d824170a9c267fb33a5fb165d56b0b`.
