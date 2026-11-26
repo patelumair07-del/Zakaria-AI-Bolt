@@ -73,7 +73,7 @@ export const verification:readonly ScoreRow[]=[
     "title": "Current full Chromium acceptance",
     "weight": 15,
     "earned": 15,
-    "detail": "RC53 remains previously fully accepted baseline (2429 browser assertions); RC59 candidate 758b878 passed all five RC54–58 newer Chromium suites (402 assertions). Full historical-suite rerun and reporting-patch acceptance tracked separately; physical device and deployment tests remain outstanding."
+    "detail": "RC62 application candidate a4aca061 passed all 12 offline Chromium suites (2891 assertions) and synthetic two-account suite (126 assertions); historical guide selector fixed and rerun. Reporting-patch typecheck and targeted tests passed. Actual physical device, live identity and protected deployment remain outstanding."
   },
   {
     "id": "identity",
