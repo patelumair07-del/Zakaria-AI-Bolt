@@ -110,6 +110,6 @@ The existing `src/zakaria-ai/provider/__tests__/boundedJson.test.ts` suite was i
 
 - **5 Vitest suites, 95/95 tests passed**: retrieval (43), retrieval integration (11), knowledge-pipeline integration (6), live-provider transport (29), and bounded JSON reader (6).
 - Bounded-reader coverage includes multi-byte UTF-8 split across chunks, declared content-length rejection, streamed byte-limit enforcement, invalid JSON, malformed UTF-8, pre-aborted signals, abort during a stalled body read, unread-stream cancellation and many-small-chunk decoding.
-- The full available `src` Vitest set in this partial sandbox passed. The sandbox remains a selected source snapshot, not a complete repository checkout; this does not establish full `npm test`, full project typecheck, production build, browser acceptance or staging verification.
+- The full available `src` Vitest set in this partial sandbox passed. A separate focused strict TypeScript no-emit check for `boundedJson.ts` and its test file also passed. The sandbox remains a selected source snapshot, not a complete repository checkout; this does not establish full `npm test`, full project typecheck, production build, browser acceptance or staging verification.
 
 No application source was changed in this follow-up. The six-test file already exists on the application candidate branch; the new result closes a verification gap in the previous 89-test report. No credentials, external AI requests, database changes, deployment or release actions occurred.
