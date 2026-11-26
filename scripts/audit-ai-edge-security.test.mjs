@@ -40,7 +40,7 @@ test('en.sahih verse retrieval checks returned edition explicitly',()=>{
  test('edge body reads use stream bounds and timeout through provider consumption',()=>{
  assert.ok(!code.includes('await req.json()'));assert.ok(!code.includes('await groqResponse.json()'));assert.match(code,/readBoundedJson\(req,MAX_TOTAL_PAYLOAD_BYTES/);assert.match(code,/readBoundedJson\(groqResponse,MAX_PROVIDER_RESPONSE_BYTES/);assert.match(code,/finally \{cleanupProvider\(\);\}/);assert.match(code,/allowedBrowserOrigin\(req.headers/);assert.match(code,/JSON.stringify\(verse.englishText\)/);});
 
-test('client and edge Qur'an citation scanners keep identical context and time guards',()=>{
+test("client and edge Quran citation scanners keep identical context and time guards",()=>{
  for(const name of ['hasNearbyReligiousContext','isTimeLikeReference']){
   const client=functionBlock(scannerCode,name);
   assert.ok(client,'client helper exists: '+name);
@@ -48,7 +48,7 @@ test('client and edge Qur'an citation scanners keep identical context and time g
  }
 });
 
-test('client and edge prompts agree on the retrieved Qur'an source marker and core safeguards',()=>{
+test("client and edge prompts agree on the retrieved Quran source marker and core safeguards",()=>{
  const required=[
   "RETRIEVED QUR'AN TRANSLATION",
   "Never fabricate Qur'an verses",
