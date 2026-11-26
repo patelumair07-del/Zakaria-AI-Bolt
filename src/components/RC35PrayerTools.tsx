@@ -1,6 +1,6 @@
 
 import {useSyncExternalStore} from "react";
-import {sessionStatus,subscribeSession} from "../features/rc35/stagingSession";
+import {sessionStatus,subscribeSession,stagingTimetableEnabled} from "../features/rc35/stagingSession";
 import {RC63TimetableReview} from "./RC63TimetableReview";
 import {RC48TimetableStudio} from "./RC48TimetableStudio";
 import {RC42JamaatView} from "./RC42JamaatView";
@@ -12,7 +12,7 @@ export function RC35PrayerTools({jamaat=false}:{jamaat?:boolean}){
  return <section className="rc32-tool">
   <p className="rc32-eyebrow">RECOVERED EARLIER NATIVE TOOL · NOT RC31 PARITY</p>
   <h1>{jamaat?"Jamaat and prayer sources":"Salah planning"}</h1>
-  <p>No authorised timetable is configured. Beginning times and congregation times are different; never substitute one for the other. Jumuah times must be confirmed separately.</p>
+  <p>{stagingTimetableEnabled()?"No authorised timetable is configured.":"No live or authorised timetable is configured."} Beginning times and congregation times are different; never substitute one for the other. Jumuah times must be confirmed separately.</p>
   <p><a href="https://www.zakariamasjid.org.uk/salaat-timetable" target="_blank" rel="noopener noreferrer">Check the dated masjid timetable</a> · <a href="https://zakariamasjid.org.uk/" target="_blank" rel="noopener noreferrer">Current masjid homepage</a> · <Link to={"/legacy-fallback?route="+(jamaat?"jamaat":"salah")}>Original preserved route</Link></p>
   {status!=="signed-out"?<p>Guest prayer records and drafts are hidden during a staging account session. <Link to="/account">Manage account</Link></p>:jamaat?<RC42JamaatView/>:<><RC35PortablePrayerEditor/><RC48TimetableStudio/><ManualSalahReminders/></>}
   <RC63TimetableReview/>
