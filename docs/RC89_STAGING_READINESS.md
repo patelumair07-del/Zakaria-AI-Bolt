@@ -92,3 +92,11 @@ No staging deployment, production deployment, database mutation, secret inspecti
 - The Linux real-build run #174 (`45868439316`) and RC44 acceptance run #78 (`45868439813`) failed in the same pre-step/no-log state.
 - Therefore changing runner OS did not solve the current execution blocker. No Windows or Linux build/test result is available. This points to a broader hosted-runner provisioning/dispatch issue, but the available metadata does not establish its exact cause.
 - Do not continue blind retries. Next legitimate alternatives are an authorised self-hosted runner or an independently authorised build environment with access to this private repository.
+
+
+## RC90 AI transport cancellation hardening
+
+- Static review found that an abort during response-body streaming was caught and labelled as a generic invalid response, even though the underlying reason could be logout/account switching or timeout.
+- Updated the live provider to classify an aborted body read as cancellation/session change and discard the response. Added a regression test with a deliberately pending response stream, then changes the account session and asserts the stale response is rejected.
+- Commits on PR #22: `234947b2da2016b1033ac5d5c61ce3f3e182afac`, `ab9101b3c19d6197bdad17e816ff7b892d75bd8f`.
+- The test is committed but not executed. The Windows and Linux runner attempts remain blocked before steps.
