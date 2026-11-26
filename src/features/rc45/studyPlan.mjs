@@ -1,12 +1,14 @@
 // Read-only deterministic revision planning. No storage, network or teacher-assessment side effects.
 const COURSE_IDS=["hifz","alim","sanatayn","naazirah","arabic"];
 const MINUTES=[5,10,15,20,25,30,45,60];
+// Array iteration helpers skip holes. Reject incomplete input rather than emitting NaN.
+const dense=(a,max)=>Array.isArray(a)&&a.length<=max&&Array.from({length:a.length},(_,i)=>Object.hasOwn(a,i)).every(Boolean);
 export function buildStudyPlan(tasks,settings){
- if(!settings||typeof settings!=="object"||!Array.isArray(settings.budgets)||settings.budgets.length!==7||settings.budgets.some(n=>!Number.isInteger(n)||n<0||n>180||n%5!==0)||!["balanced","course-first"].includes(settings.strategy)||!Array.isArray(settings.courses)||settings.courses.length<1||settings.courses.length>5||new Set(settings.courses).size!==settings.courses.length||settings.courses.some(c=>!COURSE_IDS.includes(c))||![15,30,45,60].includes(settings.block))throw Error("Choose valid study settings.");
+ if(!settings||typeof settings!=="object"||!dense(settings.budgets,7)||settings.budgets.length!==7||settings.budgets.some(n=>!Number.isInteger(n)||n<0||n>180||n%5!==0)||!["balanced","course-first"].includes(settings.strategy)||!dense(settings.courses,5)||settings.courses.length<1||settings.courses.length>5||new Set(settings.courses).size!==settings.courses.length||settings.courses.some(c=>!COURSE_IDS.includes(c))||![15,30,45,60].includes(settings.block))throw Error("Choose valid study settings.");
  if(typeof settings.start!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(settings.start))throw Error("Choose a valid start date.");
  const start=new Date(settings.start+"T00:00:00Z");
  if(!Number.isFinite(start.getTime())||start.toISOString().slice(0,10)!==settings.start||settings.start<"2025-01-01"||settings.start>"2100-12-25")throw Error("Choose a valid seven-day date range.");
- if(!Array.isArray(tasks)||tasks.length>15)throw Error("Invalid study tasks.");
+ if(!dense(tasks,15))throw Error("Invalid study tasks.");
  const seen=new Set();
  for(const t of tasks){
   if(!t||!COURSE_IDS.includes(t.course)||!Number.isInteger(t.index)||t.index<0||t.index>2||!MINUTES.includes(t.minutes)||typeof t.label!=="string"||!t.label.trim()||t.label.length>160||typeof t.done!=="boolean"||seen.has(t.course+":"+t.index))throw Error("Invalid or duplicate study task.");
