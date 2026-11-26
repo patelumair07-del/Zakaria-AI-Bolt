@@ -2,6 +2,8 @@ import {chromium} from "playwright";
 import assert from "node:assert/strict";
 const base=new URL(process.env.ZAKARIA_BROWSER_BASE||"http://127.0.0.1:4174");
 const disabled=new URL(process.env.ZAKARIA_OFFLINE_BASE||"http://127.0.0.1:4173");
+assert.equal(base.origin,"http://127.0.0.1:4174","Synthetic acceptance is loopback-only.");
+assert.equal(disabled.origin,"http://127.0.0.1:4173","Offline acceptance is loopback-only.");
 const host="https://xuibdmkeuuildziobylk.supabase.co";
 const A="00000000-0000-4000-8000-000000000001",B="00000000-0000-4000-8000-000000000002",ROW="00000000-0000-4000-8000-000000000003";
 const key="zakaria_revision_session_v1_hifz",fixture=JSON.stringify({version:1,done:[true,false,false],mins:[15,15,15]}),pass="synthetic-vault-passphrase";

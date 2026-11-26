@@ -8,7 +8,7 @@ try{for(const width of [320,390,1280])for(const mode of ["light","dark"]){
  try{
  const page=await context.newPage(),external=[],errors=[];page.on("pageerror",e=>errors.push(String(e)));await context.route("**/*",r=>{const u=new URL(r.request().url());if(u.origin===base.origin||["data:","blob:"].includes(u.protocol))return r.continue();external.push(u.origin);return r.abort()});
  await page.goto(new URL("/ask",base).href,{waitUntil:"networkidle"});
- const local=page.locator(".rc53-local-guide");await local.locator("summary").click();
+ const local=page.locator(".rc53-local-guide:not(.rc57-source-assistant)");await local.locator("summary").click();
  const before=await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
  const input=local.getByLabel("Website question");await input.fill("نماز کا وقت");await local.getByRole("button",{name:"Find website sources"}).click();
  check(await local.getByRole("link",{name:"Open website: Salaat timetable"}).count()===1,"Urdu lookup");
