@@ -65,3 +65,11 @@ export function verifyReview({raw,payload,signatures,registry,candidate,now}){
  const approved=review.decisions.filter(r=>r.decision==="approve").map(r=>({index:r.index,draft:entries[r.index],reviewNote:r.note}));
  return {format:"zakaria-editorial-acceptance-receipt-v1",candidate,packetSha256:review.packetSha256,reviewSha256:hash(canonical),issuedAt:review.issuedAt,expiresAt:review.expiresAt,reviewers:accepted.sort((a,b)=>a.id.localeCompare(b.id)),approvedCandidates:approved,rejected:review.decisions.filter(r=>r.decision==="reject").length,revisionRequired:review.decisions.filter(r=>r.decision==="revise").length,publicationApproved:false,productionApproval:false};
 }
+
+// A receipt is only a derived report. Recompute from original signatures and current pinned trust.
+export function recheckReceipt(receipt,evidence){
+ const current=verifyReview(evidence);
+ const canonical=v=>{if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==="object")return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v};
+ check(receipt&&typeof receipt==="object"&&!Array.isArray(receipt)&&JSON.stringify(canonical(receipt))===JSON.stringify(canonical(current)),"Receipt does not match independently reverified signatures.");
+ return current;
+}
