@@ -1,0 +1,3 @@
+# RC71 — Suspense-aware regression tests
+
+RC69 changed route pages to React.lazy and Suspense. The first complete remote Vitest run had 1,806 passing tests and 45 failures, all in `src/features/rc32/native-home.test.ts`. That test helper used synchronous `renderToStaticMarkup`, which returns Suspense fallbacks instead of waiting for lazy imports. The test harness now uses `renderToPipeableStream`, waits for `onAllReady`, and awaits each render assertion. This preserves route-level splitting while testing the resolved UI. Confirm with a complete rerun before considering RC71 verified. The failed run stopped before Node script tests.
