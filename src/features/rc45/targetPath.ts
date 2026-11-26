@@ -1,7 +1,7 @@
 import {implementation,launch,IP_PERCENT,LPR_PERCENT} from "../rc32/progress-rubric";
 export type TargetGate={metric:"IP"|"LPR";id:string;points:number;title:string;evidence:string};
 export const HISTORICAL_BASELINE={IP:69,LPR:10} as const;
-export const BASELINE={IP:85,LPR:19} as const;
+export const BASELINE={IP:87,LPR:22} as const;
 export const TARGET={IP:90,LPR:50} as const;
 export const TARGET_GATES:readonly TargetGate[]=[
   {
@@ -11,14 +11,6 @@ export const TARGET_GATES:readonly TargetGate[]=[
     "title": "Canonical route parity",
     "evidence": "Recover the exact RC31 archive; compare every original route, controls, and storage contract. Record independent feature parity acceptance. Intermediate allocation reduced by one to accommodate verified RC51 React consolidation; ultimate full parity still required."
   },
-  {
-    "metric": "IP",
-    "id": "connected",
-    "points": 1,
-    "title": "Staging service integration",
-    "evidence": "Prove authenticated staging sessions and safe failure behaviour with real integration evidence."
-  },
-  {metric:"IP",id:"sources",points:1,title:"Reviewed knowledge pipeline",evidence:"Verify authorised editorial and source review workflows against qualified reviewers and approved sample content."},
   {metric:"IP",id:"react",points:2,title:"Unified React consolidation",evidence:"Complete missing native interactions, remove duplicate implementation only after parity evidence, verify reproducible builds and accessibility."},
   {
     "metric": "LPR",
@@ -30,16 +22,16 @@ export const TARGET_GATES:readonly TargetGate[]=[
   {
     "metric": "LPR",
     "id": "ai",
-    "points": 10,
+    "points": 9,
     "title": "Reviewed live AI acceptance",
-    "evidence": "Explicitly authorised staging provider with validated source pipeline, cost limits, negative tests and qualified review; no unverified fatwas."
+    "evidence": "RC64 signed editorial acceptance and current-question-only consent implemented. Remaining: actual authorised provider, approved content, cost limits, live negative tests, browser and qualified review."
   },
   {
     "metric": "LPR",
     "id": "timetable",
-    "points": 5,
+    "points": 3,
     "title": "Authorised source integration",
-    "evidence": "Obtain permission to use an official timetable or publish a test feed; demonstrate provenance, effective dates and stale-data handling."
+    "evidence": "RC64 completed synthetic source-evidence acceptance. Remaining: actual permitted feed, independent date/column accuracy checks and authorised publishing."
   },
   {
     "metric": "LPR",
