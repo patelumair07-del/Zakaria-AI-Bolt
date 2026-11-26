@@ -40,6 +40,13 @@ The previous `supabase/config.toml` comments described per-IP rate limiting, fai
 
 If GitHub-hosted runners remain unavailable, use an isolated ephemeral sandbox or a local runner to execute the exact lockfile workflow commands. Record commit SHA, Node version, npm version, command output and exit status. This is supplemental evidence only and must not be labelled as a successful GitHub Actions run. Browser acceptance should run against the exact commit and wait for the target page's rendered landmark after navigation.
 
+## Observed verification blockers (26 November 2026)
+
+- GitHub Actions run 165 (`45866177151`) failed before any job step executed. Both Node 22 and Node 24 jobs reported `runner_id=0`, an empty runner name and an empty steps array. This confirms runner allocation/startup failure for that run; it does not test the application.
+- A fresh isolated Vercel desktop was created as an alternate execution route. A direct shallow clone of the private GitHub repository failed because the sandbox had no GitHub credentials (`could not read Username for 'https://github.com'`). No credentials were copied into the sandbox and no authentication boundary was bypassed.
+- Therefore, the RC32 browser rerun and a fresh exact-commit build have not been completed in this execution cycle. The earlier RC88 sandbox results remain valid only for the exact source/commit on which they were originally run; they do not verify the later RC32 test-only commit.
+- Practical next workaround: attach a repository-authorised self-hosted runner or use a trusted environment already authorised to read this private repository. Run the normal workflow commands against the exact commit and preserve full logs. This must remain separate from production deployment.
+
 ## Release gate
 
 No staging deployment, production deployment, database mutation, secret inspection, SSO change, merge or religious-content publication is authorised by this document. These require separate explicit approval.
