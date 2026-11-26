@@ -21,8 +21,8 @@ These percentages are planning estimates, not automated measurements or claims t
 
 ### Overall estimates
 
-- **Product/build progress: 59%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). The weighted mean is 58.5%, rounded to 59%. Deployment is tracked separately.
-- **Verification progress: 55%** — planning estimate for completion of the verification workstream, not a pass rate. In an isolated Vercel Linux sandbox populated with the exact relevant files from the authorised GitHub connection: `npm ci --ignore-scripts` passed (92 packages), `npm audit --audit-level=moderate` reported 0 vulnerabilities, focused strict TypeScript validation passed, and 3 relevant Vitest suites passed (60/60: retrieval 43, retrieval integration 11, source-packet pipeline 6). This is targeted evidence, not a full repository build. Latest exact-head GitHub Actions runs #199 (real build), #103 (RC44 acceptance) and #26 (Windows fallback) still failed before any steps, with `runner_id=0`, empty runner names and zero steps.
+- **Product/build progress: 60%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). The weighted mean is 59.5%, rounded to 60%. Deployment is tracked separately.
+- **Verification progress: 60%** — planning estimate for completion of the verification workstream, not a pass rate. In an isolated Vercel Linux sandbox populated with the exact relevant files from the authorised GitHub connection: `npm ci --ignore-scripts` passed (92 packages), `npm audit --audit-level=moderate` reported 0 vulnerabilities, focused strict TypeScript validation passed, and 3 relevant Vitest suites passed (60/60: retrieval 43, retrieval integration 11, source-packet pipeline 6). Vitest: 3 suites, 60 tests passed (43 retrieval tests, 11 retrieval integration tests, 6 knowledge-packet pipeline tests). The four rate-limit migrations also passed 7/7 isolated PGlite checks covering migration application, SECURITY DEFINER/search_path, grants, denied anon/authenticated execution, service-role increments, input validation and the 500-row retention cap. This is targeted evidence, not a full repository build or actual Supabase staging acceptance. Latest exact-head GitHub Actions runs #199 (real build), #103 (RC44 acceptance) and #26 (Windows fallback) still failed before any steps, with `runner_id=0`, empty runner names and zero steps.
 - **Launch readiness: 27%** — deployment, exact-commit QA, staging isolation, approved knowledge content and operational credentials remain major blockers.
 
 These numbers are intentionally conservative. They should move only when evidence changes, not merely when code is committed.
@@ -34,7 +34,7 @@ PR #22 includes migration `20261126180500_bounded_rate_limit_retention.sql` (com
 ## Critical launch blockers
 
 1. Obtain an authorised runner or build environment with private repository access and execute the exact latest commit.
-2. Add and execute database migration tests, including concurrent increments, stale-row pruning, service-role permissions and failure behaviour.
+2. Complete real isolated-Supabase migration acceptance, including multi-session concurrent increments, stale-row pruning, service-role permissions and failure behaviour; PGlite checks do not replace this.
 3. Establish a genuinely isolated staging Supabase project and separately configured staging function; do not repoint the production function.
 4. Configure provider credentials only as staging server-side secrets, with spending limits and rotation.
 5. Obtain authorised Zakaria Masjid/community source material, record provenance and approval, then build versioned retrieval with freshness and review controls.
@@ -80,3 +80,9 @@ The targeted execution uncovered and fixed an over-escaped timestamp regular exp
 GitHub runner fallback was also changed to Ubuntu 22.04 and Windows 2022. This did not solve runner allocation: latest exact-head runs #199, #103 and #26 all completed in about two seconds with runner_id=0, empty runner names and zero steps. This is infrastructure evidence, not an application test failure.
 
 **Still not verified:** full-repository `npm test`, full `npm run typecheck`, production build/bundle audit, full Chromium/browser acceptance, database migration/concurrency/permission tests and staging acceptance. The isolated sandbox did not contain the entire repository.
+
+## RC92 rate-limit migration verification
+
+Added `docs/RC92_RATE_LIMIT_MIGRATION_VERIFICATION.md` with the 7/7 isolated PGlite results. The four existing migrations applied in sequence; function security attributes and role grants were checked; anon/authenticated execution was denied; service-role increments returned 1 then 2; invalid inputs were rejected; and 600 stale rows were removed in bounded batches of 500 then 100.
+
+This is PostgreSQL-compatible in-memory verification only. It does not establish real Supabase grants, multi-session concurrency behaviour, Edge Function integration or staging readiness. The migration remains unapplied.
