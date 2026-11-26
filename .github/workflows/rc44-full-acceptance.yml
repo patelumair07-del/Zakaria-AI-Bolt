@@ -12,7 +12,6 @@ on:
       - "vite.config.ts"
       - "tsconfig.json"
   pull_request:
-    branches: [main]
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
@@ -22,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/zakaria-rc66-consolidated-20261126') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'zakaria-rc32-lockfile-ci-20261123')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/zakaria-rc66-consolidated-20261126') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'zakaria-rc32-lockfile-ci-20261123' || github.head_ref == 'fix/rc88-vite-6.4.6-security'))
     name: Locked React application / Node ${{ matrix.node }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -75,7 +74,7 @@ jobs:
           node scripts/rc63-release-transfer.mjs restore "$tmp/transfer" "$tmp/restored" "${GITHUB_SHA}" "$digest"
           node scripts/rc59-reproducible-build.mjs dist "$tmp/restored"
   chromium:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/zakaria-rc66-consolidated-20261126') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'zakaria-rc32-lockfile-ci-20261123')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/zakaria-rc66-consolidated-20261126') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'zakaria-rc32-lockfile-ci-20261123' || github.head_ref == 'fix/rc88-vite-6.4.6-security'))
     name: Actual built-app Chromium acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 35
