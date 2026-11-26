@@ -16,13 +16,13 @@ These percentages are planning estimates, not automated measurements or claims t
 | Religious safety and source grounding | 75% | Explicit Qur'an verse retrieval, citation scanning, fallback responses, and hadith citation restrictions exist. Hadith retrieval and independent scholarly/source review are not implemented. |
 | Zakaria-specific knowledge | 10% | Safety rules explicitly prevent guessing local information. Approved mosque/community source ingestion, provenance review, freshness and retrieval are still outstanding. |
 | Security and privacy controls | 75% | Verified-account auth, fail-closed DB rate limits, explicit-origin CORS, bounded payloads and session cancellation protections exist in code. Latest changes are untested; staging isolation and live two-account acceptance remain outstanding. |
-| Automated QA and release verification | 50% | Earlier exact-candidate checks passed before later commits. Latest CI attempts failed before workflow steps, leaving RC90/RC91 tests unexecuted. |
+| Automated QA and release verification | 55% | Targeted knowledge retrieval, integration and source-packet suites now pass in an isolated Linux sandbox; focused strict TypeScript checks, lockfile install and dependency audit pass. Full application build, broad browser acceptance and database tests remain outstanding.
 | Staging and production release path | 10% | Staging plan and safe configuration gates are documented. No separately verified staging endpoint, approved credentials, release acceptance or deployment exists. |
 
 ### Overall estimates
 
 - **Product/build progress: 59%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). The weighted mean is 58.5%, rounded to 59%. Deployment is tracked separately.
-- **Verification progress: 50%** — planning estimate for completion of the verification workstream, not a pass rate. The earlier RC88 baseline had passing isolated build/unit/browser evidence, but later RC90, RC91 and RC92 changes have not been executed in a test environment. Latest observed RC92 workflow attempts (RC44 run #97, real-build run #193 and Windows fallback #20) all failed before recorded steps; every job returned no step records and no logs. The newest provenance-test commit has no subsequent workflow evidence yet.
+- **Verification progress: 55%** — planning estimate for completion of the verification workstream, not a pass rate. In an isolated Vercel Linux sandbox populated with the exact relevant files from the authorised GitHub connection: `npm ci --ignore-scripts` passed (92 packages), `npm audit --audit-level=moderate` reported 0 vulnerabilities, focused strict TypeScript validation passed, and 3 relevant Vitest suites passed (60/60: retrieval 43, retrieval integration 11, source-packet pipeline 6). This is targeted evidence, not a full repository build. Latest exact-head GitHub Actions runs #199 (real build), #103 (RC44 acceptance) and #26 (Windows fallback) still failed before any steps, with `runner_id=0`, empty runner names and zero steps.
 - **Launch readiness: 27%** — deployment, exact-commit QA, staging isolation, approved knowledge content and operational credentials remain major blockers.
 
 These numbers are intentionally conservative. They should move only when evidence changes, not merely when code is committed.
@@ -62,4 +62,21 @@ The application draft now tightens the knowledge retrieval trust boundary:
 - Added `docs/RC92_KNOWLEDGE_INGESTION_PLAN.md` defining source classes, approval lifecycle, version/hash binding, freshness rules, retrieval provenance, prompt-injection handling and minimum acceptance tests. It is design-only; no content or approval authority was added.
 - Regression coverage now includes missing references, unsafe URLs, embedded credentials, missing approval/review timestamps and a valid HTTPS reference.
 
-This is a code and test change only. It has not been executed because the latest GitHub Actions jobs again failed before steps. The eight Zakaria knowledge modules remain intentionally empty; no mosque timetable, announcement, programme, contact detail or religious source content has been added.
+This is a code and test change only. Targeted tests have now executed in an isolated Linux sandbox; full application build and browser acceptance remain unverified because GitHub Actions still cannot allocate runners. The eight Zakaria knowledge modules remain intentionally empty; no mosque timetable, announcement, programme, contact detail or religious source content has been added.
+
+## RC92 alternate verification evidence (26 November 2026)
+
+A legitimate workaround was used after repeated GitHub-hosted runner allocation failures. A Vercel Linux sandbox was reopened and populated only with the exact relevant source, test, package and lock files obtained through the authorised GitHub connector. No GitHub credentials or secrets were copied into the sandbox.
+
+Verified in that isolated environment:
+- `npm ci --ignore-scripts`: passed; 92 packages installed from the repository lockfile.
+- `npm audit --audit-level=moderate`: passed; 0 vulnerabilities.
+- Focused strict TypeScript check for the knowledge retrieval types, retrieval layer, eight empty modules and retrieval test files: passed.
+- Vitest: 3 suites, 60 tests passed (43 retrieval tests, 11 retrieval integration tests, 6 knowledge-packet pipeline tests).
+- The 43 retrieval tests include missing/unsafe provenance references, approval/review timestamps, timezone requirements, impossible calendar dates, leap years and timezone offset boundaries.
+
+The targeted execution uncovered and fixed an over-escaped timestamp regular expression that rejected valid timestamps. It also identified stale integration fixtures missing the newly required source/approval/review metadata; those fixtures now use synthetic metadata and no real religious content.
+
+GitHub runner fallback was also changed to Ubuntu 22.04 and Windows 2022. This did not solve runner allocation: latest exact-head runs #199, #103 and #26 all completed in about two seconds with runner_id=0, empty runner names and zero steps. This is infrastructure evidence, not an application test failure.
+
+**Still not verified:** full-repository `npm test`, full `npm run typecheck`, production build/bundle audit, full Chromium/browser acceptance, database migration/concurrency/permission tests and staging acceptance. The isolated sandbox did not contain the entire repository.
