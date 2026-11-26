@@ -27,7 +27,7 @@ test("symlinks and secret-shaped bundle data blocked",()=>fixture((root,dist)=>{
 }));
 
 test("empty application and audit-failing restored output are not certified",()=>fixture((root,dist)=>{
- const entry=join(dist,"index.html");writeFileSync(entry,"");assert.throws(()=>packRelease(dist,join(root,"empty"),candidate),/nonempty/);
+ const entry=join(dist,"index.html"),empty=join(root,"empty");writeFileSync(entry,"");assert.throws(()=>packRelease(dist,empty,candidate),/audit/);assert.ok(!readdirSync(root).includes("empty"));
  writeFileSync(entry,"<html></html>");const a=join(root,"a"),p=packRelease(dist,a,candidate),manifest=JSON.parse(readFileSync(join(a,"manifest.json"),"utf8"));
  const file=manifest.files.find(f=>f.path==="index.html"),chunk=file.chunks[0];const secret=Buffer.from("sk-"+"proj-"+"A".repeat(24));const digest=(b,alg="sha256")=>createHash(alg).update(b).digest("hex");
  manifest.totalBytes+=secret.length-file.bytes;file.bytes=secret.length;file.sha256=digest(secret);file.sha1=digest(secret,"sha1");chunk.bytes=secret.length;chunk.sha256=digest(secret);writeFileSync(join(a,chunk.name),secret.toString("base64"));

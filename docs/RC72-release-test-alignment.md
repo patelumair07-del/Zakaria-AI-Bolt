@@ -1,0 +1,3 @@
+# RC72 — Release-transfer assertion update
+
+The full remote Vitest run passed 64 files / 1,851 tests. The Node script phase then reported 77/78 passing. The lone failure was an outdated error-message expectation in `scripts/rc63-release-transfer.test.mjs`: the hardened RC68 bundle scanner returns a generic fail-closed audit error for an empty index rather than the old `nonempty` wording. The assertion now checks for audit rejection and verifies the failed pack does not create an output directory. Re-run all tests, typecheck, build, bundle audit and performance budget before treating RC72 as verified.
