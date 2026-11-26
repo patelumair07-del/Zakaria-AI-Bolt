@@ -290,6 +290,27 @@ describe("RC34 protected AI transport",()=>{
   await expect(result).rejects.toThrow("Request cancelled, timed out or account session changed. Response discarded.");
   expect(spy).toHaveBeenCalledTimes(1);
  });
+ it("does not fetch when the caller signal is already aborted",async()=>{
+  const controller=new AbortController();controller.abort();
+  const spy=vi.fn();vi.stubGlobal("fetch",spy);
+  await expect(liveProvider.generate({...mockRequest,signal:controller.signal})).rejects.toThrow("Request cancelled.");
+  expect(spy).not.toHaveBeenCalled();
+ });
+ it("aborts an in-flight fetch when the caller cancels",async()=>{
+  let markStarted:()=>void=()=>{};
+  const started=new Promise<void>(resolve=>{markStarted=resolve});
+  const spy=vi.fn((_url:string,opts:RequestInit)=>new Promise<Response>((_resolve,reject)=>{
+   markStarted();
+   opts.signal?.addEventListener("abort",()=>reject(new DOMException("Aborted","AbortError")),{once:true});
+  }));
+  vi.stubGlobal("fetch",spy);
+  const controller=new AbortController();
+  const result=liveProvider.generate({...mockRequest,signal:controller.signal});
+  await started;
+  controller.abort();
+  await expect(result).rejects.toThrow("Request cancelled or session changed.");
+  expect(spy).toHaveBeenCalledTimes(1);
+ });
  it("never follows redirects or sends ambient cookies",async()=>{
   const spy=vi.fn().mockResolvedValue(new Response(JSON.stringify({content:"ok",mode:"live"})));
   vi.stubGlobal("fetch",spy);
