@@ -100,3 +100,10 @@ No staging deployment, production deployment, database mutation, secret inspecti
 - Updated the live provider to classify an aborted body read as cancellation/session change and discard the response. Added a regression test with a deliberately pending response stream, then changes the account session and asserts the stale response is rejected.
 - Commits on PR #22: `234947b2da2016b1033ac5d5c61ce3f3e182afac`, `ab9101b3c19d6197bdad17e816ff7b892d75bd8f`.
 - The test is committed but not executed. The Windows and Linux runner attempts remain blocked before steps.
+
+
+### RC90 response-stream cancellation regression follow-up
+
+- The cancellation hardening commit triggered Windows fallback run #5 (`45868681617`), real-build run #178 (`45868681666`) and RC44 acceptance run #82 (`45868681716`).
+- All three failed before recorded steps. Windows Node 22/24, Linux Node 22/24 and Chromium jobs returned `steps: null` and no log URLs.
+- This confirms the runner provisioning problem persists across both Windows and Linux labels. The new response-stream regression test and code change remain unexecuted; no passing result is claimed.
