@@ -75,6 +75,26 @@ describe("parseQuranRef", () => {
     const ref = parseQuranRef("Compare 2:255 and 3:26");
     expect(ref).toEqual({ surah: 2, ayah: 255 });
   });
+
+  it("does not mistake a lesson clock time for a valid Qur'an reference", () => {
+    expect(parseQuranRef("My lesson starts at 15:30.")).toBeNull();
+  });
+
+  it("does not mistake AM/PM times for valid Qur'an references", () => {
+    expect(parseQuranRef("The meeting is at 3:15 PM.")).toBeNull();
+    expect(parseQuranRef("The appointment is at 3:15 p.m.")).toBeNull();
+  });
+
+  it("rejects a clock time after a temporal subject even without an AM/PM suffix", () => {
+    expect(parseQuranRef("Prayer time: 15.30")).toBeNull();
+    expect(parseQuranRef("Meeting 3:15")).toBeNull();
+    expect(parseQuranRef("It is 3:15 now.")).toBeNull();
+  });
+
+  it("continues past a time-like match and finds a later explicit verse reference", () => {
+    expect(parseQuranRef("At 3:15 PM, can you explain 2:255?")).toEqual({ surah: 2, ayah: 255 });
+  });
+
 });
 
 describe("isValidRef", () => {

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {transformSync} from 'esbuild';
 const code=readFileSync(new URL('../supabase/functions/zakaria-ai-chat/index.ts',import.meta.url),'utf8');
 const scannerCode=readFileSync(new URL('../src/zakaria-ai/safety/scan-citations.ts',import.meta.url),'utf8');
+const quranParseCode=readFileSync(new URL('../src/zakaria-ai/quran/parse.ts',import.meta.url),'utf8');
 const instructionsCode=readFileSync(new URL('../src/zakaria-ai/instructions.ts',import.meta.url),'utf8');
 function functionBlock(source,name){
  const start=source.indexOf(`function ${name}(`);
@@ -39,6 +40,23 @@ test('en.sahih verse retrieval checks returned edition explicitly',()=>{
 
  test('edge body reads use stream bounds and timeout through provider consumption',()=>{
  assert.ok(!code.includes('await req.json()'));assert.ok(!code.includes('await groqResponse.json()'));assert.match(code,/readBoundedJson\(req,MAX_TOTAL_PAYLOAD_BYTES/);assert.match(code,/readBoundedJson\(groqResponse,MAX_PROVIDER_RESPONSE_BYTES/);assert.match(code,/finally \{cleanupProvider\(\);\}/);assert.match(code,/allowedBrowserOrigin\(req.headers/);assert.match(code,/JSON.stringify\(verse.englishText\)/);});
+
+test("client and edge incoming Quran parsers keep identical time guards and matching logic",()=>{
+ const client=functionBlock(quranParseCode,'isTimeLikeQuranReference');
+ const edge=functionBlock(code,'isTimeLikeQuranReference');
+ assert.ok(client,'client time helper exists');
+ assert.equal(edge,client,'edge time helper must match client');
+ const clientParser=functionBlock(quranParseCode,'parseQuranRef');
+ const edgeParser=functionBlock(code,'parseQuranRef');
+ assert.ok(clientParser,'client parser exists');
+ assert.equal(edgeParser,clientParser.replace(/^export /,'').replaceAll('isValidRef(','isValidQuranRef('),'edge parser must match client');
+ const patterns=source=>{
+  const start=source.indexOf('const REF_PATTERNS: RegExp[] = [');
+  const end=source.indexOf('\n];',start);
+  return start<0||end<0?null:source.slice(start,end+3);
+ };
+ assert.equal(patterns(code),patterns(quranParseCode),'client and edge input reference patterns must match');
+});
 
 test("client and edge Quran citation scanners keep identical context and time guards",()=>{
  for(const name of ['hasNearbyReligiousContext','isTimeLikeReference']){

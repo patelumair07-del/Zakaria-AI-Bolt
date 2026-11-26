@@ -105,6 +105,16 @@ describe("Qur'an source retrieval integration flow", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("a lesson clock time that overlaps valid verse numbering does not trigger a lookup", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const ref = parseQuranRef("My lesson starts at 15:30.");
+    if (ref) await lookupQuranVerse(ref.surah, ref.ayah);
+    expect(ref).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("source context instructs the model not to claim verification of interpretation", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(mockOkResponse(validApiResponseBody(2, 255))));
 
