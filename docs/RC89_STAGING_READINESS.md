@@ -66,3 +66,12 @@ No staging deployment, production deployment, database mutation, secret inspecti
 - Corrected RC44 in commit `a84a4ac817f07e40c0583ced6914458cf116a9f5`: pull requests can now target the checkpoint branch, and both build and Chromium jobs explicitly include the RC88 head branch while retaining the older RC32 branch condition.
 - The correction successfully caused RC44 run 72 (`45867492416`) to start for PR #22, alongside real-build run 168 (`45867492198`). Both workflows failed before recorded steps: RC44's Chromium job and both Node build jobs had no step records/logs; the separate real-build Node 22/24 jobs also had no step records/logs. This indicates the runner/startup problem persists, but confirms the RC44 workflow now selects the intended RC88 PR.
 - The RC32 browser wait and RC44 trigger correction remain unverified by execution. Do not infer a passing build or browser run from the workflow being triggered.
+
+
+## Follow-up CI observation — 26 November 2026, runs 172 and RC44 run 76
+
+- After the RC90 regression-test and documentation commits updated PR #22, GitHub started real-build run 172 (`45868076578`) and RC44 full-acceptance run 76 (`45868076536`).
+- Both runs completed as failed. The job API returned `steps: null` and no log URLs for the Node 22/24 jobs; RC44's Chromium job also had no recorded steps or logs.
+- These runs provide no evidence that checkout, dependency installation, tests, typecheck, build or browser acceptance executed. Treat them as another runner/startup failure, not application test failures.
+- The newly added in-flight session-change regression test remains unexecuted. Do not mark it as passing.
+- The latest RC88 PR head is `f8f42a749579a95d289ce97cf91474c7bcfb957a`. RC88 remains a draft PR and is not merged.
