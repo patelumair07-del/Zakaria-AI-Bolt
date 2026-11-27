@@ -48,7 +48,7 @@ These are newer evidence-based planning estimates with a different category weig
 2. Keep the RC96 product / verification / launch-readiness series as current.
 3. Never average, add, or convert between the two rubrics without reconstructing their category weights and evidence registers.
 4. Do not present either series as a measured probability of successful launch.
-5. Reconcile the remembered ~99% IP / ~55% LPR only after locating its original scorecard, formulas, or dated checkpoint.
+5. Preserve the now-recovered v128/v131 historical IP 99.2% / PLR 55.5% baseline as historical; do not present it as a current measured score.
 6. Preserve the existing hard gates: migration-history reconciliation, live staging acceptance, approved community/religious sources, physical-device/privacy review, and explicit release authorization.
 
 ## Sources
@@ -80,3 +80,14 @@ The 62% product/build, 73% verification and 28% launch-readiness estimates are u
 ### RC98 — current schema evidence
 
 A second read-only catalog inventory confirmed that the current staging schema contains the RC22 personal-records and review-draft tables, the RC31 encrypted-vault table, the draft-source allowlist constraint, nonpublication/unauthorised draft state constraints, owner-scoped policies, and the corrected saved-conversation JSONB validation expression. All 13 public tables have RLS enabled. One `zakaria_review_drafts(user_id)` index remains absent, consistent with the earlier Performance Advisor warning. This is current-state evidence only; it does not recover the original SQL bodies or prove which migration created each object. See `docs/migration-recovery/RC98-CATALOG-INVENTORY.md`.
+
+
+## RC101 — verified migration recovery and current test evidence (27 November 2026)
+
+- The original v131 progress record was re-fetched from `zakaria-v153-original-vision-100` and confirms IP 99.2%, PLR 55.5%, offline regression 296/296, static-browser checks 29/29, local staging artifacts 7/9, and independent external verification 0/5. It explicitly says full React/Vite build, live AI/account flows and offline service-worker registration lacked passing evidence.
+- Migration archive now contains 17 files. All 17 were re-fetched from the documentation branch and matched both their original Git blob SHA and recorded byte size.
+- Two files recovered from PR #12 have exact remote version/name matches and explicit historical application attestation. Fourteen additional remote names have source candidates with different timestamp prefixes. Four remote entries remain without source SQL.
+- A fail-closed local preflight script was added to application PR #22. It reports 0 active exact matches, 2 archived exact version/name matches, 14 name-only candidates, 4 unresolved remote entries, 1 active local-only migration, and 1 extra archived candidate. The exact archive matches remain blocked pending independently exported applied-SQL evidence.
+- Final verification on the exact synced application source: 64 Vitest files / 1,877 tests passed; 102 Node tests passed; TypeScript typecheck and production build passed; build-time 10 release-transfer tests passed; bundle credential-pattern audit checked 23 files; JS budget 294,993 bytes with 14 deferred chunks.
+
+The current RC96 scorecard remains unchanged at 62% product/build, 73% verification, 28% launch readiness. RC101 recovery and test work do not prove the remote migration SQL bodies, staging Edge Function acceptance, or launch authorization.
