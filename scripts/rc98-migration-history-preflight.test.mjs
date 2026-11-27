@@ -1,0 +1,85 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditMigrationHistory } from "./rc98-migration-history-preflight.mjs";
+
+test("exact version and name match is the only reconciled state", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
+    activeFiles: ["20261031090755_create_users.sql"],
+  });
+  assert.equal(result.status, "RECONCILED");
+  assert.deepEqual(result.counts, {
+    remote: 1, exactMatches: 1, recoverableByNameOnly: 0, unresolvedRemote: 0,
+    versionConflicts: 0, activeLocalOnly: 0, archivedUnmatched: 0,
+  });
+});
+
+test("same name with a different timestamp is recoverable evidence, not an exact match", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
+    activeFiles: [],
+    archiveFiles: ["20261016102200_create_users.sql"],
+  });
+  assert.equal(result.status, "BLOCKED");
+  assert.equal(result.counts.recoverableByNameOnly, 1);
+  assert.equal(result.counts.exactMatches, 0);
+});
+
+test("remote migration with no source remains unresolved and blocks", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "missing_source" }],
+    activeFiles: [],
+  });
+  assert.equal(result.status, "BLOCKED");
+  assert.equal(result.unresolvedRemote[0].reason, "no-source-candidate");
+});
+
+test("duplicate versions fail closed", () => {
+  assert.throws(() => auditMigrationHistory({
+    remoteMigrations: [
+      { version: "20261031090755", name: "one" },
+      { version: "20261031090755", name: "two" },
+    ],
+    activeFiles: [],
+  }), /Duplicate remote migration version/);
+});
+
+test("same timestamp with a different name is a hard conflict", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "remote_name" }],
+    activeFiles: ["20261031090755_local_name.sql"],
+  });
+  assert.equal(result.status, "BLOCKED");
+  assert.equal(result.counts.versionConflicts, 1);
+});
+
+test("active local-only migrations block because they may be pending", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
+    activeFiles: [
+      "20261031090755_create_users.sql",
+      "20261126180500_new_policy.sql",
+    ],
+  });
+  assert.equal(result.status, "BLOCKED");
+  assert.deepEqual(result.activeLocalOnly.map(x => x.name), ["new_policy"]);
+});
+
+test("extra archived files are surfaced but do not silently match remote history", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
+    activeFiles: ["20261031090755_create_users.sql"],
+    archiveFiles: ["20261031105646_untracked_history.sql"],
+  });
+  assert.equal(result.status, "RECONCILED");
+  assert.equal(result.counts.archivedUnmatched, 1);
+});
+
+test("malformed remote entries block reconciliation", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "bad", name: "bad" }],
+    activeFiles: [],
+  });
+  assert.equal(result.status, "BLOCKED");
+  assert.equal(result.invalidEntries.length, 1);
+});
