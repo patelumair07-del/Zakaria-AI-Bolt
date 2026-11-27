@@ -38,3 +38,11 @@ test("fails closed when archive is mislabeled as applied migrations", async () =
   assert.equal(result.ok, false);
   assert.ok(result.errors.some((x) => x.includes("archive_kind")));
 });
+
+test("accepts the explicit server-log-recovered archive classification", async () => {
+  const result = await verifyArchiveManifest({
+    ...manifest,
+    archive_kind: "historical-source-candidates-plus-server-log-recovered-sql-not-independent-applied-export",
+  }, async () => bytes);
+  assert.equal(result.ok, true);
+});
