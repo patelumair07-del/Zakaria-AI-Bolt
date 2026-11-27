@@ -3,7 +3,7 @@ export class PayloadLimitError extends Error { constructor(){super("JSON exceeds
  * No network access of its own. The caller owns the request timeout. */
 export async function readBoundedJson(response:Pick<Response,"headers"|"body">,maxBytes:number,signal:AbortSignal):Promise<unknown>{
  if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>1_000_000)throw Error("Invalid response limit.");
- const cancelUnread=()=>{try{void response.body?.cancel().catch(()=>{})}catch{}};
+ const cancelUnread=()=>{try{void response.body?.cancel().catch(() => { /* Ignore cleanup failure. */ })}catch { /* Best-effort cleanup; preserve the original result. */ }};
  if(signal.aborted){cancelUnread();throw new DOMException("Aborted","AbortError");}
  const length=response.headers.get("content-length");
  if(length!==null&&(!/^\d+$/.test(length)||Number(length)>maxBytes)){cancelUnread();throw new PayloadLimitError();}
@@ -29,8 +29,8 @@ export async function readBoundedJson(response:Pick<Response,"headers"|"body">,m
   }
   raw+=decoder.decode();const value:unknown=JSON.parse(raw);complete=true;return value;
  }finally{
-  if(!complete){try{void reader.cancel().catch(()=>{})}catch{}}
-  try{reader.releaseLock()}catch{}
+  if(!complete){try{void reader.cancel().catch(() => { /* Ignore cleanup failure. */ })}catch { /* Best-effort cleanup; preserve the original result. */ }}
+  try{reader.releaseLock()}catch { /* Best-effort cleanup; preserve the original result. */ }
  }
 }
 
