@@ -58,6 +58,10 @@ The CLI documentation also describes `supabase migration repair` as a way to ins
 
 The Supabase changelog dated 4 November 2026 says CLI v3 is local-by-default and confirms hosted changes. Existing projects keep their `config.toml`; the 23 November `config.jsonc` default applies to newly initialized projects. This does not remove the need to inspect the target and confirmation prompts carefully.
 
+## Current schema-state evidence
+
+A separate read-only catalog inventory found the three RC22/RC31-associated tables, their current constraints and owner-scoped policies, including the draft-source allowlist and encrypted-vault envelope restrictions. The current saved-conversation validation function contains the corrected JSONB source expression. However, the catalog still shows no `zakaria_review_drafts(user_id)` index, matching the earlier Performance Advisor warning. This confirms some current schema state, not which migration created it or the exact SQL applied. See [`RC98-CATALOG-INVENTORY.md`](./RC98-CATALOG-INVENTORY.md).
+
 ## Required reconciliation procedure
 
 1. Obtain an authoritative SQL export / backup or deployment artifact for the exact staging project and relevant schema history. Do not use schema introspection as a substitute for historical migration bodies.
@@ -75,6 +79,7 @@ No database writes, migration applications, schema changes, function deployments
 ## Evidence references
 
 - [`manifest.json`](./manifest.json) records the 15 archived files, their original Git blob SHA values, byte sizes and whether their names correspond to a live ledger entry.
+- [`RC98-CATALOG-INVENTORY.md`](./RC98-CATALOG-INVENTORY.md) records the read-only current-schema evidence and unresolved mapping.
 
 - Staging project migration ledger: read-only Supabase migration listing, 20 rows, versions from `20261031090755` through `20261122191233`.
 - Source branch: `zakaria-v158-privacy-navigation-release-qa`, commit `4ea6d9a556e5f5fc58beb2b2a3b57a48d08a85`.
