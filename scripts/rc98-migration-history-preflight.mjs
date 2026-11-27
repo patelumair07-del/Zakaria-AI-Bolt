@@ -42,17 +42,27 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
   const archived = indexMigrations(parsedArchive.filter(Boolean), "archive");
   const remote = indexMigrations(remoteMigrations, "remote");
   const exactMatches = [];
+  const exactArchiveMatches = [];
   const recoverableByName = [];
   const unresolvedRemote = [];
   const versionConflicts = [];
   for (const item of remoteMigrations) {
     const exact = active.byVersion.get(item.version);
+    const exactArchived = archived.byVersion.get(item.version);
     if (exact && exact.name === item.name) {
       exactMatches.push(item);
       continue;
     }
+    if (exactArchived && exactArchived.name === item.name) {
+      exactArchiveMatches.push(item);
+      continue;
+    }
     if (exact && exact.name !== item.name) {
       versionConflicts.push({ remote: item, local: exact });
+      continue;
+    }
+    if (exactArchived && exactArchived.name !== item.name) {
+      versionConflicts.push({ remote: item, archive: exactArchived });
       continue;
     }
     const candidateMap = new Map();
@@ -71,12 +81,13 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
   const localOnly = [...active.byVersion.values()].filter(x => !remoteVersions.has(x.version) && !remoteNames.has(x.name));
   const archivedUnmatched = [...archived.byVersion.values()].filter(x => !remoteMigrations.some(r => r.name === x.name));
   const blocked = remote.invalid.length > 0 || active.invalid.length > 0 || archived.invalid.length > 0 ||
-    unresolvedRemote.length > 0 || versionConflicts.length > 0 || recoverableByName.length > 0 || localOnly.length > 0;
+    unresolvedRemote.length > 0 || versionConflicts.length > 0 || exactArchiveMatches.length > 0 || recoverableByName.length > 0 || localOnly.length > 0;
   return {
     status: blocked ? "BLOCKED" : "RECONCILED",
     counts: {
       remote: remoteMigrations.length,
       exactMatches: exactMatches.length,
+      exactArchiveMatches: exactArchiveMatches.length,
       recoverableByNameOnly: recoverableByName.length,
       unresolvedRemote: unresolvedRemote.length,
       versionConflicts: versionConflicts.length,
@@ -84,6 +95,7 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
       archivedUnmatched: archivedUnmatched.length,
     },
     exactMatches,
+    exactArchiveMatches,
     recoverableByName,
     unresolvedRemote,
     versionConflicts,
