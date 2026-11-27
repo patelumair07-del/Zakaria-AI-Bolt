@@ -1,6 +1,6 @@
 # Zakaria AI — RC91 development scorecard
 
-**Snapshot:** 26 November 2026 — RC94 blocker-first verification  
+**Snapshot:** 27 November 2026 — RC96 staging-source and rate-limit compatibility verification  
 **Source of truth:** `patelumair07-del/Zakaria-AI-Bolt`  
 **Active application candidate:** PR #22, branch `fix/rc88-vite-6.4.6-security`  
 **Documentation candidate:** PR #23, branch `docs/rc89-staging-security-clarity`
@@ -12,30 +12,30 @@ These percentages are planning estimates, not automated measurements or claims t
 | Workstream | Estimate | Evidence and remaining work |
 |---|---:|---|
 | Core application foundation | 85% | Native revision, progress and roadmap routes are now wired. Full application typecheck, test suite, production build and Chromium acceptance passed in the isolated Vercel sandbox. Hosted GitHub CI status checks remain blocked by runner allocation. |
-| AI chat and provider integration | 60% | Secure server-side provider path and request validation exist. Provider credentials are not configured; live AI is therefore not operational. |
+| AI chat and provider integration | 62% | Secure server-side handler, verified-account auth and privacy-safe account-HMAC rate limiting exist. A separately named staging source is now tracked and hard-disables provider spend. Live AI remains deliberately disabled pending staging acceptance and separate provider/cost approval. |
 | Religious safety and source grounding | 75% | Explicit Qur'an verse retrieval, citation scanning, fallback responses, and hadith citation restrictions exist. Hadith retrieval and independent scholarly/source review are not implemented. |
 | Zakaria-specific knowledge | 10% | Safety rules explicitly prevent guessing local information. Approved mosque/community source ingestion, provenance review, freshness and retrieval are still outstanding. |
-| Security and privacy controls | 75% | Verified-account auth, fail-closed DB rate limits, explicit-origin CORS, bounded payloads and session cancellation protections exist. PGlite migration checks and synthetic account/consent flows pass; real Supabase staging, concurrent DB behaviour and two-account acceptance remain outstanding. |
-| Automated QA and release verification | 75% | Full application tests, typecheck, production build, dependency and bundle audits, 12 Chromium suites, synthetic staging suites, offline acceptance checks and deterministic release-transfer round-trip now pass in an isolated Vercel Linux sandbox. Hosted CI, real Supabase staging and physical-device acceptance remain outstanding. |
-| Staging and production release path | 10% | Staging plan and safe configuration gates are documented. No separately verified staging endpoint, approved credentials, release acceptance or deployment exists. |
+| Security and privacy controls | 77% | Verified non-anonymous account auth, keyed HMAC identifiers, fail-closed DB rate limits, explicit-origin CORS, bounded payloads and session cancellation protections exist. Revised migration checks pass in PGlite; live Supabase grants, concurrency and two-account acceptance remain outstanding. |
+| Automated QA and release verification | 78% | Full application tests (64 Vitest files and 91 Node tests), typecheck, production build, dependency and bundle audits, 12 Chromium suites, synthetic staging suites, offline acceptance checks, deterministic release transfer, and 8/8 revised PGlite migration checks pass in isolated environments. Hosted CI, Deno verification, real Supabase staging and physical-device acceptance remain outstanding. |
+| Staging and production release path | 12% | A dedicated Supabase staging project and deployed endpoints exist; current staging source and config are now tracked. The live function has not been updated, migration history is not reconciled, no test accounts exist, and no deployment or release acceptance has occurred. |
 
 ### Overall estimates
 
-- **Product/build progress: 60%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). The weighted mean is 59.5%, rounded to 60%. Deployment is tracked separately.
-- **Verification progress: 70%** — planning estimate, not a pass rate. In the isolated Vercel Linux sandbox, `npm ci --ignore-scripts` passed (92 packages), `npm run typecheck` passed, `npm test` passed (64 Vitest files and 83 Node tests), `npm run build` passed, `npm audit --audit-level=moderate` reported 0 vulnerabilities, and the production bundle credential/size audit passed (23 files, 294,993 initial JavaScript bytes, 14 deferred chunks). Twelve Chromium suites passed **2,891 assertions** across responsive and light/dark configurations; RC44 covered 165 route visits and 1,572 checks. Synthetic staging suites passed **456 checks** (encrypted backup 126, timetable review 210, explicit AI consent 120). Nine offline verification scripts passed **102,191 assertions**. The four rate-limit migrations passed 13/13 isolated PGlite checks. Release-transfer pack/restore and byte-reproducibility passed for 23 files, 117 chunks and 626,892 bytes. Changed source, test and workflow files in the sandbox were SHA-verified against the current PR branch. This does not replace hosted GitHub CI, real Supabase staging, live provider testing or physical-device acceptance; the latest application commit has no GitHub status checks because runner allocation still fails before workflow steps.
-- **Launch readiness: 27%** — deployment, exact-commit QA, staging isolation, approved knowledge content and operational credentials remain major blockers.
+- **Product/build progress: 62%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). Using the current row estimates (85, 62, 75, 10, 77 and 78), the weighted mean is 62.0%. Deployment is tracked separately.
+- **Verification progress: 73%** — planning estimate, not a pass rate. The current application head passes `npm test` (64 Vitest files and 91 Node tests), application typecheck, production build, dependency audit (0 vulnerabilities), credential-pattern audit (23 files) and performance budget (294,993 initial JavaScript bytes, 14 deferred chunks). Twelve Chromium suites passed **2,891 assertions**; synthetic staging suites passed **456 checks**; nine offline checks passed **102,191 assertions**; deterministic release transfer passed for 23 files, 117 chunks and 626,892 bytes. The revised HMAC-only rate-limit migration passed 8/8 sequential isolated PGlite checks. The new staging-source parity suite passed 8/8 checks. This does not replace a Deno check, hosted GitHub CI, real Supabase staging, live provider testing or physical-device acceptance.
+- **Launch readiness: 28%** — staging deployment and migration-history reconciliation, two-account acceptance, hosted CI, approved community knowledge and operational credentials remain major blockers.
 
 These numbers are intentionally conservative. They should move only when evidence changes, not merely when code is committed.
 
 ## RC91 change included in the current candidate
 
-PR #22 includes migration `20261126180500_bounded_rate_limit_retention.sql` (commit `bafeb0ae30ce686cf943c5eb28e6a6769e01ba3f`). It adds an index and opportunistically removes at most 500 rate-limit rows older than 24 hours per RPC call. It preserves service-role-only execution. It is committed and verified in isolated PGlite tests, but remains unapplied to Supabase; it is not a scheduled cleanup guarantee.
+PR #22 includes migration `20261126180500_bounded_rate_limit_retention.sql` (current blob `fdd7b1619acb9f2f27268604118448119112bcf1`). The superseded 24-hour/general-text version was replaced after reviewing the live RPC contract. The current migration accepts only `ip-hmac-v1` and `account-hmac-v1` identifiers, keeps minute-aligned windows, retains the existing two-minute horizon and removes at most 500 stale rows per invocation. It preserves service-role-only execution and remains unapplied to Supabase.
 
 ## Critical launch blockers
 
 1. Restore an authorised GitHub-hosted runner or connect an approved external CI runner so the latest commit receives recorded hosted status checks; isolated Vercel results are not a substitute for GitHub CI.
-2. Complete real isolated-Supabase migration acceptance, including multi-session concurrent increments, stale-row pruning, service-role permissions and failure behaviour; PGlite checks do not replace this.
-3. Establish a genuinely isolated staging Supabase project and separately configured staging function; do not repoint the production function.
+2. Reconcile the repository migration set with the live staging project's 20 recorded migration versions before any migration push; the repository currently contains four migration files, so do not assume a clean migration history.
+3. With explicit staging approval, deploy the tracked staging function to the existing dedicated staging project, apply only the reviewed HMAC migration, then verify actual grants, concurrency, two-account isolation, anonymous/expired token rejection, CORS and failure behaviour. Do not repoint the production function.
 4. Configure provider credentials only as staging server-side secrets, with spending limits and rotation.
 5. Obtain authorised Zakaria Masjid/community source material, record provenance and approval, then build versioned retrieval with freshness and review controls.
 6. Complete two-account, anonymous/expired token, origin, payload, timeout, cancellation, source-grounding and browser acceptance.
