@@ -10,7 +10,8 @@ test("exact version and name match is the only reconciled state", () => {
   assert.equal(result.status, "RECONCILED");
   assert.deepEqual(result.counts, {
     remote: 1, exactMatches: 1, exactArchiveMatches: 0, recoverableByNameOnly: 0, unresolvedRemote: 0,
-    versionConflicts: 0, activeLocalOnly: 0, archivedUnmatched: 0,
+    versionConflicts: 0, activeNameConflicts: 0, activeLocalOnly: 0, pendingLocalMigrations: 0,
+    unexpectedLocalOnly: 0, archivedUnmatched: 0,
   });
 });
 
