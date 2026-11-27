@@ -47,3 +47,20 @@ These are newer evidence-based planning estimates with a different category weig
 - Draft PR #21, “RC32: combined native routes, recovery safeguards and authenticated AI boundary (staging)”, historical RC32–RC54 progress and verification ledger.
 - Draft PR #20, “v158–v164: privacy, guided learning, Rida directory, study focus & visual QA”, records IP/LPR as unmeasured in that later, separate v158–v164 line.
 - Draft PR #23, “RC89: Clarify staging AI security and readiness”, current RC96 scorecard values and release blockers.
+
+
+## RC98 — migration-source recovery (27 November 2026)
+
+A read-only comparison of the live staging migration ledger and repository history established:
+
+- Staging has 20 recorded migration versions.
+- The current application branch has four active migration files.
+- Historical branch `zakaria-v158-privacy-navigation-release-qa` (commit `4ea6d9a556e5f5fc58beb2b2a3b57a48d08a85`) contains 15 historical SQL source candidates.
+- All 15 candidates were copied into `docs/migration-recovery/source-candidates/` and re-fetched from the documentation branch. All 15 Git blob hashes match the historical originals.
+- Fourteen candidate names correspond to 14 entries in the live ledger. This is a name/source match only, not proof that the SQL applied to staging was byte-identical.
+- Six ledger entries still have no recovered SQL source: `restrict_rls_auto_enable_function_execution`, `optimize_zakaria_rls_and_foreign_keys`, `repair_zakaria_saved_source_validation`, `zakaria_rc22_private_records_and_unapproved_drafts`, `zakaria_rc22_draft_source_allowlist`, and `zakaria_rc31_optional_encrypted_staging_vault`.
+- The fifteenth historical candidate, `fix_saved_conversation_json_precedence`, has no matching entry in the current remote migration ledger and remains unclassified.
+
+The archive is deliberately outside `supabase/migrations/` so the recovered historical files cannot be accidentally replayed by the migration runner. No staging or production database writes were performed. See `docs/migration-recovery/README.md` for the provenance, source list and safe reconciliation procedure.
+
+The 62% product/build, 73% verification and 28% launch-readiness estimates are unchanged. Migration-source recovery is progress on a blocker, not permission to apply migrations or a reason to increase launch readiness.
