@@ -9,7 +9,7 @@ test("exact version and name match is the only reconciled state", () => {
   });
   assert.equal(result.status, "RECONCILED");
   assert.deepEqual(result.counts, {
-    remote: 1, exactMatches: 1, recoverableByNameOnly: 0, unresolvedRemote: 0,
+    remote: 1, exactMatches: 1, exactArchiveMatches: 0, recoverableByNameOnly: 0, unresolvedRemote: 0,
     versionConflicts: 0, activeLocalOnly: 0, archivedUnmatched: 0,
   });
 });
@@ -104,4 +104,15 @@ test("malformed SQL filenames fail closed instead of being silently ignored", ()
   });
   assert.equal(result.status, "BLOCKED");
   assert.deepEqual(result.invalidEntries, [{ source: "active", filename: "create_users.sql" }]);
+});
+
+test("an exact archived version and name is reported separately but still blocks without applied-SQL proof", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
+    activeFiles: [],
+    archiveFiles: ["20261031090755_create_users.sql"],
+  });
+  assert.equal(result.counts.exactArchiveMatches, 1);
+  assert.equal(result.counts.recoverableByNameOnly, 0);
+  assert.equal(result.status, "BLOCKED");
 });
