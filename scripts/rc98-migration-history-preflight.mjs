@@ -51,12 +51,20 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
       versionConflicts.push({ remote: item, local: exact });
       continue;
     }
-    const candidates = [...(active.byName.get(item.name) ?? []), ...(archived.byName.get(item.name) ?? [])];
-    if (candidates.length === 1) recoverableByName.push({ remote: item, candidate: candidates[0], source: active.byName.has(item.name) ? "active" : "archive" });
+    const candidateMap = new Map();
+    for (const candidate of [...(archived.byName.get(item.name) ?? []), ...(active.byName.get(item.name) ?? [])]) {
+      candidateMap.set(candidate.filename, {
+        candidate,
+        source: active.byName.get(item.name)?.some(x => x.filename === candidate.filename) ? "active" : "archive",
+      });
+    }
+    const candidates = [...candidateMap.values()];
+    if (candidates.length === 1) recoverableByName.push({ remote: item, ...candidates[0] });
     else unresolvedRemote.push({ ...item, reason: candidates.length > 1 ? "multiple-name-candidates" : "no-source-candidate" });
   }
   const remoteVersions = new Set(remoteMigrations.map(x => x.version));
-  const localOnly = [...active.byVersion.values()].filter(x => !remoteVersions.has(x.version));
+  const remoteNames = new Set(remoteMigrations.map(x => x.name));
+  const localOnly = [...active.byVersion.values()].filter(x => !remoteVersions.has(x.version) && !remoteNames.has(x.name));
   const archivedUnmatched = [...archived.byVersion.values()].filter(x => !remoteMigrations.some(r => r.name === x.name));
   const blocked = remote.invalid.length > 0 || active.invalid.length > 0 || archived.invalid.length > 0 ||
     unresolvedRemote.length > 0 || versionConflicts.length > 0 || recoverableByName.length > 0 || localOnly.length > 0;
