@@ -143,6 +143,6 @@ The earlier RC99 table above predates the PR #12 source recovery and is supersed
 
 The fail-closed local preflight on the application branch reports: active exact matches 0; archived exact version/name matches 2; name-only candidates 14; unresolved remote entries 4; active local-only migration 1; extra archived/unmatched candidate 1. It correctly returns `BLOCKED`.
 
-Verification: 64 Vitest files / 1,877 tests, 102 Node tests, TypeScript typecheck and production build passed. The build's 10 release-transfer tests passed, bundle credential-pattern audit checked 23 files, and initial JavaScript budget remained 294,993 bytes with 14 deferred chunks.
+Verification: 64 Vitest files / 1,877 tests, 107 Node tests, TypeScript typecheck and production build passed. The build's 10 release-transfer tests passed, bundle credential-pattern audit checked 23 files, and initial JavaScript budget remained 294,993 bytes with 14 deferred chunks.
 
 No remote migration command, ledger repair, schema write, deployment, or production action occurred. Keep all recovered sources outside `supabase/migrations/` until applied SQL is independently verified and a forward-only reconciliation plan is approved.
