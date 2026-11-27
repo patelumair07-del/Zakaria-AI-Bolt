@@ -1,17 +1,18 @@
 /*
  * RC91 — bounded retention for the shared AI rate-limit counters.
  *
- * The original rate_limit_windows table had no cleanup path. Fixed-window
- * rows therefore accumulated indefinitely, including rows for inactive
- * accounts. This migration adds an index for bounded stale-row selection and
- * prunes at most 500 rows older than 24 hours on each successful RPC call.
+ * Keep the established privacy boundary: the RPC accepts only keyed,
+ * pseudonymous HMAC identifiers. IP identifiers remain valid for older
+ * callers; the authenticated handler uses the separate account-HMAC domain.
+ * Raw IP addresses, account UUIDs, emails and other caller-supplied strings
+ * are never accepted as rate-limit keys.
  *
- * The prune is deliberately bounded so normal chat traffic cannot trigger an
- * unbounded table delete. A later scheduled maintenance job may remove the
- * remaining backlog during quiet periods; this change does not require pg_cron.
+ * Retain the existing minute-aligned window contract and two-minute cleanup
+ * horizon. The indexed delete is capped at 500 rows per invocation so a
+ * normal request cannot trigger an unbounded table delete.
  *
- * The RPC remains SECURITY DEFINER with a fixed search_path. Only service_role
- * may execute it. No edge function or database deployment is performed here.
+ * The RPC remains SECURITY DEFINER with a fixed pg_catalog-first search_path.
+ * Only service_role may execute it.
  */
 
 CREATE INDEX IF NOT EXISTS rate_limit_windows_window_start_idx
@@ -23,21 +24,30 @@ CREATE OR REPLACE FUNCTION public.increment_rate_limit(
 ) RETURNS integer
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = 'public'
+SET search_path TO 'pg_catalog', 'public'
 AS $$
 DECLARE
   new_count integer;
 BEGIN
-  IF p_identifier IS NULL OR length(p_identifier) < 1 OR length(p_identifier) > 128
-     OR p_window_start IS NULL OR p_window_start <= 0 THEN
-    RAISE EXCEPTION 'Invalid rate-limit key or window';
+  IF p_identifier IS NULL
+     OR p_identifier !~ '^(ip|account)-hmac-v1:[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'Invalid pseudonymous rate-limit identifier'
+      USING ERRCODE = 'check_violation';
   END IF;
 
-  -- Opportunistic bounded retention: never delete more than 500 rows per call.
+  IF p_window_start IS NULL
+     OR p_window_start < 0
+     OR p_window_start % 60000 <> 0
+     OR p_window_start > floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint + 60000 THEN
+    RAISE EXCEPTION 'Invalid rate-limit window'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  -- Bounded cleanup preserves the existing two-minute retention horizon.
   WITH stale_rows AS (
     SELECT ctid
     FROM public.rate_limit_windows
-    WHERE window_start < p_window_start - 86400000
+    WHERE window_start < p_window_start - 120000
     ORDER BY window_start
     LIMIT 500
   )
