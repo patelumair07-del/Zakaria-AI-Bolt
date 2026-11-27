@@ -96,6 +96,27 @@
       "git_blob_sha": "f80515c976816d1a9256d97e24ca90d6529e042a",
       "bytes": 5513,
       "matching_remote_name": false
+    },
+    {
+      "file": "20261031192357_optimize_zakaria_rls_and_foreign_keys.sql",
+      "git_blob_sha": "d048484c4d22ca26b9f95978ca51d220f895d79f",
+      "bytes": 11879,
+      "matching_remote_name": true,
+      "source_ref": "zakaria-v153-database-chat-reliability",
+      "source_commit": "56b5c50e52a3287450f932de535cc92bdace1912",
+      "source_path": "supabase/migrations/20261031192357_optimize_zakaria_rls_and_foreign_keys.sql",
+      "recovery_evidence": "PR #12 diff and exact source blob"
+    },
+    {
+      "file": "20261031192512_repair_zakaria_saved_source_validation.sql",
+      "git_blob_sha": "3fe64a127e986bab28dd23d44d4cf0acbcfd34b7",
+      "bytes": 9871,
+      "matching_remote_name": true,
+      "source_ref": "zakaria-v153-database-chat-reliability",
+      "source_commit": "56b5c50e52a3287450f932de535cc92bdace1912",
+      "source_path": "supabase/migrations/20261031192512_repair_zakaria_saved_source_validation.sql",
+      "recovery_evidence": "PR #12 diff and exact source blob"
     }
-  ]
+  ],
+  "recovered_from_pr": 12
 }
