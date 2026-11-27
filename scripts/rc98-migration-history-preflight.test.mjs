@@ -83,3 +83,16 @@ test("malformed remote entries block reconciliation", () => {
   assert.equal(result.status, "BLOCKED");
   assert.equal(result.invalidEntries.length, 1);
 });
+
+test("same filename in active and recovery archive is one source candidate", () => {
+  const filename = "20261016102200_create_users.sql";
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
+    activeFiles: [filename],
+    archiveFiles: [filename],
+  });
+  assert.equal(result.counts.recoverableByNameOnly, 1);
+  assert.equal(result.counts.unresolvedRemote, 0);
+  assert.equal(result.recoverableByName[0].source, "active");
+  assert.equal(result.counts.activeLocalOnly, 0);
+});
