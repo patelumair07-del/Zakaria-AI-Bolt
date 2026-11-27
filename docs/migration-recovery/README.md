@@ -70,7 +70,7 @@ Against the 20-entry staging ledger and 17 recovered source filenames, the curre
 
 The two exact archive matches remain a blocker until an authoritative applied-SQL export or deployment artifact independently confirms the exact SQL body. PR #12 is strong historical attestation, not an independent database export. The tool therefore correctly returns `BLOCKED`.
 
-The preflight has 11 focused Node tests. The complete application test run passed 64 Vitest files (1,877 tests) and 102 Node tests; TypeScript typecheck and production build passed. The build's 10 release-transfer tests also passed, bundle credential-pattern audit checked 23 files, and initial JavaScript budget remained 294,993 bytes with 14 deferred chunks.
+The preflight has 11 focused Node tests. The complete application test run passed 64 Vitest files (1,877 tests) and 102 Node tests; TypeScript typecheck and production build passed. The build's 10 release-transfer tests also passed, bundle credential-pattern audit checked 23 files, and initial JavaScript budget remained 294,993 bytes with 14 deferred chunks. Deno 2.9.6 was obtained in the isolated sandbox through its npm-distributed Linux binary (not added to project dependencies); both Edge Function entrypoints passed `deno check`, all four Edge Function source/transport files passed `deno lint`, and the eight staging parity/security contract tests passed.
 
 Example usage from the repository root:
 
