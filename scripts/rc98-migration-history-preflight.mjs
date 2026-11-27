@@ -1,7 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 
-const MIGRATION_FILE = /^(\\d{14})_([a-z0-9_]+)\\.sql$/;
+const MIGRATION_FILE = /^(\d{14})_([a-z0-9_]+)\.sql$/;
 
 function parseMigrationFile(filename) {
   const match = MIGRATION_FILE.exec(basename(filename));
@@ -13,7 +13,7 @@ function indexMigrations(entries, label) {
   const byName = new Map();
   const invalid = [];
   for (const entry of entries) {
-    if (!entry || !/^\\d{14}$/.test(entry.version) || !/^[a-z0-9_]+$/.test(entry.name)) {
+    if (!entry || !/^\d{14}$/.test(entry.version) || !/^[a-z0-9_]+$/.test(entry.name)) {
       invalid.push(entry);
       continue;
     }
