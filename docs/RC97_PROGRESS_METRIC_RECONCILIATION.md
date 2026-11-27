@@ -91,3 +91,8 @@ A second read-only catalog inventory confirmed that the current staging schema c
 - Final verification on the exact synced application source: 64 Vitest files / 1,877 tests passed; 102 Node tests passed; TypeScript typecheck and production build passed; build-time 10 release-transfer tests passed; bundle credential-pattern audit checked 23 files; JS budget 294,993 bytes with 14 deferred chunks.
 
 The current RC96 scorecard remains unchanged at 62% product/build, 73% verification, 28% launch readiness. RC101 recovery and test work do not prove the remote migration SQL bodies, staging Edge Function acceptance, or launch authorization.
+
+
+### RC101 Edge Function compile/lint workaround
+
+Deno 2.9.6 was obtained in the isolated Vercel sandbox from its npm-distributed Linux binary and kept outside the repository. Both main and staging Edge Function entrypoints passed `deno check`; all four main/staging index and transport files passed `deno lint`; staging source parity/security contract passed 8/8. The first lint run exposed 12 warnings across duplicated main/staging source (empty best-effort cleanup blocks and an unused safety-notice helper). The helper was removed and cleanup comments made explicit in both implementations. The full application regression was rerun afterward: 64 Vitest files / 1,877 tests and 102 Node tests passed; typecheck/build passed; 10 build-time transfer tests passed. This is source compilation and lint evidence, not deployed Edge Function or live staging acceptance.
