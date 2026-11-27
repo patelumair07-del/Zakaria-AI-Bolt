@@ -192,3 +192,20 @@ Read-only Security and Performance Advisor results at 2026-11-27 14:35 UTC:
 - Security: three INFO findings for policy-free internal tables `account_deletion_attempt_windows`, `ai_provider_daily_budget` and `rate_limit_windows`. All three are intentionally internal, RLS-enabled and have no public policies.
 - Performance: nine `auth_rls_initplan` warnings across the three RC22/RC31 owner-policy tables, one missing covering index on `zakaria_review_drafts.user_id`, and twelve unused-index INFO notices.
 - These are performance follow-ups, not evidence of a public data exposure. No policies, grants, indexes or schema were changed in response. Any optimisation must wait for migration-history reconciliation and a reviewed forward-only migration.
+
+
+## RC106 — complete server-log migration recovery (27 November 2026)
+
+The prior RC99/RC101/RC105 missing-source tables are superseded by the RC106 recovery record in `README.md`.
+
+- All **20/20** remote migration SQL bodies have now been recovered from Supabase staging `postgres_logs` execution records. The two RC12/PR12 sources were independently rechecked against their 31 October log statements; RC22 and RC31 sources were recovered from 22 November log statements.
+- The log entries include the submitted SQL body and migration-history transaction wrapper/commit. The extracted files preserve the submitted SQL body only, not the history bookkeeping.
+- All 20 files have exact remote version/name prefixes and were restored into the active application branch's `supabase/migrations/` directory.
+- All 20 active Git blob SHA values match the log-backed archive manifest entries (20/20).
+- The three stale 16 October rate-limit migration filenames were removed from the active directory; their historical source candidates remain in the documentation archive.
+- Active migration directory now contains 20 exact remote migrations plus one newer pending migration: `20261126180500_bounded_rate_limit_retention.sql`. It remains unapplied.
+- Archive contains 35 SQL files: 20 exact log-backed remote sources, 14 older timestamp variants and one unmatched historical candidate. Git tree SHA and byte-size comparison: 35/35 exact.
+- The revised local preflight classifies the state as `RECONCILED_WITH_PENDING`: 20 remote, 20 exact active matches, zero unresolved entries, zero version conflicts, zero active name/timestamp conflicts, one newer pending migration and zero stale local-only migrations.
+- The updated preflight logic passed 13/13 focused scenarios in a local Node harness. The archive integrity verifier passed 6/6 focused tests in a local Node harness.
+
+This resolves the previous repository migration-history drift. It does not authorise applying the one pending migration or deploying staging functions. No Supabase writes, migration repair, deployment, provider request, user creation, PR merge or production action occurred.
