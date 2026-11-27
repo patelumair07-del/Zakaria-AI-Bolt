@@ -17,7 +17,7 @@ The 17 archived SQL files are preserved under `source-candidates/`, outside the 
   - `20261031192357_optimize_zakaria_rls_and_foreign_keys.sql` — 11,879 bytes, blob `d048484c4d22ca26b9f95978ca51d220f895d79f`.
   - `20261031192512_repair_zakaria_saved_source_validation.sql` — 9,871 bytes, blob `3fe64a127e986bab28dd23d44d4cf0acbcfd34b7`.
 
-All 17 archived files have been re-fetched from the documentation branch and their Git blob SHA values match the historical source blobs.
+All 17 archived files have been re-fetched from the documentation branch and their Git blob SHA values match the historical source blobs. RC102 added a local integrity verifier which recomputes Git's blob SHA-1 over the exact file bytes and validates UTF-8 byte sizes. The manifest originally recorded JavaScript character counts for seven files containing non-ASCII characters; those seven byte counts were corrected. The verified archive now passes 17/17 exact blob-hash and byte-size checks.
 
 Sixteen filenames match remote migration names:
 1. `create_rate_limit_table`
@@ -51,6 +51,8 @@ The current schema inventory confirms that some related RC22/RC31 objects exist,
 ## RC101 automated migration-history preflight
 
 The application branch now contains:
+- `scripts/rc102-archive-integrity.mjs`
+- `scripts/rc102-archive-integrity.test.mjs`
 - `scripts/rc98-migration-history-preflight.mjs`
 - `scripts/rc98-migration-history-preflight.test.mjs`
 
@@ -70,7 +72,7 @@ Against the 20-entry staging ledger and 17 recovered source filenames, the curre
 
 The two exact archive matches remain a blocker until an authoritative applied-SQL export or deployment artifact independently confirms the exact SQL body. PR #12 is strong historical attestation, not an independent database export. The tool therefore correctly returns `BLOCKED`.
 
-The preflight has 11 focused Node tests. The complete application test run passed 64 Vitest files (1,877 tests) and 102 Node tests; TypeScript typecheck and production build passed. The build's 10 release-transfer tests also passed, bundle credential-pattern audit checked 23 files, and initial JavaScript budget remained 294,993 bytes with 14 deferred chunks. Deno 2.9.6 was obtained in the isolated sandbox through its npm-distributed Linux binary (not added to project dependencies); both Edge Function entrypoints passed `deno check`, all four Edge Function source/transport files passed `deno lint`, the eight staging parity/security contract tests passed, and a new Deno-native transport suite passed 10/10 runtime tests covering rate counts, MIME/origin validation, translation metadata, account HMAC, bounded JSON, oversize/malformed bodies and cancellation.
+The archive integrity verifier has 5 focused Node tests (5/5 passed), and the real archived SQL set passes 17/17 Git blob SHA and UTF-8 byte-size checks. The migration-history preflight has 11 focused Node tests. The complete application test run passed 64 Vitest files (1,877 tests) and 102 Node tests; TypeScript typecheck and production build passed. The build's 10 release-transfer tests also passed, bundle credential-pattern audit checked 23 files, and initial JavaScript budget remained 294,993 bytes with 14 deferred chunks. Deno 2.9.6 was obtained in the isolated sandbox through its npm-distributed Linux binary (not added to project dependencies); both Edge Function entrypoints passed `deno check`, all four Edge Function source/transport files passed `deno lint`, the eight staging parity/security contract tests passed, and a new Deno-native transport suite passed 10/10 runtime tests covering rate counts, MIME/origin validation, translation metadata, account HMAC, bounded JSON, oversize/malformed bodies and cancellation.
 
 Example usage from the repository root, using the captured read-only ledger snapshot:
 
