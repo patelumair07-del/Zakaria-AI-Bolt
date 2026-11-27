@@ -22,7 +22,16 @@ The historical development record in draft PR #21 (RC32–RC54) records this seq
 
 The old record also explicitly says IP/LPR are internal engineering indicators, not public-facing progress claims. IP and LPR used milestone-weighted estimates; VP was a separate evidence-coverage index, not feature-test coverage or whole-app certification.
 
-The user recalls a still older figure of approximately 99% IP and 55% LPR. Those exact figures and their checkpoint/rubric have not yet been located in the accessible repository history. Do not overwrite the recovered 81/72/16 checkpoint or assert that 99/55 is disproven; keep it marked as an unverified historical recollection pending recovery of the source tracker.
+## Earlier historical baseline recovered — v128/v131
+
+The user's recollection was substantially correct. The older progress records contain:
+
+- **IP: 99.2%** — internal code/source implementation planning estimate. v128 records 99.2% after a prior 99.1% value; v130 temporarily displayed 97.7% after reverting to an older v112 branch estimate; v131 explicitly restored the 99.2% v128 editorial planning baseline.
+- **PLR: 55.5%** — public production launch readiness, a subjective planning baseline held unchanged across v128–v131. This was not an independent audit or a measured probability of launch success.
+
+The source uses **PLR** (Public production Launch Readiness), not LPR. The user's “55 LPR” recollection likely refers to this 55.5% PLR figure. The v131 scorecard also recorded 0/5 external verification items independently verified and explicitly stated that full React/Vite build, live AI/account flows and offline service-worker registration still lacked passing evidence.
+
+This earlier 99.2/55.5 pair is a different historical rubric from the later RC32–RC54 IP/VP/LPR sequence (81/72/16 at RC54), and from the current RC96 product/verification/launch-readiness scorecard (62/73/28). Keep all three timelines separate.
 
 ## Newer RC96 scorecard — separate rubric
 
@@ -47,6 +56,7 @@ These are newer evidence-based planning estimates with a different category weig
 - Draft PR #21, “RC32: combined native routes, recovery safeguards and authenticated AI boundary (staging)”, historical RC32–RC54 progress and verification ledger.
 - Draft PR #20, “v158–v164: privacy, guided learning, Rida directory, study focus & visual QA”, records IP/LPR as unmeasured in that later, separate v158–v164 line.
 - Draft PR #23, “RC89: Clarify staging AI security and readiness”, current RC96 scorecard values and release blockers.
+- Historical branch `zakaria-v153-original-vision-100`: `docs/PROGRESS-v131.md`, `docs/PROGRESS-v130.md`, `docs/RELEASE-v128-EDITORIAL-BRANCH.md`.
 
 
 ## RC98 — migration-source recovery (27 November 2026)
