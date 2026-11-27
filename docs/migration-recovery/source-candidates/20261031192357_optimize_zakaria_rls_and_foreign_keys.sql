@@ -151,4 +151,3 @@ ALTER POLICY "Users can update own profile" ON public."user_profiles"
 CREATE INDEX answer_review_actions_reviewer_idx ON public.answer_review_actions (reviewer_id);
 CREATE INDEX answer_reviewers_granted_by_idx ON public.answer_reviewers (granted_by);
 CREATE INDEX community_alerts_created_by_idx ON public.community_alerts (created_by);
-
