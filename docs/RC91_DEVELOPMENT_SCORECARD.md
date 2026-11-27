@@ -268,3 +268,23 @@ The current application head `0ea2e203487239e3bfc2934f67f655ab37e9981c` has seve
 - Zakaria AI - Real React Build Proof — run `45960279798`
 
 All seven jobs report `runner_id=0`, an empty runner name, and `steps=0`; each failed within approximately two seconds of job start. This confirms these failures occurred before workflow steps executed. They are runner-allocation failures, not evidence that the application test suites themselves failed. They still leave hosted CI uncertified. Isolated Vercel verification remains separate evidence and cannot turn these checks green.
+
+
+## RC100 — two historical database migrations recovered (27 November 2026)
+
+A targeted historical PR search found PR #12, `zakaria-v153-database-chat-reliability`, head `56b5c50e52a3287450f932de535cc92bdace1912`. Its original diff contains the exact source files for two previously missing ledger entries:
+
+- `20261031192357_optimize_zakaria_rls_and_foreign_keys.sql` — 11,879 bytes; source blob `d048484c4d22ca26b9f95978ca51d220f895d79f`.
+- `20261031192512_repair_zakaria_saved_source_validation.sql` — 9,871 bytes; source blob `3fe64a127e986bab28dd23d44d4cf0acbcfd34b7`.
+
+PR #12 explicitly records both as applied on 31 October 2026 using the exact server-returned migration versions and SQL. Both files were fetched from that historical PR head, copied to `docs/migration-recovery/source-candidates/`, and re-fetched from the documentation branch with exact Git blob SHA and byte-size matches.
+
+Migration recovery accounting is now:
+- 17 archived SQL candidates (15 from v158 + 2 from PR #12).
+- 16/20 remote migration names have a matching candidate source filename.
+- Four source files remain missing: `restrict_rls_auto_enable_function_execution`, `zakaria_rc22_private_records_and_unapproved_drafts`, `zakaria_rc22_draft_source_allowlist`, `zakaria_rc31_optional_encrypted_staging_vault`.
+- Independently exported applied-SQL equivalence remains 0/20. PR #12 is strong historical attestation for two files, but the database has not supplied an independent applied-SQL export.
+
+The optimization migration's three FK indexes cover review actions, reviewer grants and community-alert creators. They do not cover the separate current `zakaria_review_drafts(user_id)` warning.
+
+No active migration files were added, no migration was applied, no remote database or ledger was changed, and no release-readiness score increase is claimed. Full provenance is in `docs/migration-recovery/README.md`, `manifest.json` and `RC98-CATALOG-INVENTORY.md`.
