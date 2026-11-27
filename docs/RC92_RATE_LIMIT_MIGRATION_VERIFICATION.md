@@ -63,3 +63,32 @@ Before applying the migration anywhere:
 - Review retention backlog behaviour and decide whether scheduled cleanup is needed.
 
 This evidence is limited to the SQL statements and role checks described above. It is not approval to apply the migration or release the application.
+
+## RC96 superseding migration verification — 27 November 2026
+
+**Important:** the earlier 13/13 result above applies to the previous migration revision, which allowed general text identifiers and used a 24-hour retention cutoff. That migration body was superseded after comparison with the live staging RPC. Do not treat the previous 13/13 result as verification of the current application candidate.
+
+The current migration file is `20261126180500_bounded_rate_limit_retention.sql`, blob `fdd7b1619acb9f2f27268604118448119112bcf1` on application PR #22. It now preserves the live RPC's security and retention contract while allowing the new verified-account rate-limit path:
+
+- Only `ip-hmac-v1:<64 lowercase hex>` and `account-hmac-v1:<64 lowercase hex>` identifiers are accepted. Raw IPs, account UUIDs, emails and arbitrary strings are rejected.
+- Windows remain minute-aligned, non-negative and no more than one minute into the future.
+- Cleanup retains the existing two-minute cutoff and removes no more than 500 stale rows per invocation.
+- The function remains `SECURITY DEFINER`, uses the explicit `pg_catalog, public` search path, revokes execution from PUBLIC/anon/authenticated and grants execution only to `service_role`.
+
+The tracked Edge Function HMACs the verified Supabase account UUID with the server-only service-role key using a domain-separated message and the `account-hmac-v1` prefix. The raw UUID is not sent to Postgres. The staging handler is source-parity checked against the reviewed handler and has a hard-coded provider-off switch.
+
+### Current isolated PGlite result
+
+The revised migration was applied to a fresh, ephemeral PGlite database with simulated `anon`, `authenticated` and `service_role` roles. **8/8 sequential checks passed**:
+
+1. SECURITY DEFINER and pg_catalog-first search path retained.
+2. Only service_role can execute the RPC.
+3. Raw IP, UUID, email and arbitrary identifiers rejected.
+4. Both HMAC namespaces accepted and counters increment atomically.
+5. Negative, non-minute and far-future window timestamps rejected.
+6. One call deletes exactly 500 of 600 stale rows.
+7. The next call removes the remaining 100 while preserving the exact two-minute cutoff.
+8. The supporting `window_start` index exists.
+
+This is isolated PostgreSQL-compatible verification only. The live staging database still has not received the migration. Its migration history must be reconciled with repository history before any push, and real staging concurrency/permission/Edge Function acceptance remains outstanding.
+
