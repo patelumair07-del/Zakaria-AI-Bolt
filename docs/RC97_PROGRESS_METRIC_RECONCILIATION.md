@@ -96,3 +96,8 @@ The current RC96 scorecard remains unchanged at 62% product/build, 73% verificat
 ### RC101 Edge Function compile/lint workaround
 
 Deno 2.9.6 was obtained in the isolated Vercel sandbox from its npm-distributed Linux binary and kept outside the repository. Both main and staging Edge Function entrypoints passed `deno check`; all four main/staging index and transport files passed `deno lint`; staging source parity/security contract passed 8/8. The first lint run exposed 12 warnings across duplicated main/staging source (empty best-effort cleanup blocks and an unused safety-notice helper). The helper was removed and cleanup comments made explicit in both implementations. The full application regression was rerun afterward: 64 Vitest files / 1,877 tests and 102 Node tests passed; typecheck/build passed; 10 build-time transfer tests passed. This is source compilation and lint evidence, not deployed Edge Function or live staging acceptance.
+
+
+### RC105 — committed migration snapshot cross-check
+
+The new `docs/migration-recovery/remote-ledger-20261127.json` contains the 20 version/name pairs from the read-only staging migration listing. A fresh read-only listing matched the committed snapshot exactly (20/20 rows, same order/version/name). Running the local preflight with the committed snapshot and archived source filenames produced the expected fail-closed BLOCKED result (2 exact archived version/name matches, 14 name-only candidates, 4 unresolved, 1 active local-only, 1 extra archive).
