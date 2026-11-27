@@ -38,9 +38,11 @@ test("account verification rejects anonymous users before account-based rate lim
   assert.match(staging, /auth\.getUser\(match\[1\]\)/);
   assert.match(staging, /user\.is_anonymous/);
   const verify = staging.indexOf("const userId = await verifiedAccountId(req);");
-  const rateLimit = staging.indexOf("const rateLimitResult = await checkRateLimit(userId);");
-  assert.ok(verify >= 0 && rateLimit > verify, "rate limiting must only run after a verified account ID is returned");
+  const hash = staging.indexOf("const rateLimitIdentifier = await hashAccountIdentifier(userId, supabaseServiceKey);");
+  const rateLimit = staging.indexOf("const rateLimitResult = await checkRateLimit(rateLimitIdentifier);");
+  assert.ok(verify >= 0 && hash > verify && rateLimit > hash, "the verified account must be pseudonymised before rate limiting");
   assert.match(staging, /if \(!userId\) \{/);
+  assert.doesNotMatch(staging, /checkRateLimit\(userId\)/);
 });
 
 test("staging provider is hard-disabled in source regardless of environment secrets", async () => {
