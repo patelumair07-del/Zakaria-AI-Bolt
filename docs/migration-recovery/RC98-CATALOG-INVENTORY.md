@@ -89,3 +89,41 @@ The four active repository migration files are the three rate-limit migrations a
 A new GitHub search pass queried the active repository and the older repository for the six exact missing migration names, and enumerated historical `zakaria-v*` branches through v158. The code-search pass returned no matching source files for those exact names. This does not prove the SQL never existed: branch-specific code search is not a complete archive search. The 15 verified v158 candidates remain the only recovered source archive currently established.
 
 No database write, migration command, deployment, branch reset, or migration-ledger repair was performed in this pass.
+
+
+## RC100 — two migration sources recovered from the original database-repair PR
+
+A targeted historical PR search found **PR #12, “Repair saved-chat source validation and stalled response handling”**, on branch `zakaria-v153-database-chat-reliability`, head `56b5c50e52a3287450f932de535cc92bdace1912`. Its recorded diff contains the exact two migration files that were absent from the v158 candidate archive:
+
+1. `20261031192357_optimize_zakaria_rls_and_foreign_keys.sql`
+   - Source blob SHA: `d048484c4d22ca26b9f95978ca51d220f895d79f`
+   - 11,879 bytes
+   - The PR description says it was applied on 31 October 2026 and describes guarded policy rewrites plus three FK indexes.
+2. `20261031192512_repair_zakaria_saved_source_validation.sql`
+   - Source blob SHA: `3fe64a127e986bab28dd23d44d4cf0acbcfd34b7`
+   - 9,871 bytes
+   - The PR description says it was applied on 31 October 2026 and describes the saved-conversation source validator repair plus transaction-local synthetic trigger fixtures.
+
+Both exact Git blobs were fetched from the PR head and archived outside the active migration directory under `source-candidates/`. Their original blob hashes and byte sizes were added to `manifest.json`, and the archive copies were created as separate commits on the documentation branch.
+
+### Updated recovery accounting
+
+- Historical candidate files archived: **17** (15 original v158 candidates + 2 recovered from PR #12).
+- Candidate filenames matching remote migration ledger entries: **16/20**.
+- Remote migration entries still lacking original SQL source: **4/20**:
+  - `restrict_rls_auto_enable_function_execution`
+  - `zakaria_rc22_private_records_and_unapproved_drafts`
+  - `zakaria_rc22_draft_source_allowlist`
+  - `zakaria_rc31_optional_encrypted_staging_vault`
+- PR #12 explicitly records the two recovered migrations as applied using the exact server-returned versions and SQL. This is strong historical provenance, but it is still repository/PR evidence rather than an independently exported applied-SQL artifact from the database. Therefore the conservative **independently proven applied-SQL equivalence count remains 0/20** until a trusted deployment artifact or backup confirms the actual applied bodies.
+
+The PR diff also records that its optimization migration added indexes on `answer_review_actions(reviewer_id)`, `answer_reviewers(granted_by)`, and `community_alerts(created_by)`. It does not resolve the separate current warning for `zakaria_review_drafts(user_id)`, which belongs to the later RC22 review-drafts schema and must be assessed independently.
+
+### Provenance and safety
+
+- PR: [#12 — Repair saved-chat source validation and stalled response handling](https://github.com/patelumair07-del/Zakaria-AI-Bolt/pull/12)
+- Source branch: `zakaria-v153-database-chat-reliability`
+- Source commit: `56b5c50e52a3287450f932de535cc92bdace1912`
+- Archive copies remain in `docs/migration-recovery/source-candidates/`, not `supabase/migrations/`.
+
+No migration was run, no remote schema was changed, and no migration ledger record was edited during this recovery.
