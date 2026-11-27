@@ -81,7 +81,7 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
   const localOnly = [...active.byVersion.values()].filter(x => !remoteVersions.has(x.version) && !remoteNames.has(x.name));
   const archivedUnmatched = [...archived.byVersion.values()].filter(x => !remoteMigrations.some(r => r.name === x.name));
   const blocked = remote.invalid.length > 0 || active.invalid.length > 0 || archived.invalid.length > 0 ||
-    unresolvedRemote.length > 0 || versionConflicts.length > 0 || exactArchiveMatches.length > 0 || recoverableByName.length > 0 || localOnly.length > 0;
+    invalidActiveFiles.length > 0 || invalidArchiveFiles.length > 0 || unresolvedRemote.length > 0 || versionConflicts.length > 0 || exactArchiveMatches.length > 0 || recoverableByName.length > 0 || localOnly.length > 0;
   return {
     status: blocked ? "BLOCKED" : "RECONCILED",
     counts: {
