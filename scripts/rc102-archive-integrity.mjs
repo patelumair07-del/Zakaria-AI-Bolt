@@ -11,7 +11,11 @@ export function gitBlobSha(bytes) {
 
 export async function verifyArchiveManifest(manifest, readEntry) {
   const errors = [];
-  if (manifest?.archive_kind !== "historical-source-candidates-not-verified-applied-migrations") {
+  const acceptedArchiveKinds = new Set([
+    "historical-source-candidates-not-verified-applied-migrations",
+    "historical-source-candidates-plus-server-log-recovered-sql-not-independent-applied-export",
+  ]);
+  if (!acceptedArchiveKinds.has(manifest?.archive_kind)) {
     errors.push("Manifest archive_kind is missing or unsafe.");
   }
   if (!Array.isArray(manifest?.files) || manifest.files.length === 0) {
