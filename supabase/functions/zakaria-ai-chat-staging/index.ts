@@ -53,7 +53,7 @@ Groq AI provider. It:
  */
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
-import {readBoundedJson,PayloadLimitError,validTranslation,validRateCount,mediaTypeIsJson,allowedBrowserOrigin} from "./transport.ts";
+import {readBoundedJson,PayloadLimitError,validTranslation,validRateCount,mediaTypeIsJson,allowedBrowserOrigin,hashAccountIdentifier} from "./transport.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": Deno.env.get("ZAKARIA_ALLOWED_ORIGIN") || "https://not-configured.invalid",
@@ -721,7 +721,11 @@ Deno.serve(async (req: Request) => {
   if (!userId) {
     return jsonResponse({ error: "Sign in with a verified account before using live AI." }, 401);
   }
-  const rateLimitResult = await checkRateLimit(userId);
+  const rateLimitIdentifier = await hashAccountIdentifier(userId, supabaseServiceKey);
+  if (!rateLimitIdentifier) {
+    return jsonResponse({ error: "AI protection services are unavailable. Please try again later." }, 503);
+  }
+  const rateLimitResult = await checkRateLimit(rateLimitIdentifier);
   if (!rateLimitResult.allowed) {
     if (rateLimitResult.unavailable) {
       return jsonResponse({ error: "AI protection services are unavailable. Please try again later." }, 503);
