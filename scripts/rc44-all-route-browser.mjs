@@ -198,8 +198,9 @@ try{
    check((await page.locator("main").innerText()).includes("Saved personal timetables (2)"),"Editor did not reload batch");
    await page.evaluate(k=>localStorage.removeItem(k),prayerKey);
    await page.goto(new URL("/progress",base).href,{waitUntil:"domcontentloaded"});
-   check(await page.getByRole("heading",{name:"Major release milestone path"}).count()===1,"Release milestone path absent");
-   check((await page.locator("main").innerText()).includes("83% → 85%")&&(await page.locator("main").innerText()).includes("17% → 50%"),"Target allocation absent");
+   await page.getByRole("heading",{name:"Major release milestone path"}).waitFor({state:"visible",timeout:10000});
+  check(await page.getByRole("heading",{name:"Major release milestone path"}).count()===1,"Release milestone path absent");
+   check((await page.locator("main").innerText()).includes("87% → 90%")&&(await page.locator("main").innerText()).includes("22% → 50%"),"Target allocation absent");
    check(await page.getByRole("heading",{name:"RC49 staging security evidence"}).count()===1,"Staging evidence panel missing");
    await page.goto(new URL("/surah",base).href,{waitUntil:"domcontentloaded"});
    await page.getByText("Surah recognition practice · 342 exercises",{exact:true}).click();

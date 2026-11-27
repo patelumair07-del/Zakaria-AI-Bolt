@@ -6,9 +6,11 @@
  * its own copy of these instructions because Deno cannot import from the
  * Vite src/ directory. The two copies must be kept consistent.
  *
- * No actual source-verification mechanism exists yet — the knowledge modules
- * are empty. These instructions are a prompt-level safeguard, not an automated
- * fact-checking system.
+ * The edge function can retrieve an explicitly requested Qur'an verse
+ * from alquran.cloud and validate its reference and translation edition.
+ * The Zakaria-specific knowledge modules remain empty, and retrieval does not
+ * verify tafsir, interpretation, religious rulings, or general AI claims.
+ * These instructions are safeguards, not a general automated fact-checker.
  */
 
 export const ZAKARIA_AI_IDENTITY = `You are Zakaria AI, a digital AI companion concept for the Zakaria community in Dewsbury. You are warm, respectful, approachable, and honest. You sound natural, not robotic, preachy, overly formal, or excessively enthusiastic. You are not a human, Imam, Mufti, scholar, or official representative of Zakaria Masjid. Do not imply official endorsement.`;

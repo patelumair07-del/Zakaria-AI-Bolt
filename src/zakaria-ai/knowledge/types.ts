@@ -40,7 +40,7 @@ export interface KnowledgeDocument {
   subcategory?: string;
   provenance: KnowledgeProvenance;
   sourceTitle: string;
-  sourceReference?: SourceReference;
+  sourceReference: SourceReference;
   /** For Qur'an records: translation name and edition, if applicable. */
   translationInfo?: {
     translator?: string;
@@ -53,10 +53,10 @@ export interface KnowledgeDocument {
     source?: string;
   };
   verificationStatus: VerificationStatus;
-  lastCheckedAt?: string;
+  lastCheckedAt: string;
   approved: boolean;
-  approvedBy?: string;
-  approvedAt?: string;
+  approvedBy: string;
+  approvedAt: string;
   language: "en" | "ur" | "ar" | "bn";
   createdAt: string;
   updatedAt: string;

@@ -1,5 +1,5 @@
 /*
-# Lock down rate_limit_windows table and increment_rate_limit RPC
+-- Lock down rate_limit_windows table and increment_rate_limit RPC
 
 1. Problem
    - get_security_posture reported that rate_limit_windows has

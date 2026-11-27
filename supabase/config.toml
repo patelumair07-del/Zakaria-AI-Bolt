@@ -1,24 +1,40 @@
 # Zakaria AI — Edge Function Configuration
 #
-# The zakaria-ai-chat function is a public chat endpoint for a no-auth app.
-# verify_jwt = false because the app has no sign-in screen — the frontend
-# only has the anon key (a publishable key, not a Supabase Auth JWT).
+# Supabase gateway JWT verification is disabled because the function performs
+# its own explicit bearer-token validation with Supabase Auth (auth.getUser).
+# This does NOT make the endpoint anonymous: requests without a valid,
+# non-anonymous signed-in account are rejected by the function.
 #
-# Protections in place:
-#   1. Rate limiting — database-backed fixed-window counter (10 requests
-#      per 60 seconds per IP). Shared across all edge function instances
-#      via the rate_limit_windows table. Fails open if the DB is unreachable.
-#   2. Input validation — message length, history size, per-message content
-#      length, total payload size, role validation.
-#   3. Provider key safety — ZAKARIA_AI_PROVIDER_KEY stays server-side in
-#      edge function secrets, never exposed to the client.
+# Protections enforced by the function:
+#   1. Authentication — validate the supplied access token against Supabase
+#      Auth and reject missing, invalid, expired or anonymous sessions.
+#   2. Rate limiting — database-backed fixed-window counter, 10 requests per
+#      60 seconds per verified account. If the database/RPC is unavailable,
+#      requests fail closed with a service-unavailable response.
+#   3. Origin control — allow only the explicitly configured
+#      ZAKARIA_ALLOWED_ORIGIN. A missing/invalid configuration does not
+#      enable wildcard browser access.
+#   4. Input and response bounds — validate message/history fields and cap
+#      request/provider response sizes and timeouts.
+#   5. Provider key safety — ZAKARIA_AI_PROVIDER_KEY remains server-side in
+#      edge function secrets and is never returned to the client.
 #
-# The anon key is NOT a secret and does NOT protect against abuse. It is
-# embedded in the frontend bundle and visible to anyone who opens the page.
+# The Supabase anon/publishable key is public client configuration, not an
+# authentication credential. It does not grant a user access to live AI.
 #
-# CORS is set to "*" — see the edge function source for details on why
-# this is appropriate for this endpoint and what CORS does and does not
-# protect against.
+# Do not enable a staging AI endpoint or repoint this function at production
+# as a workaround. Staging requires a separate isolated project/function and
+# its own reviewed configuration.
 
 [functions.zakaria-ai-chat]
+verify_jwt = false
+
+# Isolated staging copy. It performs its own Supabase Auth user validation,
+# including rejecting anonymous accounts, before rate limiting. Keep gateway
+# verification disabled only because the function validates the bearer token
+# itself with auth.getUser; this is not anonymous access.
+# Browser use remains fail-closed until ZAKARIA_ALLOWED_ORIGIN is configured.
+# The source has a hard false provider gate; do not enable model spend here
+# without explicit approval, separate credentials and live acceptance.
+[functions.zakaria-ai-chat-staging]
 verify_jwt = false

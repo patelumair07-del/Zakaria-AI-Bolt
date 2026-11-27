@@ -33,3 +33,16 @@ test("empty application and audit-failing restored output are not certified",()=
  manifest.totalBytes+=secret.length-file.bytes;file.bytes=secret.length;file.sha256=digest(secret);file.sha1=digest(secret,"sha1");chunk.bytes=secret.length;chunk.sha256=digest(secret);writeFileSync(join(a,chunk.name),secret.toString("base64"));
  const raw=JSON.stringify(manifest);writeFileSync(join(a,"manifest.json"),raw);assert.throws(()=>restoreRelease(a,join(root,"out"),candidate,digest(raw)),/audit/);assert.ok(!readdirSync(root).includes("out"));assert.ok(p.files===3);
 }));
+
+
+test("Vite hidden build manifest is allowlisted without opening arbitrary hidden paths",()=>fixture((root,dist)=>{
+ const vite=join(dist,".vite");mkdirSync(vite);
+ const manifest=Buffer.from(JSON.stringify({"src/main.tsx":{file:"assets/app.js",isEntry:true}}));
+ writeFileSync(join(vite,"manifest.json"),manifest);
+ const packed=join(root,"packed"),receipt=packRelease(dist,packed,candidate),out=join(root,"restored");
+ assert.deepEqual(restoreRelease(packed,out,candidate,receipt.manifestSha256),receipt);
+ assert.deepEqual(readFileSync(join(out,".vite","manifest.json")),manifest);
+ writeFileSync(join(dist,".env"),"not a publishable artifact");
+ assert.throws(()=>packRelease(dist,join(root,"rejected"),candidate),/Unsafe artifact path/);
+ assert.ok(!readdirSync(root).includes("rejected"));
+}));

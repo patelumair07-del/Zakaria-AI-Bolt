@@ -53,7 +53,7 @@ Groq AI provider. It:
  */
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
-import {readBoundedJson,PayloadLimitError,validTranslation,validRateCount,mediaTypeIsJson,allowedBrowserOrigin} from "./transport.ts";
+import {readBoundedJson,PayloadLimitError,validTranslation,validRateCount,mediaTypeIsJson,allowedBrowserOrigin,hashAccountIdentifier} from "./transport.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": Deno.env.get("ZAKARIA_ALLOWED_ORIGIN") || "https://not-configured.invalid",
@@ -211,7 +211,7 @@ async function lookupQuranVerse(
       headers: { Accept: "application/json" },
       redirect: "error", cache: "no-store", credentials: "omit",
     });
-    if (!response.ok) {try{void response.body?.cancel().catch(()=>{})}catch{}return {ok:false};}
+    if (!response.ok) {try{void response.body?.cancel().catch(() => { /* Ignore cleanup failure. */ })}catch { /* Best-effort cleanup; preserve the original result. */ }return {ok:false};}
     json = await readBoundedJson(response, MAX_QURAN_RESPONSE_BYTES, controller.signal);
   } catch {
     return { ok: false };
@@ -399,19 +399,6 @@ function scanCitations(
   }
 
   return { findings, hasFindings: findings.length > 0 };
-}
-
-function buildSafetyNotice(findings: CitationFinding[]): string {
-  if (findings.length === 0) return "";
-  const types = new Set(findings.map((f) => f.type));
-  const parts: string[] = [];
-  if (types.has("quran-reference")) {
-    parts.push("one or more Qur'an references could not be verified");
-  }
-  if (types.has("hadith-collection") || types.has("hadith-grade")) {
-    parts.push("hadith references could not be verified");
-  }
-  return `Note: ${parts.join(" and ")}. Please consult a qualified scholar or a verified source.`;
 }
 
 function buildCitationFallbackResponse(
@@ -721,7 +708,11 @@ Deno.serve(async (req: Request) => {
   if (!userId) {
     return jsonResponse({ error: "Sign in with a verified account before using live AI." }, 401);
   }
-  const rateLimitResult = await checkRateLimit(userId);
+  const rateLimitIdentifier = await hashAccountIdentifier(userId, supabaseServiceKey);
+  if (!rateLimitIdentifier) {
+    return jsonResponse({ error: "AI protection services are unavailable. Please try again later." }, 503);
+  }
+  const rateLimitResult = await checkRateLimit(rateLimitIdentifier);
   if (!rateLimitResult.allowed) {
     if (rateLimitResult.unavailable) {
       return jsonResponse({ error: "AI protection services are unavailable. Please try again later." }, 503);
@@ -828,7 +819,7 @@ Deno.serve(async (req: Request) => {
 
   if (!groqResponse.ok) {
     cleanupProvider();
-    try{void groqResponse.body?.cancel().catch(()=>{})}catch{}
+    try{void groqResponse.body?.cancel().catch(() => { /* Ignore cleanup failure. */ })}catch { /* Best-effort cleanup; preserve the original result. */ }
     if (groqResponse.status === 429) {
       return jsonResponse({ error: "Too many requests. Please wait a moment and try again." }, 429);
     }

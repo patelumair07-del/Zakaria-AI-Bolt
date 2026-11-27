@@ -1,0 +1,53 @@
+name: RC90 Windows verification fallback
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rc90-windows-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/rc88-vite-6.4.6-security')
+    name: Windows / Node ${{ matrix.node }}
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.16.0', '24']
+    steps:
+      - name: Runner health
+        shell: pwsh
+        run: |
+          Write-Output "RC90 alternate runner online"
+          Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Locked dependency installation
+        shell: pwsh
+        run: npm ci --no-audit --no-fund
+      - name: Dependency security audit
+        shell: pwsh
+        run: npm audit --audit-level=moderate
+      - name: TypeScript validation
+        shell: pwsh
+        run: npm run typecheck
+      - name: Unit and repository regression tests
+        shell: pwsh
+        run: npm test
+      - name: Production build and bundle audits
+        shell: pwsh
+        run: npm run build
+      - name: Verify build output
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/index.html")) { throw "Production build did not emit dist/index.html" }
+          Write-Output "Build output exists."

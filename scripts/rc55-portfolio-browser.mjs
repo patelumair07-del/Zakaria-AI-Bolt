@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 const base=new URL(process.env.ZAKARIA_BROWSER_BASE||"http://127.0.0.1:4173");
 const browser=await chromium.launch({headless:true,...(process.env.ZAKARIA_CHROMIUM_PATH?{executablePath:process.env.ZAKARIA_CHROMIUM_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]}:{})});
 let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++};
-try{for(const width of [320,390,1280])for(const mode of ["light","dark"]){
+const widths=process.env.ZAKARIA_BROWSER_WIDTH?[Number(process.env.ZAKARIA_BROWSER_WIDTH)]:[320,390,1280];
+const modes=process.env.ZAKARIA_BROWSER_MODE?[process.env.ZAKARIA_BROWSER_MODE]:["light","dark"];
+try{for(const width of widths)for(const mode of modes){
  const context=await browser.newContext({viewport:{width,height:900},colorScheme:mode,reducedMotion:"reduce"});
  try{
  const external=[],errors=[];await context.route("**/*",r=>{const u=new URL(r.request().url());if(u.origin===base.origin||["data:","blob:"].includes(u.protocol))return r.continue();external.push(u.origin);return r.abort()});
@@ -21,6 +23,7 @@ try{for(const width of [320,390,1280])for(const mode of ["light","dark"]){
  page.once("dialog",d=>d.accept());await w.getByRole("button",{name:"Add review to portfolio"}).click();
  check((await p.innerText()).includes("1 repetition"),"confirmed replacement");
  await page.getByRole("button",{name:"Alimiyyah",exact:true}).click();
+ await page.waitForFunction(()=>[...document.querySelectorAll(".rc32-course-tabs button")].some(button=>button.textContent.trim()==="Alimiyyah"&&button.getAttribute("aria-pressed")==="true"));
  check((await p.innerText()).includes("1/12 rounds"),"retained on course switch");
  check(await p.getByRole("button",{name:"Open in workshop"}).isDisabled(),"wrong course blocked");
  await w.locator("summary").click();await w.getByRole("button",{name:"Start personal review round"}).click();

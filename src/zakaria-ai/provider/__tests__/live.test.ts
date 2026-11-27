@@ -257,6 +257,60 @@ describe("RC34 protected AI transport",()=>{
   await expect(result).rejects.toThrow(ProviderNotConfiguredError);
   expect(spy).not.toHaveBeenCalled();
  });
+ it("discards an in-flight response when the account session changes",async()=>{
+  let markStarted:()=>void=()=>{};
+  let resolveFetch:(response:Response)=>void=()=>{};
+  const started=new Promise<void>(resolve=>{markStarted=resolve});
+  const pendingResponse=new Promise<Response>(resolve=>{resolveFetch=resolve});
+  const spy=vi.fn().mockImplementation(()=>{
+   markStarted();
+   return pendingResponse;
+  });
+  vi.stubGlobal("fetch",spy);
+  const result=liveProvider.generate(mockRequest);
+  await started;
+  configureAiSessionTokenSupplier(null);
+  resolveFetch(new Response(JSON.stringify({content:"stale account response",mode:"live"}),{status:200}));
+  await expect(result).rejects.toThrow("Account session changed. Response discarded.");
+  expect(spy).toHaveBeenCalledTimes(1);
+ });
+ it("discards a response body read when the account session changes",async()=>{
+  let markBodyRead:()=>void=()=>{};
+  const bodyReading=new Promise<void>(resolve=>{markBodyRead=resolve});
+  const spy=vi.fn().mockImplementation(()=>{
+   const body=new ReadableStream<Uint8Array>({
+    pull(){markBodyRead();return new Promise<void>(()=>{});}
+   },{highWaterMark:0});
+   return Promise.resolve(new Response(body,{status:200,headers:{"Content-Type":"application/json"}}));
+  });
+  vi.stubGlobal("fetch",spy);
+  const result=liveProvider.generate(mockRequest);
+  await bodyReading;
+  configureAiSessionTokenSupplier(null);
+  await expect(result).rejects.toThrow("Request cancelled, timed out or account session changed. Response discarded.");
+  expect(spy).toHaveBeenCalledTimes(1);
+ });
+ it("does not fetch when the caller signal is already aborted",async()=>{
+  const controller=new AbortController();controller.abort();
+  const spy=vi.fn();vi.stubGlobal("fetch",spy);
+  await expect(liveProvider.generate({...mockRequest,signal:controller.signal})).rejects.toThrow("Request cancelled.");
+  expect(spy).not.toHaveBeenCalled();
+ });
+ it("aborts an in-flight fetch when the caller cancels",async()=>{
+  let markStarted:()=>void=()=>{};
+  const started=new Promise<void>(resolve=>{markStarted=resolve});
+  const spy=vi.fn((_url:string,opts:RequestInit)=>new Promise<Response>((_resolve,reject)=>{
+   markStarted();
+   opts.signal?.addEventListener("abort",()=>reject(new DOMException("Aborted","AbortError")),{once:true});
+  }));
+  vi.stubGlobal("fetch",spy);
+  const controller=new AbortController();
+  const result=liveProvider.generate({...mockRequest,signal:controller.signal});
+  await started;
+  controller.abort();
+  await expect(result).rejects.toThrow("Request cancelled or session changed.");
+  expect(spy).toHaveBeenCalledTimes(1);
+ });
  it("never follows redirects or sends ambient cookies",async()=>{
   const spy=vi.fn().mockResolvedValue(new Response(JSON.stringify({content:"ok",mode:"live"})));
   vi.stubGlobal("fetch",spy);

@@ -20,7 +20,7 @@ permissions:
 jobs:
   react-build:
     name: Node ${{ matrix.node }} / npm + React
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
