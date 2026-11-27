@@ -185,3 +185,39 @@ A read-only audit was performed against the Supabase project already hard-coded 
 
 This was a read-only audit. No Edge Function was deployed, no SQL migration or other database write was run, no Auth user was created, no provider secret was inspected, no model request was made, and no content was published. PRs #22 and #23 remain drafts. Hosted GitHub runner allocation remains a separate blocker; the independently verified Vercel sandbox results recorded above remain test evidence, not hosted CI status.
 
+## RC96 staging function source parity and privacy-safe account rate limiting — 27 November 2026
+
+The application draft now contains a deployable, separately named staging function source without changing the live Supabase project:
+
+- Added `supabase/functions/zakaria-ai-chat-staging/index.ts` and `transport.ts`.
+- The staging handler is byte-identical to the reviewed `zakaria-ai-chat` handler except for one intentional provider gate: `STAGING_PROVIDER_ENABLED = false`. Even if a provider key were present in the staging environment, the source cannot make a paid provider call while that gate remains false.
+- Added `[functions.zakaria-ai-chat-staging]` to `supabase/config.toml`. Gateway `verify_jwt = false` is used only because this handler independently calls Supabase Auth `getUser`, requires a real non-anonymous account and rejects missing/invalid user tokens before request processing. This is not anonymous access.
+- Added `scripts/rc95-staging-source-parity.test.mjs` to keep the staging handler and bounded transport in sync with the reviewed main handler, verify the staging provider-off gate, and assert the authentication-before-rate-limit order.
+
+### Rate-limit compatibility correction discovered during live schema review
+
+The live staging database's existing `increment_rate_limit` RPC accepts only `ip-hmac-v1:<64 lowercase hex>` identifiers and minute-aligned windows. The first staging draft passed a verified account UUID directly; that would have failed closed with HTTP 503. The previous repository migration also risked loosening the live function's HMAC-only identifier validation and extending retention from two minutes to 24 hours.
+
+Those issues are corrected in the pending migration and tracked handler:
+
+- Added `hashAccountIdentifier` to the shared transport. It accepts only a valid UUID, HMACs a domain-separated account identifier with the server-only Supabase service-role key, and returns `account-hmac-v1:<64 lowercase hex>`. Raw account UUIDs are never sent to the rate-limit RPC.
+- Both main and staging handlers use that HMAC value before the database call. The staging parity check enforces this.
+- Updated `20261126180500_bounded_rate_limit_retention.sql` to accept only the two explicit HMAC namespaces (`ip-hmac-v1` and `account-hmac-v1`), preserve minute-aligned window validation and the one-minute future bound, retain only the two-minute window horizon, prune at most 500 stale rows per call, retain the `pg_catalog, public` search path, and keep service-role-only RPC execution.
+- The live staging database currently has no identifier CHECK constraint; the HMAC restriction is enforced inside its existing SECURITY DEFINER RPC. The live function's current search path and two-minute cleanup behavior were read-only inspected.
+
+### RC96 verification evidence
+
+Executed in the isolated Vercel Linux sandbox using exact GitHub-sourced files from application PR #22:
+
+- `npm test`: **64 Vitest files passed; 91 Node tests passed; 0 failures**.
+- New staging parity/security tests: **8/8 passed**, including deterministic HMAC namespace/format checks, no raw UUID persistence, auth-before-hash-before-rate-limit order, migration invariants, and provider hard-off.
+- `npm run typecheck`: passed (application TypeScript project; not a Deno check).
+- `npm run build`: passed; 10 build-time Node tests passed, credential-pattern audit checked 23 files, and the initial JavaScript budget remained 294,993 bytes with 14 deferred chunks.
+- `npm audit --audit-level=moderate`: 0 vulnerabilities.
+- Python TOML parser: both function entries parse and retain the intended handler-owned JWT verification setting.
+- Revised rate-limit migration executed in an isolated PGlite database: **8/8 checks passed**. It verified SECURITY DEFINER and pg_catalog-first search path, role grants, rejection of raw IP/UUID/email/arbitrary identifiers, both HMAC namespaces, atomic increments, invalid timestamp rejection, exact 500-row deletion batches, preservation of the exact two-minute cutoff, and the stale-row index.
+
+**Limitations and release gates:** Deno and the Supabase CLI are not installed in the isolated sandbox, so no Deno bundle/type-check or CLI deployment test is claimed. The deployed staging functions and database remain unchanged; two-account live staging acceptance is still pending. The repository migration history and live project's 20 recorded migration versions also require a deliberate reconciliation review before any migration is applied. Hosted GitHub Actions still has no status checks for the application head because runner allocation fails before workflow steps. PR #22 remains a draft.
+
+No staging or production deployment, database write, Auth-user creation, provider-secret access/configuration, live model request, PR merge or community-content publication occurred.
+
