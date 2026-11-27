@@ -46,3 +46,33 @@ export function allowedBrowserOrigin(origin:string|null,configured:string):boole
  if(origin===null)return true;
  try{const parsed=new URL(configured);return parsed.protocol==="https:"&&parsed.origin===configured&&origin===configured&&configured!=="https://not-configured.invalid"}catch{return false}
 }
+
+/**
+ * Pseudonymise a verified Supabase account ID before it is stored in Postgres.
+ * The service-role secret stays server-side and is used only as the HMAC key.
+ */
+export async function hashAccountIdentifier(accountId: string, serverSecret: string): Promise<string | null> {
+  const normalized = accountId.trim().toLowerCase();
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  if (!uuid.test(normalized) || serverSecret.length < 32) return null;
+
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(serverSecret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+    const signature = await crypto.subtle.sign(
+      "HMAC",
+      key,
+      new TextEncoder().encode(`zakaria-ai-rate-limit-v1:account:${normalized}`),
+    );
+    const hex = Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    return `account-hmac-v1:${hex}`;
+  } catch {
+    return null;
+  }
+}
+
