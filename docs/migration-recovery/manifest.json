@@ -10,19 +10,19 @@
     {
       "file": "20261016102200_create_rate_limit_table.sql",
       "git_blob_sha": "3dfbe63224fb428dc86b2d880b3b1a1c10535cab",
-      "bytes": 1697,
+      "bytes": 1711,
       "matching_remote_name": true
     },
     {
       "file": "20261016102331_create_increment_rate_limit_rpc.sql",
       "git_blob_sha": "0faffc7d1218cd2648ed56a18a3f832c50d40588",
-      "bytes": 2209,
+      "bytes": 2221,
       "matching_remote_name": true
     },
     {
       "file": "20261016102704_lockdown_rate_limit_permissions.sql",
       "git_blob_sha": "30c00014c3c59fa5ea8ac8b23ee4e23759602a67",
-      "bytes": 2151,
+      "bytes": 2153,
       "matching_remote_name": true
     },
     {
@@ -34,7 +34,7 @@
     {
       "file": "20261024160000_harden_saved_conversations.sql",
       "git_blob_sha": "534adeba86a7ce67293d150921efce3175233d34",
-      "bytes": 5901,
+      "bytes": 5905,
       "matching_remote_name": true
     },
     {
@@ -82,7 +82,7 @@
     {
       "file": "20261029150000_add_global_ai_provider_budget.sql",
       "git_blob_sha": "53fac03c4aa88bfe8ad744f69e26168be631d262",
-      "bytes": 2065,
+      "bytes": 2067,
       "matching_remote_name": true
     },
     {
@@ -94,7 +94,7 @@
     {
       "file": "20261031105646_fix_saved_conversation_json_precedence.sql",
       "git_blob_sha": "f80515c976816d1a9256d97e24ca90d6529e042a",
-      "bytes": 5513,
+      "bytes": 5517,
       "matching_remote_name": false
     },
     {
@@ -110,7 +110,7 @@
     {
       "file": "20261031192512_repair_zakaria_saved_source_validation.sql",
       "git_blob_sha": "3fe64a127e986bab28dd23d44d4cf0acbcfd34b7",
-      "bytes": 9871,
+      "bytes": 9875,
       "matching_remote_name": true,
       "source_ref": "zakaria-v153-database-chat-reliability",
       "source_commit": "56b5c50e52a3287450f932de535cc92bdace1912",
