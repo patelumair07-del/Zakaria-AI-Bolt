@@ -4,7 +4,7 @@ Date: 27 November 2026
 
 ## Current status
 
-<badge>RECONCILED WITH ONE PENDING MIGRATION</badge>
+**Status:** `RECONCILED_WITH_PENDING` — all 20 remote migrations have exact active source files; one newer local migration awaits approval.
 
 The connected staging project's read-only migration ledger contains 20 applied entries. The application branch now contains all 20 exact version/name SQL files in `supabase/migrations/`, recovered from the original Supabase Postgres execution logs and the original PR #12 applied migration records.
 
