@@ -1,0 +1,87 @@
+{
+  "snapshot_kind": "read-only-supabase-migration-ledger",
+  "project_ref": "xuibdmkeuuildziobylk",
+  "captured_date": "2026-11-27",
+  "migrations": [
+    {
+      "version": "20261031090755",
+      "name": "restrict_rls_auto_enable_function_execution"
+    },
+    {
+      "version": "20261031090818",
+      "name": "create_rate_limit_table"
+    },
+    {
+      "version": "20261031090821",
+      "name": "create_increment_rate_limit_rpc"
+    },
+    {
+      "version": "20261031090823",
+      "name": "lockdown_rate_limit_permissions"
+    },
+    {
+      "version": "20261031090826",
+      "name": "add_private_user_profiles_and_saved_chats"
+    },
+    {
+      "version": "20261031090829",
+      "name": "harden_saved_conversations"
+    },
+    {
+      "version": "20261031090846",
+      "name": "privacy_harden_rate_limit_identifiers"
+    },
+    {
+      "version": "20261031090848",
+      "name": "add_age_category_to_profiles"
+    },
+    {
+      "version": "20261031090851",
+      "name": "add_moderated_community_alerts"
+    },
+    {
+      "version": "20261031090852",
+      "name": "add_answer_review_workflow"
+    },
+    {
+      "version": "20261031090902",
+      "name": "guard_review_history_and_edit_drafts"
+    },
+    {
+      "version": "20261031090905",
+      "name": "bound_saved_chat_quota"
+    },
+    {
+      "version": "20261031090907",
+      "name": "require_eligible_age_on_signup"
+    },
+    {
+      "version": "20261031090909",
+      "name": "add_global_ai_provider_budget"
+    },
+    {
+      "version": "20261031090916",
+      "name": "add_shared_account_deletion_attempt_limit"
+    },
+    {
+      "version": "20261031192357",
+      "name": "optimize_zakaria_rls_and_foreign_keys"
+    },
+    {
+      "version": "20261031192512",
+      "name": "repair_zakaria_saved_source_validation"
+    },
+    {
+      "version": "20261122180631",
+      "name": "zakaria_rc22_private_records_and_unapproved_drafts"
+    },
+    {
+      "version": "20261122181300",
+      "name": "zakaria_rc22_draft_source_allowlist"
+    },
+    {
+      "version": "20261122191233",
+      "name": "zakaria_rc31_optional_encrypted_staging_vault"
+    }
+  ]
+}
