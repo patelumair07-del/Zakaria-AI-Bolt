@@ -101,3 +101,20 @@ Deno 2.9.6 was obtained in the isolated Vercel sandbox from its npm-distributed 
 ### RC105 — committed migration snapshot cross-check
 
 The new `docs/migration-recovery/remote-ledger-20261127.json` contains the 20 version/name pairs from the read-only staging migration listing. A fresh read-only listing matched the committed snapshot exactly (20/20 rows, same order/version/name). Running the local preflight with the committed snapshot and archived source filenames produced the expected fail-closed BLOCKED result (2 exact archived version/name matches, 14 name-only candidates, 4 unresolved, 1 active local-only, 1 extra archive).
+
+
+## RC106 — migration-history blocker resolved at source level (27 November 2026)
+
+The original RC131 progress checkpoint is now recovered: IP **99.2%** and PLR **55.5%**. Those remain historical planning estimates, not current audited completion percentages. The RC54 tracker (IP 81%, VP 72%, LPR 16%) and RC96 scorecard use separate definitions and must not be converted or averaged.
+
+The migration-source blocker has materially changed:
+- Read-only Supabase Postgres logs recovered all 20 exact SQL bodies corresponding to the 20 remote migration versions.
+- All 20 exact version/name files are now restored in active `supabase/migrations/`; all 20 active blob hashes match the log-backed recovery manifest.
+- The stale 16 October filenames were removed from the active migration directory and preserved in the historical archive.
+- One newer local migration, `20261126180500_bounded_rate_limit_retention.sql`, remains pending and unapplied.
+- The preflight result is `RECONCILED_WITH_PENDING`, not `BLOCKED`.
+- The archive contains 35 source files; all 35 match the manifest's Git blob SHA and UTF-8 byte size.
+- Local preflight scenarios passed 13/13; archive-integrity tests passed 6/6.
+- Deno 2.9.6 check/lint and transport tests passed; staging source parity passed 8/8.
+
+This closes the repository-vs-remote migration source-history blocker. It does not close live staging acceptance: the pending migration is unapplied, deployed Edge Functions remain on the older staging build, staging has zero Auth users, the provider is disabled, and no two-account/browser acceptance has been performed against the live staging endpoints. Do not increase product/build or launch-readiness estimates solely because the migration source history is restored.
