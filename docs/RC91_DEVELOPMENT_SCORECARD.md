@@ -1,6 +1,6 @@
 # Zakaria AI — RC91 development scorecard
 
-**Snapshot:** 27 November 2026 — RC96 staging-source and rate-limit compatibility verification  
+**Snapshot:** 27 November 2026 — RC98 migration-source recovery and historical progress reconciliation  
 **Source of truth:** `patelumair07-del/Zakaria-AI-Bolt`  
 **Active application candidate:** PR #22, branch `fix/rc88-vite-6.4.6-security`  
 **Documentation candidate:** PR #23, branch `docs/rc89-staging-security-clarity`
