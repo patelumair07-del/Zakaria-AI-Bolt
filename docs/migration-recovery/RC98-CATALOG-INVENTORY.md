@@ -184,3 +184,11 @@ All four previously unrecovered migration names now have their corresponding cur
 4. `zakaria_rc31_optional_encrypted_staging_vault` — encrypted vault table, envelope checks and owner policies confirmed.
 
 This materially narrows the risk assessment, but **does not recover any of the four original SQL files**. The migration ledger remains 20/20, while the source archive still has only 17 files and independently exported applied-SQL equivalence remains 0/20. Do not fabricate historical SQL from current catalog definitions, do not insert guessed files into `supabase/migrations/`, and do not push or repair the ledger. Obtain original migration artifacts or a trusted deployment/export record before a reviewed reconciliation.
+
+
+### RC105 Supabase Advisor snapshot
+
+Read-only Security and Performance Advisor results at 2026-11-27 14:35 UTC:
+- Security: three INFO findings for policy-free internal tables `account_deletion_attempt_windows`, `ai_provider_daily_budget` and `rate_limit_windows`. All three are intentionally internal, RLS-enabled and have no public policies.
+- Performance: nine `auth_rls_initplan` warnings across the three RC22/RC31 owner-policy tables, one missing covering index on `zakaria_review_drafts.user_id`, and twelve unused-index INFO notices.
+- These are performance follow-ups, not evidence of a public data exposure. No policies, grants, indexes or schema were changed in response. Any optimisation must wait for migration-history reconciliation and a reviewed forward-only migration.
