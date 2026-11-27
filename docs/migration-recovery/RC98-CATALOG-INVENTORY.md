@@ -46,3 +46,46 @@ A catalog-only SQL query against `information_schema`, `pg_catalog`, and `pg_pol
 Obtain a trusted SQL backup or deployment artifact for the exact staging project. Compare its schema and object definitions against the current catalog and archived candidates. Keep the active migration directory unchanged until a complete forward-only reconciliation has been reviewed and separately authorized.
 
 The query was read-only and returned schema metadata only. No application tables were read for user records and no database state was changed.
+
+
+## RC99 — exact remote ledger snapshot and reconciliation guard
+
+A fresh read-only Supabase migration-list call on 27 November 2026 returned **20 remote migration versions**. The repository's active `supabase/migrations/` directory still contains only four files. This is a migration-history gap, not permission to manufacture placeholder migrations or repair the ledger.
+
+| Remote version | Remote migration name | Source status |
+|---|---|---|
+| `20261031090755` | `restrict_rls_auto_enable_function_execution` | SQL missing |
+| `20261031090818` | `create_rate_limit_table` | Archived candidate available; not proven applied-equivalent |
+| `20261031090821` | `create_increment_rate_limit_rpc` | Archived candidate available; not proven applied-equivalent |
+| `20261031090823` | `lockdown_rate_limit_permissions` | Archived candidate available; not proven applied-equivalent |
+| `20261031090826` | `add_private_user_profiles_and_saved_chats` | Archived candidate available; not proven applied-equivalent |
+| `20261031090829` | `harden_saved_conversations` | Archived candidate available; not proven applied-equivalent |
+| `20261031090846` | `privacy_harden_rate_limit_identifiers` | Archived candidate available; not proven applied-equivalent |
+| `20261031090848` | `add_age_category_to_profiles` | Archived candidate available; not proven applied-equivalent |
+| `20261031090851` | `add_moderated_community_alerts` | Archived candidate available; not proven applied-equivalent |
+| `20261031090852` | `add_answer_review_workflow` | Archived candidate available; not proven applied-equivalent |
+| `20261031090902` | `guard_review_history_and_edit_drafts` | Archived candidate available; not proven applied-equivalent |
+| `20261031090905` | `bound_saved_chat_quota` | Archived candidate available; not proven applied-equivalent |
+| `20261031090907` | `require_eligible_age_on_signup` | Archived candidate available; not proven applied-equivalent |
+| `20261031090909` | `add_global_ai_provider_budget` | Archived candidate available; not proven applied-equivalent |
+| `20261031090916` | `add_shared_account_deletion_attempt_limit` | Archived candidate available; not proven applied-equivalent |
+| `20261031192357` | `optimize_zakaria_rls_and_foreign_keys` | SQL missing |
+| `20261031192512` | `repair_zakaria_saved_source_validation` | SQL missing |
+| `20261122180631` | `zakaria_rc22_private_records_and_unapproved_drafts` | SQL missing |
+| `20261122181300` | `zakaria_rc22_draft_source_allowlist` | SQL missing |
+| `20261122191233` | `zakaria_rc31_optional_encrypted_staging_vault` | SQL missing |
+
+The four active repository migration files are the three rate-limit migrations above plus the newer bounded-retention migration. The 15 archived historical candidates are retained outside the active migration directory. **Exact applied-SQL equivalence remains 0/20**; 14 archived candidate filenames match remote names, but names and current schema state do not establish identical SQL.
+
+### Reconciliation guardrails confirmed against current Supabase CLI documentation
+
+- `supabase migration list` compares local and remote migration timestamps; it does not compare SQL bodies.
+- `supabase migration repair` changes migration-history records. It does not reconstruct or apply the missing SQL.
+- `supabase db pull` requires a Docker-compatible runtime for its remote-schema diff workflow and can optionally add a row to remote migration history. It is not a harmless metadata-only operation.
+- Therefore, do not run `migration repair`, `db pull`, `db push`, or any migration command against the linked project as a shortcut. First recover the original SQL or a trusted database backup, produce a reviewed baseline/reconciliation plan, and obtain explicit staging authorization.
+
+### Additional recovery search
+
+A new GitHub search pass queried the active repository and the older repository for the six exact missing migration names, and enumerated historical `zakaria-v*` branches through v158. The code-search pass returned no matching source files for those exact names. This does not prove the SQL never existed: branch-specific code search is not a complete archive search. The 15 verified v158 candidates remain the only recovered source archive currently established.
+
+No database write, migration command, deployment, branch reset, or migration-ledger repair was performed in this pass.
