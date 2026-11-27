@@ -6,7 +6,7 @@ Date: 27 November 2026
 
 This is a source-recovery archive and reconciliation aid. It is **not** an executable migration bundle and must not be pointed at staging or production.
 
-Read-only inspection of the connected staging project returned 20 recorded migration versions. The current application branch contains four files under `supabase/migrations/`. The historical branch `zakaria-v158-privacy-navigation-release-qa` at commit `4ea6d9a556e5f5fc58beb2b2a3b57a48d08a85` contains 15 SQL migration source files. Those 15 files have been copied byte-for-byte into `docs/migration-recovery/source-candidates/`, preserving their original names and Git blob identities.
+Read-only inspection of the connected staging project returned 20 recorded migration versions. The current application branch contains four files under `supabase/migrations/`. The historical branch `zakaria-v158-privacy-navigation-release-qa` at commit `4ea6d9a556e5f5fc58beb2b2a3b57a48d08a85` contains 15 SQL migration source files. Those 15 files have been copied byte-for-byte into `docs/migration-recovery/source-candidates/`, preserving their original names and Git blob identities. The exact source blob hashes and byte sizes are recorded in [`manifest.json`](./manifest.json); all 15 archived files were re-fetched and matched to their source blob SHA.
 
 The historical branch tree was `1b19ea4cf189b49b882682123b041312a6c68fa5`. It is a source provenance point, not proof that every file's SQL was applied to the connected project.
 
@@ -50,6 +50,14 @@ The recovered source files use original version prefixes such as `20261016...` a
 
 Keep the archive under `docs/migration-recovery/source-candidates/` until each source is reconciled against authoritative deployment records or a verified backup.
 
+## Supabase CLI implications
+
+Current Supabase CLI documentation confirms that `db pull` connects to the linked remote database, requires a running Docker-compatible daemon, creates a new migration snapshot, and can optionally insert a migration-history row. It is therefore not a purely local/read-only command in every mode. The current sandbox has no Supabase CLI or Deno installation, and no Docker-backed local Postgres was available; no command was run.
+
+The CLI documentation also describes `supabase migration repair` as a way to insert or delete remote history rows without running the underlying SQL. That changes the ledger only; it does not recover or apply missing schema changes. It is **not** a fix for this project's missing SQL and must not be used to make the lists appear aligned.
+
+The Supabase changelog dated 4 November 2026 says CLI v3 is local-by-default and confirms hosted changes. Existing projects keep their `config.toml`; the 23 November `config.jsonc` default applies to newly initialized projects. This does not remove the need to inspect the target and confirmation prompts carefully.
+
 ## Required reconciliation procedure
 
 1. Obtain an authoritative SQL export / backup or deployment artifact for the exact staging project and relevant schema history. Do not use schema introspection as a substitute for historical migration bodies.
@@ -65,6 +73,8 @@ Keep the archive under `docs/migration-recovery/source-candidates/` until each s
 No database writes, migration applications, schema changes, function deployments, account creation, provider calls, or production actions were performed during this recovery. The archive is documentation-only and does not alter `supabase/migrations/`.
 
 ## Evidence references
+
+- [`manifest.json`](./manifest.json) records the 15 archived files, their original Git blob SHA values, byte sizes and whether their names correspond to a live ledger entry.
 
 - Staging project migration ledger: read-only Supabase migration listing, 20 rows, versions from `20261031090755` through `20261122191233`.
 - Source branch: `zakaria-v158-privacy-navigation-release-qa`, commit `4ea6d9a556e5f5fc58beb2b2a3b57a48d08a85`.
