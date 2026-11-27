@@ -96,3 +96,12 @@ test("same filename in active and recovery archive is one source candidate", () 
   assert.equal(result.recoverableByName[0].source, "active");
   assert.equal(result.counts.activeLocalOnly, 0);
 });
+
+test("malformed SQL filenames fail closed instead of being silently ignored", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
+    activeFiles: ["create_users.sql"],
+  });
+  assert.equal(result.status, "BLOCKED");
+  assert.deepEqual(result.invalidEntries, [{ source: "active", filename: "create_users.sql" }]);
+});
