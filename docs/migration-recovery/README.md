@@ -72,14 +72,16 @@ The two exact archive matches remain a blocker until an authoritative applied-SQ
 
 The preflight has 11 focused Node tests. The complete application test run passed 64 Vitest files (1,877 tests) and 102 Node tests; TypeScript typecheck and production build passed. The build's 10 release-transfer tests also passed, bundle credential-pattern audit checked 23 files, and initial JavaScript budget remained 294,993 bytes with 14 deferred chunks. Deno 2.9.6 was obtained in the isolated sandbox through its npm-distributed Linux binary (not added to project dependencies); both Edge Function entrypoints passed `deno check`, all four Edge Function source/transport files passed `deno lint`, the eight staging parity/security contract tests passed, and a new Deno-native transport suite passed 10/10 runtime tests covering rate counts, MIME/origin validation, translation metadata, account HMAC, bounded JSON, oversize/malformed bodies and cancellation.
 
-Example usage from the repository root:
+Example usage from the repository root, using the captured read-only ledger snapshot:
 
 ```bash
 node scripts/rc98-migration-history-preflight.mjs \
-  --remote-json /path/to/read-only-migration-list.json \
+  --remote-json docs/migration-recovery/remote-ledger-20261127.json \
   --active-dir supabase/migrations \
   --archive-dir docs/migration-recovery/source-candidates
 ```
+
+The snapshot contains only the 20 version/name pairs returned by the read-only Supabase migration-list call. It contains no SQL bodies, credentials or user data. It is a dated snapshot, not a live query.
 
 A non-zero exit is expected while any reconciliation blocker remains. Do not change the exit condition to permit a deployment or migration push.
 
