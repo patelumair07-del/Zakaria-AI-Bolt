@@ -101,3 +101,8 @@ Therefore, do not use `migration repair`, `db pull`, `db push`, remote reset, sq
 ## Safety boundary
 
 No migration was applied, no database ledger row was repaired, no schema changed, no Edge Function deployed, no user account created, no provider request made and no production action performed during this recovery. Both application and documentation PRs remain drafts. The archive is documentation-only.
+
+
+## RC103 historical branch coverage (27 November 2026)
+
+A fresh tree-level scan inspected all 21 currently listed `zakaria-v*` branches from v143 through v158 in the active repository, including both v153 branches and both v155 branches. No SQL files for the four remaining missing migration names were present in those trees. The v153 database-reliability branch is the source for the two PR #12 recoveries already archived. This scan reduces the likelihood that the missing files are simply present on another currently listed historical version branch; it does not prove the SQL was never authored elsewhere (for example, in a removed branch, an unlinked PR artifact, backup or deployment environment).
