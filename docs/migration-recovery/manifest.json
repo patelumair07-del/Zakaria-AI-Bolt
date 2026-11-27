@@ -99,23 +99,25 @@
     },
     {
       "file": "20261031192357_optimize_zakaria_rls_and_foreign_keys.sql",
-      "git_blob_sha": "d048484c4d22ca26b9f95978ca51d220f895d79f",
-      "bytes": 11879,
+      "git_blob_sha": "ab43d2d661e4d7dbb125e22ff776f1239d027536",
+      "bytes": 11877,
       "matching_remote_name": true,
       "source_ref": "zakaria-v153-database-chat-reliability",
       "source_commit": "56b5c50e52a3287450f932de535cc92bdace1912",
       "source_path": "supabase/migrations/20261031192357_optimize_zakaria_rls_and_foreign_keys.sql",
-      "recovery_evidence": "PR #12 diff and exact source blob"
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T19:23:57Z; SQL extracted from the logged request body before the migration-history insert.",
+      "recovery_kind": "supabase_postgres_log_statement"
     },
     {
       "file": "20261031192512_repair_zakaria_saved_source_validation.sql",
-      "git_blob_sha": "3fe64a127e986bab28dd23d44d4cf0acbcfd34b7",
-      "bytes": 9875,
+      "git_blob_sha": "e60a8c76df875f60bded1fdd742131d1cc7ca09b",
+      "bytes": 9873,
       "matching_remote_name": true,
       "source_ref": "zakaria-v153-database-chat-reliability",
       "source_commit": "56b5c50e52a3287450f932de535cc92bdace1912",
       "source_path": "supabase/migrations/20261031192512_repair_zakaria_saved_source_validation.sql",
-      "recovery_evidence": "PR #12 diff and exact source blob"
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T19:25:12Z; SQL extracted from the logged request body before the migration-history insert.",
+      "recovery_kind": "supabase_postgres_log_statement"
     },
     {
       "file": "20261031090755_restrict_rls_auto_enable_function_execution.sql",
