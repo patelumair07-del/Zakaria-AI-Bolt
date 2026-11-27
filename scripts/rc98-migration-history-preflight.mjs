@@ -78,12 +78,21 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
   }
   const remoteVersions = new Set(remoteMigrations.map(x => x.version));
   const remoteNames = new Set(remoteMigrations.map(x => x.name));
+  const maxRemoteVersion = remoteMigrations.reduce((max, item) => item.version > max ? item.version : max, "00000000000000");
   const localOnly = [...active.byVersion.values()].filter(x => !remoteVersions.has(x.version) && !remoteNames.has(x.name));
+  const pendingLocalMigrations = localOnly.filter(x => x.version > maxRemoteVersion);
+  const unexpectedLocalOnly = localOnly.filter(x => x.version <= maxRemoteVersion);
+  const activeNameConflicts = remoteMigrations.flatMap(item => {
+    const candidates = active.byName.get(item.name) ?? [];
+    return candidates.filter(candidate => candidate.version !== item.version).map(candidate => ({ remote: item, active: candidate }));
+  });
   const archivedUnmatched = [...archived.byVersion.values()].filter(x => !remoteMigrations.some(r => r.name === x.name));
   const blocked = remote.invalid.length > 0 || active.invalid.length > 0 || archived.invalid.length > 0 ||
-    invalidActiveFiles.length > 0 || invalidArchiveFiles.length > 0 || unresolvedRemote.length > 0 || versionConflicts.length > 0 || exactArchiveMatches.length > 0 || recoverableByName.length > 0 || localOnly.length > 0;
+    invalidActiveFiles.length > 0 || invalidArchiveFiles.length > 0 || unresolvedRemote.length > 0 ||
+    versionConflicts.length > 0 || exactArchiveMatches.length > 0 || recoverableByName.length > 0 ||
+    activeNameConflicts.length > 0 || unexpectedLocalOnly.length > 0;
   return {
-    status: blocked ? "BLOCKED" : "RECONCILED",
+    status: blocked ? "BLOCKED" : pendingLocalMigrations.length > 0 ? "RECONCILED_WITH_PENDING" : "RECONCILED",
     counts: {
       remote: remoteMigrations.length,
       exactMatches: exactMatches.length,
@@ -91,7 +100,10 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
       recoverableByNameOnly: recoverableByName.length,
       unresolvedRemote: unresolvedRemote.length,
       versionConflicts: versionConflicts.length,
+      activeNameConflicts: activeNameConflicts.length,
       activeLocalOnly: localOnly.length,
+      pendingLocalMigrations: pendingLocalMigrations.length,
+      unexpectedLocalOnly: unexpectedLocalOnly.length,
       archivedUnmatched: archivedUnmatched.length,
     },
     exactMatches,
@@ -99,7 +111,10 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
     recoverableByName,
     unresolvedRemote,
     versionConflicts,
+    activeNameConflicts,
     activeLocalOnly: localOnly,
+    pendingLocalMigrations,
+    unexpectedLocalOnly,
     archivedUnmatched,
     invalidEntries: [
       ...remote.invalid,
@@ -132,7 +147,7 @@ async function main() {
     archiveFiles: await readSqlFiles(archiveDir).catch(() => []),
   });
   console.log(JSON.stringify(result, null, 2));
-  if (result.status !== "RECONCILED") process.exitCode = 1;
+  if (result.status === "BLOCKED") process.exitCode = 1;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
