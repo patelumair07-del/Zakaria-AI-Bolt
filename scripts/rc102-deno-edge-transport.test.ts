@@ -94,23 +94,34 @@ Deno.test("bounded JSON reader rejects oversized declared bodies", async () => {
   );
 });
 
-Deno.test("bounded JSON reader rejects malformed JSON and cancels the stream", async () => {
+Deno.test("bounded JSON reader rejects malformed JSON", async () => {
+  await assertRejects(
+    () => readBoundedJson(new Response("{invalid"), 128, new AbortController().signal),
+    error => error instanceof SyntaxError,
+    "malformed JSON must reject",
+  );
+});
+
+Deno.test("bounded JSON reader cancels an unread body when aborted during read", async () => {
   let cancelled = false;
+  const abort = new AbortController();
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
-      controller.enqueue(new TextEncoder().encode("{invalid"));
-      controller.close();
+      controller.enqueue(new TextEncoder().encode('{"partial":'));
     },
     cancel() {
       cancelled = true;
     },
   });
+  const pending = readBoundedJson(new Response(stream), 128, abort.signal);
+  setTimeout(() => abort.abort(), 0);
   await assertRejects(
-    () => readBoundedJson(new Response(stream), 128, new AbortController().signal),
-    error => error instanceof SyntaxError,
-    "malformed JSON must reject",
+    () => pending,
+    error => error instanceof DOMException && error.name === "AbortError",
+    "mid-read abort must reject as AbortError",
   );
-  assert(cancelled, "failed body read must cancel the underlying stream");
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert(cancelled, "aborted unread body must be cancelled");
 });
 
 Deno.test("bounded JSON reader respects an already-aborted signal", async () => {
