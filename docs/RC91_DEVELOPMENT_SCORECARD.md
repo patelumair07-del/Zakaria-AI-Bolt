@@ -1,6 +1,6 @@
 # Zakaria AI — RC91 development scorecard
 
-**Snapshot:** 27 November 2026 — RC98 migration-source recovery and historical progress reconciliation  
+**Snapshot:** 27 November 2026 — RC106 complete migration-history recovery and historical progress reconciliation  
 **Source of truth:** `patelumair07-del/Zakaria-AI-Bolt`  
 **Active application candidate:** PR #22, branch `fix/rc88-vite-6.4.6-security`  
 **Documentation candidate:** PR #23, branch `docs/rc89-staging-security-clarity`
@@ -16,14 +16,14 @@ These percentages are planning estimates, not automated measurements or claims t
 | Religious safety and source grounding | 75% | Explicit Qur'an verse retrieval, citation scanning, fallback responses, and hadith citation restrictions exist. Hadith retrieval and independent scholarly/source review are not implemented. |
 | Zakaria-specific knowledge | 10% | Safety rules explicitly prevent guessing local information. Approved mosque/community source ingestion, provenance review, freshness and retrieval are still outstanding. |
 | Security and privacy controls | 77% | Verified non-anonymous account auth, keyed HMAC identifiers, fail-closed DB rate limits, explicit-origin CORS, bounded payloads and session cancellation protections exist. Revised migration checks pass in PGlite; live Supabase grants, concurrency and two-account acceptance remain outstanding. |
-| Automated QA and release verification | 78% | Full application tests (64 Vitest files and 91 Node tests), typecheck, production build, dependency and bundle audits, 12 Chromium suites, synthetic staging suites, offline acceptance checks, deterministic release transfer, and 8/8 revised PGlite migration checks pass in isolated environments. Hosted CI, Deno verification, real Supabase staging and physical-device acceptance remain outstanding. |
-| Staging and production release path | 12% | A dedicated Supabase staging project and deployed endpoints exist; current staging source and config are now tracked. The live function has not been updated, migration history is not reconciled, no test accounts exist, and no deployment or release acceptance has occurred. |
+| Automated QA and release verification | 82% | Full application suite last passed at RC104 (64 Vitest files / 1,877 tests and 107 Node tests), typecheck, production build, dependency and bundle audits, Chromium suites, synthetic staging suites, offline acceptance and deterministic release transfer. Deno 2.9.6 check/lint passed for main and staging Edge Functions; 10 transport tests and 8 staging parity checks passed. RC106 migration preflight scenarios passed 13/13 and archive-integrity tests 6/6 in local Node harnesses. Hosted CI, live Supabase staging and physical-device acceptance remain outstanding. |
+| Staging and production release path | 18% | A dedicated Supabase staging project and deployed endpoints exist; source/config are tracked and the 20-entry migration history now has exact log-backed SQL restored in the active repository. One newer local migration remains pending and unapplied. Deployed functions remain on the older staging build, no test accounts exist, and no staging acceptance or release deployment has occurred. |
 
 ### Overall estimates
 
 - **Product/build progress: 62%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). Using the current row estimates (85, 62, 75, 10, 77 and 78), the weighted mean is 62.0%. Deployment is tracked separately.
-- **Verification progress: 73%** — planning estimate, not a pass rate. The current application head passes `npm test` (64 Vitest files and 91 Node tests), application typecheck, production build, dependency audit (0 vulnerabilities), credential-pattern audit (23 files) and performance budget (294,993 initial JavaScript bytes, 14 deferred chunks). Twelve Chromium suites passed **2,891 assertions**; synthetic staging suites passed **456 checks**; nine offline checks passed **102,191 assertions**; deterministic release transfer passed for 23 files, 117 chunks and 626,892 bytes. The revised HMAC-only rate-limit migration passed 8/8 sequential isolated PGlite checks. The new staging-source parity suite passed 8/8 checks. This does not replace a Deno check, hosted GitHub CI, real Supabase staging, live provider testing or physical-device acceptance.
-- **Launch readiness: 28%** — staging deployment and migration-history reconciliation, two-account acceptance, hosted CI, approved community knowledge and operational credentials remain major blockers.
+- **Verification progress: 76%** — planning estimate, not a pass rate. The last full application run at RC104 passed `npm test` (64 Vitest files / 1,877 tests and 107 Node tests), typecheck and production build; dependency audit reported 0 vulnerabilities, credential-pattern audit checked 23 files and the JS budget remained 294,993 initial bytes with 14 deferred chunks. Twelve Chromium suites passed **2,891 assertions**; synthetic staging suites passed **456 checks**; nine offline checks passed **102,191 assertions**; deterministic release transfer passed for 23 files, 117 chunks and 626,892 bytes. The revised HMAC-only rate-limit migration passed 8/8 sequential isolated PGlite checks. Deno 2.9.6 check/lint and 10 transport tests passed; staging-source parity passed 8/8. RC106 migration preflight scenarios passed 13/13 and archive-integrity tests passed 6/6 in local Node harnesses. The 20 remote migration sources are now reconciled with exact active version/name files. This does not replace hosted GitHub CI, live Supabase staging, live provider testing or physical-device acceptance.
+- **Launch readiness: 31%** — staging deployment and application of the pending migration, two-account acceptance, hosted CI, approved community knowledge and operational credentials remain major blockers.
 
 These numbers are intentionally conservative. They should move only when evidence changes, not merely when code is committed.
 
@@ -34,7 +34,7 @@ PR #22 includes migration `20261126180500_bounded_rate_limit_retention.sql` (cur
 ## Critical launch blockers
 
 1. Restore an authorised GitHub-hosted runner or connect an approved external CI runner so the latest commit receives recorded hosted status checks; isolated Vercel results are not a substitute for GitHub CI.
-2. Reconcile the repository migration set with the live staging project's 20 recorded migration versions before any migration push; the repository currently contains four migration files, so do not assume a clean migration history.
+2. Migration source history is now reconciled: all 20 remote versions have exact active SQL files. Keep `20261126180500_bounded_rate_limit_retention.sql` pending until explicit staging approval, then run a reviewed dry-run and apply only with approval.
 3. With explicit staging approval, deploy the tracked staging function to the existing dedicated staging project, apply only the reviewed HMAC migration, then verify actual grants, concurrency, two-account isolation, anonymous/expired token rejection, CORS and failure behaviour. Do not repoint the production function.
 4. Configure provider credentials only as staging server-side secrets, with spending limits and rotation.
 5. Obtain authorised Zakaria Masjid/community source material, record provenance and approval, then build versioned retrieval with freshness and review controls.
@@ -288,3 +288,18 @@ Migration recovery accounting is now:
 The optimization migration's three FK indexes cover review actions, reviewer grants and community-alert creators. They do not cover the separate current `zakaria_review_drafts(user_id)` warning.
 
 No active migration files were added, no migration was applied, no remote database or ledger was changed, and no release-readiness score increase is claimed. Full provenance is in `docs/migration-recovery/README.md`, `manifest.json` and `RC98-CATALOG-INVENTORY.md`.
+
+
+## RC106 — complete migration-source recovery and Deno verification (27 November 2026)
+
+A read-only query of Supabase staging `postgres_logs` recovered the exact submitted SQL bodies for all 20 remote migration versions. Each log-backed source was restored to the active application branch under its exact version/name filename. The active branch now has 20/20 exact remote migrations plus one newer pending migration. Three stale 16 October filenames were removed from the active directory; historical copies remain archived.
+
+- Active remote migration source matches: 20/20.
+- Unresolved remote migration sources: 0.
+- Active version/name conflicts: 0.
+- Pending local migration: 1 (`20261126180500_bounded_rate_limit_retention.sql`), not applied.
+- Recovery archive: 35 files; Git blob SHA and byte-size checks 35/35.
+- Preflight scenarios: 13/13; archive-integrity tests: 6/6.
+- Deno 2.9.6 check/lint passed; transport tests 10/10; staging parity 8/8.
+
+The preflight result is `RECONCILED_WITH_PENDING`. No database migration was applied, no Edge Function was deployed, no provider secret was configured, no Auth user was created and no PR was merged. This is source-history reconciliation, not live staging acceptance.
