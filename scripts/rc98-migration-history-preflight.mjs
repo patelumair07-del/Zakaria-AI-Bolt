@@ -34,8 +34,12 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
   if (!Array.isArray(remoteMigrations) || !Array.isArray(activeFiles) || !Array.isArray(archiveFiles)) {
     throw new TypeError("remoteMigrations, activeFiles and archiveFiles must be arrays");
   }
-  const active = indexMigrations(activeFiles.map(parseMigrationFile).filter(Boolean), "active");
-  const archived = indexMigrations(archiveFiles.map(parseMigrationFile).filter(Boolean), "archive");
+  const parsedActive = activeFiles.map(parseMigrationFile);
+  const parsedArchive = archiveFiles.map(parseMigrationFile);
+  const invalidActiveFiles = activeFiles.filter((_, index) => !parsedActive[index]);
+  const invalidArchiveFiles = archiveFiles.filter((_, index) => !parsedArchive[index]);
+  const active = indexMigrations(parsedActive.filter(Boolean), "active");
+  const archived = indexMigrations(parsedArchive.filter(Boolean), "archive");
   const remote = indexMigrations(remoteMigrations, "remote");
   const exactMatches = [];
   const recoverableByName = [];
@@ -85,7 +89,13 @@ export function auditMigrationHistory({ remoteMigrations, activeFiles, archiveFi
     versionConflicts,
     activeLocalOnly: localOnly,
     archivedUnmatched,
-    invalidEntries: [...remote.invalid, ...active.invalid, ...archived.invalid],
+    invalidEntries: [
+      ...remote.invalid,
+      ...active.invalid,
+      ...archived.invalid,
+      ...invalidActiveFiles.map(filename => ({ source: "active", filename })),
+      ...invalidArchiveFiles.map(filename => ({ source: "archive", filename })),
+    ],
     safety: "Read-only audit only. No SQL is generated, repaired, applied or reverted.",
   };
 }
