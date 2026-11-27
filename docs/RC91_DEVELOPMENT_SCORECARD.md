@@ -258,3 +258,13 @@ See:
 - `docs/RC97_PROGRESS_METRIC_RECONCILIATION.md`
 
 The migration-history blocker remains open. No staging or production writes, migration applications, function deployments, Auth user creation, provider calls, or release actions occurred. Current product/build 62%, verification 73%, and launch readiness 28% remain unchanged.
+
+
+### Latest hosted CI diagnosis — application PR #22
+
+The current application head `0ea2e203487239e3bfc2934f67f655ab37e9981c` has seven completed failed GitHub Actions check runs across:
+- RC90 Windows verification fallback — run `45960279675`
+- RC44 Full application acceptance — run `45960279718`
+- Zakaria AI - Real React Build Proof — run `45960279798`
+
+All seven jobs report `runner_id=0`, an empty runner name, and `steps=0`; each failed within approximately two seconds of job start. This confirms these failures occurred before workflow steps executed. They are runner-allocation failures, not evidence that the application test suites themselves failed. They still leave hosted CI uncertified. Isolated Vercel verification remains separate evidence and cannot turn these checks green.
