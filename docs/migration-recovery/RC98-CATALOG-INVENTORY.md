@@ -127,3 +127,22 @@ The PR diff also records that its optimization migration added indexes on `answe
 - Archive copies remain in `docs/migration-recovery/source-candidates/`, not `supabase/migrations/`.
 
 No migration was run, no remote schema was changed, and no migration ledger record was edited during this recovery.
+
+
+## RC101 — superseding migration-source accounting (27 November 2026)
+
+The earlier RC99 table above predates the PR #12 source recovery and is superseded by the current archive manifest and `README.md`.
+
+- 20 remote migration ledger entries.
+- 17 archived SQL source files, all 17 re-fetched and verified against the source Git blob SHA and recorded byte size.
+- 16/20 remote names have source candidates.
+- Two archived candidates have exact version/name matches and explicit historical applied attestations in PR #12.
+- Fourteen candidates match by name only and carry a different timestamp prefix.
+- Four remote SQL bodies remain unrecovered: `restrict_rls_auto_enable_function_execution`, `zakaria_rc22_private_records_and_unapproved_drafts`, `zakaria_rc22_draft_source_allowlist`, `zakaria_rc31_optional_encrypted_staging_vault`.
+- Independently exported applied-SQL equivalence remains **0/20**. The two PR #12 attestations are not a substitute for a trusted database export or deployment artifact.
+
+The fail-closed local preflight on the application branch reports: active exact matches 0; archived exact version/name matches 2; name-only candidates 14; unresolved remote entries 4; active local-only migration 1; extra archived/unmatched candidate 1. It correctly returns `BLOCKED`.
+
+Verification: 64 Vitest files / 1,877 tests, 102 Node tests, TypeScript typecheck and production build passed. The build's 10 release-transfer tests passed, bundle credential-pattern audit checked 23 files, and initial JavaScript budget remained 294,993 bytes with 14 deferred chunks.
+
+No remote migration command, ledger repair, schema write, deployment, or production action occurred. Keep all recovered sources outside `supabase/migrations/` until applied SQL is independently verified and a forward-only reconciliation plan is approved.
