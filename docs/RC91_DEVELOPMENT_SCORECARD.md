@@ -221,3 +221,40 @@ Executed in the isolated Vercel Linux sandbox using exact GitHub-sourced files f
 
 No staging or production deployment, database write, Auth-user creation, provider-secret access/configuration, live model request, PR merge or community-content publication occurred.
 
+
+
+## RC98 migration-history recovery and historical progress reconciliation (27 November 2026)
+
+### Recovered historical progress figures
+
+The historical v128/v131 records have now been located in branch `zakaria-v153-original-vision-100`:
+- **IP 99.2%** — subjective internal code/source implementation planning estimate; v131 restored the v128 editorial baseline after v130 temporarily used an older 97.7% estimate.
+- **PLR 55.5%** — subjective public production launch-readiness planning baseline, unchanged through v128–v131. The original label is PLR, not LPR.
+- v131 recorded 0/5 external verification items independently verified and stated that full React/Vite, live AI/account and offline service-worker checks still lacked passing evidence.
+
+These historical figures are not directly comparable to RC54's later IP/VP/LPR 81/72/16 tracker or the current RC96 62/73/28 scorecard. They do not change current estimates.
+
+### Migration source recovery
+
+- Live staging migration ledger: 20 versions.
+- Current application branch: four active migration files.
+- Recovered 15 historical SQL source candidates from `zakaria-v158-privacy-navigation-release-qa`; all 15 were archived outside `supabase/migrations/` and re-fetched with exact historical Git blob SHA matches.
+- Fourteen candidates match 14 live ledger names (70% name-match candidate coverage). Exact applied-SQL equivalence confirmed: 0/20; no authoritative applied-SQL artifacts have been obtained.
+- Six remote entries still lack original SQL: `restrict_rls_auto_enable_function_execution`, `optimize_zakaria_rls_and_foreign_keys`, `repair_zakaria_saved_source_validation`, `zakaria_rc22_private_records_and_unapproved_drafts`, `zakaria_rc22_draft_source_allowlist`, and `zakaria_rc31_optional_encrypted_staging_vault`.
+- One extra historical source candidate, `fix_saved_conversation_json_precedence`, has no matching remote ledger entry and remains unclassified.
+
+### Current schema evidence — read-only
+
+Catalog-only inspection confirms 13/13 public tables have RLS enabled. The RC22 personal-records and review-drafts tables and RC31 encrypted-vault table are present with owner-scoped policies; the source allowlist and nonpublication/unauthorised draft constraints are present; the saved-conversation validator contains the corrected JSONB source expression. The `zakaria_review_drafts(user_id)` index remains absent, matching the earlier Performance Advisor warning. This proves current schema state only, not original migration authorship or exact applied SQL.
+
+### Safe CLI interpretation
+
+Current Supabase CLI documentation says `db pull` requires a running Docker-compatible daemon, creates a local migration snapshot, and can optionally insert a remote migration-history row. `migration repair` mutates only the migration ledger; it does not apply or recover SQL. Neither command was run. Do not use history repair to disguise missing migration bodies.
+
+See:
+- `docs/migration-recovery/README.md`
+- `docs/migration-recovery/manifest.json`
+- `docs/migration-recovery/RC98-CATALOG-INVENTORY.md`
+- `docs/RC97_PROGRESS_METRIC_RECONCILIATION.md`
+
+The migration-history blocker remains open. No staging or production writes, migration applications, function deployments, Auth user creation, provider calls, or release actions occurred. Current product/build 62%, verification 73%, and launch readiness 28% remain unchanged.
