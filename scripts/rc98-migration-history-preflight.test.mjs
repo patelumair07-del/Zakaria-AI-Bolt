@@ -53,7 +53,7 @@ test("same timestamp with a different name is a hard conflict", () => {
   assert.equal(result.counts.versionConflicts, 1);
 });
 
-test("active local-only migrations block because they may be pending", () => {
+test("a future local migration is reported as pending without hiding history drift", () => {
   const result = auditMigrationHistory({
     remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
     activeFiles: [
@@ -61,8 +61,31 @@ test("active local-only migrations block because they may be pending", () => {
       "20261126180500_new_policy.sql",
     ],
   });
+  assert.equal(result.status, "RECONCILED_WITH_PENDING");
+  assert.deepEqual(result.pendingLocalMigrations.map(x => x.name), ["new_policy"]);
+  assert.equal(result.counts.unexpectedLocalOnly, 0);
+});
+
+test("an old local-only migration remains a hard blocker", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
+    activeFiles: [
+      "20261031090755_create_users.sql",
+      "20261030000000_stale_migration.sql",
+    ],
+  });
   assert.equal(result.status, "BLOCKED");
-  assert.deepEqual(result.activeLocalOnly.map(x => x.name), ["new_policy"]);
+  assert.equal(result.counts.unexpectedLocalOnly, 1);
+});
+
+test("an active same-name migration with the wrong timestamp blocks even when an exact archive exists", () => {
+  const result = auditMigrationHistory({
+    remoteMigrations: [{ version: "20261031090755", name: "create_users" }],
+    activeFiles: ["20261016102200_create_users.sql"],
+    archiveFiles: ["20261031090755_create_users.sql"],
+  });
+  assert.equal(result.status, "BLOCKED");
+  assert.equal(result.counts.activeNameConflicts, 1);
 });
 
 test("extra archived files are surfaced but do not silently match remote history", () => {
