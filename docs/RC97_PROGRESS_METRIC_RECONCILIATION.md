@@ -58,6 +58,7 @@ A read-only comparison of the live staging migration ledger and repository histo
 - Historical branch `zakaria-v158-privacy-navigation-release-qa` (commit `4ea6d9a556e5f5fc58beb2b2a3b57a48d08a85`) contains 15 historical SQL source candidates.
 - All 15 candidates were copied into `docs/migration-recovery/source-candidates/` and re-fetched from the documentation branch. All 15 Git blob hashes match the historical originals.
 - Fourteen candidate names correspond to 14 entries in the live ledger. This is a name/source match only, not proof that the SQL applied to staging was byte-identical.
+- Historical source-candidate coverage by matching name: 14/20 entries (70%). Exact deployed-SQL equivalence confirmed: 0/20, because no authoritative applied-SQL artifacts have yet been obtained. This is a recovery index, not a migration-completion percentage.
 - Six ledger entries still have no recovered SQL source: `restrict_rls_auto_enable_function_execution`, `optimize_zakaria_rls_and_foreign_keys`, `repair_zakaria_saved_source_validation`, `zakaria_rc22_private_records_and_unapproved_drafts`, `zakaria_rc22_draft_source_allowlist`, and `zakaria_rc31_optional_encrypted_staging_vault`.
 - The fifteenth historical candidate, `fix_saved_conversation_json_precedence`, has no matching entry in the current remote migration ledger and remains unclassified.
 
