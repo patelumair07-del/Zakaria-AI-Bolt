@@ -113,3 +113,8 @@ A fresh tree-level scan inspected all 21 currently listed `zakaria-v*` branches 
 ## RC104 Deno-native transport runtime tests
 
 Application PR #22 adds `scripts/rc102-deno-edge-transport.test.ts`. It imports the production transport module directly and exercises it in Deno without a database, network request, provider credential or live service. All **10/10** tests pass, including an abort-during-stream test that verifies the unread body is cancelled. Deno lint now checks five files (four production Edge Function files plus this test); Deno check covers both function entrypoints and the test module.
+
+
+## RC105 reproducible snapshot cross-check
+
+The committed `remote-ledger-20261127.json` snapshot was compared against a fresh read-only `list_migrations` call on the connected staging project. Both contained 20 rows and matched in exact order, version and name (20/20). The documented preflight command was then run using that committed snapshot and the 17 archived filenames. It returned the expected fail-closed result: BLOCKED, with 2 exact archived version/name matches, 14 name-only candidates, 4 unresolved remote entries, 1 active local-only migration and 1 unmatched archived file.
