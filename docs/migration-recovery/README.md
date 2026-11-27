@@ -12,7 +12,9 @@ The historical branch tree was `1b19ea4cf189b49b882682123b041312a6c68fa5`. It is
 
 ## Recovered source candidates
 
-Fourteen source files have names corresponding to fourteen entries in the staging migration ledger:
+Seventeen SQL source files are now archived: 15 from the v158 historical branch and two additional files recovered from the original database-repair PR #12. Sixteen candidate filenames correspond to remote ledger entries (14 from v158 plus two from PR #12). The PR #12 files have explicit historical documentation stating they were applied with the exact server-returned versions and SQL; their archived Git blob hashes are recorded in the manifest. This is strong provenance, but an independently exported applied-SQL artifact is still needed before claiming byte-for-byte equivalence with the live database.
+
+The original fourteen v158 source files matching ledger entries are:
 
 1. `create_rate_limit_table`
 2. `create_increment_rate_limit_rpc`
@@ -31,9 +33,9 @@ Fourteen source files have names corresponding to fourteen entries in the stagin
 
 A fifteenth recovered file, `20261031105646_fix_saved_conversation_json_precedence.sql`, exists in the historical branch but has no matching entry in the current 20-row remote migration list. It is preserved as an unclassified historical candidate, not counted as an applied migration.
 
-## Six remote migration entries without recovered SQL source
+## Four remote migration entries without recovered SQL source
 
-The current staging ledger includes these six names for which no matching SQL source was found in the inspected repository branches:
+The current staging ledger includes these four names for which no matching SQL source has yet been recovered:
 
 1. `restrict_rls_auto_enable_function_execution`
 2. `optimize_zakaria_rls_and_foreign_keys`
@@ -65,16 +67,16 @@ A separate read-only catalog inventory found the three RC22/RC31-associated tabl
 ## Required reconciliation procedure
 
 1. Obtain an authoritative SQL export / backup or deployment artifact for the exact staging project and relevant schema history. Do not use schema introspection as a substitute for historical migration bodies.
-2. For each of the 20 remote ledger entries, record the exact remote version, name, source artifact, cryptographic hash, and whether the SQL is byte-identical, semantically equivalent, or unavailable.
-3. Compare the 14 matching candidate files with authoritative SQL. Record differences; do not silently edit the archived originals.
-4. Recover the six missing SQL bodies from trusted backups, deployment logs, archived PR artifacts, or the original migration authoring environment.
+2. For each of the 20 remote ledger entries, record the exact remote version, name, source artifact, cryptographic hash, and whether the SQL is byte-identical, semantically equivalent, or unavailable. The two PR #12 sources are documented as applied in that PR, but keep them marked as historically attested rather than independently database-export verified.
+3. Compare the 16 matching candidate files with authoritative SQL. Record differences; do not silently edit the archived originals.
+4. Recover the four missing SQL bodies from trusted backups, deployment logs, archived PR artifacts, or the original migration authoring environment.
 5. Identify whether the unlisted JSON-precedence candidate was applied outside the migration ledger or superseded by another migration.
 6. Only after full reconciliation, design a forward-only baseline/repair plan. Review it, test it on an isolated disposable database, then obtain explicit staging approval before any staging write.
 7. Never reset, squash, fake migration-history rows, or run `db push` merely to make local and remote version lists match.
 
 ## Safety boundary
 
-No database writes, migration applications, schema changes, function deployments, account creation, provider calls, or production actions were performed during this recovery. The archive is documentation-only and does not alter `supabase/migrations/`.
+No database writes, migration applications, schema changes, function deployments, account creation, provider calls, or production actions were performed during this recovery. The archive is documentation-only and does not alter `supabase/migrations/`. PR #12 recovery evidence: [Repair saved-chat source validation and stalled response handling](https://github.com/patelumair07-del/Zakaria-AI-Bolt/pull/12), source head `56b5c50e52a3287450f932de535cc92bdace1912`.
 
 ## Evidence references
 
