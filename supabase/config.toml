@@ -28,3 +28,13 @@
 
 [functions.zakaria-ai-chat]
 verify_jwt = false
+
+# Isolated staging copy. It performs its own Supabase Auth user validation,
+# including rejecting anonymous accounts, before rate limiting. Keep gateway
+# verification disabled only because the function validates the bearer token
+# itself with auth.getUser; this is not anonymous access.
+# Browser use remains fail-closed until ZAKARIA_ALLOWED_ORIGIN is configured.
+# The source has a hard false provider gate; do not enable model spend here
+# without explicit approval, separate credentials and live acceptance.
+[functions.zakaria-ai-chat-staging]
+verify_jwt = false
