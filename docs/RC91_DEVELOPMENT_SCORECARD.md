@@ -158,3 +158,30 @@ The source files changed on the application candidate were fetched back and blob
 6. Explicit release approval.
 
 No production or staging deployment, database mutation, provider credential setup, provider call, PR merge or religious-content publication occurred.
+
+## RC95 live staging reconciliation — 27 November 2026
+
+A read-only audit was performed against the Supabase project already hard-coded as the dedicated staging target in `src/features/rc35/stagingSession.ts`. This corrects the previous status wording: **a staging project and endpoints do exist**; the blocker is deployment/source drift and deliberately disabled AI, not a missing project.
+
+### Confirmed live environment state
+
+- Supabase project `xuibdmkeuuildziobylk` is `ACTIVE_HEALTHY` in `eu-west-1`.
+- Two Edge Functions are deployed and active: `zakaria-ai-chat-staging` and `zakaria-timetable-staging`. Both report version 2 and last update 31 October 2026. Both report gateway `verify_jwt=true`.
+- The deployed chat function explicitly hard-codes `providerKey = ""` with the comment `STAGING ONLY: no Groq charges`. It returns `mode: "not-configured"` for ordinary model responses. This is intentional cost protection, not a transient browser failure.
+- The deployed chat handler currently uses hashed client/IP identifiers for rate limiting. It does not independently call `auth.getUser` or reject `user.is_anonymous`; gateway JWT verification alone is not proof of a non-anonymous signed-in user.
+- The current application candidate contains a newer tracked handler at `supabase/functions/zakaria-ai-chat/{index.ts,transport.ts}` which verifies the supplied user token with Supabase Auth, rejects anonymous users, and rate-limits by verified account ID. However, the repository has no `zakaria-ai-chat-staging` or `zakaria-timetable-staging` source directory, and `supabase/config.toml` only defines `zakaria-ai-chat`. The active staging functions are therefore not reproducible from the current repository branch.
+- The staging Auth project currently has **0 registered users**, so real two-account isolation and live session acceptance cannot yet be performed.
+- The staging database has 20 migration versions recorded through 22 November 2026. The candidate migration `20261126180500_bounded_rate_limit_retention.sql` is not applied there. The existing `increment_rate_limit(text,bigint)` RPC is present; read-only privilege checks confirmed anon and authenticated cannot execute it, while service_role can.
+- All 13 inspected public tables report RLS enabled. Security Advisor INFO findings identify three intentionally policy-free internal tables: `account_deletion_attempt_windows`, `ai_provider_daily_budget`, and `rate_limit_windows`. No policy or grant changes were made.
+- Performance Advisor reports nine RLS init-plan optimisation notices, one missing covering index on `zakaria_review_drafts.user_id`, and 12 currently unused indexes. With zero registered accounts and no demonstrated workload, these are recorded as optimisation candidates, not release blockers.
+
+### Required blocker resolution
+
+1. Reconcile the deployed staging chat and timetable function sources into the repository, with an explicit staging config entry and reproducible deployment bundle.
+2. Review the deployed staging function's authentication boundary and replace the current IP-only/non-user-verified path with the tracked verified-account implementation.
+3. Review and apply the pending bounded-retention migration to staging only after explicit staging approval and a migration acceptance run.
+4. Create two authorised test accounts through the normal Auth flow, then execute real two-account isolation, session-expiry, anonymous-token rejection, CORS/origin and rate-limit tests.
+5. Keep model-provider activation disabled until provider credentials, spending controls and actual cost approval are separately authorised. Do not substitute production endpoints or credentials.
+
+This was a read-only audit. No Edge Function was deployed, no SQL migration or other database write was run, no Auth user was created, no provider secret was inspected, no model request was made, and no content was published. PRs #22 and #23 remain drafts. Hosted GitHub runner allocation remains a separate blocker; the independently verified Vercel sandbox results recorded above remain test evidence, not hosted CI status.
+
