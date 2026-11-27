@@ -146,3 +146,41 @@ The fail-closed local preflight on the application branch reports: active exact 
 Verification: 64 Vitest files / 1,877 tests, 107 Node tests, TypeScript typecheck and production build passed. The build's 10 release-transfer tests passed, bundle credential-pattern audit checked 23 files, and initial JavaScript budget remained 294,993 bytes with 14 deferred chunks.
 
 No remote migration command, ledger repair, schema write, deployment, or production action occurred. Keep all recovered sources outside `supabase/migrations/` until applied SQL is independently verified and a forward-only reconciliation plan is approved.
+
+
+## RC105 — read-only catalogue verification of RC22 / RC31 state (27 November 2026)
+
+A fresh read-only query against staging `xuibdmkeuuildziobylk` confirms the current resulting database objects and their access boundaries. This verifies live state, not the historical SQL body that created them.
+
+### RC22 personal records and review drafts
+
+- `public.zakaria_personal_records` and `public.zakaria_review_drafts` both exist with RLS enabled.
+- Both tables have owner-scoped SELECT, INSERT and DELETE policies for `authenticated`, requiring `auth.uid() = user_id` and rejecting JWTs marked anonymous.
+- Authenticated table grants are SELECT, INSERT and DELETE only; no UPDATE grant was returned.
+- Personal records enforce a fixed allowlist of six record keys, JSON object payload version 1, a 30,000-byte payload limit, unique (user_id, record_key), and cascading auth-user FK.
+- Review drafts enforce category/title/body bounds, an allowlisted official Zakaria domain source URL, and fixed values `not_requested`, `not_published`, `not_confirmed` for approval/publication/mosque authorisation. The RLS INSERT check also enforces those three values.
+- Review drafts have no policy or grant to publish or approve mosque notices.
+
+### RC31 encrypted staging vault
+
+- `public.zakaria_encrypted_vaults` exists with RLS enabled and owner-scoped SELECT, INSERT and DELETE policies that reject anonymous users.
+- Authenticated grants are SELECT, INSERT and DELETE only; no UPDATE grant was returned. A unique (user_id, slot) key and a fixed `primary` slot support insert-once semantics.
+- Envelope constraint requires AES-256-GCM, PBKDF2-SHA256, 310,000 iterations, base64-shaped salt/IV/payload, and a 4.2 MB maximum JSON envelope. It stores an encrypted envelope rather than plaintext app records.
+- The current table contains zero rows in staging.
+
+### Missing RLS event-trigger migration
+
+- Event trigger `ensure_rls` is enabled for `ddl_command_end` and points to `public.rls_auto_enable()`.
+- The function is SECURITY DEFINER, owned by postgres, and has a pg_catalog-only search path.
+- Its ACL is `{postgres=X/postgres}`; direct EXECUTE privilege checks for PUBLIC, anon, authenticated and service_role all return false.
+- This is strong live evidence that the intended restricted-execution state is present. It is not the original migration source or a record of the exact command sequence used to achieve it.
+
+### Interpretation and boundary
+
+All four previously unrecovered migration names now have their corresponding current database objects/behaviour identified:
+1. `restrict_rls_auto_enable_function_execution` — restricted function ACL confirmed.
+2. `zakaria_rc22_private_records_and_unapproved_drafts` — private personal-record and non-publishable draft schema/policies confirmed.
+3. `zakaria_rc22_draft_source_allowlist` — official Zakaria domain source constraint confirmed.
+4. `zakaria_rc31_optional_encrypted_staging_vault` — encrypted vault table, envelope checks and owner policies confirmed.
+
+This materially narrows the risk assessment, but **does not recover any of the four original SQL files**. The migration ledger remains 20/20, while the source archive still has only 17 files and independently exported applied-SQL equivalence remains 0/20. Do not fabricate historical SQL from current catalog definitions, do not insert guessed files into `supabase/migrations/`, and do not push or repair the ledger. Obtain original migration artifacts or a trusted deployment/export record before a reviewed reconciliation.
