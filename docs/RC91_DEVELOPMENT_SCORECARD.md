@@ -1,6 +1,6 @@
 # Zakaria AI — RC91 development scorecard
 
-**Snapshot:** 26 November 2026 — RC92 follow-up  
+**Snapshot:** 26 November 2026 — RC94 blocker-first verification  
 **Source of truth:** `patelumair07-del/Zakaria-AI-Bolt`  
 **Active application candidate:** PR #22, branch `fix/rc88-vite-6.4.6-security`  
 **Documentation candidate:** PR #23, branch `docs/rc89-staging-security-clarity`
@@ -11,29 +11,29 @@ These percentages are planning estimates, not automated measurements or claims t
 
 | Workstream | Estimate | Evidence and remaining work |
 |---|---:|---|
-| Core application foundation | 85% | Existing application and broad route/UI test coverage exist. Latest RC91 candidate still needs exact-commit regression verification. |
+| Core application foundation | 85% | Native revision, progress and roadmap routes are now wired. Full application typecheck, test suite, production build and Chromium acceptance passed in the isolated Vercel sandbox. Hosted GitHub CI status checks remain blocked by runner allocation. |
 | AI chat and provider integration | 60% | Secure server-side provider path and request validation exist. Provider credentials are not configured; live AI is therefore not operational. |
 | Religious safety and source grounding | 75% | Explicit Qur'an verse retrieval, citation scanning, fallback responses, and hadith citation restrictions exist. Hadith retrieval and independent scholarly/source review are not implemented. |
 | Zakaria-specific knowledge | 10% | Safety rules explicitly prevent guessing local information. Approved mosque/community source ingestion, provenance review, freshness and retrieval are still outstanding. |
-| Security and privacy controls | 75% | Verified-account auth, fail-closed DB rate limits, explicit-origin CORS, bounded payloads and session cancellation protections exist in code. Latest changes are untested; staging isolation and live two-account acceptance remain outstanding. |
-| Automated QA and release verification | 55% | Targeted knowledge retrieval, integration and source-packet suites now pass in an isolated Linux sandbox; focused strict TypeScript checks covering the provider and its safety/request dependencies, lockfile install and dependency audit pass. Full application build, broad browser acceptance and database tests remain outstanding. |
+| Security and privacy controls | 75% | Verified-account auth, fail-closed DB rate limits, explicit-origin CORS, bounded payloads and session cancellation protections exist. PGlite migration checks and synthetic account/consent flows pass; real Supabase staging, concurrent DB behaviour and two-account acceptance remain outstanding. |
+| Automated QA and release verification | 75% | Full application tests, typecheck, production build, dependency and bundle audits, 12 Chromium suites, synthetic staging suites, offline acceptance checks and deterministic release-transfer round-trip now pass in an isolated Vercel Linux sandbox. Hosted CI, real Supabase staging and physical-device acceptance remain outstanding. |
 | Staging and production release path | 10% | Staging plan and safe configuration gates are documented. No separately verified staging endpoint, approved credentials, release acceptance or deployment exists. |
 
 ### Overall estimates
 
 - **Product/build progress: 60%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). The weighted mean is 59.5%, rounded to 60%. Deployment is tracked separately.
-- **Verification progress: 60%** — planning estimate for completion of the verification workstream, not a pass rate. In an isolated Vercel Linux sandbox populated with the exact relevant files from the authorised GitHub connection: `npm ci --ignore-scripts` passed (92 packages), `npm audit --audit-level=moderate` reported 0 vulnerabilities, focused strict TypeScript validation passed, and 3 relevant Vitest suites passed (60/60: retrieval 43, retrieval integration 11, source-packet pipeline 6). Vitest: 5 suites, 95 tests passed (43 retrieval tests, 11 retrieval integration tests, 6 knowledge-packet pipeline tests, 29 live-provider transport tests, 6 bounded JSON reader tests). The provider suite was run from the exact relevant source snapshot; a response-body cancellation fixture was corrected to ensure the session switch occurs after body reading actually begins. The four rate-limit migrations passed 13/13 isolated PGlite checks across two runs. Coverage includes migration application, RLS enabled with no policies, SECURITY DEFINER/search_path, anon/authenticated table privilege denial, service-role privileges, denied direct RPC execution, counter increments, identifier and timestamp boundaries, the 500-row retention cap and exact 24-hour cutoff preservation. This is targeted evidence, not a full repository build or actual Supabase staging acceptance. Latest exact-head GitHub Actions runs #199 (real build), #103 (RC44 acceptance) and #26 (Windows fallback) still failed before any steps, with `runner_id=0`, empty runner names and zero steps.
+- **Verification progress: 70%** — planning estimate, not a pass rate. In the isolated Vercel Linux sandbox, `npm ci --ignore-scripts` passed (92 packages), `npm run typecheck` passed, `npm test` passed (64 Vitest files and 83 Node tests), `npm run build` passed, `npm audit --audit-level=moderate` reported 0 vulnerabilities, and the production bundle credential/size audit passed (23 files, 294,993 initial JavaScript bytes, 14 deferred chunks). Twelve Chromium suites passed **2,891 assertions** across responsive and light/dark configurations; RC44 covered 165 route visits and 1,572 checks. Synthetic staging suites passed **456 checks** (encrypted backup 126, timetable review 210, explicit AI consent 120). Nine offline verification scripts passed **102,191 assertions**. The four rate-limit migrations passed 13/13 isolated PGlite checks. Release-transfer pack/restore and byte-reproducibility passed for 23 files, 117 chunks and 626,892 bytes. Changed source, test and workflow files in the sandbox were SHA-verified against the current PR branch. This does not replace hosted GitHub CI, real Supabase staging, live provider testing or physical-device acceptance; the latest application commit has no GitHub status checks because runner allocation still fails before workflow steps.
 - **Launch readiness: 27%** — deployment, exact-commit QA, staging isolation, approved knowledge content and operational credentials remain major blockers.
 
 These numbers are intentionally conservative. They should move only when evidence changes, not merely when code is committed.
 
 ## RC91 change included in the current candidate
 
-PR #22 includes migration `20261126180500_bounded_rate_limit_retention.sql` (commit `bafeb0ae30ce686cf943c5eb28e6a6769e01ba3f`). It adds an index and opportunistically removes at most 500 rate-limit rows older than 24 hours per RPC call. It preserves service-role-only execution. It is committed but unapplied and untested; it is not a scheduled cleanup guarantee.
+PR #22 includes migration `20261126180500_bounded_rate_limit_retention.sql` (commit `bafeb0ae30ce686cf943c5eb28e6a6769e01ba3f`). It adds an index and opportunistically removes at most 500 rate-limit rows older than 24 hours per RPC call. It preserves service-role-only execution. It is committed and verified in isolated PGlite tests, but remains unapplied to Supabase; it is not a scheduled cleanup guarantee.
 
 ## Critical launch blockers
 
-1. Obtain an authorised runner or build environment with private repository access and execute the exact latest commit.
+1. Restore an authorised GitHub-hosted runner or connect an approved external CI runner so the latest commit receives recorded hosted status checks; isolated Vercel results are not a substitute for GitHub CI.
 2. Complete real isolated-Supabase migration acceptance, including multi-session concurrent increments, stale-row pruning, service-role permissions and failure behaviour; PGlite checks do not replace this.
 3. Establish a genuinely isolated staging Supabase project and separately configured staging function; do not repoint the production function.
 4. Configure provider credentials only as staging server-side secrets, with spending limits and rotation.
@@ -62,7 +62,7 @@ The application draft now tightens the knowledge retrieval trust boundary:
 - Added `docs/RC92_KNOWLEDGE_INGESTION_PLAN.md` defining source classes, approval lifecycle, version/hash binding, freshness rules, retrieval provenance, prompt-injection handling and minimum acceptance tests. It is design-only; no content or approval authority was added.
 - Regression coverage now includes missing references, unsafe URLs, embedded credentials, missing approval/review timestamps and a valid HTTPS reference.
 
-This is a code and test change only. Targeted tests have now executed in an isolated Linux sandbox; full application build and browser acceptance remain unverified because GitHub Actions still cannot allocate runners. The eight Zakaria knowledge modules remain intentionally empty; no mosque timetable, announcement, programme, contact detail or religious source content has been added.
+This is a code and test change only. Full application build, typecheck, unit suite and browser acceptance have since passed in an isolated Vercel Linux sandbox; GitHub-hosted CI status checks remain unavailable because runner allocation fails before steps. The eight Zakaria knowledge modules remain intentionally empty; no mosque timetable, announcement, programme, contact detail or religious source content has been added.
 
 ## RC92 alternate verification evidence (26 November 2026)
 
@@ -124,4 +124,37 @@ Application PR #22 now contains three additional Vitest cases in `src/zakaria-ai
 
 The updated test file was fetched back from GitHub and its blob SHA verified. A separate Node 22 built-in test harness exercised seven bounded-reader behaviours against a local copy of the current reader implementation: split UTF-8 decoding, header/body overflow, invalid JSON, malformed UTF-8, already-aborted signal, cancellation during a stalled read, invalid limits, malformed content length and streamed-overflow cancellation. **7/7 local harness tests passed.** This is a narrow, manually constructed check, not a Vitest run of the newly committed file. The three new Vitest cases remain pending execution on an authorised environment; the previous 95/95 Vitest result applies to the earlier test-file revision only.
 
-No application runtime source changed. GitHub Actions reported no status checks for the new commit at the time of inspection. Full repository acceptance, exact-commit Vitest execution, full build, browser acceptance and staging verification remain outstanding. No secrets, provider calls, database changes, deployment, merge or religious-content publication occurred.
+No application runtime source changed in the bounded-reader follow-up. The later RC94 candidate includes the full suite result: 64 Vitest files and 83 Node tests passed, including the expanded bounded-reader cases. Full typecheck and production build also passed in the isolated sandbox. GitHub Actions still reports no status checks for the latest commit because runner allocation fails before steps. Real staging, live provider calls, database changes, deployment, merge and religious-content publication remain outstanding.
+
+
+## RC94 blocker-first verification and release-path fixes (26 November 2026)
+
+Application PR #22 now points to `0bca8146f952d80512e255072ee5a9d312beabd6`. The blocker-first pass corrected the missing native `/revision`, `/progress` and `/roadmap` route wiring, stabilised lazy-route and course-switch browser assertions, aligned progress milestone checks with the current target rubric, and corrected the staging-consent test to wait for SPA navigation and match the rendered error/retry accessibility labels.
+
+A further release-path blocker was found: Vite's generated `.vite/manifest.json` was rejected by the release-transfer path guard. The guard now permits only the exact `.vite` directory and `.vite/manifest.json` file; arbitrary hidden paths such as `.env`, traversal paths and symlinks remain rejected. A regression test covers the allowlist and rejection boundary.
+
+### RC94 verification evidence
+
+- `npm run typecheck`: passed.
+- `npm test`: 64 Vitest files passed; 83 Node tests passed (including the new Vite-manifest release-transfer regression).
+- `npm run build`: passed; 294,993 initial JavaScript bytes and 14 deferred chunks.
+- `npm audit --audit-level=moderate`: 0 vulnerabilities.
+- Production bundle credential-pattern audit: 23 files checked, passed.
+- Chromium: 12 suites, 2,891 assertions passed; RC44 covered 165 route visits and 1,572 checks.
+- Synthetic staging acceptance: 456 assertions passed across encrypted backup (126), timetable review (210) and live-AI consent (120). All requests were intercepted by local fixtures; no real Supabase or provider endpoint was called.
+- Nine offline verification scripts: 102,191 assertions passed.
+- Rate-limit migrations: 13/13 isolated PGlite checks passed. No migration was applied to Supabase.
+- Release transfer: 23 files, 117 chunks and 626,892 bytes packed and restored; SHA-256 manifest verification and byte-reproducibility check passed. The result explicitly records `productionApproval: false`.
+
+The source files changed on the application candidate were fetched back and blob-hash checked against the GitHub PR branch before final validation. The Vercel sandbox is an isolated build/test environment, not a Vercel deployment. GitHub Actions still has no status records for the latest commit (`0bca8146...`); hosted runner provisioning remains a blocker.
+
+### Still blocked — do not release
+
+1. GitHub Actions runner allocation and hosted CI status checks.
+2. Real isolated Supabase migration, grant, concurrency and Edge Function acceptance.
+3. A separately isolated staging project/function and approved server-side provider credentials.
+4. Approved Zakaria Masjid/community source content and provenance review.
+5. Physical-device/manual accessibility, privacy and two-account acceptance.
+6. Explicit release approval.
+
+No production or staging deployment, database mutation, provider credential setup, provider call, PR merge or religious-content publication occurred.
