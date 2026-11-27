@@ -9,7 +9,7 @@ const hash=(b,alg="sha256")=>createHash(alg).update(b).digest("hex");
 const check=(v,msg)=>{if(!v)throw Error(msg)};
 const sha=s=>typeof s==="string"&&/^[a-f0-9]{40}$/.test(s);
 const digest=s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s);
-const safe=p=>typeof p==="string"&&p.length<=200&&p.split("/").every(s=>/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(s)&&s!=="."&&s!=="..");
+const safe=p=>typeof p==="string"&&p.length<=200&&(p===".vite"||p===".vite/manifest.json"||p.split("/").every(s=>/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(s)&&s!=="."&&s!==".."));
 const exact=(v,keys)=>!!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(v,k));
 function realDir(p){const r=resolve(p);check(lstatSync(r).isDirectory()&&realpathSync(r)===r,"Directory must be real, not a symlink.");return r}
 function fresh(p){const r=resolve(p);check(!existsSync(r),"Output already exists.");realDir(dirname(r));return r}
