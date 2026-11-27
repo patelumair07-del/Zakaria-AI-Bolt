@@ -138,4 +138,3 @@ DO $test$ BEGIN
  IF (SELECT count(*) FROM pg_temp.saved_conversations) <> 2 OR EXISTS (SELECT 1 FROM pg_temp.saved_conversations WHERE updated_at IS NULL) THEN RAISE EXCEPTION 'Valid source fixtures failed'; END IF;
 END $test$;
 DROP TABLE pg_temp.saved_conversations;
-
