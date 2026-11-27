@@ -5,7 +5,7 @@
   "source_ref": "zakaria-v158-privacy-navigation-release-qa",
   "source_commit": "4ea6d9a556e5f5fc58beb2b2a3b57a48d08a85",
   "source_tree": "1b19ea4cf189b49b882682123b041312a6c68fa5",
-  "archive_kind": "historical-source-candidates-not-verified-applied-migrations",
+  "archive_kind": "historical-source-candidates-plus-server-log-recovered-sql-not-independent-applied-export",
   "files": [
     {
       "file": "20261016102200_create_rate_limit_table.sql",
@@ -116,6 +116,150 @@
       "source_commit": "56b5c50e52a3287450f932de535cc92bdace1912",
       "source_path": "supabase/migrations/20261031192512_repair_zakaria_saved_source_validation.sql",
       "recovery_evidence": "PR #12 diff and exact source blob"
+    },
+    {
+      "file": "20261031090755_restrict_rls_auto_enable_function_execution.sql",
+      "git_blob_sha": "f8d29510026f9e96918c79739540e603873c6287",
+      "bytes": 86,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:07:55Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090818_create_rate_limit_table.sql",
+      "git_blob_sha": "ff12b7a4fa55a827a20bd078dcdebfb4d26c9c11",
+      "bytes": 1710,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:08:18Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090821_create_increment_rate_limit_rpc.sql",
+      "git_blob_sha": "1a43b70dbd4866f2de8ec0f5ee15a52ab1ffa6c7",
+      "bytes": 2220,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:08:21Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090823_lockdown_rate_limit_permissions.sql",
+      "git_blob_sha": "f95c26b4a6e153c11e4bacb4293fd0e0a7d01fbb",
+      "bytes": 2152,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:08:23Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090826_add_private_user_profiles_and_saved_chats.sql",
+      "git_blob_sha": "6457a3fec5ae4194254463b3b12ce1c679159b35",
+      "bytes": 3667,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:08:26Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090829_harden_saved_conversations.sql",
+      "git_blob_sha": "b8b121e7476730d9ab6e6dd18f19a3244f2c3727",
+      "bytes": 5904,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:08:29Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090846_privacy_harden_rate_limit_identifiers.sql",
+      "git_blob_sha": "261190bf4dee171bd2c936481efd597d7a32e474",
+      "bytes": 2334,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:08:46Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090848_add_age_category_to_profiles.sql",
+      "git_blob_sha": "13fe2c0b2653fd2d5374dbbb39ecf451dd52158f",
+      "bytes": 532,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:08:48Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090851_add_moderated_community_alerts.sql",
+      "git_blob_sha": "8cdf53ac142c1d4334283ad04de8c7b04ed79465",
+      "bytes": 3260,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:08:51Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090852_add_answer_review_workflow.sql",
+      "git_blob_sha": "d99c3de0f3f6a218a2b2999a1e36454b0647d876",
+      "bytes": 8061,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:08:52Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090902_guard_review_history_and_edit_drafts.sql",
+      "git_blob_sha": "f8b8a963c64e01643de848d83a0668e55c832c06",
+      "bytes": 7478,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:09:02Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090905_bound_saved_chat_quota.sql",
+      "git_blob_sha": "9539ba4dcf55be951bf5a65fe56e1a15010397d3",
+      "bytes": 1385,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:09:05Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090907_require_eligible_age_on_signup.sql",
+      "git_blob_sha": "a3bb6c87bd993d731b7452db50e0c5dcb224d804",
+      "bytes": 2768,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:09:07Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090909_add_global_ai_provider_budget.sql",
+      "git_blob_sha": "a5260f8bc3b7fac6af30a173695202edc6293aa7",
+      "bytes": 2066,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:09:09Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261031090916_add_shared_account_deletion_attempt_limit.sql",
+      "git_blob_sha": "c4522426d8c7cbb7247dd0448ea94f25e0518f5a",
+      "bytes": 2601,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-10-31T09:09:16Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261122180631_zakaria_rc22_private_records_and_unapproved_drafts.sql",
+      "git_blob_sha": "87d4364fa0e58f606e5070f9eecb17cefbe70eae",
+      "bytes": 3395,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-11-22T18:06:31Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261122181300_zakaria_rc22_draft_source_allowlist.sql",
+      "git_blob_sha": "5002a7b21765340d5c12bbf1251f4381773bd7bc",
+      "bytes": 200,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-11-22T18:13:00Z; SQL extracted from the logged request body before the migration-history insert."
+    },
+    {
+      "file": "20261122191233_zakaria_rc31_optional_encrypted_staging_vault.sql",
+      "git_blob_sha": "e7cbbe709159348b50fd70af0cd5cf3f7a5e4476",
+      "bytes": 1977,
+      "matching_remote_name": true,
+      "recovery_kind": "supabase_postgres_log_statement",
+      "recovery_evidence": "Executed migration statement recovered from staging postgres_logs at 2026-11-22T19:12:33Z; SQL extracted from the logged request body before the migration-history insert."
     }
   ],
   "recovered_from_pr": 12
