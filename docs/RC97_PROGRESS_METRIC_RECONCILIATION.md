@@ -75,3 +75,8 @@ A read-only comparison of the live staging migration ledger and repository histo
 The archive is deliberately outside `supabase/migrations/` so the recovered historical files cannot be accidentally replayed by the migration runner. No staging or production database writes were performed. See `docs/migration-recovery/README.md` for the provenance, source list and safe reconciliation procedure.
 
 The 62% product/build, 73% verification and 28% launch-readiness estimates are unchanged. Migration-source recovery is progress on a blocker, not permission to apply migrations or a reason to increase launch readiness.
+
+
+### RC98 — current schema evidence
+
+A second read-only catalog inventory confirmed that the current staging schema contains the RC22 personal-records and review-draft tables, the RC31 encrypted-vault table, the draft-source allowlist constraint, nonpublication/unauthorised draft state constraints, owner-scoped policies, and the corrected saved-conversation JSONB validation expression. All 13 public tables have RLS enabled. One `zakaria_review_drafts(user_id)` index remains absent, consistent with the earlier Performance Advisor warning. This is current-state evidence only; it does not recover the original SQL bodies or prove which migration created each object. See `docs/migration-recovery/RC98-CATALOG-INVENTORY.md`.
