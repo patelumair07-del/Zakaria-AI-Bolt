@@ -21,7 +21,7 @@ These percentages are planning estimates, not automated measurements or claims t
 
 ### Overall estimates
 
-- **Product/build progress: 62%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). Using the current row estimates (85, 62, 75, 10, 77 and 78), the weighted mean is 62.0%. Deployment is tracked separately.
+- **Product/build progress: 62%** — weighted planning estimate across core app (20%), AI (20%), religious safety (15%), local knowledge (20%), security (15%) and QA (10%). Using the current row estimates (85, 62, 75, 10, 77 and 82), the weighted mean is 62.4%, rounded to 62%. Deployment is tracked separately.
 - **Verification progress: 76%** — planning estimate, not a pass rate. The last full application run at RC104 passed `npm test` (64 Vitest files / 1,877 tests and 107 Node tests), typecheck and production build; dependency audit reported 0 vulnerabilities, credential-pattern audit checked 23 files and the JS budget remained 294,993 initial bytes with 14 deferred chunks. Twelve Chromium suites passed **2,891 assertions**; synthetic staging suites passed **456 checks**; nine offline checks passed **102,191 assertions**; deterministic release transfer passed for 23 files, 117 chunks and 626,892 bytes. The revised HMAC-only rate-limit migration passed 8/8 sequential isolated PGlite checks. Deno 2.9.6 check/lint and 10 transport tests passed; staging-source parity passed 8/8. RC106 migration preflight scenarios passed 13/13 and archive-integrity tests passed 6/6 in local Node harnesses. The 20 remote migration sources are now reconciled with exact active version/name files. This does not replace hosted GitHub CI, live Supabase staging, live provider testing or physical-device acceptance.
 - **Launch readiness: 31%** — staging deployment and application of the pending migration, two-account acceptance, hosted CI, approved community knowledge and operational credentials remain major blockers.
 
@@ -217,13 +217,13 @@ Executed in the isolated Vercel Linux sandbox using exact GitHub-sourced files f
 - Python TOML parser: both function entries parse and retain the intended handler-owned JWT verification setting.
 - Revised rate-limit migration executed in an isolated PGlite database: **8/8 checks passed**. It verified SECURITY DEFINER and pg_catalog-first search path, role grants, rejection of raw IP/UUID/email/arbitrary identifiers, both HMAC namespaces, atomic increments, invalid timestamp rejection, exact 500-row deletion batches, preservation of the exact two-minute cutoff, and the stale-row index.
 
-**Limitations and release gates:** Deno and the Supabase CLI are not installed in the isolated sandbox, so no Deno bundle/type-check or CLI deployment test is claimed. The deployed staging functions and database remain unchanged; two-account live staging acceptance is still pending. The repository migration history and live project's 20 recorded migration versions also require a deliberate reconciliation review before any migration is applied. Hosted GitHub Actions still has no status checks for the application head because runner allocation fails before workflow steps. PR #22 remains a draft.
+**Historical RC96 limitations (superseded by RC102):** Deno was not installed in that earlier isolated sandbox, so no Deno check was claimed at RC96. RC102 later recovered Deno 2.9.6 and completed source check/lint and transport tests. The Supabase CLI deployment test and live two-account staging acceptance remain outstanding. The deployed staging functions and database remain unchanged; two-account live staging acceptance is still pending. The repository migration history and live project's 20 recorded migration versions also require a deliberate reconciliation review before any migration is applied. Hosted GitHub Actions still has no status checks for the application head because runner allocation fails before workflow steps. PR #22 remains a draft.
 
 No staging or production deployment, database write, Auth-user creation, provider-secret access/configuration, live model request, PR merge or community-content publication occurred.
 
 
 
-## RC98 migration-history recovery and historical progress reconciliation (27 November 2026)
+## RC98 historical migration-history snapshot — superseded by RC106 (27 November 2026)
 
 ### Recovered historical progress figures
 
@@ -270,7 +270,7 @@ The current application head `0ea2e203487239e3bfc2934f67f655ab37e9981c` has seve
 All seven jobs report `runner_id=0`, an empty runner name, and `steps=0`; each failed within approximately two seconds of job start. This confirms these failures occurred before workflow steps executed. They are runner-allocation failures, not evidence that the application test suites themselves failed. They still leave hosted CI uncertified. Isolated Vercel verification remains separate evidence and cannot turn these checks green.
 
 
-## RC100 — two historical database migrations recovered (27 November 2026)
+## RC100 historical PR12 source recovery — superseded by RC106 (27 November 2026)
 
 A targeted historical PR search found PR #12, `zakaria-v153-database-chat-reliability`, head `56b5c50e52a3287450f932de535cc92bdace1912`. Its original diff contains the exact source files for two previously missing ledger entries:
 
@@ -287,7 +287,7 @@ Migration recovery accounting is now:
 
 The optimization migration's three FK indexes cover review actions, reviewer grants and community-alert creators. They do not cover the separate current `zakaria_review_drafts(user_id)` warning.
 
-No active migration files were added, no migration was applied, no remote database or ledger was changed, and no release-readiness score increase is claimed. Full provenance is in `docs/migration-recovery/README.md`, `manifest.json` and `RC98-CATALOG-INVENTORY.md`.
+At RC100, no active migration files had yet been restored. RC106 supersedes that state: all 20 exact remote migration files are now active in the repository. No migration was applied and no remote database or ledger was changed. Full provenance is in `docs/migration-recovery/README.md`, `manifest.json` and `RC98-CATALOG-INVENTORY.md`.
 
 
 ## RC106 — complete migration-source recovery and Deno verification (27 November 2026)
