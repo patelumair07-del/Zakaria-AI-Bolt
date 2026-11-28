@@ -40,6 +40,9 @@ jobs:
       - name: TypeScript validation
         shell: pwsh
         run: npm run typecheck
+      - name: RC98 deterministic study planner regression tests
+        shell: pwsh
+        run: node scripts/rc98-study-plan.test.mjs
       - name: Unit and repository regression tests
         shell: pwsh
         run: npm test
