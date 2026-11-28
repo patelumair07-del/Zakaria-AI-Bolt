@@ -31,7 +31,8 @@ Migration: `supabase/migrations/20261128120000_optimize_zakaria_auth_jwt_rls_and
 - Preserves owner equality and anonymous-user rejection.
 - Preserves the three review-draft initial-state restrictions.
 - Adds only `zakaria_review_drafts_user_id_idx` on `user_id`.
-- Aborts unless the exact nine reviewed policy names, tables, commands, and authenticated-only role shape are present.
+- Aborts unless the exact nine reviewed policy names, tables, commands, authenticated-only roles, owner identifier, anonymous-claim denial, and default-false check are present.
+- Checks for an index-name collision across the whole public schema, not only on the target table.
 - Uses bounded lock and statement timeouts.
 - Does not disable RLS, drop policies, broaden roles, or remove indexes.
 
