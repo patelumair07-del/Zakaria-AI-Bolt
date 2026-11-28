@@ -1,8 +1,7 @@
 import {describe,it,expect} from 'vitest';
-import {makeRevisionCalendar} from './revisionCalendar';
+import {makeRevisionCalendar,normaliseRevisionCourse} from './revisionCalendar';
 describe('RC32 personal calendar',()=>{
  it('preselects supported course links and safely defaults unknown values',async()=>{
-  const {normaliseRevisionCourse}=await import('./revisionCalendar');
   expect(normaliseRevisionCourse('alimiyyah')).toBe('alimiyyah');
   expect(normaliseRevisionCourse('naazirah')).toBe('naazirah');
   expect(normaliseRevisionCourse('unknown')).toBe('hifz');
