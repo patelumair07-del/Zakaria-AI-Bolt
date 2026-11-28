@@ -1,0 +1,136 @@
+-- RC96: optimise JWT claim evaluation and index the review-draft owner FK.
+-- Staging candidate only. This migration is deliberately NOT applied.
+-- Ownership, anonymous-user rejection, and initial draft-state restrictions remain unchanged.
+-- The guard aborts on policy drift instead of silently replacing unexpected policies.
+
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '30s';
+
+DO $guard$
+DECLARE
+  policy_count integer;
+BEGIN
+  SELECT count(*) INTO policy_count
+  FROM pg_policies
+  WHERE schemaname = 'public'
+    AND tablename IN (
+      'zakaria_personal_records',
+      'zakaria_encrypted_vaults',
+      'zakaria_review_drafts'
+    );
+
+  IF policy_count <> 10 THEN
+    RAISE EXCEPTION 'RC96 policy guard failed: expected 10 policies across the three Zakaria tables, found %', policy_count;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename IN (
+        'zakaria_personal_records',
+        'zakaria_encrypted_vaults',
+        'zakaria_review_drafts'
+      )
+      AND (
+        NOT ('authenticated' = ANY(roles))
+        OR (
+          coalesce(qual, '') || ' ' || coalesce(with_check, '')
+        ) NOT ILIKE '%auth.uid%'
+        OR (
+          coalesce(qual, '') || ' ' || coalesce(with_check, '')
+        ) NOT ILIKE '%auth.jwt%'
+      )
+  ) THEN
+    RAISE EXCEPTION 'RC96 policy guard failed: unexpected role or ownership/JWT predicate detected';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'zakaria_review_drafts'
+      AND policyname = 'zakaria_draft_owner_insert'
+      AND cmd = 'INSERT'
+      AND with_check ILIKE '%not_requested%'
+      AND with_check ILIKE '%not_published%'
+      AND with_check ILIKE '%not_confirmed%'
+  ) THEN
+    RAISE EXCEPTION 'RC96 policy guard failed: review-draft initial-state restrictions differ';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_indexes
+    WHERE schemaname = 'public'
+      AND tablename = 'zakaria_review_drafts'
+      AND indexname = 'zakaria_review_drafts_user_id_idx'
+  ) THEN
+    RAISE EXCEPTION 'RC96 policy guard failed: target index name already exists; inspect it before migration';
+  END IF;
+END;
+$guard$;
+
+-- Personal records: owner-only access, authenticated non-anonymous users.
+ALTER POLICY "zakaria_owner_delete" ON public.zakaria_personal_records
+  USING (
+    (select auth.uid()) = user_id
+    AND coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false) = false
+  );
+
+ALTER POLICY "zakaria_owner_insert" ON public.zakaria_personal_records
+  WITH CHECK (
+    (select auth.uid()) = user_id
+    AND coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false) = false
+  );
+
+ALTER POLICY "zakaria_owner_read" ON public.zakaria_personal_records
+  USING (
+    (select auth.uid()) = user_id
+    AND coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false) = false
+  );
+
+-- Encrypted vaults: retain the same owner-only and non-anonymous restrictions.
+ALTER POLICY "zakaria_vault_owner_delete" ON public.zakaria_encrypted_vaults
+  USING (
+    (select auth.uid()) = user_id
+    AND coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false) = false
+  );
+
+ALTER POLICY "zakaria_vault_owner_insert" ON public.zakaria_encrypted_vaults
+  WITH CHECK (
+    (select auth.uid()) = user_id
+    AND coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false) = false
+  );
+
+ALTER POLICY "zakaria_vault_owner_read" ON public.zakaria_encrypted_vaults
+  USING (
+    (select auth.uid()) = user_id
+    AND coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false) = false
+  );
+
+-- Review drafts: preserve the additional initial-state restrictions on INSERT.
+ALTER POLICY "zakaria_draft_owner_delete" ON public.zakaria_review_drafts
+  USING (
+    (select auth.uid()) = user_id
+    AND coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false) = false
+  );
+
+ALTER POLICY "zakaria_draft_owner_insert" ON public.zakaria_review_drafts
+  WITH CHECK (
+    (select auth.uid()) = user_id
+    AND approval_state = 'not_requested'
+    AND publication_state = 'not_published'
+    AND mosque_authorisation = 'not_confirmed'
+    AND coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false) = false
+  );
+
+ALTER POLICY "zakaria_draft_owner_read" ON public.zakaria_review_drafts
+  USING (
+    (select auth.uid()) = user_id
+    AND coalesce((((select auth.jwt()) ->> 'is_anonymous')::boolean), false) = false
+  );
+
+-- PostgreSQL does not automatically index the referencing side of a foreign key.
+-- This supports owner filtering and auth.users deletion cascades.
+CREATE INDEX zakaria_review_drafts_user_id_idx
+  ON public.zakaria_review_drafts (user_id);
