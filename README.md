@@ -35,7 +35,7 @@ The React app also retains links to the 24 historical RC31 destination identitie
 - The adaptive revision planner loads compatible local study records, checks that its source snapshot has not changed, and refuses to export a stale plan. It does not change completion flags.
 - Local browser storage is tied to the website origin and browser profile. Moving between Netlify, another domain, a downloaded HTML file or a different browser does not automatically move records.
 - Backups should be treated as sensitive personal data. Keep encryption, restore validation and explicit user confirmation in place.
-- CI uses staging flags disabled for authentication, live AI, vault and timetable features. Passing a synthetic test is not evidence of real account isolation or live-service authority.
+- The RC44 full-acceptance workflow sets staging flags to disabled for authentication, live AI, vault and timetable features. Passing a synthetic test is not evidence of real account isolation or live-service authority.
 
 ## Development
 
