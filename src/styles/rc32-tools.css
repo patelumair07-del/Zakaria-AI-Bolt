@@ -194,3 +194,18 @@
 .rc98-launch-blocked{padding:.8rem;border-left:4px solid var(--z-focus);background:var(--z-surface)}
 .rc98-launch a{min-height:44px;display:inline-flex;align-items:center}
 .rc98-launch-hosting{padding:.8rem;border:1px solid var(--z-line);border-radius:10px;background:var(--z-surface);overflow-wrap:anywhere}.rc98-launch-hosting a{display:inline;text-decoration:underline}
+
+/* RC98 private Dawah / Tabligh preparation workspace. */
+.rc98-dawah-plan{margin-top:1.25rem;padding:1rem;border:1px solid var(--z-line);border-radius:12px;background:var(--z-raised)}
+.rc98-dawah-plan h2{font-size:1.15rem}
+.rc98-dawah-plan fieldset{border:1px solid var(--z-line);border-radius:10px;padding:.85rem;margin:.8rem 0}
+.rc98-dawah-plan .rc32-vertical-label{display:grid;gap:.4rem;margin:.8rem 0}
+.rc98-dawah-plan .rc32-vertical-label small{font-weight:400;line-height:1.4}
+.rc98-dawah-plan textarea{width:100%;max-width:100%;min-height:76px;resize:vertical;padding:.7rem;border:1px solid var(--z-line);border-radius:9px;background:var(--z-surface);color:var(--z-ink);font:inherit;line-height:1.5}
+.rc98-dawah-plan textarea:focus-visible{outline:3px solid var(--z-focus);outline-offset:2px}
+.rc98-dawah-plan .rc32-editor-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:.85rem 0}
+.rc98-dawah-plan button:disabled{opacity:.55;cursor:not-allowed}
+.rc98-dawah-plan .rc32-check-grid{display:grid;gap:.65rem}
+.rc98-dawah-plan .rc32-check-grid label{display:flex;align-items:flex-start;gap:.65rem;font-weight:500;line-height:1.45}
+.rc98-dawah-plan .rc32-check-grid input{flex:0 0 20px;min-width:20px;min-height:20px;margin-top:.15rem}
+@media(max-width:560px){.rc98-dawah-plan .rc32-editor-controls button{width:100%}}
