@@ -1,5 +1,3 @@
-[Reading 84 lines from start (total: 84 lines, 0 remaining)]
-
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -84,5 +82,3 @@ test("App route table contains only one exact branch for each reviewed route", a
     assert.equal(source.split("if(pathname==='/"+route+"')").length - 1, 1, route + " should have exactly one route branch");
   }
 });
-
-[executed on device: penguin (fbe76812-4cca-4d50-814b-440b38dbdd7f)]
