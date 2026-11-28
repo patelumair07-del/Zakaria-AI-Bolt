@@ -46,7 +46,7 @@ function BoltLanding() {
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
-  const { messages, isLoading, connectionStatus, includeConversationContext, setIncludeConversationContext, sendMessage, retryLastMessage, clearChat } = useZakariaChat();
+  const { messages, isLoading, connectionStatus, includeConversationContext, conversationContextCount, setIncludeConversationContext, sendMessage, retryLastMessage, clearChat } = useZakariaChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   useEffect(()=>subscribeSession(()=>{setInput("");setActivePathway(null)}),[]);
 
@@ -74,7 +74,7 @@ function BoltLanding() {
 
   const handleLiveSend=useCallback(()=>{
     if(!input.trim()||isLoading||!stagingLiveAiAvailable())return;
-    const contextNotice=includeConversationContext?" Earlier user messages and live AI replies from this chat will also be sent (up to 8 messages).":" No conversation history will be included.";
+    const contextNotice=includeConversationContext?" " + conversationContextCount + " earlier eligible message(s) from this chat will also be sent (maximum 8).":" No conversation history will be included.";
     if(!window.confirm("Send this question to the staging AI service?"+contextNotice+" Do not send private information. A request may incur provider usage."))return;
     if(!stagingLiveAiAvailable())return;
     void sendMessage(input,"staging-live");setInput("");
@@ -143,6 +143,7 @@ function BoltLanding() {
           onSend={handleSend}
           onLiveSend={stagingLiveAiAvailable()?handleLiveSend:undefined}
           includeConversationContext={includeConversationContext}
+          conversationContextCount={conversationContextCount}
           onConversationContextChange={setIncludeConversationContext}
           onRetry={retryLastMessage}
           onClear={()=>{clearChat();setInput("");}}
