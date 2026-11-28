@@ -59,4 +59,4 @@ const sparse = new Array(1);
 assert.throws(() => buildStudyPlan(sparse, settings()), /Invalid study tasks/);
 assert.throws(() => buildStudyPlan(tasks, settings({ courses: ["hifz", "hifz"] })), /valid study settings/);
 
-console.log("RC98 study planner: 13 assertions passed");
+console.log("RC98 study planner: 23 assertions passed");
