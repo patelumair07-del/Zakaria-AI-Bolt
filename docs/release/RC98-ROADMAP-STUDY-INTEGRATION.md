@@ -18,6 +18,7 @@ This candidate integrates the recovered project catalogue and study-navigation w
 - Extends the adaptive seven-day planner with per-course totals for unfinished workload, scheduled minutes and remaining minutes; the same breakdown is included in the private plaintext export. Completed tasks remain excluded and no saved study record is written.
 - Adds a current-candidate launch register to the progress dashboard. It enumerates all 12 release gates and keeps each explicitly unverified; historical RC50–RC52 and RC49 evidence is not promoted to an RC98 pass. The panel also displays the verified Netlify concept-preview mismatch.
 - Updates the study planner's `.d.mts` return type for the new per-course workload data and adds a strict declaration contract for the release-gate module, so the UI changes are covered by TypeScript rather than relying on implicit `any`.
+- Replaces the branch README's outdated frontend-only description with an RC98 candidate guide covering the current feature set, local data boundaries, build/test commands, release gates and explicit production blockers. The default `main` README remains unchanged until a reviewed merge.
 - Keeps local study data read-only in Today. No automatic migration, storage write, cloud sync, or remote request is introduced by these links.
 
 ## Verification performed
@@ -39,7 +40,7 @@ This candidate integrates the recovered project catalogue and study-navigation w
 - Real two-account Supabase RLS acceptance, live timetable authority, live AI, or committee approval.
 - Netlify production identity or deployment state. A read-only fetch of `https://zakariaai.netlify.app/` returned the title `Zakaria AI — Community Concept Preview` and describes scripted AI examples and in-memory demo interactions. This does not match the React app's repository `index.html` (`Zakaria AI — Dewsbury`, loading `/src/main.tsx`). No Netlify deployment source, linked repository, deployed commit or deploy configuration has been established. Treat the public concept preview and this React candidate as separate until Netlify ownership/configuration is inspected.
 
-GitHub-hosted React, Chromium and Windows workflows have recently failed before exposing any job steps. Their job step lists were empty and logs unavailable, so the cause remains unknown; this is not evidence that the source passed or failed its tests.
+GitHub-hosted React, Chromium and Windows workflows have recently failed before exposing any job steps. On the latest exact-head check, five jobs completed as failures one to two seconds after their start timestamps; step lists and logs were unavailable. The cause remains unknown; this is not evidence that the source passed or failed its tests.
 
 ## Release boundary
 
