@@ -11,7 +11,7 @@ import {generateChatReply,type ChatSendMode} from "./sendPolicy";
 import { subscribeSession } from "../rc35/stagingSession";
 import type { ChatConnectionStatus } from "./display-safety";
 import { buildLiveConversationContext } from "./conversation-context";
-import {DEFAULT_AI_RESPONSE_MODE,type AiResponseMode} from "./response-modes";
+import {AI_RESPONSE_MODE_LABELS,DEFAULT_AI_RESPONSE_MODE,type AiResponseMode} from "./response-modes";
 
 /** Local chat by default; sending earlier messages requires a separate user opt-in. */
 export function useZakariaChat() {
@@ -101,7 +101,7 @@ export function useZakariaChat() {
     const history=lastHistoryRef.current;
     const responseMode=lastResponseMode.current;
     const historyNotice=history.length ? " It will include " + history.length + " earlier message(s)." : "";
-    if(mode==="staging-live"&&!window.confirm("Send this question again to the staging AI service using the "+responseMode+" response style?"+historyNotice+" Do not include private information. A request may incur provider usage."))return;
+    if(mode==="staging-live"&&!window.confirm("Send this question again to the staging AI service using the "+AI_RESPONSE_MODE_LABELS[responseMode]+" style?"+historyNotice+" Do not include private information. A request may incur provider usage."))return;
     setMessages((prev) => prev.filter((m) => m.status !== "error"));
     void sendMessage(lastMessageRef.current,mode,history,responseMode);
   }, [sendMessage]);
