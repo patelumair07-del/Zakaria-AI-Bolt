@@ -13,7 +13,7 @@ type RoadmapRecord={
 const records:RoadmapRecord[]=[
  ...originalCatalog.features.map(item=>({...item,detail:item.detail??"No further detail recorded."})),
  ...extendedCatalog.items,
- ...proposalCatalog.features.map(item=>({...item,detail:item.acceptance}))
+ ...proposalCatalog.features.map(item=>({...item,origin:"additional concept cohort 11–18",detail:item.acceptance}))
 ];
 const statusLabels:Record<string,string>={
  "linked-page":"Related route exists · parity unverified",
