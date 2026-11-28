@@ -12,10 +12,13 @@
  */
 
 import type { ChatMessage } from "../../features/chat/types";
+import type { AiResponseMode } from "../../features/chat/response-modes";
 
 export interface AiProviderRequest {
   /** The user's latest message text. */
   message: string;
+  /** User-selected teaching style; presentation only, never changes safety policy. */
+  responseMode?: AiResponseMode;
   /** Full conversation history for context (optional, may be truncated). */
   history?: ChatMessage[];
   /** Optional category hint to scope retrieval. */
