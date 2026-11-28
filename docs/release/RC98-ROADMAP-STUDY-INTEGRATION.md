@@ -19,9 +19,10 @@ This candidate integrates the recovered project catalogue and study-navigation w
 
 ## Verification performed
 
-- RC97 release-readiness Node suite: 18/18 passed on the source copied back from this integration branch.
+- Combined RC97 release-readiness and RC98 roadmap-filter Node suites: 24/24 passed on source copied back from this integration branch (18 release-gate/route checks + 6 pure catalogue-filter checks).
 - Catalogue integrity: 100 + 120 + 80 = 300; 300 unique IDs; required fields present.
 - Course deep-link mapping: all five supported courses resolve; unknown and missing values safely default to Hifz.
+- Extracted catalogue filtering into a pure helper and tested unfiltered totals, all three cohort boundaries, intersecting status/category filters, case-insensitive ID/route/acceptance search, whitespace handling and invalid filters.
 - The first RC97 test pass exposed a test-parser limitation: the route registry uses compact comma-separated entries, while the test only recognised line-start entries. The parser was corrected and the complete 18-test suite rerun successfully.
 - Separate RC95/RC96 workbench baseline: 15/15 combined migration/archive/bundle tests, 11/11 chat security/source checks, 23/23 source fingerprints, and 8/8 synthetic auth/vault/timetable tests passed. These are baseline evidence from the RC96 workbench, not tests of every RC98 UI file.
 
