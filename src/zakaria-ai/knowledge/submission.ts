@@ -20,8 +20,11 @@ export function createSourceSubmission(input: { title: string; url: string; kind
   const language = input.language.trim();
   if (!title || title.length > 160) throw new Error("Enter a source title of 1–160 characters.");
   if (typeof input.kind !== "string" || !kinds.includes(input.kind as SourceKind)) throw new Error("Choose a supported source category.");
-  if (!/^https:\/\//i.test(input.url) || input.url.length > 2048) throw new Error("Use a valid HTTPS source URL.");
+  if (typeof input.url !== "string" || input.url.length > 2048) throw new Error("Use a valid HTTPS source URL.");
+  let parsedUrl: URL;
+  try { parsedUrl = new URL(input.url); } catch { throw new Error("Use a valid HTTPS source URL."); }
+  if (parsedUrl.protocol !== "https:" || !parsedUrl.hostname || parsedUrl.username || parsedUrl.password) throw new Error("Use a valid HTTPS source URL without embedded credentials.");
   if (!language || language.length > 40) throw new Error("Enter a language label of 1–40 characters.");
   if (!Number.isFinite(Date.parse(input.submittedAt))) throw new Error("A valid submission timestamp is required.");
-  return { title, url: input.url, kind: input.kind as SourceKind, language, submittedAt: input.submittedAt, submittedBy: "user", status: "pending_review", approvalRequired: true };
+  return { title, url: parsedUrl.toString(), kind: input.kind as SourceKind, language, submittedAt: input.submittedAt, submittedBy: "user", status: "pending_review", approvalRequired: true };
 }
