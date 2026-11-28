@@ -7,6 +7,7 @@ export function RC98LaunchReadiness(){
   <p className="rc32-eyebrow">CURRENT CANDIDATE · FAIL-CLOSED REGISTER</p>
   <h2 id="rc98-launch-title">RC98 launch gates</h2>
   <p>Each gate needs evidence for the exact candidate being considered. Older release reports, route rendering, estimates and draft PR status do not count as current acceptance.</p>
+  <p className="rc98-launch-hosting"><strong>Hosting discrepancy found:</strong> the public <a href="https://zakariaai.netlify.app/" target="_blank" rel="noreferrer">Netlify site</a> currently identifies itself as a Community Concept Preview with scripted examples and in-memory demo interactions. That does not match this repository's React entry page. Its deployment repository and commit are not yet verified.</p>
   <ol className="rc98-launch-list">{RELEASE_GATES.map(gate=><li key={gate.id}>
    <div><strong>{gate.label}</strong><span>Not verified for current candidate</span></div>
    <small>Gate ID: {gate.id}</small>
