@@ -1,5 +1,6 @@
 import {describe,it,expect} from "vitest";
-import {blankStudy,blankDawah,readLegacy,writeExpected,canonicalRecord,COURSES,AREAS} from "./legacyRecords";
+import {blankStudy,blankDawah,readLegacy,writeExpected,canonicalRecord,COURSES,AREAS,BACKUP_KEYS} from "./legacyRecords";
+import {DAWAH_CONVERSATION_KEY,emptyDawahConversation} from "../rc98/dawahConversation.mjs";
 function store(before:Record<string,string>={}){
  const entries=new Map(Object.entries(before));
  return {entries,getItem:(k:string)=>entries.get(k)??null,
@@ -29,6 +30,7 @@ describe("Original RC31 study and Dawah storage contract",()=>{
   expect(JSON.parse(raw)).toEqual(v);
   expect(readLegacy(s,key,blankStudy).value.done[1]).toBe(true);
  });
+ it("adds the new conversation plan without changing the six legacy keys",()=>{expect(BACKUP_KEYS).toHaveLength(8);expect(canonicalRecord(DAWAH_CONVERSATION_KEY,emptyDawahConversation())).toBe(JSON.stringify(emptyDawahConversation()))});
  it("rejects unsupported keys or extra fields",()=>{
   expect(()=>canonicalRecord("unlisted",{version:1})).toThrow();
   expect(()=>canonicalRecord("zakaria_dawah_prep_v1",{...blankDawah(),secret:true})).toThrow();
