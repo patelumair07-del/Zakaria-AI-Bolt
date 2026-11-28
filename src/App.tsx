@@ -13,7 +13,7 @@ import { subscribeSession, stagingLiveAiAvailable } from "./features/rc35/stagin
 import { useZakariaChat } from "./features/chat/use-zakaria-chat";
 import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
-import type { AiResponseMode } from "./features/chat/response-modes";
+import {AI_RESPONSE_MODE_LABELS,type AiResponseMode} from "./features/chat/response-modes";
 
 const RC32TodayOverview = lazy(() => import("./components/RC32TodayOverview").then(m => ({ default: m.RC32TodayOverview })));
 const RC32RevisionPlanner = lazy(() => import("./components/RC32RevisionPlanner").then(m => ({ default: m.RC32RevisionPlanner })));
@@ -76,7 +76,7 @@ function BoltLanding() {
   const handleLiveSend=useCallback((responseMode:AiResponseMode)=>{
     if(!input.trim()||isLoading||!stagingLiveAiAvailable())return;
     const contextNotice=includeConversationContext?" " + conversationContextCount + " earlier eligible message(s) from this chat will also be sent (maximum 8).":" No conversation history will be included.";
-    if(!window.confirm("Send this question to the staging AI service using the "+responseMode+" response style?"+contextNotice+" Do not send private information. A request may incur provider usage."))return;
+    if(!window.confirm("Send this question to the staging AI service using the "+AI_RESPONSE_MODE_LABELS[responseMode]+" style?"+contextNotice+" Do not send private information. A request may incur provider usage."))return;
     if(!stagingLiveAiAvailable())return;
     void sendMessage(input,"staging-live",undefined,responseMode);setInput("");
   },[input,isLoading,sendMessage,includeConversationContext,conversationContextCount]);
