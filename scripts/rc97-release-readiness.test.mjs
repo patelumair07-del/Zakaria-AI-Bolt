@@ -82,3 +82,32 @@ test("App route table contains only one exact branch for each reviewed route", a
     assert.equal(source.split("if(pathname==='/"+route+"')").length - 1, 1, route + " should have exactly one route branch");
   }
 });
+
+test("the 24 preserved RC31 route IDs are unique and each has an explicit preview destination", async () => {
+  const registry = await readFile(new URL("../src/features/rc32/route-registry.ts", import.meta.url), "utf8");
+  const idsBlock = registry.match(/RC31_ROUTE_IDS\s*=\s*\[([\s\S]*?)\]\s*as const/);
+  assert.ok(idsBlock, "canonical RC31 route list must exist");
+  const ids = [...idsBlock[1].matchAll(/"([a-z-]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, 24, "the historical route inventory must remain 24 entries");
+  assert.equal(new Set(ids).size, ids.length, "canonical route IDs must not be duplicated");
+
+  const previewBlock = registry.match(/NATIVE_PREVIEW_PATHS[^=]*=\s*\{([\s\S]*?)\n\}/);
+  assert.ok(previewBlock, "explicit preview route mapping must exist");
+  const mappedIds = [...previewBlock[1].matchAll(/(?:^|\n)\s*(?:"([a-z-]+)"|([a-z-]+))\s*:/g)]
+    .map(match => match[1] ?? match[2]);
+  for (const id of ids) assert.ok(mappedIds.includes(id), id + " must retain an explicit route destination");
+});
+
+test("every primary header navigation destination is registered or handled as the tools directory", async () => {
+  const nav = await readFile(new URL("../src/data/site-nav.ts", import.meta.url), "utf8");
+  const registry = await readFile(new URL("../src/features/rc32/route-registry.ts", import.meta.url), "utf8");
+  const pathsBlock = registry.match(/NATIVE_PREVIEW_PATHS[^=]*=\s*\{([\s\S]*?)\n\}/);
+  assert.ok(pathsBlock, "preview destination map must exist");
+  const destinations = [...pathsBlock[1].matchAll(/:\s*"([^"]+)"/g)].map(match => match[1]);
+  const navPaths = [...nav.matchAll(/path:\s*"([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(navPaths).size, navPaths.length, "header navigation paths must be unique");
+  for (const path of navPaths) {
+    if (path === "/tools") continue;
+    assert.ok(destinations.includes(path), path + " must resolve through the canonical route registry");
+  }
+});
