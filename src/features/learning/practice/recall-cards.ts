@@ -13,6 +13,12 @@ export interface RecallDeck { title: string; cards: RecallCard[]; source: "user_
 const MAX_INPUT = 6000;
 const MAX_CARDS = 20;
 
+function makePrompt(sourceText: string, index: number): string {
+  const cue = sourceText.split(/\s+/u).slice(0, 7).join(" ");
+  const suffix = sourceText.split(/\s+/u).length > 7 ? "…" : "";
+  return `Explain this point in your own words (${index + 1}): ${cue}${suffix}`;
+}
+
 export function buildRecallDeck(notes: string, title = "My revision deck"): RecallDeck {
   if (typeof notes !== "string" || !notes.trim()) throw new Error("Add your own notes before creating a recall deck.");
   if (notes.length > MAX_INPUT) throw new Error("Notes must be 6,000 characters or fewer.");
@@ -23,7 +29,7 @@ export function buildRecallDeck(notes: string, title = "My revision deck"): Reca
     source: "user_supplied_notes",
     cards: lines.map((sourceText, index) => ({
       id: "recall-" + (index + 1),
-      prompt: "Recall point " + (index + 1) + " from your notes.",
+      prompt: makePrompt(sourceText, index),
       sourceText,
       provenance: "user_supplied",
     })),
