@@ -35,7 +35,14 @@ export function buildStudyPlan(tasks,settings){
  }
  const remaining=queues.flat().map(t=>({course:t.course,index:t.index,label:t.label,minutes:t.left}));
  const planned=days.reduce((n,d)=>n+d.planned,0);
- return {days,remaining,total,planned,unscheduled:total-planned,capacity:settings.budgets.reduce((a,b)=>a+b,0)};
+ const courseTotals=settings.courses.map(course=>{
+  const courseTasks=tasks.filter(t=>t.course===course&&!t.done);
+  const totalMinutes=courseTasks.reduce((sum,t)=>sum+t.minutes,0);
+  const plannedMinutes=days.flatMap(day=>day.blocks).filter(block=>block.course===course).reduce((sum,block)=>sum+block.minutes,0);
+  const remainingMinutes=remaining.filter(item=>item.course===course).reduce((sum,item)=>sum+item.minutes,0);
+  return {course,totalMinutes,plannedMinutes,remainingMinutes};
+ });
+ return {days,remaining,total,planned,unscheduled:total-planned,capacity:settings.budgets.reduce((a,b)=>a+b,0),courseTotals};
 }
 
 export function makePlanText(plan,courseLabels){
@@ -46,6 +53,10 @@ export function makePlanText(plan,courseLabels){
   if(!d.blocks.length)lines.push("  No revision blocks planned.");
  }
  lines.push("","Scheduled: "+plan.planned+" / "+plan.total+" minutes","Remaining unscheduled: "+plan.unscheduled+" minutes");
+ if(Array.isArray(plan.courseTotals)){
+  lines.push("","Course workload");
+  for(const row of plan.courseTotals)lines.push("  "+courseLabels[row.course]+": "+row.plannedMinutes+" planned of "+row.totalMinutes+" min; "+row.remainingMinutes+" min remaining");
+ }
  for(const r of plan.remaining)lines.push("  "+courseLabels[r.course]+": "+r.label+" — "+r.minutes+" min");
  return lines.join("\n");
 }
