@@ -157,7 +157,7 @@ describe("RC98 private Dawah conversation encrypted-backup compatibility",()=>{
  it("includes the new private plan by default while prayer remains opt-in",()=>{
   const local=store({[KEY]:sample,[planKey]:plan});
   expect(collectBackupEntries(local)).toEqual({[KEY]:sample,[planKey]:plan});
-  expect(collectBackupEntries(local,true)).toEqual({[KEY]:sample,[planKey]:plan,zakaria_portable_prayers_v1:undefined});
+  expect(collectBackupEntries(local,true)).toEqual({[KEY]:sample,[planKey]:plan});
  });
  it("round-trips the new plan through the existing encrypted envelope and missing-only restore",async()=>{
   const text=await encryptLocalBackup({[KEY]:sample,[planKey]:plan},"password-with-13-chars");
