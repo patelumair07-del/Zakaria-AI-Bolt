@@ -19,6 +19,11 @@ test("RC96 migration is guarded against policy drift and expects the live nine-p
   ]) assert.ok(sql.includes(policy), `missing expected policy ${policy}`);
   assert.match(sql, /policy names, tables, or commands differ/);
   assert.match(sql, /roles <> ARRAY\['authenticated'\]::name\[\]/);
+  assert.match(sql, /NOT ILIKE '%user_id%'/);
+  assert.match(sql, /NOT ILIKE '%is_anonymous%'/);
+  assert.match(sql, /NOT ILIKE '%false%'/);
+  assert.match(sql, /index_schema\\.nspname = 'public'/);
+  assert.match(sql, /index_relation\\.relname = 'zakaria_review_drafts_user_id_idx'/);
   assert.match(sql, /policyname = 'zakaria_draft_owner_insert'/);
   assert.match(sql, /not_requested/);
   assert.match(sql, /not_published/);
