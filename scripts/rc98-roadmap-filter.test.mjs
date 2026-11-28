@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFile} from "node:fs";
+import {readFileSync} from "node:fs";
 import {filterRoadmapRecords} from "../src/features/rc32/roadmapFilter.ts";
 
-const original=JSON.parse(readFile(new URL("../PROJECT_VISION_100.json",import.meta.url),"utf8"));
-const historical=JSON.parse(readFile(new URL("../PROJECT_VISION_220.json",import.meta.url),"utf8"));
-const additional=JSON.parse(readFile(new URL("../src/features/rc32/additional80.json",import.meta.url),"utf8"));
+const original=JSON.parse(readFileSync(new URL("../PROJECT_VISION_100.json",import.meta.url),"utf8"));
+const historical=JSON.parse(readFileSync(new URL("../PROJECT_VISION_220.json",import.meta.url),"utf8"));
+const additional=JSON.parse(readFileSync(new URL("../src/features/rc32/additional80.json",import.meta.url),"utf8"));
 const records=[
  ...original.features.map(item=>({...item,detail:item.detail??"No further detail recorded.",cohort:"original"})),
  ...historical.items.map(item=>({...item,cohort:"historical"})),
