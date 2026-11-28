@@ -1,0 +1,9 @@
+export type DawahConversation={version:1;context:string;topic:string;source:string;questions:string;nextStep:string;reflection:string;boundaries:[boolean,boolean,boolean]};
+export const DAWAH_CONVERSATION_KEY:string;
+export const DAWAH_CONVERSATION_LIMIT:number;
+export function emptyDawahConversation():DawahConversation;
+export function parseDawahConversation(raw:string|null):DawahConversation;
+export function serialiseDawahConversation(value:DawahConversation):string;
+export function dawahConversationChanged(value:DawahConversation,baseline:string|null):boolean;
+export function saveDawahConversation(store:{getItem(key:string):string|null;setItem(key:string,value:string):void;removeItem(key:string):void},value:DawahConversation,expected:string|null):string;
+export function dawahConversationExport(value:DawahConversation):string;

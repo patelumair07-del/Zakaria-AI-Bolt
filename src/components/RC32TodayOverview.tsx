@@ -14,6 +14,7 @@ function CourseCard({course}:{course:SavedCourse}){
    <p>{course.remainingMinutes} minutes planned for unchecked tasks</p>
    <small>{course.plannedMinutes} minutes planned, not verified practice</small>
    <p><Link to={"/learning-goals?course="+course.id}>Open {course.label} revision</Link></p>
+   <p><Link to={"/revision?course="+(course.id==="alim"?"alimiyyah":course.id)}>Plan {course.label} calendar</Link></p>
  </article>;
 }
 /**
@@ -80,6 +81,7 @@ export function RC32TodayOverview({embedded=false}:{embedded?:boolean}){
    </details>}
   {!embedded&&<nav className="rc32-action-grid" aria-label="Learning next steps">
    <Link to="/learning-goals" className="rc32-native-action">Continue personal revision</Link>
+   <Link to="/revision" className="rc32-native-action">Build a seven-day revision plan</Link>
    <Link to="/explore#explore" className="rc32-native-action">Explore learning pathways</Link>
    <Link to="/activities" className="rc32-native-action rc32-native-action-secondary">Dawah &amp; Tabligh</Link>
    <Link to="/salah" className="rc32-native-action rc32-native-action-secondary">Personal prayer timetable</Link>

@@ -169,3 +169,43 @@
 .rc42-prayer-row{margin:1rem 0;overflow-wrap:anywhere}.rc42-prayer-row table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9rem}.rc42-prayer-row th,.rc42-prayer-row td{padding:.55rem .25rem;border-bottom:1px solid currentColor;text-align:left}.rc42-prayer-row caption{text-align:left;font-weight:600}
 
 .rc42-conflict-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem}.rc42-conflict-grid article{border:1px solid currentColor;border-radius:.5rem;padding:.75rem}.rc42-conflict-grid p{overflow-wrap:anywhere}
+
+/* Unified 300-entry roadmap */
+.rc32-roadmap-summary{border:1px solid var(--z-line);border-radius:12px;background:var(--z-raised);padding:.8rem 1rem;margin:1rem 0}
+.rc32-roadmap-summary p{margin:.25rem 0}
+.rc32-roadmap-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr) minmax(180px,1fr);gap:.75rem;align-items:end;margin:1rem 0}
+.rc32-roadmap-filters label{display:grid;gap:.35rem;font-weight:700}
+.rc32-roadmap-filters input,.rc32-roadmap-filters select{box-sizing:border-box;width:100%;min-width:0;min-height:46px;border:1px solid var(--z-line);border-radius:10px;padding:.65rem;background:var(--z-surface);color:var(--z-ink)}
+.rc32-roadmap-item{border:1px solid var(--z-line);border-radius:12px;background:var(--z-surface);padding:.8rem 1rem;margin:.65rem 0}
+.rc32-roadmap-item p{margin:.45rem 0}
+.rc32-roadmap-item>small{display:block;margin-top:.3rem;color:var(--z-ink)}
+.rc32-roadmap-more{min-height:44px;border:1px solid var(--z-line);border-radius:10px;padding:.6rem 1rem;background:var(--z-raised);color:var(--z-ink);font-weight:700;cursor:pointer}
+.rc32-roadmap-filters :focus-visible,.rc32-roadmap-more:focus-visible{outline:3px solid var(--z-focus);outline-offset:2px}
+@media(max-width:680px){.rc32-roadmap-filters{grid-template-columns:1fr}.rc32-roadmap-item-head{display:grid}}
+
+/* Current-candidate launch register: statuses remain fail-closed until evidence is recorded. */
+.rc98-launch{margin:1.25rem 0;padding:1rem;border:1px solid var(--z-line);border-radius:14px;background:var(--z-raised);color:var(--z-ink)}
+.rc98-launch h2{margin:.2rem 0 .6rem}
+.rc98-launch-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.65rem;padding-left:1.5rem}
+.rc98-launch-list li{padding:.75rem;border:1px solid var(--z-line);border-radius:10px;background:var(--z-surface)}
+.rc98-launch-list li>div{display:flex;flex-direction:column;gap:.35rem}
+.rc98-launch-list li span{font-size:.88rem;font-weight:700}
+.rc98-launch-list li small{display:block;margin-top:.35rem;opacity:.8}
+.rc98-launch-blocked{padding:.8rem;border-left:4px solid var(--z-focus);background:var(--z-surface)}
+.rc98-launch a{min-height:44px;display:inline-flex;align-items:center}
+.rc98-launch-hosting{padding:.8rem;border:1px solid var(--z-line);border-radius:10px;background:var(--z-surface);overflow-wrap:anywhere}.rc98-launch-hosting a{display:inline;text-decoration:underline}
+
+/* RC98 private Dawah / Tabligh preparation workspace. */
+.rc98-dawah-plan{margin-top:1.25rem;padding:1rem;border:1px solid var(--z-line);border-radius:12px;background:var(--z-raised)}
+.rc98-dawah-plan h2{font-size:1.15rem}
+.rc98-dawah-plan fieldset{border:1px solid var(--z-line);border-radius:10px;padding:.85rem;margin:.8rem 0}
+.rc98-dawah-plan .rc32-vertical-label{display:grid;gap:.4rem;margin:.8rem 0}
+.rc98-dawah-plan .rc32-vertical-label small{font-weight:400;line-height:1.4}
+.rc98-dawah-plan textarea{width:100%;max-width:100%;min-height:76px;resize:vertical;padding:.7rem;border:1px solid var(--z-line);border-radius:9px;background:var(--z-surface);color:var(--z-ink);font:inherit;line-height:1.5}
+.rc98-dawah-plan textarea:focus-visible{outline:3px solid var(--z-focus);outline-offset:2px}
+.rc98-dawah-plan .rc32-editor-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:.85rem 0}
+.rc98-dawah-plan button:disabled{opacity:.55;cursor:not-allowed}
+.rc98-dawah-plan .rc32-check-grid{display:grid;gap:.65rem}
+.rc98-dawah-plan .rc32-check-grid label{display:flex;align-items:flex-start;gap:.65rem;font-weight:500;line-height:1.45}
+.rc98-dawah-plan .rc32-check-grid input{flex:0 0 20px;min-width:20px;min-height:20px;margin-top:.15rem}
+@media(max-width:560px){.rc98-dawah-plan .rc32-editor-controls button{width:100%}}

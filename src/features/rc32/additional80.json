@@ -414,10 +414,10 @@
     {
       "id": "ZK-EXT-15-05",
       "category": "Dawah and Tabligh learning",
-      "title": "Respectful outreach practice scenarios",
-      "acceptance": "Label all roleplay scenarios as educational fiction, never Fatwas.",
-      "status": "proposed",
-      "implementationEvidence": null,
+      "title": "Private Dawah conversation and follow-up planner",
+      "acceptance": "Provide private, user-controlled conversation preparation and follow-up notes with respectful boundaries, no personal data about others, no religious rulings and no implied appointments.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC98 private local conversation planner with explicit save, stale-tab conflict blocking, schema validation, bounded fields and local plaintext export. Focused regression suite added; exact-head execution and full CI remain pending.",
       "authorizationRequired": false
     },
     {

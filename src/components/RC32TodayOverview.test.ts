@@ -33,6 +33,7 @@ describe("RC31 Today component parity (not canonical 24-route certification)",()
      expect(html).toContain("not verified practice");
      expect(html).toContain("Hifz");
      expect(html).toContain('href="/learning-goals?course=hifz"');
+   expect(html).toContain('href="/revision?course=hifz"');
    });
    expect(JSON.stringify(saved)).toBe(before);
  });
@@ -45,6 +46,10 @@ describe("RC31 Today component parity (not canonical 24-route certification)",()
    expect((html.match(/<meter /g)||[]).length).toBe(5);
    expect(html).toContain("Combined planned time");
    expect(html).toContain("Naazirah / Tajweed");
+   expect(html).toContain('href="/revision?course=alimiyyah"');
+   expect(html).toContain('href="/revision?course=sanatayn"');
+   expect(html).toContain('href="/revision?course=naazirah"');
+   expect(html).toContain('href="/revision?course=arabic"');
   });
  });
  it("keeps malformed storage data untouched and shows recovery advice",()=>{

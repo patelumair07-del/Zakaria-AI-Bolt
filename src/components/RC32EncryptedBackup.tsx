@@ -20,7 +20,7 @@ export function RC32EncryptedBackup(){
 
  useEffect(()=>{
   if(preview===null)return;
-  const changed=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith("zakaria_revision_session_v1_")||e.key==="zakaria_dawah_prep_v1"||e.key==="zakaria_portable_prayers_v1"){
+  const changed=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith("zakaria_revision_session_v1_")||e.key==="zakaria_dawah_prep_v1"||e.key==="zakaria_portable_prayers_v1"||e.key==="zakaria_dawah_conversation_v1"){
    setPreview(null);setStatus("Saved records changed in another tab. Unlock the backup again before restoring.");
   }};
   window.addEventListener("storage",changed);return()=>window.removeEventListener("storage",changed);
@@ -84,7 +84,7 @@ export function RC32EncryptedBackup(){
  return <section className="rc32-tool rc32-editor" aria-labelledby="rc32-backup-heading">
   <p className="rc32-eyebrow">OFFLINE · ON-DEVICE CRYPTOGRAPHY · NO CLOUD UPLOAD</p>
   <h1 id="rc32-backup-heading">Encrypted personal learning backup</h1>
-  <p>Compatible with the recovered RC23 RC9 encrypted format for seven original records, including personal Salah/prayer timetables. The exact RC31 archive has not been verified; unsupported schemas are rejected.</p>
+  <p>Compatible with the recovered RC23 RC9 encrypted format for the seven original record types, plus the new private Dawah conversation plan. The plan is included automatically when present; personal Salah/prayer timetables remain optional. Older encrypted files remain readable. Exact RC31 archive parity is not verified.</p>
   <p>Downloaded HTML and this website use different storage origins. Transfer records only by an explicit encrypted export and import.</p>
   {!secureCryptoAvailable()&&<p role="alert">Secure cryptography is unavailable. Encryption and recovery are disabled; no plaintext fallback.</p>}
   <fieldset className="rc32-check-grid" disabled={!secureCryptoAvailable()||busy}>

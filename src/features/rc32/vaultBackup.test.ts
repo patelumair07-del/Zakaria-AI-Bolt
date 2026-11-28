@@ -150,3 +150,33 @@ describe("RC42 bounded local preview and unchanged format",()=>{
  it("rejects forged receipt actions",()=>expect(()=>createTransferReceipt("forged" as never,1)).toThrow());
  it("rejects oversized text before parsing",()=>expect(()=>parseVault(" ".repeat(4_200_001))).toThrow(/exceeds/));
 });
+
+describe("RC98 private Dawah conversation encrypted-backup compatibility",()=>{
+ const planKey="zakaria_dawah_conversation_v1";
+ const plan=JSON.stringify({version:1,context:"General preparation",topic:"Neighbourhood conversation",source:"Teacher-approved reading to verify",questions:"What should I clarify?",nextStep:"Reflect privately",reflection:"Review what I learned",boundaries:[true,true,true]});
+ it("includes the new private plan by default while prayer remains opt-in",()=>{
+  const local=store({[KEY]:sample,[planKey]:plan});
+  expect(collectBackupEntries(local)).toEqual({[KEY]:sample,[planKey]:plan});
+  expect(collectBackupEntries(local,true)).toEqual({[KEY]:sample,[planKey]:plan});
+ });
+ it("round-trips the new plan through the existing encrypted envelope and missing-only restore",async()=>{
+  const text=await encryptLocalBackup({[KEY]:sample,[planKey]:plan},"password-with-13-chars");
+  const decoded=await decryptLocalBackup(text,"password-with-13-chars");
+  expect(decoded[planKey]).toBe(plan);
+  const local=store();
+  expect(restoreOnlyMissing(previewMissing(decoded,local),local)).toEqual({restored:2,skipped:0});
+  expect(local.getItem(planKey)).toBe(plan);
+ });
+ it("accepts eight supported record types and preserves seven-key historical files",async()=>{
+  const keys=["hifz","alim","sanatayn","naazirah","arabic"].map(id=>"zakaria_revision_session_v1_"+id);
+  const entries=Object.fromEntries(keys.map(key=>[key,sample]));
+  entries[DAWAH]=JSON.stringify({version:1,areas:Object.fromEntries(["qualities","taleem","mashwarah","gasht","khurooj","sharing"].map(k=>[k,[false,false,false]]))});
+  entries["zakaria_portable_prayers_v1"]=JSON.stringify({version:1,rows:[],format:"24",favorite:""});
+  entries[planKey]=plan;
+  const encrypted=await encryptLocalBackup(entries,"password-with-13-chars");
+  const decoded=await decryptLocalBackup(encrypted,"password-with-13-chars");
+  expect(decoded).toEqual(entries);
+  expect(createTransferReceipt("encrypted-export",8).recordCount).toBe(8);
+  expect(()=>createTransferReceipt("encrypted-export",9)).toThrow();
+ });
+});

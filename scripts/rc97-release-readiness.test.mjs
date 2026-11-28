@@ -83,6 +83,15 @@ test("App route table contains only one exact branch for each reviewed route", a
   }
 });
 
+test("Help and encrypted backup have separate, unique application handlers", async () => {
+  const source = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.equal(source.split("if(pathname==='/help')").length - 1, 1);
+  assert.equal(source.split("if(pathname==='/backup')").length - 1, 1);
+  assert.match(source, /<HelpPrivacyCentre\/>/);
+  assert.match(source, /<RC32EncryptedBackup\/>/);
+});
+
+
 test("the 24 preserved RC31 route IDs are unique and each has an explicit preview destination", async () => {
   const registry = await readFile(new URL("../src/features/rc32/route-registry.ts", import.meta.url), "utf8");
   const idsBlock = registry.match(/RC31_ROUTE_IDS\s*=\s*\[([\s\S]*?)\]\s*as const/);
@@ -93,7 +102,7 @@ test("the 24 preserved RC31 route IDs are unique and each has an explicit previe
 
   const previewBlock = registry.match(/NATIVE_PREVIEW_PATHS[^=]*=\s*\{([\s\S]*?)\n\}/);
   assert.ok(previewBlock, "explicit preview route mapping must exist");
-  const mappedIds = [...previewBlock[1].matchAll(/(?:^|\n)\s*(?:"([a-z-]+)"|([a-z-]+))\s*:/g)]
+  const mappedIds = [...previewBlock[1].matchAll(/(?:^|,)\s*(?:"([a-z-]+)"|([a-z-]+))\s*:/g)]
     .map(match => match[1] ?? match[2]);
   for (const id of ids) assert.ok(mappedIds.includes(id), id + " must retain an explicit route destination");
 });
@@ -116,10 +125,11 @@ test("legacy URL aliases remain explicit and unknown paths do not become canonic
   const registry = await readFile(new URL("../src/features/rc32/route-registry.ts", import.meta.url), "utf8");
   for (const alias of [
     'if(id==="ask")return "chat"',
-    'if(id==="backup")return "help"',
     'if(id==="daily-reflection")return "daily-deen"',
     'if(id==="community")return "updates"'
   ]) assert.ok(registry.includes(alias), "missing compatibility alias: " + alias);
+  assert.doesNotMatch(registry, /if\(id==="backup"\)return "help"/);
+  assert.match(registry, /help:"\/help"/);
   assert.match(registry, /return isRecognisedLegacyRoute\(id\)\?id:null/);
 });
 

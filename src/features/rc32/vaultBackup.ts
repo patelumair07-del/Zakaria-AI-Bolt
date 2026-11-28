@@ -1,10 +1,11 @@
 /**
- * RC9 interoperable AES-256-GCM local backups, with seven keys recovered from RC23.
+ * RC9 interoperable AES-256-GCM local backups: seven recovered record types plus the RC98 Dawah conversation planner.
  * Unknown prayer schemas remain blocked; RC31 exact-file parity is not certified.
  * No network, key persistence, hidden uploads or plaintext fallback.
  */
 import {PRAYER_KEY,blankPrayers} from "../rc35/portablePrayers";
 import {LEGACY_KEYS,BACKUP_KEYS,canonicalRecord,readLegacy,blankStudy,blankDawah,type LocalStore} from "./legacyRecords";
+import {DAWAH_CONVERSATION_KEY,parseDawahConversation} from "../rc98/dawahConversation.mjs";
 const enc=new TextEncoder(),dec=new TextDecoder("utf-8",{fatal:true});
 const AAD=enc.encode("zakaria-ai/personal-vault/v1");
 const MAX_FILE_BYTES=4_200_000,MAX_PLAINTEXT=2_400_000;
@@ -53,7 +54,7 @@ async function derive(passphrase:string,salt:Uint8Array,usage:KeyUsage[]):Promis
 function validateEntries(entries:unknown):Record<string,string>{
  if(typeof entries!=="object"||entries===null||Array.isArray(entries))throw Error("Unsupported backup entries.");
  const incoming=entries as Record<string,unknown>,keys=Object.keys(incoming);
- if(!keys.length||keys.length>7)throw Error("Unsupported number of records in this React backup.");
+ if(!keys.length||keys.length>8)throw Error("Unsupported number of records in this React backup.");
  if(keys.some(key=>!allowed.has(key)))throw Error("This backup contains unsupported records. Use the preserved original importer for unknown schemas.");
  const result:Record<string,string>={};
  for(const key of keys){result[key]=canonicalRecord(key,incoming[key]);}
@@ -61,10 +62,17 @@ function validateEntries(entries:unknown):Record<string,string>{
 }
 export function collectBackupEntries(storage:Pick<LocalStore,"getItem">,includePrayer=false):Record<string,string>{
  const found:Record<string,string>={};
- const keys=includePrayer?BACKUP_KEYS:LEGACY_KEYS;
+ const keys=includePrayer?BACKUP_KEYS:[...LEGACY_KEYS,DAWAH_CONVERSATION_KEY];
  const baseline=new Map<string,string|null>();
  for(const key of keys){
-  const state=key===PRAYER_KEY?readLegacy(storage,key,blankPrayers):key==="zakaria_dawah_prep_v1"?readLegacy(storage,key,blankDawah):readLegacy(storage,key,blankStudy);
+  let state:{value:unknown;raw:string|null;blocked:boolean;notice?:string};
+  if(key===DAWAH_CONVERSATION_KEY){
+   let raw:string|null=null;
+   try{raw=storage.getItem(key);state={value:parseDawahConversation(raw),raw,blocked:false};}
+   catch{state={value:null,raw,blocked:true,notice:"Dawah conversation record is unreadable."};}
+  }else{
+   state=key===PRAYER_KEY?readLegacy(storage,key,blankPrayers):key==="zakaria_dawah_prep_v1"?readLegacy(storage,key,blankDawah):readLegacy(storage,key,blankStudy);
+  }
   if(state.blocked)throw Error("A saved record is unreadable. Backup aborted without exposing partial data.");
   baseline.set(key,state.raw);
   if(state.raw!==null)found[key]=canonicalRecord(key,state.value);
@@ -110,7 +118,7 @@ export function previewMissing(entries:Record<string,string>,storage:Pick<LocalS
   let original:string|null;
   try{original=storage.getItem(key)}catch{return {key,status:"blocked",original:null,canonical}};
   if(original===null)return {key,status:"missing",original,canonical};
-  const max=key===PRAYER_KEY?2_000_000:key==="zakaria_dawah_prep_v1"?2048:1024;
+  const max=key===PRAYER_KEY?2_000_000:key===DAWAH_CONVERSATION_KEY?12_000:key==="zakaria_dawah_prep_v1"?2048:1024;
   if(original.length>max)return {key,status:"blocked",original:null,canonical};
   try{return {key,status:canonicalRecord(key,JSON.parse(original))===canonical?"identical":"conflict",original,canonical};}
   catch{return {key,status:"blocked",original,canonical};}
@@ -152,7 +160,7 @@ export function restoreOnlyMissing(preview:readonly PreviewRow[],store:LocalStor
 export type TransferReceipt={schema:"zakaria-ai-transfer-receipt-v1";action:"encrypted-export"|"missing-only-restore";
  recordedAt:string;recordCount:number;contentIncluded:false;credentialsIncluded:false;officialMasjidAuthorisation:false};
 export function createTransferReceipt(action:TransferReceipt["action"],recordCount:number,now=new Date()):TransferReceipt{
- if(!["encrypted-export","missing-only-restore"].includes(action)||!Number.isInteger(recordCount)||recordCount<0||recordCount>7)throw Error("Invalid receipt count.");
+ if(!["encrypted-export","missing-only-restore"].includes(action)||!Number.isInteger(recordCount)||recordCount<0||recordCount>8)throw Error("Invalid receipt count.");
  return {schema:"zakaria-ai-transfer-receipt-v1",action,recordedAt:now.toISOString(),recordCount,
  contentIncluded:false,credentialsIncluded:false,officialMasjidAuthorisation:false};
 }

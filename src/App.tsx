@@ -18,6 +18,7 @@ const RC32TodayOverview = lazy(() => import("./components/RC32TodayOverview").th
 const RC32RevisionPlanner = lazy(() => import("./components/RC32RevisionPlanner").then(m => ({ default: m.RC32RevisionPlanner })));
 const RC32ProgressDashboard = lazy(() => import("./components/RC32ProgressDashboard").then(m => ({ default: m.RC32ProgressDashboard })));
 const RC32FeatureRoadmap = lazy(() => import("./components/RC32FeatureRoadmap").then(m => ({ default: m.RC32FeatureRoadmap })));
+const HelpPrivacyCentre = lazy(() => import("./components/HelpPrivacyCentre").then(m => ({ default: m.HelpPrivacyCentre })));
 const RC32NativeLearning = lazy(() => import("./components/RC32NativeLearning").then(m => ({ default: m.RC32NativeLearning })));
 const RC32NativeDawah = lazy(() => import("./components/RC32NativeDawah").then(m => ({ default: m.RC32NativeDawah })));
 const RC32EncryptedBackup = lazy(() => import("./components/RC32EncryptedBackup").then(m => ({ default: m.RC32EncryptedBackup })));
@@ -105,6 +106,7 @@ function BoltLanding() {
               <Link className="rc32-home-action" to="/learning-goals">Continue personal revision</Link>
               <Link className="rc32-home-action" to="/ask">Ask Zakaria AI · preview</Link>
               <Link className="rc32-home-action" to="/explore">Explore learning pathways</Link>
+              <Link className="rc32-home-action" to="/activities">Dawah &amp; Tabligh preparation</Link>
               <HomeQuickFind />
             </nav>
             <details className="rc32-home-secondary">
@@ -174,6 +176,7 @@ export default function App(){
  if(pathname==='/learning-goals')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading learning workspace…"><RC32NativeLearning/></Deferred></main><Footer/></>;
  if(pathname==='/activities')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading Dawah tools…"><RC32NativeDawah/></Deferred></main><Footer/></>;
  if(pathname==='/backup')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading encrypted backup tools…"><RC32EncryptedBackup/></Deferred></main><Footer/></>;
+ if(pathname==='/help')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading help and privacy…"><HelpPrivacyCentre/></Deferred></main><Footer/></>;
  if(pathname==='/legacy-fallback')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading preserved route directory…"><RC31FallbackLauncher/></Deferred></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading revision planner…"><RC32RevisionPlanner/></Deferred></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading progress dashboard…"><RC32ProgressDashboard/></Deferred></main><Footer/></>;
