@@ -209,3 +209,11 @@
 .rc98-dawah-plan .rc32-check-grid label{display:flex;align-items:flex-start;gap:.65rem;font-weight:500;line-height:1.45}
 .rc98-dawah-plan .rc32-check-grid input{flex:0 0 20px;min-width:20px;min-height:20px;margin-top:.15rem}
 @media(max-width:560px){.rc98-dawah-plan .rc32-editor-controls button{width:100%}}
+
+
+/* RC99: explicit, off-by-default control for sending prior chat context. */
+.chat-live-controls{display:grid;gap:.65rem;margin:.8rem 0;padding:.85rem;border:1px solid var(--z-line);border-radius:12px;background:var(--z-surface)}
+.chat-context-toggle{display:flex;align-items:center;gap:.6rem;min-height:44px;font-weight:650;cursor:pointer}
+.chat-context-toggle input{width:1.15rem;height:1.15rem;accent-color:var(--z-focus)}
+.chat-context-toggle:focus-within{outline:3px solid var(--z-focus);outline-offset:3px;border-radius:6px}
+.chat-live-controls .chat-privacy-note{margin:0;font-size:.88rem;line-height:1.5}
