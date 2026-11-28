@@ -31,7 +31,8 @@ Migration: `supabase/migrations/20261128120000_optimize_zakaria_auth_jwt_rls_and
 - Preserves owner equality and anonymous-user rejection.
 - Preserves the three review-draft initial-state restrictions.
 - Adds only `zakaria_review_drafts_user_id_idx` on `user_id`.
-- Aborts unless the exact nine reviewed policy names, tables, commands, authenticated-only roles, owner identifier, anonymous-claim denial, and default-false check are present.
+- Aborts unless the exact nine reviewed policy names, tables, commands, PERMISSIVE policy mode, authenticated-only roles, owner identifier, anonymous-claim denial, and default-false check are present.
+- Requires the exact `zakaria_review_drafts_user_id_fkey` reference to `auth.users(id) ON DELETE CASCADE` before creating its supporting index.
 - Checks for an index-name collision across the whole public schema, not only on the target table.
 - Uses bounded lock and statement timeouts.
 - Does not disable RLS, drop policies, broaden roles, or remove indexes.
@@ -41,9 +42,12 @@ Regression test: `scripts/rc96-rls-performance-migration.test.mjs`
 ## Verification performed
 
 - Read back both committed files from GitHub and matched their local Git blob SHA-1 values exactly.
-- Ran the RC96 Node test file with Node 22.16.0 against those exact file contents: **3 tests passed, 0 failed**.
+- Ran the RC96 Node test file with Node 24.22.3 on the connected Chromebook: **3 tests passed, 0 failed**.
+- Ran RC95 and RC96 together through the repository's `node --experimental-strip-types --test scripts/*.test.mjs` command shape using the exact fetched source/test files: **7 tests passed, 0 failed**.
+- Ran `node --check` on both test files: passed.
 - Ran the exact policy-set comparison query against staging: 9 live policies, no missing expected policy, no unexpected policy.
-- Confirmed authenticated-only roles and review-draft initial-state guard remain intact.
+- Confirmed authenticated-only roles, PERMISSIVE policy mode, review-draft initial-state guard, exact nine-policy set, expected auth.users foreign key, and absence of the target index through read-only live SQL.
+- Confirmed the three user-data tables still contain zero rows and the RC96 migration is absent from the staging migration ledger.
 - Re-read the Supabase performance advisor. It still reports the nine auth-initplan warnings and the missing FK index because the candidate migration remains unapplied.
 
 ## Not yet verified
@@ -55,8 +59,8 @@ Regression test: `scripts/rc96-rls-performance-migration.test.mjs`
 
 ## Safe next sequence
 
-1. Restore a zero-cost local runner (Desktop Commander device `penguin` is currently offline) or another already available runner.
-2. Run the full test suite, typecheck, build, and browser acceptance on the candidate branch.
+1. Use the now-online Desktop Commander device `penguin` for additional zero-cost local verification.
+2. Obtain a complete candidate source checkout or an equivalent local file set, then run the full Vitest suite, typecheck, build, and browser acceptance. Git is not installed on the Chromebook and Deno/Chromium executables were not found, so these checks remain pending.
 3. Complete the already-approved two-disposable-account acceptance through the supported Supabase Auth signup flow.
 4. Recheck advisor findings and policy definitions.
 5. Only then consider applying the RC96 migration to staging. Production remains out of scope.
