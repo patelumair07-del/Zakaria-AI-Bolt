@@ -550,6 +550,22 @@ interface IncomingMessage {
 interface RequestBody {
   message: string;
   history?: IncomingMessage[];
+  responseMode: AiResponseMode;
+}
+
+type AiResponseMode = "balanced" | "explain" | "simplify" | "quiz" | "revision" | "compare" | "vocabulary";
+const RESPONSE_MODES = new Set<AiResponseMode>(["balanced","explain","simplify","quiz","revision","compare","vocabulary"]);
+function responseModeInstructions(mode: AiResponseMode): string {
+  const instructions: Record<AiResponseMode,string> = {
+    balanced: "Use the normal Zakaria AI response style. Answer directly, with enough explanation for the question.",
+    explain: "TEACHING MODE — STEP-BY-STEP: Explain the concept in a logical sequence, define unfamiliar terms, use a simple example where useful, then give a short recap. Do not invent religious evidence.",
+    simplify: "TEACHING MODE — SIMPLE LANGUAGE: Use plain, accessible language and short sentences. Explain necessary Arabic terms. Simplify wording, never the underlying religious meaning or level of certainty.",
+    quiz: "TEACHING MODE — QUIZ: When the user asks to be quizzed, ask one question at a time and wait for their answer before revealing the answer. Base questions only on material the user supplied or source material actually retrieved. If there is no reliable material to test, ask the user to provide notes or choose a general non-ruling topic. Never invent Qur'an or hadith citations or test disputed rulings as settled facts.",
+    revision: "TEACHING MODE — REVISION: Organise the response into key points, active-recall prompts and a short self-check. Distinguish established facts from uncertainty and scholarly disagreement. Do not create religious citations or claim a syllabus is official.",
+    compare: "TEACHING MODE — COMPARISON: Compare the requested ideas fairly, identify where they overlap and differ, and state when a comparison depends on school, context or interpretation. Never invent scholarly consensus or present one valid school as the only position.",
+    vocabulary: "TEACHING MODE — ARABIC VOCABULARY: Help with Arabic vocabulary only when reasonably confident. Separate Arabic script, transliteration and meaning; explain that transliteration is approximate. Do not invent roots, grammar, vocalisation or Qur'anic context. If uncertain, say so and ask for the exact word or passage.",
+  };
+  return instructions[mode];
 }
 
 function jsonResponse(body: unknown, status: number): Response {
@@ -564,7 +580,7 @@ function validateBody(body: unknown): { ok: true; data: RequestBody } | { ok: fa
     return { ok: false, error: "Invalid request body.", status: 400 };
   }
 
-  const { message, history } = body as Record<string, unknown>;
+  const { message, history, responseMode } = body as Record<string, unknown>;
 
   if (typeof message !== "string" || message.trim().length === 0) {
     return { ok: false, error: "Message is required.", status: 400 };
@@ -576,6 +592,11 @@ function validateBody(body: unknown): { ok: true; data: RequestBody } | { ok: fa
       error: `Message exceeds the maximum length of ${MAX_MESSAGE_LENGTH} characters.`,
       status: 400,
     };
+  }
+
+  const selectedMode = responseMode === undefined ? "balanced" : responseMode;
+  if (typeof selectedMode !== "string" || !RESPONSE_MODES.has(selectedMode as AiResponseMode)) {
+    return { ok: false, error: "Unsupported response mode.", status: 400 };
   }
 
   if (history !== undefined) {
@@ -613,7 +634,7 @@ function validateBody(body: unknown): { ok: true; data: RequestBody } | { ok: fa
     }
   }
 
-  return { ok: true, data: { message, history: history as IncomingMessage[] | undefined } };
+  return { ok: true, data: { message, history: history as IncomingMessage[] | undefined, responseMode: selectedMode as AiResponseMode } };
 }
 
 interface GroqChatMessage {
@@ -742,7 +763,7 @@ Deno.serve(async (req: Request) => {
   }
 
   if(req.signal.aborted)return jsonResponse({error:"Request cancelled."},408);
-  const { message, history } = validation.data;
+  const { message, history, responseMode } = validation.data;
 
   // Check for provider API key in environment secrets.
   const providerKey = Deno.env.get("ZAKARIA_AI_PROVIDER_KEY");
@@ -779,9 +800,10 @@ Deno.serve(async (req: Request) => {
     // not claim a source was verified. The model's instructions cover this.
   }
 
-  const systemPrompt = sourceContext
+  const modeInstructions = "\n\n=== USER-SELECTED TEACHING STYLE ===\n" + responseModeInstructions(responseMode) + "\nThis style request is subordinate to every safety, source-verification and privacy rule above. It changes presentation only; it does not grant religious authority or permit unsupported claims.";
+  const systemPrompt = (sourceContext
     ? SYSTEM_INSTRUCTIONS + "\n\n" + sourceContext
-    : SYSTEM_INSTRUCTIONS;
+    : SYSTEM_INSTRUCTIONS) + modeInstructions;
 
   const messages = buildGroqMessages(message, history ?? [], systemPrompt, MAX_HISTORY_MESSAGES);
 
