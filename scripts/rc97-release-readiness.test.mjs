@@ -102,7 +102,7 @@ test("the 24 preserved RC31 route IDs are unique and each has an explicit previe
 
   const previewBlock = registry.match(/NATIVE_PREVIEW_PATHS[^=]*=\s*\{([\s\S]*?)\n\}/);
   assert.ok(previewBlock, "explicit preview route mapping must exist");
-  const mappedIds = [...previewBlock[1].matchAll(/(?:^|\n)\s*(?:"([a-z-]+)"|([a-z-]+))\s*:/g)]
+  const mappedIds = [...previewBlock[1].matchAll(/(?:^|,)\s*(?:"([a-z-]+)"|([a-z-]+))\s*:/g)]
     .map(match => match[1] ?? match[2]);
   for (const id of ids) assert.ok(mappedIds.includes(id), id + " must retain an explicit route destination");
 });
