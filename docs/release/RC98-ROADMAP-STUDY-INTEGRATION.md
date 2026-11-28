@@ -15,6 +15,7 @@ This candidate integrates the recovered project catalogue and study-navigation w
 - Adds a dedicated Help & Privacy route. The original `/help` destination no longer aliases encrypted backups; `/backup` remains the separate encrypted-backup tool.
 - Adds course-specific revision-calendar links to Today cards. The existing `alim` saved-record identifier maps to the calendar's `alimiyyah` option; the other four course identifiers map directly.
 - Validates calendar course query values and defaults unknown or missing values safely to Hifz.
+- Extends the adaptive seven-day planner with per-course totals for unfinished workload, scheduled minutes and remaining minutes; the same breakdown is included in the private plaintext export. Completed tasks remain excluded and no saved study record is written.
 - Keeps local study data read-only in Today. No automatic migration, storage write, cloud sync, or remote request is introduced by these links.
 
 ## Verification performed
@@ -24,6 +25,7 @@ This candidate integrates the recovered project catalogue and study-navigation w
 - Course deep-link mapping: all five supported courses resolve; unknown and missing values safely default to Hifz.
 - Runtime route-registry check: `/help` resolves to the dedicated Help destination, while `/backup` is not treated as a legacy Help alias and remains explicitly handled by the App backup route.
 - Extracted catalogue filtering into a pure helper and tested unfiltered totals, all three cohort boundaries, intersecting status/category filters, case-insensitive ID/route/acceptance search, whitespace handling and invalid filters.
+- Added a 23-assertion deterministic study-planner suite covering balanced rotation, course-first ordering, split blocks, partial capacity, zero-minute rest days, empty selected courses, per-course totals, export contents, sparse arrays, duplicate tasks, malformed dates and invalid settings. Wired it into RC44 and RC90 CI. Local execution remains pending because the connected Chromebook verification command has not returned; the latest hosted jobs also failed before exposing any steps.
 - The first RC97 test pass exposed a test-parser limitation: the route registry uses compact comma-separated entries, while the test only recognised line-start entries. The parser was corrected and the complete 18-test suite rerun successfully.
 - Separate RC95/RC96 workbench baseline: 15/15 combined migration/archive/bundle tests, 11/11 chat security/source checks, 23/23 source fingerprints, and 8/8 synthetic auth/vault/timetable tests passed. These are baseline evidence from the RC96 workbench, not tests of every RC98 UI file.
 
@@ -33,7 +35,7 @@ This candidate integrates the recovered project catalogue and study-navigation w
 - Real browser/Chromium interaction, responsive visual QA, keyboard/screen-reader acceptance, or Windows acceptance.
 - Original RC31 feature/storage parity across all 24 identities.
 - Real two-account Supabase RLS acceptance, live timetable authority, live AI, or committee approval.
-- Netlify production identity or deployment state.
+- Netlify production identity or deployment state. A read-only fetch of `https://zakariaai.netlify.app/` returned the title `Zakaria AI — Community Concept Preview` and describes scripted AI examples and in-memory demo interactions. This does not match the React app's repository `index.html` (`Zakaria AI — Dewsbury`, loading `/src/main.tsx`). No Netlify deployment source, linked repository, deployed commit or deploy configuration has been established. Treat the public concept preview and this React candidate as separate until Netlify ownership/configuration is inspected.
 
 GitHub-hosted React, Chromium and Windows workflows have recently failed before exposing any job steps. Their job step lists were empty and logs unavailable, so the cause remains unknown; this is not evidence that the source passed or failed its tests.
 
