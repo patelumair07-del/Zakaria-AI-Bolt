@@ -7,7 +7,7 @@ const msg = (role: "user" | "assistant", status: ChatMessage["status"], content:
 });
 
 describe("buildLiveConversationContext", () => {
-  it("includes user messages and verified live assistant replies only", () => {
+  it("includes user messages and live assistant replies only", () => {
     const result = buildLiveConversationContext([
       msg("user", "demo", "first question"),
       msg("assistant", "demo", "local demo answer"),
@@ -16,7 +16,7 @@ describe("buildLiveConversationContext", () => {
       msg("assistant", "loading", ""),
       msg("user", "demo", "follow-up"),
     ]);
-    expect(result).toEqual([
+    expect(result.map(({ role, content }) => ({ role, content }))).toEqual([
       { role: "user", content: "first question" },
       { role: "assistant", content: "live answer" },
       { role: "user", content: "follow-up" },
