@@ -19,17 +19,20 @@ export function RC101RecallDeckBuilder() {
   const [revealed, setRevealed] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [error, setError] = useState("");
+  const [generatedInput, setGeneratedInput] = useState<{ notes: string; title: string } | null>(null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
       setDeck(buildRecallDeck(notes, title));
+      setGeneratedInput({ notes, title });
       setCardIndex(0);
       setRevealed(false);
       setCompleted(false);
       setError("");
     } catch (cause) {
       setDeck(null);
+      setGeneratedInput(null);
       setError(cause instanceof Error ? cause.message : "Could not create the revision deck.");
     }
   }
@@ -47,6 +50,7 @@ export function RC101RecallDeckBuilder() {
 
   const currentCard = deck?.cards[cardIndex];
   const total = deck?.cards.length ?? 0;
+  const deckNeedsRefresh = Boolean(deck && generatedInput && (notes !== generatedInput.notes || title !== generatedInput.title));
 
   return (
     <section className="rc101-recall-builder" aria-labelledby="rc101-recall-title">
@@ -62,6 +66,7 @@ export function RC101RecallDeckBuilder() {
         <button type="submit" disabled={!notes.trim()}>Create recall deck</button>
       </form>
       {error&&<p className="rc101-recall-error" role="alert">{error}</p>}
+      {deckNeedsRefresh&&<p className="rc101-recall-stale" role="status">Your notes or deck title have changed. This session still uses the previous version; create a new deck to update it.</p>}
       {deck&&<div className="rc101-recall-results">
         <div className="rc101-recall-session-heading">
           <div><h3>{deck.title}</h3><p>{total} prompts · source: your supplied notes</p></div>
