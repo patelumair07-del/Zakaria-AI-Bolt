@@ -1,65 +1,95 @@
 # Zakaria AI
 
-Zakaria AI is a mobile-first digital companion prototype for the Zakaria Masjid community in Dewsbury, West Yorkshire. It is a project concept, not an official Zakaria Masjid service or representative.
+**Independent Islamic learning companion — RC98 integration candidate**
 
-## Current implementation
+Zakaria AI is an independent concept and learning companion for the Zakaria community in Savile Town, Dewsbury. It is not official masjid software and does not imply endorsement, approval or authorship by Zakaria Masjid, its committee, an Imam, a Mufti or any scholar.
 
-- React 18, TypeScript and Vite application.
-- Community-facing interface and chat experience.
-- Server-side Supabase Edge Function source for the AI request path. The function requires a verified, non-anonymous Supabase account and applies a database-backed limit of 10 requests per 60-second window per account.
-- Explicit allowed-origin checks, bounded request/provider payloads, request timeouts and server-side provider credentials.
-- The provider returns a clear `not-configured` response when `ZAKARIA_AI_PROVIDER_KEY` is absent. Live AI must not be described as operational until an authorised isolated environment has been configured and verified.
-- Explicit Qur'an verse-reference lookup is implemented through alquran.cloud. A successful text lookup verifies the returned verse/reference, not tafsir, interpretation or every claim made about it.
-- Hadith retrieval is not implemented. The assistant must not present hadith wording, references or authenticity grades as verified.
-- The knowledge retrieval layer supports eight categories: general Islamic knowledge, Qur'an, hadith, worship, Tabligh, Zakaria Masjid, Rida and community. All eight content modules are intentionally empty until reviewed material is approved.
+> **Release status (28 November 2026): not production-ready.** RC98 is an open draft pull request based on the RC97 release-readiness branch. It has not been merged or deployed. The public Netlify URL currently serves a separate Community Concept Preview, not this React candidate.
 
-## Knowledge and religious-safety requirements
+## What this candidate contains
 
-A knowledge document is eligible for retrieval only when it has:
-- Explicit approval and a named approver.
-- A recorded approval timestamp and last-reviewed timestamp.
-- A traceable HTTPS source URL (without embedded credentials) or a non-empty documentary reference.
-- A verified status and provenance matching its category.
+- **Learning home and pathways:** a simplified home entry point, learning pathways, quick find and community navigation.
+- **Personal study workspace:** Hifz, Sabqi, Manzil and course-task records; a read-only Today overview; course-specific revision-calendar links.
+- **Adaptive seven-day revision studio:** reads compatible saved course tasks, supports balanced rotation or course-first scheduling, respects daily time budgets and continuous-block limits, shows unscheduled work, and breaks the workload down by course. Exported plans are private plaintext files. The planner does not mark tasks complete or write study records.
+- **Dawah and Tabligh preparation:** personal preparation tools with explicit user-controlled records.
+- **Prayer and community information tools:** personal Salah planning, Jamaat/source information and community navigation. These are not a substitute for an authorised live timetable or official announcements.
+- **Knowledge and source tools:** Qur'an reference finding, scholar-question preparation and source-review checklists. They do not issue religious rulings or replace qualified scholarly review.
+- **Personal data tools:** local study records, privacy/help guidance and encrypted backup workflows. Browser storage is origin-specific; a downloaded HTML file, preview domain and production domain do not share localStorage automatically.
+- **Feature roadmap:** 300 tracked records from three distinct source cohorts (100 original requirements, 120 historical proposals and 80 later proposals), with cohort, category, status and text filters.
+- **Release readiness:** a current-candidate register covering 12 gates. Historical test reports and planning percentages are not treated as current release evidence.
 
-Missing or unverified information must remain unavailable rather than being guessed. General Islamic material must remain distinct from official Zakaria community information. Religious rulings, disputed matters and high-stakes personal questions should be referred to an appropriately qualified scholar.
+The React app also retains links to the 24 historical RC31 destination identities and a preserved fallback path. A matching URL or rendered React page does **not** certify original feature parity or saved-data compatibility. At this checkpoint, none of the 24 identities is parity-certified.
 
-## Security and release status
+## Identity and content safeguards
 
-The Edge Function source includes custom Supabase Auth token validation, account-based fail-closed rate limiting, explicit-origin checks and server-side provider-key handling. The Supabase gateway setting `verify_jwt = false` is paired with that custom validation in the handler; it does not mean the endpoint accepts anonymous users.
+- Zakaria AI is software, not an Imam, Mufti, scholar or human adviser.
+- It must not invent Qur'an verses, hadith, quotations, religious rulings, local prayer times, Jumu'ah times, announcements, programmes, contacts or community services.
+- Official local information must remain clearly distinguished from general Islamic information.
+- Questions requiring religious judgement must be referred to a qualified scholar.
+- Do not describe the product as institutionally approved or endorsed without explicit committee authorisation.
+- AI, account, timetable, publishing and external-service features must remain visibly identified as preview/staging capabilities until their own acceptance gates pass.
 
-The current application and documentation changes are in draft pull requests. The latest candidate still requires exact-commit test execution, database migration/concurrency verification and isolated staging acceptance. No production deployment, staging deployment, database migration application, provider-secret configuration or official content publication is claimed by this repository checkpoint.
+## Data and privacy boundaries
 
-Do not:
-- Put provider credentials in frontend code or commit secrets.
-- Point a staging endpoint at production as a workaround.
-- Disable authentication, origin controls or SSO.
-- Add mosque prayer times, events, contacts, programmes or announcements without authorised source material and approval.
-- Merge or release a draft solely because code has been committed.
+- The Today overview reads saved study records and does not write, delete or migrate them.
+- The adaptive revision planner loads compatible local study records, checks that its source snapshot has not changed, and refuses to export a stale plan. It does not change completion flags.
+- Local browser storage is tied to the website origin and browser profile. Moving between Netlify, another domain, a downloaded HTML file or a different browser does not automatically move records.
+- Backups should be treated as sensitive personal data. Keep encryption, restore validation and explicit user confirmation in place.
+- CI uses staging flags disabled for authentication, live AI, vault and timetable features. Passing a synthetic test is not evidence of real account isolation or live-service authority.
 
-## Local development
+## Development
 
-Use the lockfile for reproducible installs:
+The project uses React 18, TypeScript and Vite 6.
 
-```bash
-npm ci
-npm run dev
-```
-
-Verification commands:
+Requirements: Node.js 22.16.0 or Node.js 24, with npm.
 
 ```bash
+npm ci --no-audit --no-fund
 npm run typecheck
 npm test
 npm run build
+npm run preview
 ```
 
-The build command includes TypeScript compilation, the Vite production build and bundle/performance audit scripts. A successful local command is evidence only for the exact source and environment on which it was run.
+Useful focused regression suites added on the RC98 branch:
 
-## Technology
+```bash
+node scripts/rc98-roadmap-filter.test.mjs
+node scripts/rc98-study-plan.test.mjs
+node scripts/rc98-launch-readiness.test.mjs
+node scripts/rc97-release-readiness.test.mjs
+```
 
-- React 18 and React DOM
-- TypeScript
-- Vite 6.4.6
-- React Router
-- Vitest
-- Supabase Edge Function source for the server-side AI boundary
+The focused RC98 suites are committed to the candidate. They must still be executed on the exact latest branch head; do not infer a pass from their presence in the repository.
+
+## Launch gates
+
+All of the following require evidence tied to the exact commit under consideration:
+
+1. Locked dependency install, TypeScript, unit tests and reproducible production build.
+2. Full browser acceptance across all current routes and critical interactions.
+3. Exact-candidate hosting and protected deployment verification.
+4. Authorised rollback rehearsal.
+5. Real two-account identity isolation, sign-out and session-change acceptance.
+6. Operational privacy, security and incident-response review.
+7. Physical-device, responsive and accessibility acceptance.
+8. Original feature and saved-data parity across all 24 RC31 destinations.
+9. Qualified scholarly and educational review of religious content.
+10. Authorised live AI and reviewed source pipeline, if enabled.
+11. Authorised timetable and publishing workflows, if enabled.
+12. Explicit institutional release permission.
+
+The release gate intentionally fails closed when evidence is missing, stale or unsuccessful. A checklist result is not itself an independent audit or production approval.
+
+## Current release blockers
+
+- PR #26 is still draft and unmerged: `integration/rc98-roadmap-study-workflow` → `release/rc97-release-readiness`.
+- The public site at [zakariaai.netlify.app](https://zakariaai.netlify.app/) currently identifies itself as **Zakaria AI — Community Concept Preview**. Its page describes scripted AI examples and in-memory demo interactions. Its Netlify-linked repository, production branch, build settings and deployed commit have not been verified.
+- The repository default branch is `main`; its README and concept copy still describe the older frontend prototype. This RC98 README update exists on the draft integration branch only.
+- Recent GitHub Actions jobs have terminated one to two seconds after starting, with empty step lists and unavailable logs. The root cause is not established. No successful build or Chromium run is claimed for the exact RC98 head.
+- Full React/Vite typecheck, complete Vitest suite, browser/Chromium acceptance, Windows verification, physical-device accessibility checks and exact RC31 parity remain outstanding.
+- Real two-account Supabase RLS acceptance, live AI, authorised timetable/publishing and committee approval remain outstanding.
+
+## Release policy
+
+Keep this branch private and the PR in draft until exact-candidate build, tests, browser acceptance and release-gate evidence are complete. Do not merge, deploy to Netlify, change production data, run migrations, activate providers, incur paid AI usage, publish institutional content or imply committee approval without the required explicit authorisation.
