@@ -37,11 +37,11 @@ describe("complete 300-entry Zakaria AI roadmap",()=>{
   expect(html).toContain("100 original requirements");
   expect(html).toContain("120 later proposals");
   expect(html).toContain("80 further proposals");
-  expect(html).toContain("300 tracked entries");
+  expect(html).toContain("<strong>300</strong> tracked entries");
   expect(html).toContain("Search all 300 entries");
   expect(html).toContain("Category");
   expect(html).toContain("Status");
-  expect(html).toContain("40 of 300 entries match");
+  expect(html).toContain("300 of 300 entries match the current filters. Showing 40.");
   expect(html).toContain("Help &amp; privacy");
   expect((html.match(/class="rc32-roadmap-item"/g)||[]).length).toBe(40);
  });
