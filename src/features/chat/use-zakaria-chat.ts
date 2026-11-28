@@ -106,6 +106,7 @@ export function useZakariaChat() {
     isLoading,
     connectionStatus,
     includeConversationContext,
+    conversationContextCount: buildLiveConversationContext(messages).length,
     setIncludeConversationContext,
     sendMessage,
     clearChat,
