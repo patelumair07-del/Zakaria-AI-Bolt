@@ -106,6 +106,7 @@ function BoltLanding() {
               <Link className="rc32-home-action" to="/learning-goals">Continue personal revision</Link>
               <Link className="rc32-home-action" to="/ask">Ask Zakaria AI · preview</Link>
               <Link className="rc32-home-action" to="/explore">Explore learning pathways</Link>
+              <Link className="rc32-home-action" to="/activities">Dawah &amp; Tabligh preparation</Link>
               <HomeQuickFind />
             </nav>
             <details className="rc32-home-secondary">
