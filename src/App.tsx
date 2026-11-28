@@ -158,7 +158,7 @@ function BoltLanding() {
   );
 }
 
-/** Three URL-addressable native tools; no RC31 canonical route is yet replaced here. The original standalone RC31 and RC32 fallback remain external to this Bolt app. */
+/** Four URL-addressable native tools; no RC31 canonical route is yet replaced here. The original standalone RC31 and RC32 fallback remain external to this Bolt app. */
 export default function App(){
  const {pathname,hash,search}=useLocation();
  const original=legacyDestination(pathname,hash);
@@ -176,11 +176,7 @@ export default function App(){
  if(pathname==='/today')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading today overview…"><RC32TodayOverview/></Deferred></main><Footer/></>;
  if(pathname==='/learning-goals')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading learning workspace…"><RC32NativeLearning/></Deferred></main><Footer/></>;
  if(pathname==='/activities')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading Dawah tools…"><RC32NativeDawah/></Deferred></main><Footer/></>;
- if(pathname==='/backup')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading encrypted backup tools…"><RC32EncryptedBackup/></Deferred></main><Footer/></>;
  if(pathname==='/legacy-fallback')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading preserved route directory…"><RC31FallbackLauncher/></Deferred></main><Footer/></>;
- if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading revision planner…"><RC32RevisionPlanner/></Deferred></main><Footer/></>;
- if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading progress dashboard…"><RC32ProgressDashboard/></Deferred></main><Footer/></>;
- if(pathname==='/roadmap')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading feature roadmap…"><RC32FeatureRoadmap/></Deferred></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading revision planner…"><RC32RevisionPlanner/></Deferred></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading progress dashboard…"><RC32ProgressDashboard/></Deferred></main><Footer/></>;
  if(pathname==='/roadmap')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading feature roadmap…"><RC32FeatureRoadmap/></Deferred></main><Footer/></>;
