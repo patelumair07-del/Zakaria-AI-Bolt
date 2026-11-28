@@ -23,6 +23,57 @@ BEGIN
     RAISE EXCEPTION 'RC96 policy guard failed: expected 9 policies across the three Zakaria tables, found %', policy_count;
   END IF;
 
+  -- Require the exact known policy-name/table/command set, not merely nine
+  -- policies with broadly similar predicates.
+  IF EXISTS (
+    WITH expected(tablename, policyname, cmd) AS (
+      VALUES
+        ('zakaria_personal_records', 'zakaria_owner_delete', 'DELETE'),
+        ('zakaria_personal_records', 'zakaria_owner_insert', 'INSERT'),
+        ('zakaria_personal_records', 'zakaria_owner_read', 'SELECT'),
+        ('zakaria_encrypted_vaults', 'zakaria_vault_owner_delete', 'DELETE'),
+        ('zakaria_encrypted_vaults', 'zakaria_vault_owner_insert', 'INSERT'),
+        ('zakaria_encrypted_vaults', 'zakaria_vault_owner_read', 'SELECT'),
+        ('zakaria_review_drafts', 'zakaria_draft_owner_delete', 'DELETE'),
+        ('zakaria_review_drafts', 'zakaria_draft_owner_insert', 'INSERT'),
+        ('zakaria_review_drafts', 'zakaria_draft_owner_read', 'SELECT')
+    )
+    SELECT tablename, policyname, cmd FROM expected
+    EXCEPT
+    SELECT tablename, policyname, cmd
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename IN (
+        'zakaria_personal_records',
+        'zakaria_encrypted_vaults',
+        'zakaria_review_drafts'
+      )
+  ) OR EXISTS (
+    SELECT tablename, policyname, cmd
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename IN (
+        'zakaria_personal_records',
+        'zakaria_encrypted_vaults',
+        'zakaria_review_drafts'
+      )
+    EXCEPT
+    SELECT tablename, policyname, cmd
+    FROM (VALUES
+      ('zakaria_personal_records', 'zakaria_owner_delete', 'DELETE'),
+      ('zakaria_personal_records', 'zakaria_owner_insert', 'INSERT'),
+      ('zakaria_personal_records', 'zakaria_owner_read', 'SELECT'),
+      ('zakaria_encrypted_vaults', 'zakaria_vault_owner_delete', 'DELETE'),
+      ('zakaria_encrypted_vaults', 'zakaria_vault_owner_insert', 'INSERT'),
+      ('zakaria_encrypted_vaults', 'zakaria_vault_owner_read', 'SELECT'),
+      ('zakaria_review_drafts', 'zakaria_draft_owner_delete', 'DELETE'),
+      ('zakaria_review_drafts', 'zakaria_draft_owner_insert', 'INSERT'),
+      ('zakaria_review_drafts', 'zakaria_draft_owner_read', 'SELECT')
+    ) AS expected(tablename, policyname, cmd)
+  ) THEN
+    RAISE EXCEPTION 'RC96 policy guard failed: policy names, tables, or commands differ from the reviewed nine-policy set';
+  END IF;
+
   IF EXISTS (
     SELECT 1
     FROM pg_policies
