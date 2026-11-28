@@ -3,7 +3,7 @@ import { buildLiveConversationContext } from "../conversation-context";
 import type { ChatMessage } from "../types";
 
 const msg = (role: "user" | "assistant", status: ChatMessage["status"], content: string): ChatMessage => ({
-  id: crypto.randomUUID(), role, status, content, timestamp: 1,
+  id: role + "-" + content, role, status, content, timestamp: 1,
 });
 
 describe("buildLiveConversationContext", () => {
