@@ -38,3 +38,10 @@ verify_jwt = false
 # without explicit approval, separate credentials and live acceptance.
 [functions.zakaria-ai-chat-staging]
 verify_jwt = false
+
+# Public, read-only timetable evidence feed. Gateway JWT verification remains
+# enabled; the frontend additionally requires a non-anonymous staging session.
+# The response explicitly marks mosque approval as unconfirmed and never
+# supplies a Jumu'ah time. This is not an approved timetable or public release.
+[functions.zakaria-timetable-staging]
+verify_jwt = true
