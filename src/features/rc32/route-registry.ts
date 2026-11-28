@@ -15,7 +15,7 @@ export function isRecognisedLegacyRoute(id:string):id is RC31RouteId {
 
 /** Explicit canonical URL mapping; legacy-only paths must not render an unrelated landing page. */
 export const NATIVE_PREVIEW_PATHS:Partial<Record<RC31RouteId,string>>={
- home:"/",chat:"/ask",explore:"/explore",about:"/about","learning-goals":"/learning-goals",activities:"/activities",help:"/backup",account:"/account",salah:"/salah",jamaat:"/jamaat","daily-deen":"/daily-deen",duas:"/duas","hadith-guide":"/hadith-guide","deen-tools":"/deen-tools",journey:"/journey","start-here":"/start-here",surah:"/surah","quran-references":"/quran-references",scholar:"/scholar","source-review":"/source-review",updates:"/updates",visitor:"/visitor",notebook:"/notebook","how-it-works":"/how-it-works"
+ home:"/",chat:"/ask",explore:"/explore",about:"/about","learning-goals":"/learning-goals",activities:"/activities",help:"/help",account:"/account",salah:"/salah",jamaat:"/jamaat","daily-deen":"/daily-deen",duas:"/duas","hadith-guide":"/hadith-guide","deen-tools":"/deen-tools",journey:"/journey","start-here":"/start-here",surah:"/surah","quran-references":"/quran-references",scholar:"/scholar","source-review":"/source-review",updates:"/updates",visitor:"/visitor",notebook:"/notebook","how-it-works":"/how-it-works"
 };
 export function destinationFor(id:RC31RouteId):string {
  return NATIVE_PREVIEW_PATHS[id]??("/legacy-fallback?route="+id);
@@ -25,7 +25,6 @@ export function legacyDestination(path:string,hash=""):RC31RouteId|null {
  if((path==="/"||path==="/home")&&legacyHash&&isRecognisedLegacyRoute(legacyHash))return legacyHash;
  const id=path.replace(/^\//,"").replace(/\/+$/,"");
  if(id==="ask")return "chat";
- if(id==="backup")return "help";
  if(id==="daily-reflection")return "daily-deen";
  if(id==="community")return "updates";
  return isRecognisedLegacyRoute(id)?id:null;
