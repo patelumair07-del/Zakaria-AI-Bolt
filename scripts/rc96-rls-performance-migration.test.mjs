@@ -18,7 +18,11 @@ test("RC96 migration is guarded against policy drift and expects the live nine-p
     "zakaria_draft_owner_delete", "zakaria_draft_owner_insert", "zakaria_draft_owner_read",
   ]) assert.ok(sql.includes(policy), `missing expected policy ${policy}`);
   assert.match(sql, /policy names, tables, or commands differ/);
+  assert.match(sql, /permissive <> 'PERMISSIVE'/);
   assert.match(sql, /roles <> ARRAY\['authenticated'\]::name\[\]/);
+  assert.match(sql, /zakaria_review_drafts_user_id_fkey/);
+  assert.match(sql, /FOREIGN KEY \(user_id\) REFERENCES auth\.users\(id\) ON DELETE CASCADE/);
+  assert.match(sql, /expected review-draft auth\.users owner foreign key is missing or changed/);
   assert.match(sql, /NOT ILIKE '%user_id%'/);
   assert.match(sql, /NOT ILIKE '%is_anonymous%'/);
   assert.match(sql, /NOT ILIKE '%false%'/);
