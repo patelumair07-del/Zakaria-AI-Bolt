@@ -12,6 +12,7 @@ describe("RC35 canonical navigation",()=>{
   expect(legacyDestination("/","#/tab/"+id)).toBe(id);
   expect(destinationFor(id)).toMatch(/^\//);
  });
+ it("keeps the original Help destination separate from encrypted backups",()=>{expect(legacyDestination("/help")).toBe("help");expect(destinationFor("help")).toBe("/help");expect(legacyDestination("/backup")).toBeNull()});
  it("rejects arbitrary hashes and routes",()=>{
   expect(legacyDestination("/","#/tab/https://example.org")).toBeNull();
   expect(legacyDestination("/unknown")).toBeNull();

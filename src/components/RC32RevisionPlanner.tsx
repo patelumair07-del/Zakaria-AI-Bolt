@@ -1,10 +1,12 @@
 import {useState,type ChangeEvent} from 'react';
+import {useSearchParams} from 'react-router-dom';
 import {RC45StudyStudio} from './RC45StudyStudio';
 import {RC38WeeklyHandout} from './RC38WeeklyHandout';
 import {Link} from 'react-router-dom';
-import {COURSE_NAMES,localDateString,makeRevisionCalendar,type CourseName} from '../features/rc32/revisionCalendar';
+import {COURSE_NAMES,localDateString,makeRevisionCalendar,normaliseRevisionCourse,type CourseName} from '../features/rc32/revisionCalendar';
 export function RC32RevisionPlanner(){
- const [course,setCourse]=useState<CourseName>('hifz'),[date,setDate]=useState(localDateString);
+ const [params]=useSearchParams();
+ const [course,setCourse]=useState<CourseName>(()=>normaliseRevisionCourse(params.get('course'))),[date,setDate]=useState(localDateString);
  const [time,setTime]=useState('18:00'),[minutes,setMinutes]=useState(30),[sessions,setSessions]=useState(1);
  const [status,setStatus]=useState('No data is saved or synced automatically.');
  const download=()=>{
