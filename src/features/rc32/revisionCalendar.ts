@@ -1,6 +1,9 @@
 /** Personal calendar export only. Does not write storage or contact servers. */
 export type CourseName='hifz'|'naazirah'|'alimiyyah'|'sanatayn'|'arabic';
 export const COURSE_NAMES:Record<CourseName,string>={hifz:'Hifz',naazirah:'Naazirah',alimiyyah:'Alimiyyah',sanatayn:'Sanatayn',arabic:'Arabic'};
+export function normaliseRevisionCourse(value:string|null):CourseName{
+ return value!==null&&Object.prototype.hasOwnProperty.call(COURSE_NAMES,value)?value as CourseName:'hifz';
+}
 export interface RevisionInput {course:CourseName; date:string; time:string; minutes:number; sessions:number}
 export function localDateString(now=new Date()):string{return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')}
 function utc(d:Date){return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'T'+String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+String(d.getUTCSeconds()).padStart(2,'0')+'Z'}
