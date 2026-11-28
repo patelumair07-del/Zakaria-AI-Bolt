@@ -68,7 +68,7 @@ export function RC101RecallDeckBuilder() {
           <button type="button" onClick={shuffle}>Shuffle cards</button>
         </div>
         <div className="rc101-recall-progress">
-          <div><span>Card {Math.min(cardIndex+1,total)} of {total}</span><span>{Math.round(((completed?total:cardIndex)/total)*100)}% complete</span></div>
+          <div><span>Card {Math.min(cardIndex+1,total)} of {total}</span><span>{Math.round(((completed?total:cardIndex+1)/total)*100)}% complete</span></div>
           <progress max={total} value={completed?total:cardIndex} aria-label="Revision deck progress"/>
         </div>
         {completed ? <div className="rc101-recall-complete" role="status">
