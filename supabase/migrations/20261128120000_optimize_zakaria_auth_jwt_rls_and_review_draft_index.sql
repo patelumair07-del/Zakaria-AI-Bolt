@@ -84,7 +84,8 @@ BEGIN
         'zakaria_review_drafts'
       )
       AND (
-        roles <> ARRAY['authenticated']::name[]
+        permissive <> 'PERMISSIVE'
+        OR roles <> ARRAY['authenticated']::name[]
         OR (
           coalesce(qual, '') || ' ' || coalesce(with_check, '')
         ) NOT ILIKE '%auth.uid%'
@@ -116,6 +117,20 @@ BEGIN
       AND with_check ILIKE '%not_confirmed%'
   ) THEN
     RAISE EXCEPTION 'RC96 policy guard failed: review-draft initial-state restrictions differ';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint AS foreign_key
+    JOIN pg_class AS table_relation ON table_relation.oid = foreign_key.conrelid
+    JOIN pg_namespace AS table_schema ON table_schema.oid = table_relation.relnamespace
+    WHERE table_schema.nspname = 'public'
+      AND table_relation.relname = 'zakaria_review_drafts'
+      AND foreign_key.conname = 'zakaria_review_drafts_user_id_fkey'
+      AND foreign_key.contype = 'f'
+      AND pg_get_constraintdef(foreign_key.oid) ILIKE '%FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE%'
+  ) THEN
+    RAISE EXCEPTION 'RC96 policy guard failed: expected review-draft auth.users owner foreign key is missing or changed';
   END IF;
 
   IF EXISTS (
