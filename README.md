@@ -14,7 +14,7 @@ Zakaria AI is an independent concept and learning companion for the Zakaria comm
 - **Dawah and Tabligh preparation:** six optional topics covering personal qualities, Taleem, Mashwarah, Gasht, Khurooj and responsible sharing; Gasht preparation variants, private Mashwarah agenda, personal packing checklist, plus a private conversation and follow-up planner with source-check prompts and respectful boundaries. Local arrangements are not invented, and the new planner is browser-local with explicit saving and export.
 - **Prayer and community information tools:** personal Salah planning, Jamaat/source information and community navigation. These are not a substitute for an authorised live timetable or official announcements.
 - **Knowledge and source tools:** Qur'an reference finding, scholar-question preparation and source-review checklists. They do not issue religious rulings or replace qualified scholarly review.
-- **Personal data tools:** local study records, privacy/help guidance and encrypted backup workflows. Browser storage is origin-specific; a downloaded HTML file, preview domain and production domain do not share localStorage automatically.
+- **Personal data tools:** local study records, privacy/help guidance and encrypted backup workflows. The encrypted RC9-compatible format accepts the original seven record types plus the new private Dawah conversation plan; the prayer timetable remains optional, and older seven-record backup files remain supported. Browser storage is origin-specific; a downloaded HTML file, preview domain and production domain do not share localStorage automatically.
 - **Feature roadmap:** 300 tracked records from three distinct source cohorts (100 original requirements, 120 historical proposals and 80 later proposals), with cohort, category, status and text filters.
 - **Release readiness:** a current-candidate register covering 12 gates. Historical test reports and planning percentages are not treated as current release evidence.
 
@@ -57,6 +57,7 @@ Useful focused regression suites added on the RC98 branch:
 node scripts/rc98-roadmap-filter.test.mjs
 node scripts/rc98-study-plan.test.mjs
 node scripts/rc98-launch-readiness.test.mjs
+node scripts/rc98-dawah-conversation.test.mjs
 node scripts/rc97-release-readiness.test.mjs
 ```
 
