@@ -15,6 +15,7 @@ interface ChatSectionProps {
   onSend: () => void;
   onLiveSend?:()=>void;
   includeConversationContext: boolean;
+  conversationContextCount: number;
   onConversationContextChange: (enabled: boolean) => void;
   onRetry: () => void;
   onClear?: () => void;
@@ -31,6 +32,7 @@ export function ChatSection({
   onSend,
   onLiveSend,
   includeConversationContext,
+  conversationContextCount,
   onConversationContextChange,
   onRetry,
   onClear,
@@ -95,7 +97,7 @@ export function ChatSection({
             <input type="checkbox" checked={includeConversationContext} disabled={isLoading} onChange={(event)=>onConversationContextChange(event.target.checked)}/>
             Include earlier messages for context
           </label>
-          <p className="chat-privacy-note">Off by default. When enabled, the live request may include up to 8 recent user messages and live AI replies from this chat. Local demo replies, notebooks and saved study records are excluded. Context is sent only when you choose the staging AI action.</p>
+          <p className="chat-privacy-note">Off by default. When enabled, the next live request will include {conversationContextCount} earlier eligible message(s) from this chat (maximum 8). Local demo replies, notebooks and saved study records are excluded. Nothing is sent until you choose the staging AI action and confirm.</p>
           <button type="button" disabled={!input.trim()||input.length>MAX_CHAT_LENGTH||isLoading} onClick={onLiveSend}>Send this question to staging AI</button>
         </div>}
         <p className="chat-privacy-note">{input.length}/{MAX_CHAT_LENGTH} characters · regular Send uses the local prototype.</p>
