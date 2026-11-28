@@ -1,0 +1,40 @@
+# RC98 roadmap and study integration checkpoint
+
+Date: 28 November 2026  
+Repository: `patelumair07-del/Zakaria-AI-Bolt`  
+Base branch: `release/rc97-release-readiness`  
+Base commit: `573668b89629a2a4a6922a5cb6efeab84a2917c0`  
+Integration branch: `integration/rc98-roadmap-study-workflow`
+
+## Scope
+
+This candidate integrates the recovered project catalogue and study-navigation work onto the later RC97 readiness line. It does not replace the RC97 release gate or its existing route-uniqueness work.
+
+- Restores the historical 100-requirement and 120-proposal catalogues and preserves the existing 80-proposal cohort: 300 tracked entries across three distinct origins.
+- Adds cohort, category and status filtering to the roadmap, with a bounded initial list and explicit status caveats.
+- Adds a dedicated Help & Privacy route. The original `/help` destination no longer aliases encrypted backups; `/backup` remains the separate encrypted-backup tool.
+- Adds course-specific revision-calendar links to Today cards. The existing `alim` saved-record identifier maps to the calendar's `alimiyyah` option; the other four course identifiers map directly.
+- Validates calendar course query values and defaults unknown or missing values safely to Hifz.
+- Keeps local study data read-only in Today. No automatic migration, storage write, cloud sync, or remote request is introduced by these links.
+
+## Verification performed
+
+- RC97 release-readiness Node suite: 18/18 passed on the source copied back from this integration branch.
+- Catalogue integrity: 100 + 120 + 80 = 300; 300 unique IDs; required fields present.
+- Course deep-link mapping: all five supported courses resolve; unknown and missing values safely default to Hifz.
+- The first RC97 test pass exposed a test-parser limitation: the route registry uses compact comma-separated entries, while the test only recognised line-start entries. The parser was corrected and the complete 18-test suite rerun successfully.
+- Separate RC95/RC96 workbench baseline: 15/15 combined migration/archive/bundle tests, 11/11 chat security/source checks, 23/23 source fingerprints, and 8/8 synthetic auth/vault/timetable tests passed. These are baseline evidence from the RC96 workbench, not tests of every RC98 UI file.
+
+## Not verified
+
+- Full React/Vite TypeScript build and full Vitest suite on this branch.
+- Real browser/Chromium interaction, responsive visual QA, keyboard/screen-reader acceptance, or Windows acceptance.
+- Original RC31 feature/storage parity across all 24 identities.
+- Real two-account Supabase RLS acceptance, live timetable authority, live AI, or committee approval.
+- Netlify production identity or deployment state.
+
+GitHub-hosted React, Chromium and Windows workflows have recently failed before exposing any job steps. Their job step lists were empty and logs unavailable, so the cause remains unknown; this is not evidence that the source passed or failed its tests.
+
+## Release boundary
+
+This is an integration candidate only. No merge, Netlify deployment, database migration, Edge Function deployment, provider activation, billing change, institutional publication, or production data mutation was performed. Keep the PR in draft until full build, browser and release-gate evidence is available.
