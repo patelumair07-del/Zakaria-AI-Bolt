@@ -41,6 +41,7 @@ export function ChatSection({
   onExampleClick,
   messagesEndRef,
 }: ChatSectionProps) {
+  const [responseMode,setResponseMode]=useState<AiResponseMode>(DEFAULT_AI_RESPONSE_MODE);
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode!==229) {
       e.preventDefault();
@@ -95,6 +96,10 @@ export function ChatSection({
         </div>
 
         {onLiveSend&&<div className="chat-live-controls">
+          <label htmlFor="ai-response-mode">How should Zakaria AI help?</label>
+          <select id="ai-response-mode" value={responseMode} disabled={isLoading} onChange={(event)=>{const value=event.target.value;if((AI_RESPONSE_MODES as readonly string[]).includes(value))setResponseMode(value as AiResponseMode);}}>
+            {AI_RESPONSE_MODES.map((mode)=><option key={mode} value={mode}>{AI_RESPONSE_MODE_LABELS[mode]}</option>)}
+          </select>
           <label className="chat-context-toggle">
             <input type="checkbox" checked={includeConversationContext} disabled={isLoading} onChange={(event)=>onConversationContextChange(event.target.checked)}/>
             Include earlier messages for context
