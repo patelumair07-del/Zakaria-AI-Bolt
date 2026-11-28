@@ -69,6 +69,7 @@ jobs:
           node scripts/audit-production-bundle.mjs dist
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
+          node scripts/rc98-study-plan.test.mjs
           node scripts/rc63-release-transfer.mjs pack dist "$tmp/transfer" "${GITHUB_SHA}" > "$tmp/receipt.json"
           digest=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).manifestSha256' "$tmp/receipt.json")
           node scripts/rc63-release-transfer.mjs restore "$tmp/transfer" "$tmp/restored" "${GITHUB_SHA}" "$digest"
