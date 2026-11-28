@@ -182,3 +182,14 @@
 .rc32-roadmap-more{min-height:44px;border:1px solid var(--z-line);border-radius:10px;padding:.6rem 1rem;background:var(--z-raised);color:var(--z-ink);font-weight:700;cursor:pointer}
 .rc32-roadmap-filters :focus-visible,.rc32-roadmap-more:focus-visible{outline:3px solid var(--z-focus);outline-offset:2px}
 @media(max-width:680px){.rc32-roadmap-filters{grid-template-columns:1fr}.rc32-roadmap-item-head{display:grid}}
+
+/* Current-candidate launch register: statuses remain fail-closed until evidence is recorded. */
+.rc98-launch{margin:1.25rem 0;padding:1rem;border:1px solid var(--z-line);border-radius:14px;background:var(--z-raised);color:var(--z-ink)}
+.rc98-launch h2{margin:.2rem 0 .6rem}
+.rc98-launch-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.65rem;padding-left:1.5rem}
+.rc98-launch-list li{padding:.75rem;border:1px solid var(--z-line);border-radius:10px;background:var(--z-surface)}
+.rc98-launch-list li>div{display:flex;flex-direction:column;gap:.35rem}
+.rc98-launch-list li span{font-size:.88rem;font-weight:700}
+.rc98-launch-list li small{display:block;margin-top:.35rem;opacity:.8}
+.rc98-launch-blocked{padding:.8rem;border-left:4px solid var(--z-focus);background:var(--z-surface)}
+.rc98-launch a{min-height:44px;display:inline-flex;align-items:center}
