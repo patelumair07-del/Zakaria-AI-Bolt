@@ -1,4 +1,6 @@
-import {useState} from "react";
+import {useMemo,useState} from "react";
+import {suggestStudyIntent} from "../features/chat/intelligence/intent-router";
+import {detectLanguageHint} from "../features/chat/intelligence/language-profile";
 import {AI_RESPONSE_MODES,AI_RESPONSE_MODE_LABELS,DEFAULT_AI_RESPONSE_MODE,type AiResponseMode} from "../features/chat/response-modes";
 import {RC53LocalGuide} from "./RC53LocalGuide";
 import {RC57SourceAssistant} from "./RC57SourceAssistant";
@@ -42,6 +44,9 @@ export function ChatSection({
   messagesEndRef,
 }: ChatSectionProps) {
   const [responseMode,setResponseMode]=useState<AiResponseMode>(DEFAULT_AI_RESPONSE_MODE);
+  const intentHint=useMemo(()=>suggestStudyIntent(input),[input]);
+  const languageHint=useMemo(()=>detectLanguageHint(input),[input]);
+  const intentLabel=intentHint.intent.replace(/_/g," ");
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode!==229) {
       e.preventDefault();
@@ -94,6 +99,8 @@ export function ChatSection({
             <SendIcon />
           </button>
         </div>
+
+        {input.trim().length>0&&<div className="rc101-chat-hints" role="note" aria-label="On-device study suggestions"><span>On-device suggestion: <strong>{intentLabel}</strong></span><span>Script hint: <strong>{languageHint.hint}</strong></span>{intentHint.requiresReviewedSources&&<span className="rc101-source-hint">Use reviewed sources for this topic; no source has been verified by this hint.</span>}</div>}
 
         {onLiveSend&&<div className="chat-live-controls">
           <label htmlFor="ai-response-mode">How should Zakaria AI help?</label>
