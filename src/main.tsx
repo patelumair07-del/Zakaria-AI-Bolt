@@ -4,6 +4,7 @@ import App from "./App";
 import { BrowserRouter } from "react-router-dom";
 import "./styles/global.css";
 import "./styles/zakaria-identity.css";
+import "./styles/rc101-intelligence.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -17,6 +17,7 @@ import {AI_RESPONSE_MODE_LABELS,type AiResponseMode} from "./features/chat/respo
 
 const RC32TodayOverview = lazy(() => import("./components/RC32TodayOverview").then(m => ({ default: m.RC32TodayOverview })));
 const RC32RevisionPlanner = lazy(() => import("./components/RC32RevisionPlanner").then(m => ({ default: m.RC32RevisionPlanner })));
+const RC101RecallDeckBuilder = lazy(() => import("./components/RC101RecallDeckBuilder").then(m => ({ default: m.RC101RecallDeckBuilder })));
 const RC32ProgressDashboard = lazy(() => import("./components/RC32ProgressDashboard").then(m => ({ default: m.RC32ProgressDashboard })));
 const RC32FeatureRoadmap = lazy(() => import("./components/RC32FeatureRoadmap").then(m => ({ default: m.RC32FeatureRoadmap })));
 const HelpPrivacyCentre = lazy(() => import("./components/HelpPrivacyCentre").then(m => ({ default: m.HelpPrivacyCentre })));
@@ -183,7 +184,7 @@ export default function App(){
  if(pathname==='/backup')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading encrypted backup tools…"><RC32EncryptedBackup/></Deferred></main><Footer/></>;
  if(pathname==='/help')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading help and privacy…"><HelpPrivacyCentre/></Deferred></main><Footer/></>;
  if(pathname==='/legacy-fallback')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading preserved route directory…"><RC31FallbackLauncher/></Deferred></main><Footer/></>;
- if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading revision planner…"><RC32RevisionPlanner/></Deferred></main><Footer/></>;
+ if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading revision planner…"><RC32RevisionPlanner/></Deferred><Deferred label="Loading private recall deck…"><RC101RecallDeckBuilder/></Deferred></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading progress dashboard…"><RC32ProgressDashboard/></Deferred></main><Footer/></>;
  if(pathname==='/roadmap')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading feature roadmap…"><RC32FeatureRoadmap/></Deferred></main><Footer/></>;
 
