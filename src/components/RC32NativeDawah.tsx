@@ -1,4 +1,5 @@
 import {RC42DawahDrafts} from "./RC42DawahDrafts";
+import {RC98DawahConversationPlanner} from "./RC98DawahConversationPlanner";
 import {useEffect,useState} from "react";
 import {Link,useSearchParams} from "react-router-dom";
 import {AREAS,DAWAH_TASKS,blankDawah,canonicalRecord,readLegacy,writeExpected,draftExport,type DawahId,type DawahValue,type SavedRecord} from "../features/rc32/legacyRecords";
@@ -69,6 +70,7 @@ export function RC32NativeDawah(){
    <button type="button" onClick={reload}>Reload saved</button>
    <button type="button" disabled={record.blocked} onClick={()=>{setRecord(prev=>({...prev,value:{...prev.value,areas:{...prev.value.areas,[area]:[false,false,false]}}}));setNotice("Current preparation draft reset. Saved record unchanged until you save.")}}>Reset current area draft</button></div>
   <RC42DawahDrafts key={area} area={area}/>
+  <RC98DawahConversationPlanner/>
   {dirty&&<p role="status">Unsaved original preparation changes. Save or export before leaving.</p>}
   <p role="status">{notice}</p><p><Link to="/learning-goals">Study sessions</Link> · <Link to="/today">Today overview</Link> · <Link to="/backup">Encrypted backups</Link></p>
  </section>;
