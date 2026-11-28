@@ -4,6 +4,7 @@ import {IP_PERCENT,VP_PERCENT,LPR_PERCENT} from "../features/rc32/progress-rubri
 import originalCatalog from "../../PROJECT_VISION_100.json";
 import extendedCatalog from "../../PROJECT_VISION_220.json";
 import proposalCatalog from "../features/rc32/additional80.json";
+import {filterRoadmapRecords} from "../features/rc32/roadmapFilter";
 
 type RoadmapRecord={
  id:string;category:string;title:string;detail:string;origin:string;status:string;cohort:"original"|"historical"|"additional";
@@ -33,13 +34,7 @@ export function RC32FeatureRoadmap(){
  const [cohort,setCohort]=useState("all");
  const [status,setStatus]=useState("all");
  const [showAll,setShowAll]=useState(false);
- const normalized=term.trim().toLocaleLowerCase("en-GB");
- const matching=useMemo(()=>records.filter(item=>
-  (cohort==="all"||item.cohort===cohort)&&
-  (category==="all"||item.category===category)&&
-  (status==="all"||item.status===status)&&
-  (!normalized||[item.id,item.title,item.category,item.detail,item.route??"",item.acceptance??""].join(" ").toLocaleLowerCase("en-GB").includes(normalized))
- ),[category,cohort,status,normalized]);
+ const matching=useMemo(()=>filterRoadmapRecords(records,{term,cohort,category,status}),[category,cohort,status,term]);
  const counts=useMemo(()=>Object.fromEntries(statuses.map(key=>[key,records.filter(item=>item.status===key).length])),[]);
  const cohortCounts=useMemo(()=>Object.fromEntries(cohorts.map(key=>[key,records.filter(item=>item.cohort===key).length])),[]);
  const hasFilters=Boolean(term.trim())||category!=="all"||status!=="all"||cohort!=="all";
