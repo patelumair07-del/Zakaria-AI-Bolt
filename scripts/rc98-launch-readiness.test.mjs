@@ -37,4 +37,4 @@ assert.throws(() => evaluateRelease(candidate, [{
   id:first.id,candidate,status:"passed",reference:"https://example.com",reviewedBy:"QA",
 }]), /Invalid or duplicate evidence/);
 
-console.log("RC98 launch readiness: 12 gates fail closed; 12 assertions passed");
+console.log("RC98 launch readiness: 12 gates fail closed; 15 assertions passed");
