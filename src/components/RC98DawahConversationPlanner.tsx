@@ -30,7 +30,7 @@ export function RC98DawahConversationPlanner(){
   catch(error){setStatus(error instanceof Error?error.message:"Save blocked.");}
  };
  const reload=()=>{if(!window.confirm("Discard the unsaved preparation draft and reload the saved version?"))return;setRecord(loadPlan());setStatus("Saved preparation reloaded.");};
- const exportPlan=()=>{try{draftExport("zakaria-private-dawah-conversation.txt",dawahConversationExport(record.value));setStatus("Private text export created locally. It was not uploaded.");}catch(e){setStatus(e instanceof Error?e.message:"Export unavailable.");}};
+ const exportPlan=()=>{if(!window.confirm("Export this private preparation as an unencrypted text file? Anyone with the file can read it."))return;try{draftExport("zakaria-private-dawah-conversation.txt",dawahConversationExport(record.value));setStatus("Unencrypted private text export created locally. It was not uploaded.");}catch(e){setStatus(e instanceof Error?e.message:"Export unavailable.");}};
  return <section className="rc37-learning-card rc98-dawah-plan" aria-labelledby="rc98-dawah-plan-title">
   <p className="rc32-eyebrow">NEW · PRIVATE PREPARATION WORKSPACE</p><h2 id="rc98-dawah-plan-title">Conversation &amp; follow-up planner</h2>
   <p>Prepare respectfully for a Dawah conversation, a community visit or personal Tabligh-related discussion. This is a private planning aid, not a script, religious ruling, official Gasht/Khurooj itinerary or organiser-approved programme.</p>
