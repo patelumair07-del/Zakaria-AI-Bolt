@@ -19,8 +19,8 @@ BEGIN
       'zakaria_review_drafts'
     );
 
-  IF policy_count <> 10 THEN
-    RAISE EXCEPTION 'RC96 policy guard failed: expected 10 policies across the three Zakaria tables, found %', policy_count;
+  IF policy_count <> 9 THEN
+    RAISE EXCEPTION 'RC96 policy guard failed: expected 9 policies across the three Zakaria tables, found %', policy_count;
   END IF;
 
   IF EXISTS (
