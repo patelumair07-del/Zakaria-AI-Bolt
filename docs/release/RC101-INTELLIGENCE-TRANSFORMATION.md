@@ -28,4 +28,6 @@ A single coordinated milestone consolidates the planned AI, study, knowledge, la
 
 ## Verification still required
 
-Run Vitest, TypeScript, the full production build and bundle/performance audits; run Deno tests for the Edge Function; then inspect desktop/mobile browser navigation, keyboard operation, route preservation, theme contrast and existing storage flows. The GitHub source commit alone is not evidence that those checks passed.
+**Focused verification performed:** 5/5 Node built-in tests passed against the exact four standalone TypeScript modules fetched from the RC101 branch (intent routing, substring false-positive rejection, language hints, note-derived recall cards, and review-gated HTTPS source intake). The tests ran in an isolated `/tmp/rc101-focused-check` directory on the connected Linux device; no project files or installed dependencies were changed.
+
+**Still outstanding:** Vitest, TypeScript project typecheck, full production build, bundle/performance audits, Deno Edge Function tests, and desktop/mobile browser acceptance. GitHub Actions workflow `Zakaria AI - Real React Build Proof` ran for this head and failed in both Node 22 and Node 24 jobs. The job-log download endpoint returned `BlobNotFound`, so the failing step and cause could not be established. The local machine reported 430 MB available RAM, below the workbench's 500 MB build threshold; no install or full build was attempted. Do not treat the focused tests as a substitute for the full suite.
