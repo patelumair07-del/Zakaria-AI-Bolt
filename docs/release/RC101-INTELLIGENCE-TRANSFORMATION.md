@@ -10,10 +10,10 @@ A single coordinated milestone consolidates the planned AI, study, knowledge, la
 
 ## Implemented foundations in this tranche
 
-- Deterministic intent suggestions for source requests, Hifz, Arabic vocabulary, quizzes, revision, comparison, explanations and local institutional information.
-- Script-level English/Arabic/Urdu/mixed-language hints with explicit uncertainty; not translation or semantic language identification.
-- Recall-card decks made only from learner-supplied notes, preserving their text and provenance.
-- HTTPS knowledge-source intake that always produces a pending-review submission; no automatic approval or publication.
+- Deterministic intent suggestions surfaced inside chat as transparent on-device hints, with a source-review caution for Qur'an, hadith and local institutional requests.
+- Script-level English/Arabic/Urdu/mixed-language hints surfaced in chat with explicit uncertainty; not translation or semantic language identification.
+- A revision-page recall-deck builder made only from learner-supplied notes, preserving their text and provenance; it remains in-memory and is not uploaded or persisted.
+- An HTTPS source-submission validation contract that always produces a pending-review record; it has no storage, approval or publishing capability.
 - Clearer page-title navigation tabs using existing route identities, responsive overflow and touch-sized mobile links.
 - Existing gold/charcoal/warm-neutral identity retained and refined.
 
