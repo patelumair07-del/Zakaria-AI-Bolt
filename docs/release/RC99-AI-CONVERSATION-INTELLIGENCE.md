@@ -37,12 +37,15 @@ RC99 connects those existing capabilities without silently changing the privacy 
 
 ## Verification
 
-Added five focused Vitest assertions covering:
+Added eight focused Vitest assertions across context projection and request encoding, covering:
 1. User messages and live assistant replies are included while local demo replies, errors and loading messages are excluded.
 2. The context window is bounded to the latest messages.
 3. Message content is trimmed and capped.
 4. Invalid limits and malformed input fail closed.
 5. The source message array is not mutated.
+6. Request encoding includes only user messages and live assistant replies, excluding demo/error/loading replies.
+7. Request encoding keeps the latest twenty eligible messages.
+8. Request encoding does not mutate the source history.
 
 **Not yet executed:** Vitest, TypeScript, production build, browser interaction and hosted CI. The parent RC98 candidate already has unresolved GitHub runner-allocation failures; RC99 must not be described as passing until a working runner or equivalent complete environment executes the checks.
 
