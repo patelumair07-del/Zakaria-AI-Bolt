@@ -193,3 +193,4 @@
 .rc98-launch-list li small{display:block;margin-top:.35rem;opacity:.8}
 .rc98-launch-blocked{padding:.8rem;border-left:4px solid var(--z-focus);background:var(--z-surface)}
 .rc98-launch a{min-height:44px;display:inline-flex;align-items:center}
+.rc98-launch-hosting{padding:.8rem;border:1px solid var(--z-line);border-radius:10px;background:var(--z-surface);overflow-wrap:anywhere}.rc98-launch-hosting a{display:inline;text-decoration:underline}
