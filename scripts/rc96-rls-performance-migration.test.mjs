@@ -11,6 +11,13 @@ test("RC96 migration is guarded against policy drift and expects the live nine-p
   const sql = await migration();
   assert.match(sql, /policy_count <> 9/);
   assert.match(sql, /expected 9 policies/);
+  assert.match(sql, /Require the exact known policy-name\/table\/command set/);
+  for (const policy of [
+    "zakaria_owner_delete", "zakaria_owner_insert", "zakaria_owner_read",
+    "zakaria_vault_owner_delete", "zakaria_vault_owner_insert", "zakaria_vault_owner_read",
+    "zakaria_draft_owner_delete", "zakaria_draft_owner_insert", "zakaria_draft_owner_read",
+  ]) assert.ok(sql.includes(policy), `missing expected policy ${policy}`);
+  assert.match(sql, /policy names, tables, or commands differ/);
   assert.match(sql, /roles <> ARRAY\['authenticated'\]::name\[\]/);
   assert.match(sql, /policyname = 'zakaria_draft_owner_insert'/);
   assert.match(sql, /not_requested/);
