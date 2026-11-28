@@ -91,6 +91,15 @@ BEGIN
         OR (
           coalesce(qual, '') || ' ' || coalesce(with_check, '')
         ) NOT ILIKE '%auth.jwt%'
+        OR (
+          coalesce(qual, '') || ' ' || coalesce(with_check, '')
+        ) NOT ILIKE '%user_id%'
+        OR (
+          coalesce(qual, '') || ' ' || coalesce(with_check, '')
+        ) NOT ILIKE '%is_anonymous%'
+        OR (
+          coalesce(qual, '') || ' ' || coalesce(with_check, '')
+        ) NOT ILIKE '%false%'
       )
   ) THEN
     RAISE EXCEPTION 'RC96 policy guard failed: unexpected role or ownership/JWT predicate detected';
@@ -111,10 +120,11 @@ BEGIN
 
   IF EXISTS (
     SELECT 1
-    FROM pg_indexes
-    WHERE schemaname = 'public'
-      AND tablename = 'zakaria_review_drafts'
-      AND indexname = 'zakaria_review_drafts_user_id_idx'
+    FROM pg_class AS index_relation
+    JOIN pg_namespace AS index_schema ON index_schema.oid = index_relation.relnamespace
+    WHERE index_schema.nspname = 'public'
+      AND index_relation.relkind = 'i'
+      AND index_relation.relname = 'zakaria_review_drafts_user_id_idx'
   ) THEN
     RAISE EXCEPTION 'RC96 policy guard failed: target index name already exists; inspect it before migration';
   END IF;
