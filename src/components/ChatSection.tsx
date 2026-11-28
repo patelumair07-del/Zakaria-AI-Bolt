@@ -14,6 +14,9 @@ interface ChatSectionProps {
   onInputChange: (value: string) => void;
   onSend: () => void;
   onLiveSend?:()=>void;
+  includeConversationContext: boolean;
+  conversationContextCount: number;
+  onConversationContextChange: (enabled: boolean) => void;
   onRetry: () => void;
   onClear?: () => void;
   onExampleClick: (prompt: string) => void;
@@ -28,6 +31,9 @@ export function ChatSection({
   onInputChange,
   onSend,
   onLiveSend,
+  includeConversationContext,
+  conversationContextCount,
+  onConversationContextChange,
   onRetry,
   onClear,
   onExampleClick,
@@ -86,7 +92,14 @@ export function ChatSection({
           </button>
         </div>
 
-        {onLiveSend&&<button type="button" disabled={!input.trim()||input.length>MAX_CHAT_LENGTH||isLoading} onClick={onLiveSend}>Send this question to staging AI</button>}
+        {onLiveSend&&<div className="chat-live-controls">
+          <label className="chat-context-toggle">
+            <input type="checkbox" checked={includeConversationContext} disabled={isLoading} onChange={(event)=>onConversationContextChange(event.target.checked)}/>
+            Include earlier messages for context
+          </label>
+          <p className="chat-privacy-note">Off by default. When enabled, the next live request will include {conversationContextCount} earlier eligible message(s) from this chat (maximum 8). Local demo replies, notebooks and saved study records are excluded. Nothing is sent until you choose the staging AI action and confirm.</p>
+          <button type="button" disabled={!input.trim()||input.length>MAX_CHAT_LENGTH||isLoading} onClick={onLiveSend}>Send this question to staging AI</button>
+        </div>}
         <p className="chat-privacy-note">{input.length}/{MAX_CHAT_LENGTH} characters · regular Send uses the local prototype.</p>
         <div className="chat-notice">
           <span className="chat-notice-dot" aria-hidden="true" />
@@ -94,7 +107,7 @@ export function ChatSection({
         </div>
 
         {onClear&&(messages.length>0||input.length>0)&&<button type="button" onClick={()=>{if(window.confirm("Clear this chat and cancel any pending request? Already transmitted text cannot be recalled."))onClear()}}>Clear private chat</button>}
-        <p className="chat-privacy-note">Regular Send, example prompts and learning shortcuts stay local. The separate staging AI action sends only the current question after confirmation, without conversation history. Do not include private information. This independent prototype is not a Fatwa service.</p>
+        <p className="chat-privacy-note">Regular Send, example prompts and learning shortcuts stay local. The separate staging AI action sends only the current question by default. Earlier conversation context is an optional, off-by-default setting. Do not include private information. This independent prototype is not a Fatwa service.</p>
 
         {messages.length > 0 && (
           <div className="chat-messages" role="log" aria-live="polite" aria-label="Chat messages">
