@@ -14,6 +14,7 @@ function CourseCard({course}:{course:SavedCourse}){
    <p>{course.remainingMinutes} minutes planned for unchecked tasks</p>
    <small>{course.plannedMinutes} minutes planned, not verified practice</small>
    <p><Link to={"/learning-goals?course="+course.id}>Open {course.label} revision</Link></p>
+   <p><Link to={"/revision?course="+(course.id==="alim"?"alimiyyah":course.id)}>Plan {course.label} calendar</Link></p>
  </article>;
 }
 /**
