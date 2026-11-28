@@ -69,7 +69,7 @@ export function RC101RecallDeckBuilder() {
         </div>
         <div className="rc101-recall-progress">
           <div><span>Card {Math.min(cardIndex+1,total)} of {total}</span><span>{Math.round(((completed?total:cardIndex+1)/total)*100)}% complete</span></div>
-          <progress max={total} value={completed?total:cardIndex} aria-label="Revision deck progress"/>
+          <progress max={total} value={completed?total:cardIndex+1} aria-label="Revision deck progress"/>
         </div>
         {completed ? <div className="rc101-recall-complete" role="status">
           <h4>Session complete</h4>
