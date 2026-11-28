@@ -40,12 +40,12 @@ describe("Teaching mode request contract",()=>{
  it("sends only a supported mode and defaults to balanced",()=>{
   expect(JSON.parse(makeChatPayload("question")).responseMode).toBe("balanced");
   for(const mode of ["balanced","explain","simplify","quiz","revision","compare","vocabulary"]){
-   expect(JSON.parse(makeChatPayload("question",[],mode as any)).responseMode).toBe(mode);
+   expect(JSON.parse(makeChatPayload("question",[],mode as never)).responseMode).toBe(mode);
   }
  });
  it("rejects unknown or prompt-injection-like mode values",()=>{
   for(const mode of ["system","ignore safety","",null,{}]){
-   expect(()=>makeChatPayload("question",[],mode as any)).toThrow("Unsupported response mode.");
+   expect(()=>makeChatPayload("question",[],mode as never)).toThrow("Unsupported response mode.");
   }
  });
 });
