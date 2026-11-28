@@ -33,7 +33,7 @@ BEGIN
         'zakaria_review_drafts'
       )
       AND (
-        NOT ('authenticated' = ANY(roles))
+        roles <> ARRAY['authenticated']::name[]
         OR (
           coalesce(qual, '') || ' ' || coalesce(with_check, '')
         ) NOT ILIKE '%auth.uid%'
