@@ -1,5 +1,6 @@
 /** Original revision, Dawah and recovered RC23 portable prayer contract; no cloud or implicit migration. */
 import {PRAYER_KEY,canonicalPrayers} from "../rc35/portablePrayers";
+import {DAWAH_CONVERSATION_KEY,serialiseDawahConversation,type DawahConversation} from "../rc98/dawahConversation.mjs";
 export const COURSE_TASKS={
  hifz:["Sabaq — new portion","Sabqi — recent revision","Manzil — older revision"],
  alim:["Review assigned lesson","Revise grammar or terminology","Prepare teacher question"],
@@ -23,7 +24,7 @@ export type DawahId=keyof typeof DAWAH_TASKS;
 export const COURSES=Object.keys(COURSE_TASKS) as CourseId[];
 export const AREAS=Object.keys(DAWAH_TASKS) as DawahId[];
 export const LEGACY_KEYS=[...COURSES.map(id=>"zakaria_revision_session_v1_"+id),"zakaria_dawah_prep_v1"] as const;
-export const BACKUP_KEYS=[...LEGACY_KEYS,PRAYER_KEY] as const;
+export const BACKUP_KEYS=[...LEGACY_KEYS,PRAYER_KEY,DAWAH_CONVERSATION_KEY] as const;
 export const MINUTES=[5,10,15,20,25,30,45,60] as const;
 export type StudyValue={version:1;done:boolean[];mins:number[]};
 export type DawahValue={version:1;areas:Record<DawahId,boolean[]>};
@@ -39,6 +40,7 @@ function exact(v:Record<string,unknown>,keys:readonly string[]):boolean{
 }
 export function canonicalRecord(key:string,payload:unknown):string{
  if(key===PRAYER_KEY)return canonicalPrayers(payload);
+ if(key===DAWAH_CONVERSATION_KEY)return serialiseDawahConversation(payload as DawahConversation);
  if(!LEGACY_KEYS.includes(key as typeof LEGACY_KEYS[number])||!obj(payload)||payload.version!==1)throw Error("Unsupported personal record schema.");
  if(key==="zakaria_dawah_prep_v1"){
   if(!exact(payload,["version","areas"])||!obj(payload.areas)||!exact(payload.areas,AREAS))throw Error("Invalid Dawah fields.");
