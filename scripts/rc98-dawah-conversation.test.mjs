@@ -23,4 +23,4 @@ const exported=dawahConversationExport({...changed,boundaries:[true,false,true]}
 assert.match(exported,/Respect a refusal/);
 assert.match(exported,/Personal planning only/);
 assert.ok(DAWAH_CONVERSATION_LIMIT>1000);
-console.log("RC98 Dawah conversation planner: 16 assertions passed");
+console.log("RC98 Dawah conversation planner: 17 assertions passed");
