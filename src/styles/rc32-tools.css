@@ -219,7 +219,7 @@
 .chat-live-controls .chat-privacy-note{margin:0;font-size:.88rem;line-height:1.5}
 
 /* RC100: response-style selector inherits the accessible chat control palette. */
-.chat-live-controls>label[for="ai-response-mode"]{font-weight:700;color:var(--z-text)}
-.chat-live-controls select{width:100%;min-height:44px;padding:.65rem .8rem;border:1px solid var(--z-line);border-radius:9px;background:var(--z-background);color:var(--z-text);font:inherit}
+.chat-live-controls>label[for="ai-response-mode"]{font-weight:700;color:var(--z-ink)}
+.chat-live-controls select{width:100%;min-height:44px;padding:.65rem .8rem;border:1px solid var(--z-line);border-radius:9px;background:var(--z-surface);color:var(--z-ink);font:inherit}
 .chat-live-controls select:focus-visible{outline:3px solid var(--z-focus);outline-offset:3px}
 .chat-live-controls select:disabled{opacity:.65;cursor:not-allowed}
