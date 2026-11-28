@@ -9,7 +9,7 @@ export function buildLiveConversationContext(
   messages: readonly ChatMessage[],
   maxMessages = 8,
   maxCharactersPerMessage = 1200,
-): Array<{ role: "user" | "assistant"; content: string }> {
+): ChatMessage[] {
   if (!Array.isArray(messages) || !Number.isInteger(maxMessages) || maxMessages < 1 || maxMessages > 20 ||
       !Number.isInteger(maxCharactersPerMessage) || maxCharactersPerMessage < 1 || maxCharactersPerMessage > 2000) {
     return [];
@@ -23,7 +23,7 @@ export function buildLiveConversationContext(
     )
     .slice(-maxMessages)
     .map((message) => ({
-      role: message.role,
+      ...message,
       content: message.content.trim().slice(0, maxCharactersPerMessage),
     }));
 }
