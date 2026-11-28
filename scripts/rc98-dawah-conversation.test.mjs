@@ -23,4 +23,11 @@ const exported=dawahConversationExport({...changed,boundaries:[true,false,true]}
 assert.match(exported,/Respect a refusal/);
 assert.match(exported,/Personal planning only/);
 assert.ok(DAWAH_CONVERSATION_LIMIT>1000);
-console.log("RC98 Dawah conversation planner: 17 assertions passed");
+
+let unstableRaw=null,failOnce=true;
+const unstableStore={getItem:key=>key===DAWAH_CONVERSATION_KEY?unstableRaw:null,setItem:(key,value)=>{unstableRaw=value;if(failOnce){failOnce=false;throw Error("injected storage failure")}},removeItem:()=>{unstableRaw=null}};
+assert.throws(()=>saveDawahConversation(unstableStore,changed,null),/original preparation was restored/);
+assert.equal(unstableRaw,null);
+assert.throws(()=>parseDawahConversation(JSON.stringify({...blank,version:2})),/unsupported format/);
+
+console.log("RC98 Dawah conversation planner: 20 assertions passed");
