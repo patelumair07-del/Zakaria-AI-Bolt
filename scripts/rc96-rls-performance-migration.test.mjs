@@ -22,8 +22,8 @@ test("RC96 migration is guarded against policy drift and expects the live nine-p
   assert.match(sql, /NOT ILIKE '%user_id%'/);
   assert.match(sql, /NOT ILIKE '%is_anonymous%'/);
   assert.match(sql, /NOT ILIKE '%false%'/);
-  assert.match(sql, /index_schema\\.nspname = 'public'/);
-  assert.match(sql, /index_relation\\.relname = 'zakaria_review_drafts_user_id_idx'/);
+  assert.match(sql, /index_schema\.nspname = 'public'/);
+  assert.match(sql, /index_relation\.relname = 'zakaria_review_drafts_user_id_idx'/);
   assert.match(sql, /policyname = 'zakaria_draft_owner_insert'/);
   assert.match(sql, /not_requested/);
   assert.match(sql, /not_published/);
