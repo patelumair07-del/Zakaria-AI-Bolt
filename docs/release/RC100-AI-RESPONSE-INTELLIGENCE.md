@@ -46,6 +46,7 @@ Added tests for:
 - Balanced default in the client request encoder.
 - Explicit serialization of every supported mode.
 - Rejection of unsupported mode values before transport.
+- Server-side Deno tests for the allowlist, invalid values and critical teaching-mode guardrails.
 
 **Not yet executed:** Vitest, TypeScript, production build, browser interaction, Edge Function tests and hosted CI. These are required before the feature can be considered verified. A successful GitHub commit or pull request is not evidence that the app builds or runs.
 
