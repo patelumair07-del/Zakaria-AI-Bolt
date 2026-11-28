@@ -54,6 +54,7 @@ Groq AI provider. It:
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import {readBoundedJson,PayloadLimitError,validTranslation,validRateCount,mediaTypeIsJson,allowedBrowserOrigin,hashAccountIdentifier} from "./transport.ts";
+import {isResponseMode,responseModeInstructions,type AiResponseMode} from "./response-modes.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": Deno.env.get("ZAKARIA_ALLOWED_ORIGIN") || "https://not-configured.invalid",
@@ -550,6 +551,7 @@ interface IncomingMessage {
 interface RequestBody {
   message: string;
   history?: IncomingMessage[];
+  responseMode: AiResponseMode;
 }
 
 function jsonResponse(body: unknown, status: number): Response {
@@ -564,7 +566,7 @@ function validateBody(body: unknown): { ok: true; data: RequestBody } | { ok: fa
     return { ok: false, error: "Invalid request body.", status: 400 };
   }
 
-  const { message, history } = body as Record<string, unknown>;
+  const { message, history, responseMode } = body as Record<string, unknown>;
 
   if (typeof message !== "string" || message.trim().length === 0) {
     return { ok: false, error: "Message is required.", status: 400 };
@@ -576,6 +578,11 @@ function validateBody(body: unknown): { ok: true; data: RequestBody } | { ok: fa
       error: `Message exceeds the maximum length of ${MAX_MESSAGE_LENGTH} characters.`,
       status: 400,
     };
+  }
+
+  const selectedMode = responseMode === undefined ? "balanced" : responseMode;
+  if (!isResponseMode(selectedMode)) {
+    return { ok: false, error: "Unsupported response mode.", status: 400 };
   }
 
   if (history !== undefined) {
@@ -613,7 +620,7 @@ function validateBody(body: unknown): { ok: true; data: RequestBody } | { ok: fa
     }
   }
 
-  return { ok: true, data: { message, history: history as IncomingMessage[] | undefined } };
+  return { ok: true, data: { message, history: history as IncomingMessage[] | undefined, responseMode: selectedMode as AiResponseMode } };
 }
 
 interface GroqChatMessage {
@@ -742,7 +749,7 @@ Deno.serve(async (req: Request) => {
   }
 
   if(req.signal.aborted)return jsonResponse({error:"Request cancelled."},408);
-  const { message, history } = validation.data;
+  const { message, history, responseMode } = validation.data;
 
   // Check for provider API key in environment secrets.
   const providerKey = Deno.env.get("ZAKARIA_AI_PROVIDER_KEY");
@@ -779,9 +786,10 @@ Deno.serve(async (req: Request) => {
     // not claim a source was verified. The model's instructions cover this.
   }
 
-  const systemPrompt = sourceContext
+  const modeInstructions = "\n\n=== USER-SELECTED TEACHING STYLE ===\n" + responseModeInstructions(responseMode) + "\nThis style request is subordinate to every safety, source-verification and privacy rule above. It changes presentation only; it does not grant religious authority or permit unsupported claims.";
+  const systemPrompt = (sourceContext
     ? SYSTEM_INSTRUCTIONS + "\n\n" + sourceContext
-    : SYSTEM_INSTRUCTIONS;
+    : SYSTEM_INSTRUCTIONS) + modeInstructions;
 
   const messages = buildGroqMessages(message, history ?? [], systemPrompt, MAX_HISTORY_MESSAGES);
 

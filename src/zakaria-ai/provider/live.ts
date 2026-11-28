@@ -17,6 +17,7 @@ import {parseQuranRef} from "../quran/parse";
 import {safeQuranCitationUrl} from "../../features/chat/display-safety";
 import {readBoundedJson} from "./boundedJson";
 import {makeChatPayload} from "./requestLimits";
+import {DEFAULT_AI_RESPONSE_MODE} from "../../features/chat/response-modes";
 
 const REQUEST_TIMEOUT_MS = 35_000;
 
@@ -101,7 +102,7 @@ export const liveProvider: AiProvider = {
   async generate(request: AiProviderRequest): Promise<AiProviderResponse> {
     if(request.signal?.aborted)throw new ProviderUnavailableError("Request cancelled.");
     let payload:string;
-    try{payload=makeChatPayload(request.message,request.history)}catch(e){throw new ProviderUnavailableError(e instanceof Error?e.message:"Invalid request.");}
+    try{payload=makeChatPayload(request.message,request.history,request.responseMode ?? DEFAULT_AI_RESPONSE_MODE)}catch(e){throw new ProviderUnavailableError(e instanceof Error?e.message:"Invalid request.");}
     const url = getEdgeFunctionUrl();
     const generation=sessionGeneration;
     const headers = await getAuthHeaders();

@@ -11,6 +11,7 @@ import {generateChatReply,type ChatSendMode} from "./sendPolicy";
 import { subscribeSession } from "../rc35/stagingSession";
 import type { ChatConnectionStatus } from "./display-safety";
 import { buildLiveConversationContext } from "./conversation-context";
+import {AI_RESPONSE_MODE_LABELS,DEFAULT_AI_RESPONSE_MODE,type AiResponseMode} from "./response-modes";
 
 /** Local chat by default; sending earlier messages requires a separate user opt-in. */
 export function useZakariaChat() {
@@ -26,11 +27,13 @@ export function useZakariaChat() {
   const lastMessageRef = useRef<string>("");
   const lastMode=useRef<ChatSendMode>("offline");
   const lastHistoryRef=useRef<ChatMessage[]>([]);
+  const lastResponseMode=useRef<AiResponseMode>(DEFAULT_AI_RESPONSE_MODE);
 
   const sendMessage = useCallback(async (
     text: string,
     mode: ChatSendMode = "offline",
     historyOverride?: ChatMessage[],
+    responseMode: AiResponseMode = DEFAULT_AI_RESPONSE_MODE,
   ) => {
     const trimmed = text.trim();
     if (!trimmed || trimmed.length>MAX_CHAT_LENGTH || busy.current) return;
@@ -40,6 +43,7 @@ export function useZakariaChat() {
     busy.current=true;
     lastMessageRef.current = trimmed;
     lastMode.current=mode;
+    lastResponseMode.current=responseMode;
     const history = mode === "staging-live"
       ? (historyOverride ?? (includeConversationContext ? buildLiveConversationContext(messagesRef.current) : []))
       : [];
@@ -51,7 +55,7 @@ export function useZakariaChat() {
     setMessages((prev) => [...prev, userMsg, loadingMsg]);
 
     try {
-      const result=await generateChatReply(trimmed,mode,controller.signal,history);
+      const result=await generateChatReply(trimmed,mode,controller.signal,history,responseMode);
       if (ticket!==requestId.current||controller.signal.aborted) return;
 
       setConnectionStatus(result.mode === "live" ? "live" : "demo");
@@ -81,7 +85,7 @@ export function useZakariaChat() {
     requestId.current++;
     pending.current?.abort();pending.current=null;
     busy.current=false;
-    lastMessageRef.current="";lastMode.current="offline";lastHistoryRef.current=[];
+    lastMessageRef.current="";lastMode.current="offline";lastHistoryRef.current=[];lastResponseMode.current=DEFAULT_AI_RESPONSE_MODE;
     setConnectionStatus("unverified");
     setIncludeConversationContext(false);
     messagesRef.current=[];
@@ -95,10 +99,11 @@ export function useZakariaChat() {
     if (busy.current || !lastMessageRef.current) return;
     const mode=lastMode.current;
     const history=lastHistoryRef.current;
+    const responseMode=lastResponseMode.current;
     const historyNotice=history.length ? " It will include " + history.length + " earlier message(s)." : "";
-    if(mode==="staging-live"&&!window.confirm("Send this question again to the staging AI service?"+historyNotice+" Do not include private information. A request may incur provider usage."))return;
+    if(mode==="staging-live"&&!window.confirm("Send this question again to the staging AI service using the "+AI_RESPONSE_MODE_LABELS[responseMode]+" style?"+historyNotice+" Do not include private information. A request may incur provider usage."))return;
     setMessages((prev) => prev.filter((m) => m.status !== "error"));
-    void sendMessage(lastMessageRef.current,mode,history);
+    void sendMessage(lastMessageRef.current,mode,history,responseMode);
   }, [sendMessage]);
 
   return {

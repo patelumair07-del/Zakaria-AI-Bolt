@@ -1,3 +1,5 @@
+import {useState} from "react";
+import {AI_RESPONSE_MODES,AI_RESPONSE_MODE_LABELS,DEFAULT_AI_RESPONSE_MODE,type AiResponseMode} from "../features/chat/response-modes";
 import {RC53LocalGuide} from "./RC53LocalGuide";
 import {RC57SourceAssistant} from "./RC57SourceAssistant";
 import {MAX_CHAT_LENGTH} from "../zakaria-ai/provider/requestLimits";
@@ -13,7 +15,7 @@ interface ChatSectionProps {
   input: string;
   onInputChange: (value: string) => void;
   onSend: () => void;
-  onLiveSend?:()=>void;
+  onLiveSend?:(mode:AiResponseMode)=>void;
   includeConversationContext: boolean;
   conversationContextCount: number;
   onConversationContextChange: (enabled: boolean) => void;
@@ -39,6 +41,7 @@ export function ChatSection({
   onExampleClick,
   messagesEndRef,
 }: ChatSectionProps) {
+  const [responseMode,setResponseMode]=useState<AiResponseMode>(DEFAULT_AI_RESPONSE_MODE);
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode!==229) {
       e.preventDefault();
@@ -93,12 +96,16 @@ export function ChatSection({
         </div>
 
         {onLiveSend&&<div className="chat-live-controls">
+          <label htmlFor="ai-response-mode">How should Zakaria AI help?</label>
+          <select id="ai-response-mode" value={responseMode} disabled={isLoading} onChange={(event)=>{const value=event.target.value;if((AI_RESPONSE_MODES as readonly string[]).includes(value))setResponseMode(value as AiResponseMode);}}>
+            {AI_RESPONSE_MODES.map((mode)=><option key={mode} value={mode}>{AI_RESPONSE_MODE_LABELS[mode]}</option>)}
+          </select>
           <label className="chat-context-toggle">
             <input type="checkbox" checked={includeConversationContext} disabled={isLoading} onChange={(event)=>onConversationContextChange(event.target.checked)}/>
             Include earlier messages for context
           </label>
           <p className="chat-privacy-note">Off by default. When enabled, the next live request will include {conversationContextCount} earlier eligible message(s) from this chat (maximum 8). Local demo replies, notebooks and saved study records are excluded. Nothing is sent until you choose the staging AI action and confirm.</p>
-          <button type="button" disabled={!input.trim()||input.length>MAX_CHAT_LENGTH||isLoading} onClick={onLiveSend}>Send this question to staging AI</button>
+          <button type="button" disabled={!input.trim()||input.length>MAX_CHAT_LENGTH||isLoading} onClick={()=>onLiveSend(responseMode)}>Send this question to staging AI</button>
         </div>}
         <p className="chat-privacy-note">{input.length}/{MAX_CHAT_LENGTH} characters · regular Send uses the local prototype.</p>
         <div className="chat-notice">
