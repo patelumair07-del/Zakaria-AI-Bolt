@@ -23,8 +23,8 @@ describe("complete 300-entry Zakaria AI roadmap",()=>{
   expect(catalog.additionalCount).toBe(80);
   expect(catalog.combinedProposalCount).toBe(300);
   expect(catalog.features.filter(f=>f.status==="prototype-tested")).toHaveLength(3);
-  expect(catalog.features.filter(f=>f.status==="proposed")).toHaveLength(61);
-  expect(catalog.features.filter(f=>f.status==="integrated-candidate")).toHaveLength(16);
+  expect(catalog.features.filter(f=>f.status==="proposed")).toHaveLength(60);
+  expect(catalog.features.filter(f=>f.status==="integrated-candidate")).toHaveLength(17);
  });
  it("does not convert related routes or proposals into completion claims",()=>{
   expect(original.features.every(f=>["linked-page","official-source","planned"].includes(f.status))).toBe(true);
