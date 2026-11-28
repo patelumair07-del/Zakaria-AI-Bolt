@@ -17,6 +17,7 @@ This candidate integrates the recovered project catalogue and study-navigation w
 - Validates calendar course query values and defaults unknown or missing values safely to Hifz.
 - Extends the adaptive seven-day planner with per-course totals for unfinished workload, scheduled minutes and remaining minutes; the same breakdown is included in the private plaintext export. Completed tasks remain excluded and no saved study record is written.
 - Adds a current-candidate launch register to the progress dashboard. It enumerates all 12 release gates and keeps each explicitly unverified; historical RC50–RC52 and RC49 evidence is not promoted to an RC98 pass. The panel also displays the verified Netlify concept-preview mismatch.
+- Updates the study planner's `.d.mts` return type for the new per-course workload data and adds a strict declaration contract for the release-gate module, so the UI changes are covered by TypeScript rather than relying on implicit `any`.
 - Keeps local study data read-only in Today. No automatic migration, storage write, cloud sync, or remote request is introduced by these links.
 
 ## Verification performed
