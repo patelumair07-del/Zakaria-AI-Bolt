@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {DAWAH_CONVERSATION_KEY,DAWAH_CONVERSATION_LIMIT,emptyDawahConversation,parseDawahConversation,serialiseDawahConversation,dawahConversationChanged,saveDawahConversation,dawahConversationExport} from "../src/features/rc98/dawahConversation.mjs";
 const blank=emptyDawahConversation();
 assert.equal(blank.version,1);
@@ -30,4 +31,12 @@ assert.throws(()=>saveDawahConversation(unstableStore,changed,null),/original pr
 assert.equal(unstableRaw,null);
 assert.throws(()=>parseDawahConversation(JSON.stringify({...blank,version:2})),/unsupported format/);
 
-console.log("RC98 Dawah conversation planner: 20 assertions passed");
+const appSource=readFileSync(new URL("../src/App.tsx",import.meta.url),"utf8");
+const dawahSource=readFileSync(new URL("../src/components/RC32NativeDawah.tsx",import.meta.url),"utf8");
+const backupSource=readFileSync(new URL("../src/components/RC32EncryptedBackup.tsx",import.meta.url),"utf8");
+const inventorySource=readFileSync(new URL("../src/features/rc42/dataInventory.ts",import.meta.url),"utf8");
+assert.ok(appSource.includes('to="/activities">Dawah &amp; Tabligh preparation</Link>'));
+assert.ok(dawahSource.includes("RC98DawahConversationPlanner"));
+assert.ok(backupSource.includes("plan is included automatically when present"));
+assert.ok(inventorySource.includes('key:"zakaria_dawah_conversation_v1"'));
+console.log("RC98 Dawah conversation planner: 24 assertions passed");
