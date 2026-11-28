@@ -78,7 +78,7 @@ function BoltLanding() {
     if(!window.confirm("Send this question to the staging AI service?"+contextNotice+" Do not send private information. A request may incur provider usage."))return;
     if(!stagingLiveAiAvailable())return;
     void sendMessage(input,"staging-live");setInput("");
-  },[input,isLoading,sendMessage,includeConversationContext]);
+  },[input,isLoading,sendMessage,includeConversationContext,conversationContextCount]);
 
   const handleExampleClick = useCallback((prompt: string) => {
     sendMessage(prompt);
