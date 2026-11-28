@@ -39,7 +39,14 @@ Historical source provenance was also recovered from `zakaria-v148-staging-scope
 
 Those three deployed substitutions explicitly disable the paid classifier and Groq provider. No provider secrets were read.
 
-The current release candidate contains a newer staging handler and transport implementation. Static review confirms that this newer implementation validates the access token with Supabase Auth, rejects anonymous users, hashes verified account identifiers for rate limiting, and hard-disables the provider. The deployed function is not yet at that newer source version. Its deployment metadata also differs from the current repository configuration, which sets gateway JWT verification off because the newer handler performs explicit token validation itself.
+The current release candidate contains a newer staging handler and transport implementation. Static review confirmed:
+- Main handler: 43,120 bytes; staging handler: 43,261 bytes.
+- Replacing the main handler's provider-key line with the two-line hard-off staging gate produces an exact byte-for-byte match with the staging handler.
+- Main and staging `transport.ts` files are byte-for-byte identical.
+- The staging handler calls `auth.getUser`, rejects `user.is_anonymous`, and uses `hashAccountIdentifier` from the transport module. The transport contains the versioned `account-hmac-v1` identity format.
+- The staging provider gate is hard-coded false.
+
+The deployed function is not yet at that newer source version. Its deployment metadata also differs from the current repository configuration, which sets gateway JWT verification off because the newer handler performs explicit token validation itself.
 
 ## Release controls
 
