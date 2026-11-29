@@ -167,9 +167,26 @@ function BoltLanding() {
   );
 }
 
+const PAGE_TITLES: Record<string, string> = {
+ "/": "Home", "/home": "Home", "/ask": "Ask Zakaria AI", "/explore": "Explore learning pathways", "/about": "About",
+ "/today": "Today overview", "/learning-goals": "Learning Goals", "/activities": "Dawah & Tabligh preparation",
+ "/backup": "Encrypted backups", "/help": "Help & privacy", "/legacy-fallback": "Original route directory",
+ "/revision": "Revision planner & practice", "/my-progress": "My learning progress", "/progress": "Development progress",
+ "/roadmap": "Feature roadmap", "/salah": "Salah planning", "/jamaat": "Jamaat information", "/account": "Account",
+ "/surah": "Surah study", "/quran-references": "Qur’an reference finder", "/scholar": "Prepare a scholar question",
+ "/source-review": "Source review", "/daily-deen": "Daily Deen", "/duas": "Qur’anic duas",
+ "/hadith-guide": "Hadith study guide", "/deen-tools": "Personal Deen tools", "/journey": "Learning journey",
+ "/start-here": "Start here", "/updates": "Community updates", "/visitor": "Visitor information",
+ "/notebook": "Personal notebook", "/how-it-works": "How it works", "/tools": "Learning tools",
+};
+ 
 /** Three URL-addressable native tools; no RC31 canonical route is yet replaced here. The original standalone RC31 and RC32 fallback remain external to this Bolt app. */
 export default function App(){
  const {pathname,hash,search}=useLocation();
+ useEffect(() => {
+  const page = PAGE_TITLES[pathname] ?? (pathname === "/" ? "Home" : "Page not found");
+  document.title = page === "Home" ? "Zakaria AI — Dewsbury" : page + " | Zakaria AI — Dewsbury";
+ }, [pathname, hash]);
  const original=legacyDestination(pathname,hash);
  if(original&&NATIVE_PREVIEW_PATHS[original]&&pathname!==NATIVE_PREVIEW_PATHS[original]&&!(pathname==="/home"&&original==="home"))return <Navigate replace to={NATIVE_PREVIEW_PATHS[original]+search}/>;
  if(pathname==="/salah"||pathname==="/jamaat")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading prayer tools…"><RC35PrayerTools jamaat={pathname==="/jamaat"}/></Deferred></main><Footer/></>;
