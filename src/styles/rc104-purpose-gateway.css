@@ -28,3 +28,4 @@
 .rc104-purpose-gateway :focus-visible{outline:3px solid var(--z-focus);outline-offset:3px}
 @media(max-width:680px){.rc104-purpose-grid{grid-template-columns:1fr}.rc104-more-groups{grid-template-columns:1fr}.rc104-purpose-gateway{width:calc(100% - 1rem);margin:1rem auto}.rc104-purpose-actions{display:grid;width:100%;grid-template-columns:1fr}.rc104-purpose-actions a{width:100%}}
 @media(prefers-reduced-motion:reduce){.rc104-purpose-gateway *{scroll-behavior:auto;transition:none!important}}
+\n.rc104-preview-note{margin:.75rem 0 0;padding:.7rem .8rem;border-top:1px solid var(--z-line);color:var(--z-muted);font-size:.78rem;line-height:1.5}\n
