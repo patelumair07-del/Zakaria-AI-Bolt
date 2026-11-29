@@ -53,3 +53,14 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - Expands the community source directory with direct Rida Boys High School and Rida Girls High School primary-site links. Their links carry individual 29 November 2026 review dates; the original Zakaria source cohort retains its 25 November review date. The URL policy is an explicit HTTPS host allowlist and exact registered-URL check, not a general external-link allowlist.
 - Updates the existing RC52 browser suite to test the new home entry, 11 source records, Education filtering, both Rida entries and per-source review dates. It also continues checking safe external-link attributes, search/reset behaviour, no local-data changes and no unexpected network requests.
 - This remains a draft candidate. The new browser script is committed to CI but has not yet executed; full build, typecheck, unit tests and browser acceptance remain unverified because the recent Actions jobs exposed no execution steps or logs.
+
+
+## RC105 — Reviewed knowledge discovery
+
+- Improves the deterministic reviewed-library search without adding any knowledge records or generating answers.
+- Normalises Unicode with compatibility decomposition, combining-mark removal and Arabic tatweel removal before matching. This improves search across Arabic diacritics and accented Latin input while preserving the original displayed record.
+- Gives title matches greater weight than body and source metadata matches, adds exact/prefix title phrase boosts, keeps meaningful query coverage, and preserves deterministic ID tie-breaking.
+- Continues to quarantine duplicate document IDs and skip malformed records; result limits remain bounded to 1–20 and query terms remain bounded.
+- Reviewed results now show the record language, provenance group, primary source, recorded reviewer, approval date and last-checked date together. No review status is inferred from a search ranking.
+- Adds 12 focused regression tests covering title/body ordering, phrase ranking, Arabic diacritics, Latin accent normalisation, stop words, low-coverage rejection, duplicate IDs, malformed records, stable ordering, result limits and invalid queries.
+- The new test is under `src/` and is included by the existing `npm test` Vitest run. It has been committed but not executed in this environment. Full typecheck/build and browser acceptance remain unverified.
