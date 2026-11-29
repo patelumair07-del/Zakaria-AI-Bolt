@@ -13,7 +13,7 @@ export interface RecallDeck { title: string; cards: RecallCard[]; source: "user_
 const MAX_INPUT = 6000;
 const MAX_CARDS = 20;
 
-function makePrompt(_sourceText: string, index: number): string {
+function makePrompt(index: number): string {
   return \`Recall the key idea from note \${index + 1}.\`;
 }
 
@@ -27,7 +27,7 @@ export function buildRecallDeck(notes: string, title = "My revision deck"): Reca
     source: "user_supplied_notes",
     cards: lines.map((sourceText, index) => ({
       id: "recall-" + (index + 1),
-      prompt: makePrompt(sourceText, index),
+      prompt: makePrompt(index),
       sourceText,
       provenance: "user_supplied",
     })),
