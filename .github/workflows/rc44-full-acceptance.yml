@@ -127,7 +127,7 @@ jobs:
           exit "$result"
       - name: Preserve synthetic browser evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: rc44-browser-evidence
           path: test-results/rc44/
