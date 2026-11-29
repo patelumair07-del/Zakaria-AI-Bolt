@@ -32,6 +32,11 @@ try {
         const community = page.locator(".rc104-community-card");
         check((await community.innerText()).includes("Rida Boys and Rida Girls"), "Community education route is not represented");
         check((await community.innerText()).includes("no authorised live timetable"), "Community card does not explain the live-information boundary");
+        const homeExtras = page.locator(".rc104-home-extras");
+        check(await homeExtras.count() === 1, "Secondary home content is not grouped behind one disclosure");
+        check(await homeExtras.evaluate(element => !element.open), "Secondary home content should start collapsed");
+        await homeExtras.locator("summary").click();
+        check(await homeExtras.evaluate(element => element.open), "Secondary home content disclosure did not open");
         check(await page.locator(".pathways-grid .pathway-card").count() === 5, "The original five pathway cards were not preserved");
         const firstPathway = page.locator(".pathways-grid .pathway-card").first();
         await firstPathway.click();
@@ -52,6 +57,16 @@ try {
         await page.getByRole("link", { name: "Zakaria AI — Home" }).click();
         await page.waitForURL(base.href);
         check(await page.locator(".rc104-purpose-gateway").count() === 1, "Home navigation did not return to the purpose gateway");
+        check(await page.locator(".rc104-home-extras").evaluate(element => !element.open), "Returning home should restore the uncluttered collapsed layout");
+        await page.goto(new URL("/ask", base).href, { waitUntil: "networkidle" });
+        check(await page.locator(".chat-section").count() === 1, "Ask route did not present its dedicated chat section");
+        check(await page.locator(".pathways-section").count() === 0, "Ask route still stacks the pathways section");
+        await page.goto(new URL("/explore", base).href, { waitUntil: "networkidle" });
+        check(await page.locator(".pathways-section").count() === 1, "Explore route did not present its dedicated pathways section");
+        check(await page.locator(".chat-section").count() === 0, "Explore route still stacks the chat section");
+        await page.goto(new URL("/about", base).href, { waitUntil: "networkidle" });
+        check(await page.locator("#about").count() === 1, "About route did not present its dedicated project information section");
+        check(await page.locator(".chat-section, .pathways-section").count() === 0, "About route still stacks unrelated home sections");
       } catch (error) {
         failures.push({ viewport: viewport.width, colorScheme, error: String(error) });
       } finally {
