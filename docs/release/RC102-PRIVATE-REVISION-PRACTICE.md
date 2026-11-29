@@ -33,8 +33,9 @@ The revision deck runs as a guided practice session rather than rendering every 
 - GitHub React Build Proof continues to fail before any job steps begin. Both matrix jobs report `runner_id: 0` and empty step records; no usable logs are available.
 - RC44's branch allowlist has been corrected so RC102 is eligible. Its latest run created the three expected jobs (Node 22, Node 24 and Chromium), but all three failed before runner allocation with `runner_id: 0` and empty step arrays. The jobs did not execute application code or tests.
 - RC90 Windows fallback remains skipped by its workflow conditions.
-- The connected Linux test device is currently offline.
-- Full Vitest, TypeScript typecheck, production build, desktop/mobile browser interaction, accessibility and regression checks remain outstanding.
+- An isolated local TypeScript check of the recall helper passed, and 11 direct behaviour assertions passed (deck creation, non-leading prompts, source provenance, 20-card cap, invalid inputs and self-rating summaries).
+- The new Chromium acceptance script passed Node's syntax check. This is only a script syntax check, not a browser run.
+- The connected Linux test device is currently offline. Full repository Vitest, React typecheck, production build, actual Chromium interaction, accessibility and full regression checks remain outstanding.
 
 **Release decision:** do not merge or deploy until the full QA cycle completes successfully.
 
