@@ -82,3 +82,10 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - Adds regression cases for malformed module collections and missing/whitespace-only record IDs. Existing cross-category duplicate-ID quarantine remains in place.
 - This is defensive validation only: it adds no source records, approval decisions, learner-data writes or server dependencies.
 - The implementation and tests are committed to the existing RC103–RC106 candidate branch. They have not yet been executed by the full repository test suite; exact-head typecheck, Vitest, build and browser acceptance remain outstanding.
+
+## RC108 — Personal next-step guidance
+
+- Extends the existing read-only learner dashboard with a contextual next-step suggestion for each course. It identifies the first unchecked item from that course's existing task list, offers a start action when no saved session exists, and gives a neutral review/plan suggestion when all listed items are checked.
+- Suggestions are derived from the saved task checkmarks and existing course labels only. They do not write storage, mark tasks complete, infer learning mastery, create a timetable or claim teacher verification.
+- Adds pure-helper tests for new sessions, first unchecked tasks, missing checkmarks, all-checked sessions and non-mutation. Extends the six-viewport/two-theme browser acceptance with Hifz, Alimiyyah and empty Arabic-session checks.
+- Exact-head tests and browser acceptance are still pending because the GitHub Actions jobs have not exposed execution steps. No pass is claimed.
