@@ -85,6 +85,16 @@ try {
         const afterMalformed = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
         check(afterMalformed.zakaria_revision_session_v1_hifz === "{malformed synthetic record", "Dashboard overwrote malformed saved data");
         check(Object.keys(afterMalformed).sort().join("|") === Object.keys(before).sort().join("|"), "Malformed-data handling changed the local storage key set");
+        const plannerTab = await context.newPage();
+        plannerTab.on("pageerror", error => errors.push(String(error)));
+        await plannerTab.goto(new URL("/my-progress", base).href, { waitUntil: "networkidle" });
+        await plannerTab.getByRole("link", { name: "Build a seven-day revision plan" }).click();
+        await plannerTab.waitForURL("**/revision");
+        await plannerTab.waitForFunction(() => document.title === "Revision planner & practice | Zakaria AI — Dewsbury");
+        check(await plannerTab.title() === "Revision planner & practice | Zakaria AI — Dewsbury", "Weekly planner action did not open the existing revision planner");
+        const afterPlanner = await plannerTab.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
+        check(JSON.stringify(afterPlanner) === JSON.stringify(afterMalformed), "Opening the weekly planner changed existing personal records");
+        await plannerTab.close();
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Horizontal overflow at " + viewport.width);
         check(external.length === 0, "Unexpected external request");
         check(errors.length === 0, "Uncaught browser error: " + errors.join("; "));
