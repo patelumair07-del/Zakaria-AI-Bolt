@@ -4,6 +4,13 @@ import {SOURCE_DIRECTORY,safeSourceUrl} from "../src/features/rc52/websiteSource
 const base=new URL(process.env.ZAKARIA_BROWSER_BASE||"http://127.0.0.1:4173");
 const browser=await chromium.launch({headless:true,...(process.env.ZAKARIA_CHROMIUM_PATH?{executablePath:process.env.ZAKARIA_CHROMIUM_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]}:{})});
 let checks=0,visits=0;const check=(v,m)=>{assert.ok(v,m);checks++};
+check(safeSourceUrl("https://rbhs.org.uk/"),"allowlisted Rida Boys primary source");
+check(safeSourceUrl("https://rghs.org.uk/"),"allowlisted Rida Girls primary source");
+check(!safeSourceUrl("http://rbhs.org.uk/"),"reject insecure HTTP");
+check(!safeSourceUrl("https://rbhs.org.uk.attacker.example/"),"reject deceptive hostname");
+check(!safeSourceUrl("https://example.org/"),"reject unregistered external host");
+check(!safeSourceUrl("https://rbhs.org.uk/?redirect=https://example.org"),"reject query-bearing unregistered URL");
+check(!safeSourceUrl("javascript:alert(1)"),"reject non-HTTPS scheme");
 try{
  for(const width of [320,390,1280])for(const mode of ["light","dark"]){
   const context=await browser.newContext({viewport:{width,height:900},colorScheme:mode,reducedMotion:"reduce"});
