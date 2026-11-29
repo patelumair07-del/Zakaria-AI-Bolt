@@ -37,18 +37,19 @@ try {
         check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Hifz" }).innerText()).includes("2 of 3 personal tasks checked"), "Hifz summary incorrect");
         check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Arabic foundations" }).innerText()).includes("No saved session"), "Missing course state was not explained");
         const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
-        await page.evaluate(() => {
-          const key = "zakaria_revision_session_v1_hifz";
-          localStorage.setItem(key, JSON.stringify({ version: 1, done: [true, true, true], mins: [15, 30, 45] }));
-          window.dispatchEvent(new Event("zakaria-personal-record-updated"));
-        });
-        check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("6 / 6"), "Dashboard did not refresh after the in-app save event");
-        check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("100%"), "Refreshed overall percentage incorrect");
+        const editor = await context.newPage();
+        await editor.goto(new URL("/learning-goals", base).href, { waitUntil: "networkidle" });
+        await editor.getByLabel("Sabqi — recent revision").check();
+        await editor.getByRole("button", { name: "Save session" }).click();
+        check((await editor.locator('[role="status"]').last().innerText()).includes("Saved on this browser origin"), "Course editor did not confirm its explicit save");
+        await page.waitForFunction(() => document.querySelector(".rc103-overall-progress")?.textContent?.includes("6 / 6"));
+        check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("100%"), "Dashboard did not refresh after an actual course save in another tab");
         const after = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
         const expectedHifz = JSON.stringify({ version: 1, done: [true, true, true], mins: [15, 30, 45] });
-        check(after.zakaria_revision_session_v1_hifz === expectedHifz, "Synthetic same-tab record update did not occur");
+        check(after.zakaria_revision_session_v1_hifz === expectedHifz, "Course editor did not persist the explicitly saved Hifz change");
         check(Object.keys(after).sort().join("|") === Object.keys(before).sort().join("|"), "Dashboard created or removed local storage keys");
         check((await dashboard.locator(".rc103-dashboard-refresh").innerText()).includes("Progress refreshed"), "Refresh status did not update");
+        await editor.close();
         const otherTab = await context.newPage();
         try {
           await otherTab.goto(new URL("/", base).href, { waitUntil: "domcontentloaded" });
