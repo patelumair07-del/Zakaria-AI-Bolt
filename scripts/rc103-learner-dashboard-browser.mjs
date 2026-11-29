@@ -37,6 +37,9 @@ try {
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("5 / 6"), "Overall task count incorrect");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("83%"), "Overall percentage incorrect");
         check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Hifz" }).innerText()).includes("2 of 3 personal tasks checked"), "Hifz summary incorrect");
+        check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Hifz" }).innerText()).includes("Next suggested step: Sabqi — recent revision"), "Hifz next-step guidance did not identify the first unchecked task");
+        check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Alimiyyah" }).innerText()).includes("All listed planning tasks are checked"), "Fully checked course did not receive a neutral review suggestion");
+        check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Arabic foundations" }).innerText()).includes("Start Arabic foundations study plan"), "Course without a saved session did not offer a clear starting action");
         check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Arabic foundations" }).innerText()).includes("No saved session"), "Missing course state was not explained");
         const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
         const editor = await context.newPage();
