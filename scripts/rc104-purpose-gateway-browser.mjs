@@ -26,6 +26,7 @@ try {
         await page.waitForSelector(".rc104-purpose-gateway");
         check(await page.title() === "Zakaria AI — Dewsbury", "Home title changed unexpectedly");
         check(await page.locator(".rc104-purpose-card").count() === 2, "The two primary purposes are not presented as exactly two cards");
+        check(await page.locator(".rc32-shortcuts").count() === 0, "The old duplicate preview-information block is still cluttering the home page");
         check(await page.getByRole("heading", { name: "Learn, understand and build your knowledge" }).count() === 1, "General Islamic learning pillar is missing");
         check(await page.getByRole("heading", { name: "Find the right community information" }).count() === 1, "Zakaria community information pillar is missing");
         const community = page.locator(".rc104-community-card");
