@@ -32,3 +32,9 @@ Unit coverage has been extended for the new study-area validation and learner-pr
 ## Release boundary
 
 Draft only. Do not merge or deploy until the full application checks execute and pass. No production site, Netlify settings, data formats, server services, AI provider or institutional settings are changed.
+
+## Route identity and browser tabs
+
+- RC103 adds route-specific document titles using the existing Zakaria AI identity. The home route retains the original site title; learner, revision, community, prayer, knowledge and support routes now expose descriptive browser-tab titles.
+- The learner dashboard browser acceptance asserts its exact title, and the RC44 all-route browser suite checks that every visited route has a descriptive Zakaria AI title and that non-home routes do not retain the generic home title.
+- This is presentation-only: no route IDs, saved data, navigation destinations or institutional claims are changed.
