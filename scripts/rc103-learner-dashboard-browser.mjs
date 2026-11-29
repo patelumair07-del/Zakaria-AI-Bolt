@@ -18,6 +18,7 @@ try {
       try {
         await context.addInitScript(seed => {
           for (const [key, value] of Object.entries(seed)) if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(value));
+          window.__rc103SeedSnapshot = Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)]));
         }, fixtures);
         const external = [], errors = [];
         await context.route("**/*", route => {
@@ -34,6 +35,7 @@ try {
         check(await dashboard.locator(".rc103-overall-progress").getAttribute("aria-live") === "polite", "Overall progress updates are not announced politely to assistive technology");
         await page.waitForFunction(() => document.title === "My learning progress | Zakaria AI — Dewsbury");
         check(await page.title() === "My learning progress | Zakaria AI — Dewsbury", "Learner dashboard document title is not route-specific");
+        check(await page.evaluate(() => JSON.stringify(window.__rc103SeedSnapshot) === JSON.stringify(Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])))), "Initial dashboard render changed local storage before any learner action");
         const planner = dashboard.locator(".rc103-progress-planner");
         check(await planner.getByRole("heading", { name: "Turn your course plans into a week" }).count() === 1, "Weekly planner hand-off is missing");
         check(await planner.getByRole("link", { name: "Build a seven-day revision plan" }).getAttribute("href") === "/revision", "Weekly planner hand-off points to the wrong route");
