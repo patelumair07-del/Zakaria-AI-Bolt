@@ -104,7 +104,6 @@ function BoltLanding() {
         {nativeHome ? <>
           <RC104PurposeGateway />
         </> : <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>}
-        <details className="rc32-shortcuts"><summary>React preview and storage information</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / VP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>The original RC31 app and its 24 route IDs remain a separate preserved offline application. Saved data does not automatically cross website origins. Live AI and official publishing are not established.</p></details>
         <ChatSection
           connectionStatus={connectionStatus}
           messages={messages}
