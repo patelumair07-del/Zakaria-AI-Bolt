@@ -1,4 +1,4 @@
-// RC52 public source links only. Reviewed 2026-11-25; no live schedule ingestion.
+// Public source links only. Original Zakaria pages reviewed 2026-11-25; newer entries carry reviewedOn. No live schedule ingestion.
 export const SOURCE_REVIEW_DATE="2026-11-25";
 const ALLOWED_SOURCE_HOSTS = new Set(["zakariamasjid.org.uk","www.zakariamasjid.org.uk","rbhs.org.uk","www.rbhs.org.uk","rghs.org.uk","www.rghs.org.uk"]);
 export const SOURCE_DIRECTORY=Object.freeze([
@@ -40,8 +40,8 @@ export const SOURCE_DIRECTORY=Object.freeze([
     "title": "Rida Boys High School",
     "url": "https://rbhs.org.uk/",
     "description": "Primary school website for its own admissions, term dates, policies and contact information. Confirm current arrangements directly with the school.",
-    "keywords": "rida boys high school secondary school admissions term dates"
-    ,"reviewedOn": "2026-11-29"
+    "keywords": "rida boys high school secondary school admissions term dates",
+    "reviewedOn": "2026-11-29"
   },
   {
     "id": "rida-girls",
@@ -49,8 +49,8 @@ export const SOURCE_DIRECTORY=Object.freeze([
     "title": "Rida Girls High School",
     "url": "https://rghs.org.uk/",
     "description": "Primary school website for its own admissions, term dates, policies and contact information. Confirm current arrangements directly with the school.",
-    "keywords": "rida girls high school secondary school admissions term dates"
-    ,"reviewedOn": "2026-11-29"
+    "keywords": "rida girls high school secondary school admissions term dates",
+    "reviewedOn": "2026-11-29"
   },
   {
     "id": "sanatayn",
