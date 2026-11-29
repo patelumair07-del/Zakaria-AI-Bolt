@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRecallDeck } from "../recall-cards";
+import { buildRecallDeck, summariseRecallRatings } from "../recall-cards";
 
 describe("user-supplied recall decks", () => {
   it("keeps learner source text while prompts avoid revealing the answer", () => {
@@ -21,6 +21,18 @@ describe("user-supplied recall decks", () => {
     expect(deck.cards).toHaveLength(20);
     expect(deck.cards[19].sourceText).toBe("Point 20.");
     expect(deck.cards[19].prompt).toBe("Recall the key idea from note 20.");
+  });
+
+  it("summarises optional self-checks without implying a mastery score", () => {
+    expect(summariseRecallRatings({ a: "review", b: "nearly", c: "recalled", d: "recalled" })).toEqual({
+      review: 1,
+      nearly: 1,
+      recalled: 2,
+    });
+  });
+
+  it("returns zero counts when no self-checks were recorded", () => {
+    expect(summariseRecallRatings({})).toEqual({ review: 0, nearly: 0, recalled: 0 });
   });
 
   it("rejects empty or oversized notes", () => {
