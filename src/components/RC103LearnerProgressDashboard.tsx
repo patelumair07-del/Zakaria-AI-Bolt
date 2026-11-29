@@ -96,7 +96,7 @@ export function RC103LearnerProgressDashboard() {
                     : <p className="rc103-progress-next">All listed planning tasks are checked. Review your notes or plan another session when useful.</p>;
                 })()}
               </> : <p className="rc103-progress-empty">No saved session for this course yet. Start by setting up your first personal study plan.</p>}
-            <Link to={"/learning-goals?course=" + id}>{summary ? "Continue " : "Start "} {name} study plan</Link>
+            <Link to={"/learning-goals?course=" + id}>{record.blocked ? "Open " : summary ? "Continue " : "Start "} {name} study plan</Link>
           </article>
         ))}
       </div>
