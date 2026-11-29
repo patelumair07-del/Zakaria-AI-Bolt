@@ -23,6 +23,7 @@ export const RECALL_STUDY_AREA_LABELS: Record<RecallStudyArea, string> = {
   general: "General revision",
 };
 
+const VALID_STUDY_AREAS = new Set<RecallStudyArea>(Object.keys(RECALL_STUDY_AREA_LABELS) as RecallStudyArea[]);
 const MAX_INPUT = 6000;
 const MAX_CARDS = 20;
 
@@ -33,6 +34,7 @@ function makePrompt(index: number): string {
 export function buildRecallDeck(notes: string, title = "My revision deck", studyArea: RecallStudyArea = "general"): RecallDeck {
   if (typeof notes !== "string" || !notes.trim()) throw new Error("Add your own notes before creating a recall deck.");
   if (notes.length > MAX_INPUT) throw new Error("Notes must be 6,000 characters or fewer.");
+  if (!VALID_STUDY_AREAS.has(studyArea)) throw new Error("Choose a recognised study area.");
   const lines = notes.split(/\r?\n|(?<=[.!?؟])\s+/u).map(line => line.trim()).filter(Boolean).slice(0, MAX_CARDS);
   if (!lines.length) throw new Error("No usable note sections were found.");
   return {
