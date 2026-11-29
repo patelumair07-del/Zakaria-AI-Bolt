@@ -27,7 +27,9 @@ The revision deck runs as a guided practice session rather than rendering every 
 
 ## Verification record
 
-- Added regression coverage for source-text provenance, prompts that do not reveal note content, the 20-card cap, invalid/oversized notes and self-check summaries.
+- Added unit regression coverage for source-text provenance, prompts that do not reveal note content, the 20-card cap, invalid/oversized notes and self-check summaries.
+- Added a Chromium browser acceptance script covering the revision flow at 320px, 390px and 1280px in light and dark modes, including source reveal, self-checks, completion, restart, stale-source warnings, regeneration, shuffle, storage immutability, external-request blocking and horizontal overflow.
+- Updated RC44 workflow conditions so this branch is eligible for full build and browser acceptance. This corrects a previous branch allowlist that silently skipped RC102.
 - GitHub React Build Proof previously failed before any job steps began. Both matrix jobs reported `runner_id: 0`, no step records and no retrievable logs; the log endpoint returned `BlobNotFound`. The underlying runner failure remains unconfirmed.
 - RC44 full acceptance and RC90 Windows fallback were skipped by their workflow conditions.
 - The connected Linux test device is currently offline.
