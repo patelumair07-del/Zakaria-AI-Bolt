@@ -28,4 +28,20 @@
 .rc104-purpose-gateway :focus-visible{outline:3px solid var(--z-focus);outline-offset:3px}
 @media(max-width:680px){.rc104-purpose-grid{grid-template-columns:1fr}.rc104-more-groups{grid-template-columns:1fr}.rc104-purpose-gateway{width:calc(100% - 1rem);margin:1rem auto}.rc104-purpose-actions{display:grid;width:100%;grid-template-columns:1fr}.rc104-purpose-actions a{width:100%}}
 @media(prefers-reduced-motion:reduce){.rc104-purpose-gateway *{scroll-behavior:auto;transition:none!important}}
-\n.rc104-preview-note{margin:.75rem 0 0;padding:.7rem .8rem;border-top:1px solid var(--z-line);color:var(--z-muted);font-size:.78rem;line-height:1.5}\n
+
+.rc104-preview-note{margin:.75rem 0 0;padding:.7rem .8rem;border-top:1px solid var(--z-line);color:var(--z-muted);font-size:.78rem;line-height:1.5}
+/* RC111 follow-through: carry the requested charcoal-and-gold direction into the home gateway.
+   This is an independent concept treatment, not official Zakaria Masjid branding. */
+.rc104-purpose-gateway{background:#15110e;color:#f4eee3;border-color:#766343}
+.rc104-purpose-heading .rc32-eyebrow,.rc104-purpose-kicker{color:#e4c58a}
+.rc104-purpose-heading>p:last-child{color:#d2c8b8}
+.rc104-purpose-card{background:#211c17;border-color:#766343}
+.rc104-purpose-card h3,.rc104-purpose-card>p:not(.rc104-purpose-kicker){color:#f4eee3}
+.rc104-purpose-card .rc104-boundary-note{background:#191510;color:#d2c8b8;border-left-color:#b89a5f}
+.rc104-purpose-actions .rc104-primary-link{background:#b89a5f;color:#15110e}
+.rc104-purpose-actions .rc104-secondary-link,.rc104-quick-tools>a{background:#191510;border-color:#8e7954;color:#f4eee3}
+.rc104-more-tools{border-top-color:#766343}
+.rc104-more-tools summary,.rc104-more-groups h3,.rc104-more-groups a{color:#f4eee3}
+.rc104-more-groups a:hover,.rc104-purpose-actions a:hover,.rc104-quick-tools>a:hover{outline-color:#e4c58a}
+.rc104-preview-note{border-top-color:#766343;color:#d2c8b8}
+.rc104-purpose-gateway :focus-visible{outline-color:#e4c58a}
