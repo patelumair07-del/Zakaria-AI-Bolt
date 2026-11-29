@@ -98,3 +98,10 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - Uses the existing theme tokens, a visible keyboard focus treatment and a stacked mobile layout. It is intentionally one action rather than another crowded tool grid.
 - Extends the learner-dashboard browser acceptance to assert the action heading, exact `/revision` destination and planning boundary across three viewport widths and both themes. It follows the action into the existing planner and verifies that navigation leaves the synthetic personal-record snapshot unchanged.
 - The source and acceptance assertion are committed, but exact-head execution remains pending. No build, typecheck, unit-test or browser pass is claimed.
+
+## RC110 — Read-only learner-dashboard initialisation
+
+- Extends the synthetic learner-dashboard browser acceptance to snapshot every localStorage key and value immediately after fixture seeding and before the React route renders.
+- After the dashboard loads, the test compares the complete snapshot and fails if initial rendering adds, removes or changes any localStorage entry. Existing save, cross-tab refresh, malformed-record preservation and planner-navigation checks remain in place.
+- This is test-only hardening. No application storage format, learner record, route, or runtime behaviour changes.
+- The test is committed but has not executed on the exact candidate head; no pass is claimed.
