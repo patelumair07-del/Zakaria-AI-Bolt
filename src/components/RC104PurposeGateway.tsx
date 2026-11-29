@@ -88,6 +88,7 @@ export function RC104PurposeGateway() {
             </nav>
           </section>
         </div>
+        <p className="rc104-preview-note">Project note: this React candidate is independent of the preserved RC31 offline application. Browser records do not automatically move between website origins. Live AI, official publishing and institutional approval are not established.</p>
       </details>
     </section>
   );
