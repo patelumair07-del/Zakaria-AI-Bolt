@@ -63,7 +63,7 @@ export function RC103LearnerProgressDashboard() {
       <h1 id="rc103-learner-progress-title">My learning progress</h1>
       <p>This dashboard reads the five existing personal course records on this browser. It does not create a course record, save changes, upload information or assess your learning.</p>
 
-      <section className="rc103-overall-progress" aria-label="Overall saved course progress">
+      <section className="rc103-overall-progress" aria-label="Overall saved course progress" aria-live="polite" aria-atomic="false">
         <div>
           <span className="rc103-overall-label">Saved task checkmarks</span>
           <strong>{hasSavedRecords ? overall.completedTasks + " / " + overall.totalTasks : "No saved activity yet"}</strong>
