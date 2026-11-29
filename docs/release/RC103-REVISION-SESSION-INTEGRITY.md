@@ -62,5 +62,6 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - Gives title matches greater weight than body and source metadata matches, adds exact/prefix title phrase boosts, keeps meaningful query coverage, and preserves deterministic ID tie-breaking.
 - Continues to quarantine duplicate document IDs and skip malformed records; result limits remain bounded to 1–20 and query terms remain bounded.
 - Reviewed results now show the record language, provenance group, primary source, recorded reviewer, approval date and last-checked date together. No review status is inferred from a search ranking.
+- Qur’an records expose any recorded translator, edition and language; Hadith records expose any recorded grade and grading source. Missing metadata is shown as not recorded rather than inferred. URL-backed primary sources open as external links with safe link attributes.
 - Adds 12 focused regression tests covering title/body ordering, phrase ranking, Arabic diacritics, Latin accent normalisation, stop words, low-coverage rejection, duplicate IDs, malformed records, stable ordering, result limits and invalid queries.
 - The new test is under `src/` and is included by the existing `npm test` Vitest run. It has been committed but not executed in this environment. Full typecheck/build and browser acceptance remain unverified.
