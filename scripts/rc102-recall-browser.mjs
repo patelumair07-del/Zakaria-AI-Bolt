@@ -20,11 +20,13 @@ try{
     page.on("pageerror",error=>errors.push(String(error)));
     await page.goto(new URL("/revision",base).href,{waitUntil:"networkidle"});
     const builder=page.locator(".rc101-recall-builder");
-    await builder.getByLabel("Deck title").fill("RC102 synthetic practice");
+    await builder.getByLabel("Deck title").fill("RC103 synthetic practice");
+    await builder.getByLabel("Study area").selectOption("hifz");
     await builder.getByLabel("Your notes").fill(firstNote+"\n"+secondNote);
     const before=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])));
     await builder.getByRole("button",{name:"Create recall deck"}).click();
-    check(await builder.getByRole("heading",{name:"RC102 synthetic practice"}).count()===1,"Deck title missing");
+    check(await builder.getByRole("heading",{name:"RC103 synthetic practice"}).count()===1,"Deck title missing");
+    check((await builder.locator(".rc101-recall-session-heading").innerText()).includes("Hifz"),"Selected study area was not attached to the deck");
     check((await builder.locator(".rc101-recall-card h4").innerText())==="Recall the key idea from note 1.","Prompt reveals or mislabels source text");
     check(!(await builder.locator(".rc101-recall-card").innerText()).includes(firstNote),"Source note visible before reveal");
     await builder.getByRole("button",{name:"Reveal my note"}).click();
