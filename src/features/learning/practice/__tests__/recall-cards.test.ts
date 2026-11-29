@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRecallDeck, summariseRecallRatings } from "../recall-cards";
+import { buildRecallDeck, summariseRecallRatings, type RecallStudyArea } from "../recall-cards";
 
 describe("user-supplied recall decks", () => {
   it("keeps learner source text while prompts avoid revealing the answer", () => {
@@ -18,6 +18,10 @@ describe("user-supplied recall decks", () => {
 
   it("defaults an unclassified deck to general revision", () => {
     expect(buildRecallDeck("A learner supplied note.").studyArea).toBe("general");
+  });
+
+  it("rejects unrecognised study-area values at runtime", () => {
+    expect(() => buildRecallDeck("A learner supplied note.", "Test", "invented" as RecallStudyArea)).toThrow("Choose a recognised study area.");
   });
 
   it("limits decks to 20 prompts without changing the original note input", () => {
