@@ -17,7 +17,7 @@ try {
       const context = await browser.newContext({ viewport, colorScheme, reducedMotion: "reduce" });
       try {
         await context.addInitScript(seed => {
-          for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
+          for (const [key, value] of Object.entries(seed)) if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(value));
         }, fixtures);
         const external = [], errors = [];
         await context.route("**/*", route => {
