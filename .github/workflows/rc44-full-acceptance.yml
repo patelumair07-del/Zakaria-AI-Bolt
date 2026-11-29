@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/zakaria-rc66-consolidated-20261126') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'zakaria-rc32-lockfile-ci-20261123' || github.head_ref == 'fix/rc88-vite-6.4.6-security' || github.head_ref == 'integration/rc98-roadmap-study-workflow' || github.head_ref == 'feature/rc99-ai-conversation-intelligence'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/zakaria-rc66-consolidated-20261126') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'zakaria-rc32-lockfile-ci-20261123' || github.head_ref == 'fix/rc88-vite-6.4.6-security' || github.head_ref == 'integration/rc98-roadmap-study-workflow' || github.head_ref == 'feature/rc99-ai-conversation-intelligence' || github.head_ref == 'feature/rc102-revision-practice-studio'))
     name: Locked React application / Node ${{ matrix.node }}
     runs-on: ubuntu-22.04
     timeout-minutes: 20
@@ -77,7 +77,7 @@ jobs:
           node scripts/rc63-release-transfer.mjs restore "$tmp/transfer" "$tmp/restored" "${GITHUB_SHA}" "$digest"
           node scripts/rc59-reproducible-build.mjs dist "$tmp/restored"
   chromium:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/zakaria-rc66-consolidated-20261126') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'zakaria-rc32-lockfile-ci-20261123' || github.head_ref == 'fix/rc88-vite-6.4.6-security' || github.head_ref == 'integration/rc98-roadmap-study-workflow' || github.head_ref == 'feature/rc99-ai-conversation-intelligence'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/zakaria-rc66-consolidated-20261126') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'zakaria-rc32-lockfile-ci-20261123' || github.head_ref == 'fix/rc88-vite-6.4.6-security' || github.head_ref == 'integration/rc98-roadmap-study-workflow' || github.head_ref == 'feature/rc99-ai-conversation-intelligence' || github.head_ref == 'feature/rc102-revision-practice-studio'))
     name: Actual built-app Chromium acceptance
     runs-on: ubuntu-22.04
     timeout-minutes: 35
@@ -120,6 +120,7 @@ jobs:
           node scripts/rc57-source-assistant-browser.mjs || result=1
           node scripts/rc58-portfolio-browser.mjs || result=1
           node scripts/rc60-privacy-browser.mjs || result=1
+          node scripts/rc102-recall-browser.mjs || result=1
           bash scripts/rc62-synthetic-acceptance.sh || result=1
           exit "$result"
       - name: Preserve synthetic browser evidence
