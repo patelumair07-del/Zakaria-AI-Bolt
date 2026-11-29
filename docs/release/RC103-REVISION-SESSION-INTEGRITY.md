@@ -19,7 +19,7 @@ RC103 continues the private, user-supplied-note revision studio from RC102.
 
 ## Verification
 
-The existing RC102 workflow reruns were retried. GitHub created fresh job IDs, but every job again completed as failure with empty step arrays. The available connector exposes no runner logs or executed steps. This means the repository's full build, typecheck, unit suite and Chromium acceptance still have not run; it is not evidence that application tests failed.
+The RC102 workflow reruns were retried. GitHub created fresh job IDs, but every job again completed as failure with empty step arrays. RC103 was then added to both explicit RC44 job allowlists and the PR synchronization event launched the expected Node 22, Node 24, Chromium and build-proof jobs. Those jobs again failed before exposing any steps; attempts to fetch logs returned BlobNotFound. The full build, typecheck, unit suite and Chromium acceptance therefore remain unexecuted. This is not evidence that application tests failed.
 
 Local isolated checks from RC102 remain limited to the earlier helper TypeScript check, 11 direct behaviour assertions and browser-script syntax check. RC103 has not yet had a full repository build or real browser run.
 
