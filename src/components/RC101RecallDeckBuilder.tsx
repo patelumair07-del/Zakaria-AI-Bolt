@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { buildRecallDeck, summariseRecallRatings, type RecallDeck, type RecallRating } from "../features/learning/practice/recall-cards";
+import { buildRecallDeck, summariseRecallRatings, RECALL_STUDY_AREA_LABELS, type RecallDeck, type RecallRating, type RecallStudyArea } from "../features/learning/practice/recall-cards";
 
 function shuffleCards<T>(items: readonly T[]): T[] {
   const shuffled = [...items];
@@ -14,12 +14,13 @@ function shuffleCards<T>(items: readonly T[]): T[] {
 export function RC101RecallDeckBuilder() {
   const [notes, setNotes] = useState("");
   const [title, setTitle] = useState("My revision deck");
+  const [studyArea, setStudyArea] = useState<RecallStudyArea>("general");
   const [deck, setDeck] = useState<RecallDeck | null>(null);
   const [cardIndex, setCardIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [error, setError] = useState("");
-  const [generatedInput, setGeneratedInput] = useState<{ notes: string; title: string } | null>(null);
+  const [generatedInput, setGeneratedInput] = useState<{ notes: string; title: string; studyArea: RecallStudyArea } | null>(null);
   const [ratings, setRatings] = useState<Record<string, RecallRating>>({});
   const [visitedCardIds, setVisitedCardIds] = useState<string[]>([]);
 
@@ -30,9 +31,9 @@ export function RC101RecallDeckBuilder() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      const nextDeck = buildRecallDeck(notes, title);
+      const nextDeck = buildRecallDeck(notes, title, studyArea);
       setDeck(nextDeck);
-      setGeneratedInput({ notes, title });
+      setGeneratedInput({ notes, title, studyArea });
       setCardIndex(0);
       setRevealed(false);
       setCompleted(false);
@@ -74,7 +75,7 @@ export function RC101RecallDeckBuilder() {
 
   const currentCard = deck?.cards[cardIndex];
   const total = deck?.cards.length ?? 0;
-  const deckNeedsRefresh = Boolean(deck && generatedInput && (notes !== generatedInput.notes || title !== generatedInput.title));
+  const deckNeedsRefresh = Boolean(deck && generatedInput && (notes !== generatedInput.notes || title !== generatedInput.title || studyArea !== generatedInput.studyArea));
   const ratingSummary = summariseRecallRatings(ratings);
   const ratedCount = ratingSummary.review + ratingSummary.nearly + ratingSummary.recalled;
   const viewedCount = completed ? total : visitedCardIds.length;
@@ -87,6 +88,11 @@ export function RC101RecallDeckBuilder() {
       <form onSubmit={handleSubmit}>
         <label htmlFor="rc101-recall-name">Deck title</label>
         <input id="rc101-recall-name" value={title} onChange={event => setTitle(event.target.value)} maxLength={80}/>
+        <label htmlFor="rc103-study-area">Study area</label>
+        <select id="rc103-study-area" value={studyArea} onChange={event => setStudyArea(event.target.value as RecallStudyArea)}>
+          {Object.entries(RECALL_STUDY_AREA_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+        <p className="rc101-recall-limit">This is an organisational label only; use your own notes and teacher-approved materials.</p>
         <label htmlFor="rc101-recall-notes">Your notes</label>
         <textarea id="rc101-recall-notes" value={notes} onChange={event => setNotes(event.target.value)} maxLength={6000} rows={7} placeholder="Paste your own lesson notes here…"/>
         <p className="rc101-recall-limit">{notes.length}/6,000 characters · up to 20 recall prompts</p>
@@ -96,7 +102,7 @@ export function RC101RecallDeckBuilder() {
       {deckNeedsRefresh&&<p className="rc101-recall-stale" role="status">Your notes or deck title have changed. This session still uses the previous version; create a new deck to update it.</p>}
       {deck&&<div className="rc101-recall-results">
         <div className="rc101-recall-session-heading">
-          <div><h3>{deck.title}</h3><p>{total} prompts · source: your supplied notes</p></div>
+          <div><h3>{deck.title}</h3><p>{RECALL_STUDY_AREA_LABELS[deck.studyArea]} · {total} prompts · source: your supplied notes</p></div>
           <button type="button" onClick={shuffle}>Shuffle cards</button>
         </div>
         <div className="rc101-recall-progress">
