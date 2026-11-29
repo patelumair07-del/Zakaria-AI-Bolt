@@ -131,6 +131,8 @@ try{
      check(await main.locator("h1").count()===1,"Expected one primary heading");
      const h=(await main.locator("h1").innerText()).trim();
      check(h.length>0,"Empty heading");
+     check((await page.title()).endsWith(" | Zakaria AI — Dewsbury") || (await page.title()) === "Zakaria AI — Dewsbury", "Route document title is missing the Zakaria AI identity");
+     check((await page.title()) !== "Zakaria AI — Dewsbury" || entry.path === "/", "Non-home route retained the generic home tab title");
      check(entry.kind==="404"?h==="Page not found":h!=="Page not found","Incorrect route outcome");
      check(await main.locator("iframe").count()===0,"Unexpected embedded legacy application");
      check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal viewport overflow");
