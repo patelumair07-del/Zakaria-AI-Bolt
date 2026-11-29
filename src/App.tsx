@@ -3,8 +3,8 @@ import { Header } from "./components/Header";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { legacyDestination, NATIVE_PREVIEW_PATHS, destinationFor as destinationForHome } from "./features/rc32/route-registry";
 import "./styles/rc32-tools.css";
-import "./styles/rc60-purpose-gateway.css";
-import { RC60PurposeGateway } from "./components/RC60PurposeGateway";
+import "./styles/rc104-purpose-gateway.css";
+import { RC104PurposeGateway } from "./components/RC104PurposeGateway";
 import { Hero } from "./components/Hero";
 import { ChatSection } from "./components/ChatSection";
 import { Pathways } from "./components/Pathways";
@@ -102,7 +102,7 @@ function BoltLanding() {
       <main className="app-main" id="main-content" tabIndex={-1}>
         <Hero />
         {nativeHome ? <>
-          <RC60PurposeGateway />
+          <RC104PurposeGateway />
         </> : <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>}
         <details className="rc32-shortcuts"><summary>React preview and storage information</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / VP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>The original RC31 app and its 24 route IDs remain a separate preserved offline application. Saved data does not automatically cross website origins. Live AI and official publishing are not established.</p></details>
         <ChatSection
