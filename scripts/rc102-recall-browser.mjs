@@ -27,6 +27,10 @@ try{
     await builder.getByRole("button",{name:"Create recall deck"}).click();
     check(await builder.getByRole("heading",{name:"RC103 synthetic practice"}).count()===1,"Deck title missing");
     check((await builder.locator(".rc101-recall-session-heading").innerText()).includes("Hifz"),"Selected study area was not attached to the deck");
+    await builder.getByLabel("Study area").selectOption("arabic");
+    check((await builder.locator(".rc101-recall-stale").innerText()).includes("study area"),"Study-area edits did not trigger an accurate stale-deck warning");
+    await builder.getByLabel("Study area").selectOption("hifz");
+    check(await builder.locator(".rc101-recall-stale").count()===0,"Restoring the original study area did not clear the stale warning");
     check((await builder.locator(".rc101-recall-card h4").innerText())==="Recall the key idea from note 1.","Prompt reveals or mislabels source text");
     check(!(await builder.locator(".rc101-recall-card").innerText()).includes(firstNote),"Source note visible before reveal");
     await builder.getByRole("button",{name:"Reveal my note"}).click();
