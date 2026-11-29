@@ -34,6 +34,10 @@ try {
         check(await dashboard.locator(".rc103-overall-progress").getAttribute("aria-live") === "polite", "Overall progress updates are not announced politely to assistive technology");
         await page.waitForFunction(() => document.title === "My learning progress | Zakaria AI — Dewsbury");
         check(await page.title() === "My learning progress | Zakaria AI — Dewsbury", "Learner dashboard document title is not route-specific");
+        const planner = dashboard.locator(".rc103-progress-planner");
+        check(await planner.getByRole("heading", { name: "Turn your course plans into a week" }).count() === 1, "Weekly planner hand-off is missing");
+        check(await planner.getByRole("link", { name: "Build a seven-day revision plan" }).getAttribute("href") === "/revision", "Weekly planner hand-off points to the wrong route");
+        check((await planner.innerText()).includes("planning never marks tasks complete"), "Weekly planner boundary is not explained");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("5 / 6"), "Overall task count incorrect");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("83%"), "Overall percentage incorrect");
         check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Hifz" }).innerText()).includes("2 of 3 personal tasks checked"), "Hifz summary incorrect");
