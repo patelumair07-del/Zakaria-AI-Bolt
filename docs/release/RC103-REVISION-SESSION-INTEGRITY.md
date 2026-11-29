@@ -72,6 +72,6 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - Adds a fail-closed count of records eligible for end-user search, separately from raw repository inventory. Counts require verified status, complete approval/source metadata, category/provenance agreement and a globally unique non-empty record ID.
 - Shows coverage across all eight categories in the reviewed-library interface, with a clear empty-corpus message. Pending drafts and malformed, unapproved, mismatched-provenance or duplicate-ID records do not contribute.
 - Keeps the existing intake inventory distinct and explicitly labelled as stored-record counts, not approval counts.
-- Adds a regression test for the current eight-category empty approved corpus and browser assertions for the zero-record disclosure and category breakdown.
+- Extracts a pure coverage counter and tests positive verified records, pending-review exclusion, mismatched provenance, duplicate IDs across categories and the current eight-category empty corpus. Browser assertions cover the zero-record disclosure and category breakdown.
 - No knowledge records, learner data, storage keys or server services were added or changed. The feature remains read-only.
 - The candidate stylesheet is present only on this feature branch. A candidate-only stylesheet was briefly created on the repository default branch by an omitted branch argument, then immediately deleted; a fresh default-branch fetch confirmed that path is absent. The final intended stylesheet exists on the candidate branch.
