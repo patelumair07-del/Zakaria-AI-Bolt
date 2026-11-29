@@ -51,7 +51,7 @@ npm run build
 npm run preview
 ```
 
-Useful focused regression suites added on the RC98 branch:
+Useful focused regression suites from earlier milestones and the current RC104 candidate:
 
 ```bash
 node scripts/rc98-roadmap-filter.test.mjs
@@ -61,7 +61,7 @@ node scripts/rc98-dawah-conversation.test.mjs
 node scripts/rc97-release-readiness.test.mjs
 ```
 
-The focused RC98 and RC104 suites are committed to the candidate. They must still be executed on the exact latest branch head; do not infer a pass from their presence in the repository.
+The focused RC98 historical suites and the new RC104 purpose-gateway suite are committed to the candidate. They must still be executed on the exact latest branch head; do not infer a pass from their presence in the repository.
 
 ## Launch gates
 
