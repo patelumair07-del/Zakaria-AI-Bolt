@@ -57,8 +57,16 @@ try{
     check((await builder.locator(".rc101-recall-stale").innerText()).includes("previous version"),"Edited source did not warn about stale deck");
     await builder.getByRole("button",{name:"Create recall deck"}).click();
     check((await builder.locator(".rc101-recall-session-heading").innerText()).includes("3 prompts"),"Regenerated deck did not use edited notes");
+    const ratedPrompt = await builder.locator(".rc101-recall-card h4").innerText();
+    await builder.getByRole("button",{name:"Recalled",exact:true}).click();
     await builder.getByRole("button",{name:"Shuffle cards"}).click();
     check(await builder.locator(".rc101-recall-card").count()===1,"Shuffle removed active card");
+    check((await builder.locator(".rc101-recall-progress").innerText()).includes("1 of 3 cards viewed"),"Shuffle did not begin a fresh viewed-card count");
+    for(let index=0;index<3 && (await builder.locator(".rc101-recall-card h4").innerText())!==ratedPrompt;index++){
+      await builder.getByRole("button",{name:"Next",exact:true}).click();
+    }
+    check((await builder.locator(".rc101-recall-card h4").innerText())===ratedPrompt,"Rated card could not be found after shuffle");
+    check(await builder.getByRole("button",{name:"Recalled",exact:true}).getAttribute("aria-pressed")==="true","Shuffle detached the self-check from its stable card identity");
     const after=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])));
     check(JSON.stringify(after)===JSON.stringify(before),"Revision tool wrote to browser storage");
     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal overflow at "+viewport.width);
