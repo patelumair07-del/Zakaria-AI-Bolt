@@ -1,0 +1,28 @@
+# RC103 — Revision session integrity
+
+RC103 continues the private, user-supplied-note revision studio from RC102.
+
+## Changes
+
+- Progress now counts unique cards visited during the current run. Moving backwards does not reduce the count or falsely label the current position as total progress.
+- Restarting a session resets navigation and viewed-card progress but preserves the learner's optional self-checks.
+- A separate, clearly named **Clear self-checks** action performs the destructive reset explicitly.
+- Shuffling starts a fresh viewed-card count while keeping ratings attached to their stable card IDs.
+- Browser acceptance coverage now checks backwards navigation, preserved self-checks on restart, and explicit clearing.
+
+## Privacy and religious-content boundaries
+
+- Notes, cards, visited state and self-checks remain in React component memory only.
+- No localStorage, network request, upload, AI call, analytics, or account persistence is introduced.
+- Prompts are generic and derive no religious answer, ruling, citation, Qur'an/Hadith claim, or official syllabus.
+- Self-checks remain learner reflection, not teacher assessment or a mastery score.
+
+## Verification
+
+The existing RC102 workflow reruns were retried. GitHub created fresh job IDs, but every job again completed as failure with empty step arrays. The available connector exposes no runner logs or executed steps. This means the repository's full build, typecheck, unit suite and Chromium acceptance still have not run; it is not evidence that application tests failed.
+
+Local isolated checks from RC102 remain limited to the earlier helper TypeScript check, 11 direct behaviour assertions and browser-script syntax check. RC103 has not yet had a full repository build or real browser run.
+
+## Release boundary
+
+Draft only. Do not merge or deploy until the full application checks execute and pass. No production site, Netlify settings, data formats, server services, AI provider or institutional settings are changed.
