@@ -105,3 +105,11 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - After the dashboard loads, the test compares the complete snapshot and fails if initial rendering adds, removes or changes any localStorage entry. Existing save, cross-tab refresh, malformed-record preservation and planner-navigation checks remain in place.
 - This is test-only hardening. No application storage format, learner record, route, or runtime behaviour changes.
 - The test is committed but has not executed on the exact candidate head; no pass is claimed.
+
+## RC112 — Home gateway stylesheet and visual direction
+
+- Removes the literal escaped newline sequences accidentally left at the end of the RC104 purpose-gateway stylesheet. The file now ends with ordinary CSS whitespace and a final newline.
+- Applies a scoped charcoal, warm-neutral and muted-gold treatment to the RC104 home gateway, including cards, actions, disclosure navigation, focus indicators and preview notes. It does not change global theme tokens or other routes.
+- The treatment is an independent design interpretation informed by the public Zakaria Masjid site's emphasis on worship, education, community support and service. It is not official branding, an endorsement or a claim that the concept preview is affiliated with the institution.
+- Source read-back confirms the malformed literal suffix is absent and the scoped theme rules are present. No build, browser, accessibility or visual-regression pass is claimed; these still require execution on the exact candidate head.
+- No learner data, storage keys, routes, server services, live-site configuration or deployment settings were changed.
