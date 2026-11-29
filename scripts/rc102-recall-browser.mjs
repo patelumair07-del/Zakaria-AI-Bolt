@@ -46,7 +46,6 @@ try{
     check((await builder.locator(".rc101-recall-session-heading").innerText()).includes("3 prompts"),"Regenerated deck did not use edited notes");
     await builder.getByRole("button",{name:"Shuffle cards"}).click();
     check(await builder.locator(".rc101-recall-card").count()===1,"Shuffle removed active card");
-    check(await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])))!==null,"Storage inspection failed");
     const after=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])));
     check(JSON.stringify(after)===JSON.stringify(before),"Revision tool wrote to browser storage");
     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal overflow at "+viewport.width);
