@@ -223,3 +223,6 @@
 .chat-live-controls select{width:100%;min-height:44px;padding:.65rem .8rem;border:1px solid var(--z-line);border-radius:9px;background:var(--z-surface);color:var(--z-ink);font:inherit}
 .chat-live-controls select:focus-visible{outline:3px solid var(--z-focus);outline-offset:3px}
 .chat-live-controls select:disabled{opacity:.65;cursor:not-allowed}
+
+/* RC108: next-step guidance is informational and inherits the active theme. */
+.rc103-progress-next{margin:.7rem 0;padding:.65rem .75rem;border-left:3px solid var(--z-focus);border-radius:0 8px 8px 0;background:var(--z-surface);color:var(--z-ink);line-height:1.5}
