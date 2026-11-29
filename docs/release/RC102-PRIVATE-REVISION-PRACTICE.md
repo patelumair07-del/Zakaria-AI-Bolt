@@ -6,30 +6,31 @@
 
 ## Learner experience
 
-The revision deck now runs as a guided practice session rather than rendering every note at once.
+The revision deck runs as a guided practice session rather than rendering every note at once.
 
 - Learner-provided notes are split into a maximum of 20 recall items.
-- Each prompt uses a short cue from its own source note.
-- The full source note is hidden until the learner chooses to reveal it.
+- Prompts ask the learner to recall the key idea without exposing the note's opening words.
+- The full original note is hidden until the learner chooses to reveal it.
 - Previous/next navigation, shuffle, restart and a completion state are available.
-- A progress indicator tracks the active card.
+- An optional three-way self-check lets the learner mark a card for review, nearly recalled or recalled.
+- A session summary counts those self-reported labels and unrated cards.
 - If the learner edits the title or notes after generating a deck, the interface warns that the current deck reflects the earlier snapshot.
-- The session is explicitly not a mastery score or teacher assessment.
+- Self-checks are not grades, objective mastery measurements or teacher assessments.
 
 ## Data and religious-content boundaries
 
-- Notes and deck state exist only in React component memory.
+- Notes, deck state and self-checks exist only in React component memory.
 - No localStorage, network, AI provider, analytics or server calls are introduced.
 - Leaving or refreshing the page clears the session.
-- The feature only rearranges and cues learner-provided text. It does not author religious answers, citations, rulings, hadith grades or syllabus material.
+- The feature only splits and presents learner-provided text. It does not author religious answers, citations, rulings, hadith grades or syllabus material.
 - Existing saved-data schemas and route identities are unchanged.
 
 ## Verification record
 
-- Added regression coverage for source-text provenance, cue creation, the 20-card cap, and invalid/oversized notes.
-- GitHub React Build Proof currently fails before any job steps begin. Both matrix jobs have `runner_id: 0`, no step records and no retrievable logs; the log endpoint returns `BlobNotFound`. The underlying runner failure remains unconfirmed.
+- Added regression coverage for source-text provenance, prompts that do not reveal note content, the 20-card cap, invalid/oversized notes and self-check summaries.
+- GitHub React Build Proof previously failed before any job steps began. Both matrix jobs reported `runner_id: 0`, no step records and no retrievable logs; the log endpoint returned `BlobNotFound`. The underlying runner failure remains unconfirmed.
 - RC44 full acceptance and RC90 Windows fallback were skipped by their workflow conditions.
-- The connected Linux test device was offline during this tranche.
+- The connected Linux test device is currently offline.
 - Full Vitest, TypeScript typecheck, production build, desktop/mobile browser interaction, accessibility and regression checks remain outstanding.
 
 **Release decision:** do not merge or deploy until the full QA cycle completes successfully.
