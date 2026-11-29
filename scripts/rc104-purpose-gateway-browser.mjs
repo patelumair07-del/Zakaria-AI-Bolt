@@ -61,12 +61,15 @@ try {
         await page.goto(new URL("/ask", base).href, { waitUntil: "networkidle" });
         check(await page.locator(".chat-section").count() === 1, "Ask route did not present its dedicated chat section");
         check(await page.locator(".pathways-section").count() === 0, "Ask route still stacks the pathways section");
+        check((await page.locator(".rc32-preview-note").innerText()).includes("not a certified replacement"), "Ask route lost its preview boundary");
         await page.goto(new URL("/explore", base).href, { waitUntil: "networkidle" });
         check(await page.locator(".pathways-section").count() === 1, "Explore route did not present its dedicated pathways section");
         check(await page.locator(".chat-section").count() === 0, "Explore route still stacks the chat section");
+        check((await page.locator(".rc32-preview-note").innerText()).includes("not a certified replacement"), "Explore route lost its preview boundary");
         await page.goto(new URL("/about", base).href, { waitUntil: "networkidle" });
         check(await page.locator("#about").count() === 1, "About route did not present its dedicated project information section");
         check(await page.locator(".chat-section, .pathways-section").count() === 0, "About route still stacks unrelated home sections");
+        check((await page.locator(".rc32-preview-note").innerText()).includes("not a certified replacement"), "About route lost its preview boundary");
       } catch (error) {
         failures.push({ viewport: viewport.width, colorScheme, error: String(error) });
       } finally {
