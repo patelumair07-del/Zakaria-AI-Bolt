@@ -1,19 +1,19 @@
 # Zakaria AI
 
-**Independent Islamic learning companion — RC98 integration candidate**
+**Independent Islamic learning and community companion — RC114 candidate**
 
 Zakaria AI is an independent concept and learning companion for the Zakaria community in Savile Town, Dewsbury. It is not official masjid software and does not imply endorsement, approval or authorship by Zakaria Masjid, its committee, an Imam, a Mufti or any scholar.
 
-> **Release status (28 November 2026): not production-ready.** RC98 is an open draft pull request based on the RC97 release-readiness branch. It has not been merged or deployed. The public Netlify URL currently serves a separate Community Concept Preview, not this React candidate.
+> **Release status (29 November 2026): not production-ready.** RC103–RC114 is an open draft pull request (#31) on the existing revision-integrity branch. It has not been merged or deployed. This candidate is not established as the source of the public preview.
 
 ## What this candidate contains
 
-- **Learning home and pathways:** a simplified home entry point, learning pathways, quick find and community navigation.
-- **Personal study workspace:** Hifz, Sabqi, Manzil, Alimiyyah, Sanatayn, Naazirah/Tajweed and Arabic course records; course portfolios, Hifz practice/review, a read-only Today overview and course-specific revision-calendar links.
+- **Original-purpose home:** two clearly separated entry points for general Islamic learning and Zakaria community information; quick find and an expandable tool directory; the original five pathway cards remain intact.
+- **Personal study workspace:** Hifz, Sabqi, Manzil, Alimiyyah, Sanatayn, Naazirah/Tajweed and Arabic course records; course portfolios, Hifz practice/review, a read-only Today overview, course-specific revision-calendar links and read-only next-step guidance based on saved task checkmarks, with a direct hand-off to the seven-day revision planner.
 - **Adaptive seven-day revision studio:** reads compatible saved course tasks, supports balanced rotation or course-first scheduling, respects daily time budgets and continuous-block limits, shows unscheduled work, and breaks the workload down by course. Exported plans are private plaintext files. The planner does not mark tasks complete or write study records.
 - **Dawah and Tabligh preparation:** six optional topics covering personal qualities, Taleem, Mashwarah, Gasht, Khurooj and responsible sharing; Gasht preparation variants, private Mashwarah agenda, personal packing checklist, plus a private conversation and follow-up planner with source-check prompts and respectful boundaries. Local arrangements are not invented, and the new planner is browser-local with explicit saving and export.
-- **Prayer and community information tools:** personal Salah planning, Jamaat/source information, Rida and education pathways, visitor preparation and community navigation. These are not a substitute for an authorised live timetable or official announcements.
-- **Knowledge and source tools:** Qur'an reference finding, scholar-question preparation and source-review checklists. They do not issue religious rulings or replace qualified scholarly review.
+- **Prayer and community information tools:** personal Salah planning, Jamaat/source information, a dated public-source directory including the Rida Boys and Rida Girls primary websites, visitor preparation and community navigation. Source links are not a live timetable or official announcements feed.
+- **Knowledge and source tools:** Qur'an reference finding, scholar-question preparation, source-review checklists and a deterministic multilingual reviewed-library search with provenance, translation/grading metadata and last-checked dates. The eight-category approved corpus is transparently counted and currently empty; no religious answers are fabricated. These tools do not issue religious rulings or replace qualified scholarly review.
 - **Personal data tools:** local study records, privacy/help guidance and encrypted backup workflows. The encrypted RC9-compatible format accepts the original seven record types plus the new private Dawah conversation plan; the prayer timetable remains optional, and older seven-record backup files remain supported. Browser storage is origin-specific; a downloaded HTML file, preview domain and production domain do not share localStorage automatically.
 - **Feature roadmap:** 300 tracked records from three distinct source cohorts (100 original requirements, 120 historical proposals and 80 later proposals), with cohort, category, status and text filters.
 - **Release readiness:** a current-candidate register covering 12 gates. Historical test reports and planning percentages are not treated as current release evidence.
@@ -51,7 +51,7 @@ npm run build
 npm run preview
 ```
 
-Useful focused regression suites added on the RC98 branch:
+Useful focused regression suites from earlier milestones and the current RC114 candidate:
 
 ```bash
 node scripts/rc98-roadmap-filter.test.mjs
@@ -61,7 +61,7 @@ node scripts/rc98-dawah-conversation.test.mjs
 node scripts/rc97-release-readiness.test.mjs
 ```
 
-The focused RC98 suites are committed to the candidate. They must still be executed on the exact latest branch head; do not infer a pass from their presence in the repository.
+The focused RC98 historical suites, RC103 learner-dashboard suite and RC104 purpose-gateway suite are committed to the candidate. They must still be executed on the exact latest branch head; do not infer a pass from their presence in the repository.
 
 ## Launch gates
 
@@ -84,10 +84,12 @@ The release gate intentionally fails closed when evidence is missing, stale or u
 
 ## Current release blockers
 
-- PR #26 is still draft and unmerged: `integration/rc98-roadmap-study-workflow` → `release/rc97-release-readiness`.
+- PR #31 is still draft and unmerged: `feature/rc103-revision-session-integrity` → its RC102 parent branch. It includes RC103 learner progress, RC104 purpose-led home work, RC105–RC110 reviewed-knowledge and learning-integrity work, RC112 home-gateway stylesheet/theme correction, RC113 simplified home hierarchy with dedicated Ask, Explore and About destinations, and RC114 GitHub Actions runtime alignment.
 - The public site at [zakariaai.netlify.app](https://zakariaai.netlify.app/) currently identifies itself as **Zakaria AI — Community Concept Preview**. Its page describes scripted AI examples and in-memory demo interactions. Its Netlify-linked repository, production branch, build settings and deployed commit have not been verified.
-- The repository default branch is `main`; its README and concept copy still describe the older frontend prototype. This RC98 README update exists on the draft integration branch only.
-- Recent GitHub Actions jobs have terminated one to two seconds after starting, with empty step lists and unavailable logs. The root cause is not established. No successful build or Chromium run is claimed for the exact RC98 head.
+- The repository default branch is `main`; this candidate README and implementation are on the private draft feature branch only.
+- On the RC113 source files, the local workbench passed `node --check` for the updated browser script and eight narrow static source invariants. This is not a TSX compile or browser pass.
+- The connected Chromebook workbench is a curated subset, not a full checkout; Git, TypeScript/esbuild, Playwright and Chromium are unavailable, and available RAM was approximately 320 MB. The workbench guardrail prohibits installs/builds below 500 MB, so no install or build was attempted.
+- The latest Build Proof, RC44 and RC90 Windows Actions jobs failed in approximately 2–4 seconds with empty runner identity, `steps=null` and `logs_url=null`, indicating failure before runner allocation. The exact GitHub-side cause is not established. RC114 updates remaining Node 20 action references to verified Node 24 pins; successful execution is still unverified. Full build, typecheck, unit and Chromium acceptance remain outstanding.
 - Full React/Vite typecheck, complete Vitest suite, browser/Chromium acceptance, Windows verification, physical-device accessibility checks and exact RC31 parity remain outstanding.
 - Real two-account Supabase RLS acceptance, live AI, authorised timetable/publishing and committee approval remain outstanding.
 

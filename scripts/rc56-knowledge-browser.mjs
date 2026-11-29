@@ -10,7 +10,10 @@ try{for(const width of [320,390,1280])for(const mode of ["light","dark"]){
  const page=await context.newPage();page.on("pageerror",e=>errors.push(String(e)));await page.goto(new URL("/source-review",base).href,{waitUntil:"networkidle"});
  const before=await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
  const library=page.locator(".rc56-library"),intake=page.locator(".rc56-intake");
- await library.locator("summary").click();await library.getByLabel("Search reviewed knowledge").fill("prayer");await library.getByRole("button",{name:"Search approved records"}).click();check((await library.innerText()).includes("not currently available"),"empty corpus");
+ await library.locator("summary").click();
+ check(await library.locator(".rc56-coverage").count()===1,"reviewed coverage panel");
+ check((await library.locator(".rc56-coverage").innerText()).includes("0 approved records across 8 categories."),"empty approved corpus disclosed");
+ await library.locator(".rc56-coverage details summary").click();check(await library.locator(".rc56-coverage li").count()===8,"all eight category counts shown");await library.getByLabel("Search reviewed knowledge").fill("prayer");await library.getByRole("button",{name:"Search approved records"}).click();check((await library.innerText()).includes("not currently available"),"empty corpus");
  await intake.locator("summary").click();await intake.getByLabel("Knowledge category").selectOption("zakaria");await intake.getByLabel("Optional listed Zakaria website source").selectOption("contact");
  await intake.getByLabel("Candidate title").fill("Synthetic private fixture");await intake.getByLabel("Candidate wording (unverified)").fill("Unreviewed wording");
  await intake.getByLabel("Source title and edition").fill("Fixture source");await intake.getByLabel("Exact reference, page or source location (plain text)").fill("Page 1");await intake.getByLabel("Question or issue for qualified reviewer").fill("Please check original.");

@@ -102,7 +102,7 @@ const routes=[
     "path": "/about"
   }
 ];
-const extra=["/today","/revision","/progress","/roadmap","/tools","/legacy-fallback"];
+const extra=["/today","/revision","/progress","/my-progress","/roadmap","/tools","/legacy-fallback"];
 const seed={"zakaria_revision_session_v1_hifz":JSON.stringify({version:1,done:[true,false,false],mins:[15,20,25]})};
 const report={schema:1,commit:process.env.GITHUB_SHA||null,checks:0,failures:[],visits:[],blockedExternalOrigins:[],scope:"Built localhost preview, Chromium, synthetic data only"};
 const blocked=new Set();
@@ -131,6 +131,9 @@ try{
      check(await main.locator("h1").count()===1,"Expected one primary heading");
      const h=(await main.locator("h1").innerText()).trim();
      check(h.length>0,"Empty heading");
+     await page.waitForFunction(() => document.title.endsWith(" | Zakaria AI — Dewsbury") || document.title === "Zakaria AI — Dewsbury");
+     check((await page.title()).endsWith(" | Zakaria AI — Dewsbury") || (await page.title()) === "Zakaria AI — Dewsbury", "Route document title is missing the Zakaria AI identity");
+     check((await page.title()) !== "Zakaria AI — Dewsbury" || entry.path === "/", "Non-home route retained the generic home tab title");
      check(entry.kind==="404"?h==="Page not found":h!=="Page not found","Incorrect route outcome");
      check(await main.locator("iframe").count()===0,"Unexpected embedded legacy application");
      check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal viewport overflow");

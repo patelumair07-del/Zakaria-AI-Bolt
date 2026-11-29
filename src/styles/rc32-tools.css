@@ -223,3 +223,15 @@
 .chat-live-controls select{width:100%;min-height:44px;padding:.65rem .8rem;border:1px solid var(--z-line);border-radius:9px;background:var(--z-surface);color:var(--z-ink);font:inherit}
 .chat-live-controls select:focus-visible{outline:3px solid var(--z-focus);outline-offset:3px}
 .chat-live-controls select:disabled{opacity:.65;cursor:not-allowed}
+
+/* RC108: next-step guidance is informational and inherits the active theme. */
+.rc103-progress-next{margin:.7rem 0;padding:.65rem .75rem;border-left:3px solid var(--z-focus);border-radius:0 8px 8px 0;background:var(--z-surface);color:var(--z-ink);line-height:1.5}
+
+
+/* RC109: a single next-action hand-off connects saved course plans to the existing weekly planner. */
+.rc103-progress-planner{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1rem 0;padding:1rem 1.1rem;border:1px solid var(--z-line);border-radius:14px;background:var(--z-raised);color:var(--z-ink)}
+.rc103-progress-planner h2{margin:0 0 .3rem;font-size:1.05rem}
+.rc103-progress-planner p{margin:0;max-width:68ch;line-height:1.5}
+.rc103-progress-planner a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem .9rem;border:1px solid var(--z-line);border-radius:10px;background:var(--z-surface);color:var(--z-ink);font-weight:700;text-align:center;text-decoration:underline;text-underline-offset:.18em;flex:0 0 auto}
+.rc103-progress-planner a:focus-visible{outline:3px solid var(--z-focus);outline-offset:3px}
+@media(max-width:680px){.rc103-progress-planner{align-items:stretch;flex-direction:column}.rc103-progress-planner a{width:100%;box-sizing:border-box}}

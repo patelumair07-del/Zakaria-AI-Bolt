@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fix/rc88-vite-6.4.6-security' || github.head_ref == 'integration/rc98-roadmap-study-workflow' || github.head_ref == 'feature/rc99-ai-conversation-intelligence'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'fix/rc88-vite-6.4.6-security' || github.head_ref == 'integration/rc98-roadmap-study-workflow' || github.head_ref == 'feature/rc99-ai-conversation-intelligence' || github.head_ref == 'feature/rc103-revision-session-integrity'))
     name: Windows / Node ${{ matrix.node }}
     runs-on: windows-2022
     timeout-minutes: 30

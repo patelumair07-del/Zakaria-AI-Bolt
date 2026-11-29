@@ -2,10 +2,12 @@ import { describe, it, expect } from "vitest";
 import {
   retrieveKnowledge,
   getModuleStatus,
+  getVerifiedModuleStatus,
+  countVerifiedDocuments,
   isVerified,
   hasValidProvenance,
 } from "../retrieval";
-import type { KnowledgeDocument } from "../types";
+import type { KnowledgeDocument, KnowledgeModuleMap } from "../types";
 
 function makeDoc(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument {
   return {
@@ -240,6 +242,60 @@ describe("retrieveKnowledge — empty modules", () => {
   it("searches all 8 categories when no category specified", () => {
     const result = retrieveKnowledge("test");
     expect(result.categoriesSearched).toHaveLength(8);
+  });
+});
+
+function emptyKnowledgeModules(): KnowledgeModuleMap {
+  return { islamic: [], quran: [], hadith: [], worship: [], tabligh: [], zakaria: [], rida: [], community: [] };
+}
+
+describe("countVerifiedDocuments", () => {
+  it("counts only verified records with matching category provenance", () => {
+    const modules = emptyKnowledgeModules();
+    modules.islamic.push(makeDoc());
+    modules.quran.push(makeDoc({ id: "quran-1", category: "quran", provenance: "general-islamic" }));
+    modules.hadith.push(makeDoc({ id: "pending-1", category: "hadith", provenance: "general-islamic", verificationStatus: "pending-review" }));
+    modules.worship.push(makeDoc({ id: "wrong-source", category: "worship", provenance: "official-zakaria" }));
+    const counts = countVerifiedDocuments(modules);
+    expect(counts.islamic).toBe(1);
+    expect(counts.quran).toBe(1);
+    expect(counts.hadith).toBe(0);
+    expect(counts.worship).toBe(0);
+  });
+
+  it("fails closed when a category module is malformed", () => {
+    const modules = emptyKnowledgeModules();
+    (modules as unknown as Record<string, unknown>).quran = null;
+    (modules as unknown as Record<string, unknown>).hadith = { id: "not-an-array" };
+    expect(countVerifiedDocuments(modules)).toEqual({
+      islamic: 0, quran: 0, hadith: 0, worship: 0, tabligh: 0, zakaria: 0, rida: 0, community: 0,
+    });
+  });
+
+  it("does not count missing or whitespace-only record IDs", () => {
+    const modules = emptyKnowledgeModules();
+    modules.islamic.push(makeDoc({ id: "" }));
+    modules.quran.push(makeDoc({ id: "   ", category: "quran", provenance: "general-islamic" }));
+    const counts = countVerifiedDocuments(modules);
+    expect(counts.islamic).toBe(0);
+    expect(counts.quran).toBe(0);
+  });
+
+  it("quarantines duplicate IDs across different categories", () => {
+    const modules = emptyKnowledgeModules();
+    modules.islamic.push(makeDoc({ id: "shared-id" }));
+    modules.quran.push(makeDoc({ id: "shared-id", category: "quran", provenance: "general-islamic" }));
+    const counts = countVerifiedDocuments(modules);
+    expect(counts.islamic).toBe(0);
+    expect(counts.quran).toBe(0);
+  });
+});
+
+describe("getVerifiedModuleStatus", () => {
+  it("reports only approved, traceable and correctly attributed records", () => {
+    const status = getVerifiedModuleStatus();
+    expect(Object.keys(status)).toHaveLength(8);
+    expect(Object.values(status).every(count => count === 0)).toBe(true);
   });
 });
 

@@ -162,4 +162,31 @@ export function getModuleStatus(): Record<KnowledgeCategory, number> {
   );
 }
 
+export function countVerifiedDocuments(sourceModules: KnowledgeModuleMap): Record<KnowledgeCategory, number> {
+  // Fail closed if a module is malformed at runtime. The static type protects
+  // normal callers; this boundary also protects coverage reporting from a bad
+  // import, test fixture or future data adapter.
+  const safeModules = (sourceModules && typeof sourceModules === "object" ? sourceModules : {}) as Partial<KnowledgeModuleMap>;
+  const corpus = ALL_CATEGORIES.flatMap(cat => {
+    const records: unknown = safeModules[cat];
+    return Array.isArray(records)
+      ? records.filter((doc): doc is KnowledgeDocument => !!doc && typeof doc === "object" && doc.category === cat)
+      : [];
+  })
+    .filter(isVerified)
+    .filter(hasValidProvenance);
+  const counts = new Map<string, number>();
+  for (const doc of corpus) {
+    if (typeof doc.id === "string" && doc.id.trim()) counts.set(doc.id, (counts.get(doc.id) ?? 0) + 1);
+  }
+  return ALL_CATEGORIES.reduce((acc, cat) => {
+    acc[cat] = corpus.filter(doc => doc.category === cat && counts.get(doc.id) === 1).length;
+    return acc;
+  }, {} as Record<KnowledgeCategory, number>);
+}
+
+export function getVerifiedModuleStatus(): Record<KnowledgeCategory, number> {
+  return countVerifiedDocuments(modules);
+}
+
 export { ALL_CATEGORIES as ALL_KNOWLEDGE_CATEGORIES };

@@ -79,6 +79,7 @@ export function RC32NativeLearning(){
   <p className="rc32-eyebrow">NATIVE REACT DEVELOPMENT · PRIVATE LOCAL DRAFT</p>
   <h1 id="rc32-learning-title">Learning Goals — revision sessions</h1>
   <p>Five existing RC31 course records. Nothing is uploaded or automatically synced, and ticking a task does not imply teacher approval.</p>
+  <p><Link to="/my-progress">View read-only progress across your saved courses</Link></p>
   <nav className="rc32-course-tabs" aria-label="Select personal study course">{COURSES.map(id=>
    <button type="button" key={id} aria-pressed={selected===id} onClick={()=>{setParams({course:id},{replace:true});setNotice("");}}>{COURSE_NAMES[id]}</button>)}</nav>
   <h2>{COURSE_NAMES[selected]}</h2>

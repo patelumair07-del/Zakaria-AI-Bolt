@@ -2,8 +2,9 @@ import { lazy, Suspense, useCallback, useRef, useState, useEffect, type ReactNod
 import { Header } from "./components/Header";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { legacyDestination, NATIVE_PREVIEW_PATHS, destinationFor as destinationForHome } from "./features/rc32/route-registry";
-import { HomeQuickFind } from "./components/HomeQuickFind";
 import "./styles/rc32-tools.css";
+import "./styles/rc104-purpose-gateway.css";
+import { RC104PurposeGateway } from "./components/RC104PurposeGateway";
 import { Hero } from "./components/Hero";
 import { ChatSection } from "./components/ChatSection";
 import { Pathways } from "./components/Pathways";
@@ -19,6 +20,7 @@ const RC32TodayOverview = lazy(() => import("./components/RC32TodayOverview").th
 const RC32RevisionPlanner = lazy(() => import("./components/RC32RevisionPlanner").then(m => ({ default: m.RC32RevisionPlanner })));
 const RC101RecallDeckBuilder = lazy(() => import("./components/RC101RecallDeckBuilder").then(m => ({ default: m.RC101RecallDeckBuilder })));
 const RC32ProgressDashboard = lazy(() => import("./components/RC32ProgressDashboard").then(m => ({ default: m.RC32ProgressDashboard })));
+const RC103LearnerProgressDashboard = lazy(() => import("./components/RC103LearnerProgressDashboard").then(m => ({ default: m.RC103LearnerProgressDashboard })));
 const RC32FeatureRoadmap = lazy(() => import("./components/RC32FeatureRoadmap").then(m => ({ default: m.RC32FeatureRoadmap })));
 const HelpPrivacyCentre = lazy(() => import("./components/HelpPrivacyCentre").then(m => ({ default: m.HelpPrivacyCentre })));
 const RC32NativeLearning = lazy(() => import("./components/RC32NativeLearning").then(m => ({ default: m.RC32NativeLearning })));
@@ -31,7 +33,6 @@ const AllTools = lazy(() => import("./components/RC38Community").then(m => ({ de
 const RC37Learning = lazy(() => import("./components/RC37Learning").then(m => ({ default: m.RC37Learning })));
 const RC36KnowledgeTools = lazy(() => import("./components/RC36KnowledgeTools").then(m => ({ default: m.RC36KnowledgeTools })));
 const RC35Account = lazy(() => import("./components/RC35Account").then(m => ({ default: m.RC35Account })));
-const RC52CommunityGateway = lazy(() => import("./components/RC52CommunityGateway").then(m => ({ default: m.RC52CommunityGateway })));
 
 const RC37_ROUTES = ["daily-deen", "duas", "hadith-guide", "deen-tools", "journey", "start-here"] as const;
 type LearningRoute = typeof RC37_ROUTES[number];
@@ -95,79 +96,81 @@ function BoltLanding() {
     setActivePathway(null);
   }, [sendMessage]);
 
+  const chatSection = <ChatSection
+    connectionStatus={connectionStatus}
+    messages={messages}
+    isLoading={isLoading}
+    input={input}
+    onInputChange={setInput}
+    onSend={handleSend}
+    onLiveSend={stagingLiveAiAvailable()?handleLiveSend:undefined}
+    includeConversationContext={includeConversationContext}
+    conversationContextCount={conversationContextCount}
+    onConversationContextChange={setIncludeConversationContext}
+    onRetry={retryLastMessage}
+    onClear={()=>{clearChat();setInput("");}}
+    onExampleClick={handleExampleClick}
+    messagesEndRef={messagesEndRef}
+  />;
+  const pathwaysSection = <Pathways
+    activePathway={activePathway}
+    onPathwayClick={handlePathwayClick}
+    onPromptClick={handlePromptClick}
+    onClosePanel={() => setActivePathway(null)}
+  />;
+  const previewNote = <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>;
+
   return (
     <>
       <Header />
       <main className="app-main" id="main-content" tabIndex={-1}>
         <Hero />
         {nativeHome ? <>
-          <section className="rc32-native-home" aria-labelledby="rc32-home-actions-title">
-            <p className="rc32-eyebrow">INDEPENDENT ISLAMIC LEARNING PREVIEW</p>
-            <h2 id="rc32-home-actions-title">Start with what you need</h2>
-            <p>Choose a starting point for your learning, worship preparation or personal revision.</p>
-            <nav className="rc32-home-actions" aria-label="Home primary shortcuts">
-              <Link className="rc32-home-action" to="/learning-goals">Continue personal revision</Link>
-              <Link className="rc32-home-action" to="/ask">Ask Zakaria AI · preview</Link>
-              <Link className="rc32-home-action" to="/explore">Explore learning pathways</Link>
-              <Link className="rc32-home-action" to="/activities">Dawah &amp; Tabligh preparation</Link>
-              <HomeQuickFind />
-            </nav>
-            <details className="rc32-home-secondary">
-              <summary>More learning and community tools</summary>
-              <nav aria-label="Additional learning tools">
-                <Link to="/today">Today overview</Link>
-                <Link to="/activities">Dawah &amp; Tabligh preparation</Link>
-                <Link to="/backup">Encrypted backups</Link>
-                <Link to="/account">Staging account</Link>
-                <Link to="/salah">Salah planning</Link>
-                <Link to="/jamaat">Jamaat source information</Link>
-                <Link to="/quran-references">Qur’an reference finder</Link>
-                <Link to="/scholar">Prepare a scholar question</Link>
-                <Link to="/source-review">Source review checklist</Link>
-                <Link to="/daily-deen">Daily Deen</Link><Link to="/duas">Qur’anic duas</Link><Link to="/hadith-guide">Hadith study guide</Link><Link to="/deen-tools">Personal Deen tools</Link><Link to="/journey">My learning journey</Link><Link to="/start-here">Start here</Link>
-                <Link to="/progress">IP / VP / LPR progress</Link>
-                <Link to="/roadmap">Feature roadmap</Link>
-                <Link to="/tools">All 24 learning tools</Link>
-                <Link to="/legacy-fallback">Original application fallback</Link>
-              </nav>
-            </details>
-          </section>
-          <Deferred label="Loading community directory…"><RC52CommunityGateway/></Deferred>
-          <Deferred label="Loading today overview…"><RC32TodayOverview embedded /></Deferred>
-        </> : <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>}
-        <details className="rc32-shortcuts"><summary>React preview and storage information</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / VP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>The original RC31 app and its 24 route IDs remain a separate preserved offline application. Saved data does not automatically cross website origins. Live AI and official publishing are not established.</p></details>
-        <ChatSection
-          connectionStatus={connectionStatus}
-          messages={messages}
-          isLoading={isLoading}
-          input={input}
-          onInputChange={setInput}
-          onSend={handleSend}
-          onLiveSend={stagingLiveAiAvailable()?handleLiveSend:undefined}
-          includeConversationContext={includeConversationContext}
-          conversationContextCount={conversationContextCount}
-          onConversationContextChange={setIncludeConversationContext}
-          onRetry={retryLastMessage}
-          onClear={()=>{clearChat();setInput("");}}
-          onExampleClick={handleExampleClick}
-          messagesEndRef={messagesEndRef}
-        />
-        <Pathways
-          activePathway={activePathway}
-          onPathwayClick={handlePathwayClick}
-          onPromptClick={handlePromptClick}
-          onClosePanel={() => setActivePathway(null)}
-        />
-        <About />
+          <RC104PurposeGateway />
+          <details
+            className="rc104-home-extras"
+            open={hash === "#chat" || hash === "#explore" || hash === "#about"}
+          >
+            <summary>Explore more: learning pathways, AI chat and project information</summary>
+            {chatSection}
+            {pathwaysSection}
+            <About />
+          </details>
+        </> : pathname === "/ask" ? <>{previewNote}{chatSection}</> : pathname === "/explore" ? <>{previewNote}{pathwaysSection}</> : <>{previewNote}<About /></>}
       </main>
       <Footer />
     </>
   );
 }
 
+const PAGE_TITLES: Record<string, string> = {
+ "/": "Home", "/home": "Home", "/ask": "Ask Zakaria AI", "/explore": "Explore learning pathways", "/about": "About",
+ "/today": "Today overview", "/learning-goals": "Learning Goals", "/activities": "Dawah & Tabligh preparation",
+ "/backup": "Encrypted backups", "/help": "Help & privacy", "/legacy-fallback": "Original route directory",
+ "/revision": "Revision planner & practice", "/my-progress": "My learning progress", "/progress": "Development progress",
+ "/roadmap": "Feature roadmap", "/salah": "Salah planning", "/jamaat": "Jamaat information", "/account": "Account",
+ "/surah": "Surah study", "/quran-references": "Qur’an reference finder", "/scholar": "Prepare a scholar question",
+ "/source-review": "Source review", "/daily-deen": "Daily Deen", "/duas": "Qur’anic duas",
+ "/hadith-guide": "Hadith study guide", "/deen-tools": "Personal Deen tools", "/journey": "Learning journey",
+ "/start-here": "Start here", "/updates": "Community updates", "/visitor": "Visitor information",
+ "/notebook": "Personal notebook", "/how-it-works": "How it works", "/tools": "Learning tools",
+};
+ 
 /** Three URL-addressable native tools; no RC31 canonical route is yet replaced here. The original standalone RC31 and RC32 fallback remain external to this Bolt app. */
 export default function App(){
  const {pathname,hash,search}=useLocation();
+ useEffect(() => {
+  const page = PAGE_TITLES[pathname] ?? (pathname === "/" ? "Home" : "Page not found");
+  const params = new URLSearchParams(search);
+  const course = params.get("course");
+  const courseTitles: Record<string, string> = {
+   hifz: "Hifz study plan", alim: "Alimiyyah study plan", sanatayn: "Sanatayn study plan",
+   naazirah: "Naazirah & Tajweed study plan", arabic: "Arabic foundations study plan",
+  };
+  const resolvedPage = pathname === "/learning-goals" && course && courseTitles[course]
+   ? courseTitles[course] : page;
+  document.title = resolvedPage === "Home" ? "Zakaria AI — Dewsbury" : resolvedPage + " | Zakaria AI — Dewsbury";
+ }, [pathname, hash, search]);
  const original=legacyDestination(pathname,hash);
  if(original&&NATIVE_PREVIEW_PATHS[original]&&pathname!==NATIVE_PREVIEW_PATHS[original]&&!(pathname==="/home"&&original==="home"))return <Navigate replace to={NATIVE_PREVIEW_PATHS[original]+search}/>;
  if(pathname==="/salah"||pathname==="/jamaat")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading prayer tools…"><RC35PrayerTools jamaat={pathname==="/jamaat"}/></Deferred></main><Footer/></>;
@@ -185,6 +188,7 @@ export default function App(){
  if(pathname==='/help')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading help and privacy…"><HelpPrivacyCentre/></Deferred></main><Footer/></>;
  if(pathname==='/legacy-fallback')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading preserved route directory…"><RC31FallbackLauncher/></Deferred></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading revision planner…"><RC32RevisionPlanner/></Deferred><Deferred label="Loading private recall deck…"><RC101RecallDeckBuilder/></Deferred></main><Footer/></>;
+ if(pathname==='/my-progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading personal learning progress…"><RC103LearnerProgressDashboard/></Deferred></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading progress dashboard…"><RC32ProgressDashboard/></Deferred></main><Footer/></>;
  if(pathname==='/roadmap')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading feature roadmap…"><RC32FeatureRoadmap/></Deferred></main><Footer/></>;
 
