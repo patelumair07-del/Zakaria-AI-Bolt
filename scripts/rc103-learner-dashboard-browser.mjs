@@ -76,6 +76,7 @@ try {
         await page.waitForFunction(() => document.querySelector(".rc103-course-progress-card")?.textContent?.includes("Saved record cannot be read"));
         await corruptTab.close();
         check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Hifz" }).innerText()).includes("Saved record cannot be read"), "Malformed saved data was presented as valid progress");
+        check(await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Hifz" }).getByRole("link", { name: "Open Hifz study plan" }).count() === 1, "Malformed saved data did not receive a non-destructive open action");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("0 / 3"), "Unavailable course data was incorrectly included in overall progress");
         const afterMalformed = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
         check(afterMalformed.zakaria_revision_session_v1_hifz === "{malformed synthetic record", "Dashboard overwrote malformed saved data");
