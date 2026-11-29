@@ -1,14 +1,14 @@
 # Zakaria AI
 
-**Independent Islamic learning companion — RC98 integration candidate**
+**Independent Islamic learning and community companion — RC104 candidate**
 
 Zakaria AI is an independent concept and learning companion for the Zakaria community in Savile Town, Dewsbury. It is not official masjid software and does not imply endorsement, approval or authorship by Zakaria Masjid, its committee, an Imam, a Mufti or any scholar.
 
-> **Release status (28 November 2026): not production-ready.** RC98 is an open draft pull request based on the RC97 release-readiness branch. It has not been merged or deployed. The public Netlify URL currently serves a separate Community Concept Preview, not this React candidate.
+> **Release status (29 November 2026): not production-ready.** RC103/RC104 is an open draft pull request (#31) on the existing revision-integrity branch. It has not been merged or deployed. This candidate is not established as the source of the public preview.
 
 ## What this candidate contains
 
-- **Learning home and pathways:** a simplified home entry point, learning pathways, quick find and community navigation.
+- **Original-purpose home:** two clearly separated entry points for general Islamic learning and Zakaria community information; quick find and an expandable tool directory; the original five pathway cards remain intact.
 - **Personal study workspace:** Hifz, Sabqi, Manzil, Alimiyyah, Sanatayn, Naazirah/Tajweed and Arabic course records; course portfolios, Hifz practice/review, a read-only Today overview and course-specific revision-calendar links.
 - **Adaptive seven-day revision studio:** reads compatible saved course tasks, supports balanced rotation or course-first scheduling, respects daily time budgets and continuous-block limits, shows unscheduled work, and breaks the workload down by course. Exported plans are private plaintext files. The planner does not mark tasks complete or write study records.
 - **Dawah and Tabligh preparation:** six optional topics covering personal qualities, Taleem, Mashwarah, Gasht, Khurooj and responsible sharing; Gasht preparation variants, private Mashwarah agenda, personal packing checklist, plus a private conversation and follow-up planner with source-check prompts and respectful boundaries. Local arrangements are not invented, and the new planner is browser-local with explicit saving and export.
@@ -61,7 +61,7 @@ node scripts/rc98-dawah-conversation.test.mjs
 node scripts/rc97-release-readiness.test.mjs
 ```
 
-The focused RC98 suites are committed to the candidate. They must still be executed on the exact latest branch head; do not infer a pass from their presence in the repository.
+The focused RC98 and RC104 suites are committed to the candidate. They must still be executed on the exact latest branch head; do not infer a pass from their presence in the repository.
 
 ## Launch gates
 
@@ -84,10 +84,10 @@ The release gate intentionally fails closed when evidence is missing, stale or u
 
 ## Current release blockers
 
-- PR #26 is still draft and unmerged: `integration/rc98-roadmap-study-workflow` → `release/rc97-release-readiness`.
+- PR #31 is still draft and unmerged: `feature/rc103-revision-session-integrity` → its RC102 parent branch. It includes RC103 learner progress and RC104 original-purpose home work.
 - The public site at [zakariaai.netlify.app](https://zakariaai.netlify.app/) currently identifies itself as **Zakaria AI — Community Concept Preview**. Its page describes scripted AI examples and in-memory demo interactions. Its Netlify-linked repository, production branch, build settings and deployed commit have not been verified.
-- The repository default branch is `main`; its README and concept copy still describe the older frontend prototype. This RC98 README update exists on the draft integration branch only.
-- Recent GitHub Actions jobs have terminated one to two seconds after starting, with empty step lists and unavailable logs. The root cause is not established. No successful build or Chromium run is claimed for the exact RC98 head.
+- The repository default branch is `main`; this candidate README and implementation are on the private draft feature branch only.
+- Recent GitHub Actions jobs have failed before exposing execution steps, with unavailable logs. The root cause is not established. No successful build or Chromium run is claimed for the exact RC104 head.
 - Full React/Vite typecheck, complete Vitest suite, browser/Chromium acceptance, Windows verification, physical-device accessibility checks and exact RC31 parity remain outstanding.
 - Real two-account Supabase RLS acceptance, live AI, authorised timetable/publishing and committee approval remain outstanding.
 
