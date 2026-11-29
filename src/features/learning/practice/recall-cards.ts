@@ -35,3 +35,19 @@ export function buildRecallDeck(notes: string, title = "My revision deck"): Reca
     })),
   };
 }
+
+export type RecallRating = "review" | "nearly" | "recalled";
+
+export interface RecallRatingSummary {
+  review: number;
+  nearly: number;
+  recalled: number;
+}
+
+/** Counts only the learner's optional self-ratings; this is not an assessment. */
+export function summariseRecallRatings(ratings: Record<string, RecallRating>): RecallRatingSummary {
+  return Object.values(ratings).reduce<RecallRatingSummary>((summary, rating) => {
+    summary[rating] += 1;
+    return summary;
+  }, { review: 0, nearly: 0, recalled: 0 });
+}
