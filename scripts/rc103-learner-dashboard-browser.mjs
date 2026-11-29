@@ -41,7 +41,7 @@ try {
         await editor.goto(new URL("/learning-goals", base).href, { waitUntil: "networkidle" });
         await editor.getByLabel("Sabqi — recent revision").check();
         await editor.getByRole("button", { name: "Save session" }).click();
-        check((await editor.locator('[role="status"]').last().innerText()).includes("Saved on this browser origin"), "Course editor did not confirm its explicit save");
+        check(await editor.getByText(/Saved on this browser origin/).count() === 1, "Course editor did not confirm its explicit save");
         await page.waitForFunction(() => document.querySelector(".rc103-overall-progress")?.textContent?.includes("6 / 6"));
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("100%"), "Dashboard did not refresh after an actual course save in another tab");
         const after = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
