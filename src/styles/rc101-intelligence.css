@@ -34,7 +34,7 @@
 .rc101-recall-eyebrow{font-size:.72rem;font-weight:750;letter-spacing:.08em;color:var(--z-link)!important}
 .rc101-recall-builder form{display:grid;gap:.5rem;margin:1rem 0}
 .rc101-recall-builder label{font-weight:700}
-.rc101-recall-builder input,.rc101-recall-builder textarea{width:100%;min-width:0;max-width:100%;padding:.7rem;border:1px solid var(--z-line);border-radius:8px;background:var(--z-surface);color:var(--z-ink);font:inherit}
+.rc101-recall-builder input,.rc101-recall-builder textarea,.rc101-recall-builder select{width:100%;min-width:0;max-width:100%;padding:.7rem;border:1px solid var(--z-line);border-radius:8px;background:var(--z-surface);color:var(--z-ink);font:inherit}
 .rc101-recall-builder input{min-height:46px}
 .rc101-recall-builder textarea{resize:vertical;line-height:1.55}
 .rc101-recall-builder form button{min-height:48px;padding:.7rem 1rem;border-radius:8px;background:var(--z-primary);color:var(--z-on-primary);font-weight:750}
