@@ -3,10 +3,11 @@ import {
   retrieveKnowledge,
   getModuleStatus,
   getVerifiedModuleStatus,
+  countVerifiedDocuments,
   isVerified,
   hasValidProvenance,
 } from "../retrieval";
-import type { KnowledgeDocument } from "../types";
+import type { KnowledgeDocument, KnowledgeModuleMap } from "../types";
 
 function makeDoc(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument {
   return {
@@ -241,6 +242,34 @@ describe("retrieveKnowledge — empty modules", () => {
   it("searches all 8 categories when no category specified", () => {
     const result = retrieveKnowledge("test");
     expect(result.categoriesSearched).toHaveLength(8);
+  });
+});
+
+function emptyKnowledgeModules(): KnowledgeModuleMap {
+  return { islamic: [], quran: [], hadith: [], worship: [], tabligh: [], zakaria: [], rida: [], community: [] };
+}
+
+describe("countVerifiedDocuments", () => {
+  it("counts only verified records with matching category provenance", () => {
+    const modules = emptyKnowledgeModules();
+    modules.islamic.push(makeDoc());
+    modules.quran.push(makeDoc({ id: "quran-1", category: "quran", provenance: "general-islamic" }));
+    modules.hadith.push(makeDoc({ id: "pending-1", category: "hadith", provenance: "general-islamic", verificationStatus: "pending-review" }));
+    modules.worship.push(makeDoc({ id: "wrong-source", category: "worship", provenance: "official-zakaria" }));
+    const counts = countVerifiedDocuments(modules);
+    expect(counts.islamic).toBe(1);
+    expect(counts.quran).toBe(1);
+    expect(counts.hadith).toBe(0);
+    expect(counts.worship).toBe(0);
+  });
+
+  it("quarantines duplicate IDs across different categories", () => {
+    const modules = emptyKnowledgeModules();
+    modules.islamic.push(makeDoc({ id: "shared-id" }));
+    modules.quran.push(makeDoc({ id: "shared-id", category: "quran", provenance: "general-islamic" }));
+    const counts = countVerifiedDocuments(modules);
+    expect(counts.islamic).toBe(0);
+    expect(counts.quran).toBe(0);
   });
 });
 
