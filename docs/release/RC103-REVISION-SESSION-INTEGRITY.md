@@ -87,5 +87,5 @@ Draft only. Do not merge or deploy until the full application checks execute and
 
 - Extends the existing read-only learner dashboard with a contextual next-step suggestion for each course. It identifies the first unchecked item from that course's existing task list, offers a start action when no saved session exists, and gives a neutral review/plan suggestion when all listed items are checked.
 - Suggestions are derived from the saved task checkmarks and existing course labels only. They do not write storage, mark tasks complete, infer learning mastery, create a timetable or claim teacher verification.
-- Adds pure-helper tests for new sessions, first unchecked tasks, missing checkmarks, all-checked sessions and non-mutation. Extends the six-viewport/two-theme browser acceptance with Hifz, Alimiyyah and empty Arabic-session checks.
+- Adds pure-helper tests for new sessions, first unchecked tasks, missing checkmarks, all-checked sessions and non-mutation. Extends browser acceptance across three viewport widths (320px, 390px and 1280px) in both light and dark themes, with Hifz, Alimiyyah and empty Arabic-session checks (six viewport/theme combinations).
 - Exact-head tests and browser acceptance are still pending because the GitHub Actions jobs have not exposed execution steps. No pass is claimed.
