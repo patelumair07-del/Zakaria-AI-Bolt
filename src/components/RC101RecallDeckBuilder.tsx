@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { buildRecallDeck, type RecallDeck } from "../features/learning/practice/recall-cards";
+import { buildRecallDeck, summariseRecallRatings, type RecallDeck, type RecallRating } from "../features/learning/practice/recall-cards";
 
 function shuffleCards<T>(items: readonly T[]): T[] {
   const shuffled = [...items];
@@ -20,6 +20,7 @@ export function RC101RecallDeckBuilder() {
   const [completed, setCompleted] = useState(false);
   const [error, setError] = useState("");
   const [generatedInput, setGeneratedInput] = useState<{ notes: string; title: string } | null>(null);
+  const [ratings, setRatings] = useState<Record<string, RecallRating>>({});
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,10 +30,12 @@ export function RC101RecallDeckBuilder() {
       setCardIndex(0);
       setRevealed(false);
       setCompleted(false);
+      setRatings({});
       setError("");
     } catch (cause) {
       setDeck(null);
       setGeneratedInput(null);
+      setRatings({});
       setError(cause instanceof Error ? cause.message : "Could not create the revision deck.");
     }
   }
@@ -41,6 +44,7 @@ export function RC101RecallDeckBuilder() {
     setCardIndex(0);
     setRevealed(false);
     setCompleted(false);
+    setRatings({});
   }
 
   function shuffle() {
@@ -51,12 +55,14 @@ export function RC101RecallDeckBuilder() {
   const currentCard = deck?.cards[cardIndex];
   const total = deck?.cards.length ?? 0;
   const deckNeedsRefresh = Boolean(deck && generatedInput && (notes !== generatedInput.notes || title !== generatedInput.title));
+  const ratingSummary = summariseRecallRatings(ratings);
+  const ratedCount = ratingSummary.review + ratingSummary.nearly + ratingSummary.recalled;
 
   return (
     <section className="rc101-recall-builder" aria-labelledby="rc101-recall-title">
       <p className="rc101-recall-eyebrow">PRIVATE · ON THIS DEVICE</p>
       <h2 id="rc101-recall-title">Build a recall deck from your notes</h2>
-      <p>Turn your own lesson notes into a short active-recall session. Zakaria AI does not add answers, religious claims or references.</p>
+      <p>Turn your own lesson notes into a short active-recall session. Prompts do not reveal the note text; you decide when to reveal your original source note.</p>
       <form onSubmit={handleSubmit}>
         <label htmlFor="rc101-recall-name">Deck title</label>
         <input id="rc101-recall-name" value={title} onChange={event => setTitle(event.target.value)} maxLength={80}/>
@@ -73,17 +79,31 @@ export function RC101RecallDeckBuilder() {
           <button type="button" onClick={shuffle}>Shuffle cards</button>
         </div>
         <div className="rc101-recall-progress">
-          <div><span>Card {Math.min(cardIndex+1,total)} of {total}</span><span>{Math.round(((completed?total:cardIndex+1)/total)*100)}% complete</span></div>
+          <div><span>Card {Math.min(cardIndex+1,total)} of {total}</span><span>{Math.round(((completed?total:cardIndex+1)/total)*100)}% viewed</span></div>
           <progress max={total} value={completed?total:cardIndex+1} aria-label="Revision deck progress"/>
         </div>
         {completed ? <div className="rc101-recall-complete" role="status">
           <h4>Session complete</h4>
-          <p>You reached the end of this deck. This is a session count, not an assessment of mastery.</p>
+          <p>You viewed all {total} cards. Your optional self-checks are a reflection aid, not an assessment of mastery.</p>
+          <div className="rc101-recall-summary" aria-label="Your self-check summary">
+            <div><strong>{ratingSummary.recalled}</strong><span>Recalled</span></div>
+            <div><strong>{ratingSummary.nearly}</strong><span>Nearly</span></div>
+            <div><strong>{ratingSummary.review}</strong><span>Review again</span></div>
+            <div><strong>{total-ratedCount}</strong><span>Not rated</span></div>
+          </div>
           <button type="button" onClick={restart}>Review this deck again</button>
         </div> : currentCard && <article className="rc101-recall-card" aria-live="polite">
           <p className="rc101-recall-card-label">PROMPT</p>
           <h4>{currentCard.prompt}</h4>
           {revealed ? <div className="rc101-recall-answer"><p className="rc101-recall-card-label">YOUR SOURCE NOTE</p><p>{currentCard.sourceText}</p></div> : <p className="rc101-recall-hidden">Try to recall the point before revealing your original note.</p>}
+          <div className="rc101-recall-rating" aria-label="Optional self-check">
+            <span>How did that feel?</span>
+            <div>
+              <button type="button" aria-pressed={ratings[currentCard.id]==="review"} className={ratings[currentCard.id]==="review"?"is-selected":""} onClick={()=>setRatings(current=>({...current,[currentCard.id]:"review"}))}>Review again</button>
+              <button type="button" aria-pressed={ratings[currentCard.id]==="nearly"} className={ratings[currentCard.id]==="nearly"?"is-selected":""} onClick={()=>setRatings(current=>({...current,[currentCard.id]:"nearly"}))}>Nearly</button>
+              <button type="button" aria-pressed={ratings[currentCard.id]==="recalled"} className={ratings[currentCard.id]==="recalled"?"is-selected":""} onClick={()=>setRatings(current=>({...current,[currentCard.id]:"recalled"}))}>Recalled</button>
+            </div>
+          </div>
           <div className="rc101-recall-controls">
             <button type="button" className="rc101-recall-secondary" disabled={cardIndex===0} onClick={()=>{setCardIndex(index=>Math.max(0,index-1));setRevealed(false)}}>Previous</button>
             <button type="button" onClick={()=>setRevealed(value=>!value)}>{revealed?"Hide note":"Reveal my note"}</button>
@@ -92,7 +112,7 @@ export function RC101RecallDeckBuilder() {
         </article>}
         <button type="button" className="rc101-recall-reset" onClick={restart}>Restart session</button>
       </div>}
-      <p className="rc101-recall-privacy">This deck exists only in the current page session. It is not saved, uploaded or sent to the AI service. Refreshing or leaving this page clears it.</p>
+      <p className="rc101-recall-privacy">This deck and your self-checks exist only in the current page session. They are not saved, uploaded or sent to the AI service. Refreshing or leaving this page clears them.</p>
     </section>
   );
 }
