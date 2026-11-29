@@ -33,8 +33,8 @@ try {
         check(await dashboard.getByRole("heading", { name: "My learning progress" }).count() === 1, "Learner dashboard route missing");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("5 / 6"), "Overall task count incorrect");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("83%"), "Overall percentage incorrect");
-        check((await dashboard.locator(".rc103-course-progress-card").filter({ has: page.getByRole("heading", { name: "Hifz" }) }).innerText()).includes("2 of 3 personal tasks checked"), "Hifz summary incorrect");
-        check((await dashboard.locator(".rc103-course-progress-card").filter({ has: page.getByRole("heading", { name: "Arabic foundations" }) }).innerText()).includes("No saved session"), "Missing course state was not explained");
+        check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Hifz" }).innerText()).includes("2 of 3 personal tasks checked"), "Hifz summary incorrect");
+        check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Arabic foundations" }).innerText()).includes("No saved session"), "Missing course state was not explained");
         const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
         await page.evaluate(() => {
           const key = "zakaria_revision_session_v1_hifz";
