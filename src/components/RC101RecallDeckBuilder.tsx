@@ -56,12 +56,10 @@ export function RC101RecallDeckBuilder() {
   }
 
   function shuffle() {
-    setDeck(current => {
-      if (!current) return current;
-      const cards = shuffleCards(current.cards);
-      setVisitedCardIds(cards[0] ? [cards[0].id] : []);
-      return { ...current, cards };
-    });
+    if (!deck) return;
+    const cards = shuffleCards(deck.cards);
+    setDeck({ ...deck, cards });
+    setVisitedCardIds(cards[0] ? [cards[0].id] : []);
     setCardIndex(0);
     setRevealed(false);
     setCompleted(false);
