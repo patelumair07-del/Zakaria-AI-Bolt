@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 import { buildRecallDeck } from "../recall-cards";
 
 describe("user-supplied recall decks", () => {
-  it("keeps learner source text and provenance while creating a useful cue", () => {
+  it("keeps learner source text while prompts avoid revealing the answer", () => {
     const deck = buildRecallDeck("First point about revision.\nSecond point about practice.", "Hifz review");
     expect(deck.title).toBe("Hifz review");
     expect(deck.cards).toHaveLength(2);
     expect(deck.cards[0]).toMatchObject({
       sourceText: "First point about revision.",
       provenance: "user_supplied",
-      prompt: expect.stringContaining("First point about revision."),
+      prompt: "Recall the key idea from note 1.",
     });
+    expect(deck.cards[0].prompt).not.toContain(deck.cards[0].sourceText);
     expect(deck.cards[1].sourceText).toBe("Second point about practice.");
   });
 
@@ -19,6 +20,7 @@ describe("user-supplied recall decks", () => {
     const deck = buildRecallDeck(notes);
     expect(deck.cards).toHaveLength(20);
     expect(deck.cards[19].sourceText).toBe("Point 20.");
+    expect(deck.cards[19].prompt).toBe("Recall the key idea from note 20.");
   });
 
   it("rejects empty or oversized notes", () => {
