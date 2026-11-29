@@ -39,7 +39,9 @@ try {
         check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Arabic foundations" }).innerText()).includes("No saved session"), "Missing course state was not explained");
         const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
         const editor = await context.newPage();
-        await editor.goto(new URL("/learning-goals", base).href, { waitUntil: "networkidle" });
+        await editor.goto(new URL("/learning-goals?course=hifz", base).href, { waitUntil: "networkidle" });
+        await editor.waitForFunction(() => document.title === "Hifz study plan | Zakaria AI — Dewsbury");
+        check(await editor.title() === "Hifz study plan | Zakaria AI — Dewsbury", "Selected course did not receive a descriptive browser-tab title");
         await editor.getByLabel("Sabqi — recent revision").check();
         await editor.getByRole("button", { name: "Save session" }).click();
         check(await editor.getByText(/Saved on this browser origin/).count() === 1, "Course editor did not confirm its explicit save");
