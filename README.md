@@ -1,10 +1,10 @@
 # Zakaria AI
 
-**Independent Islamic learning and community companion — RC108 candidate**
+**Independent Islamic learning and community companion — RC114 candidate**
 
 Zakaria AI is an independent concept and learning companion for the Zakaria community in Savile Town, Dewsbury. It is not official masjid software and does not imply endorsement, approval or authorship by Zakaria Masjid, its committee, an Imam, a Mufti or any scholar.
 
-> **Release status (29 November 2026): not production-ready.** RC103–RC110 is an open draft pull request (#31) on the existing revision-integrity branch. It has not been merged or deployed. This candidate is not established as the source of the public preview.
+> **Release status (29 November 2026): not production-ready.** RC103–RC114 is an open draft pull request (#31) on the existing revision-integrity branch. It has not been merged or deployed. This candidate is not established as the source of the public preview.
 
 ## What this candidate contains
 
@@ -51,7 +51,7 @@ npm run build
 npm run preview
 ```
 
-Useful focused regression suites from earlier milestones and the current RC112 candidate:
+Useful focused regression suites from earlier milestones and the current RC114 candidate:
 
 ```bash
 node scripts/rc98-roadmap-filter.test.mjs
@@ -84,7 +84,7 @@ The release gate intentionally fails closed when evidence is missing, stale or u
 
 ## Current release blockers
 
-- PR #31 is still draft and unmerged: `feature/rc103-revision-session-integrity` → its RC102 parent branch. It includes RC103 learner progress, RC104 purpose-led home work, RC105–RC110 reviewed-knowledge and learning-integrity work, RC112 home-gateway stylesheet/theme correction, and RC113 simplified home hierarchy with dedicated Ask, Explore and About destinations.
+- PR #31 is still draft and unmerged: `feature/rc103-revision-session-integrity` → its RC102 parent branch. It includes RC103 learner progress, RC104 purpose-led home work, RC105–RC110 reviewed-knowledge and learning-integrity work, RC112 home-gateway stylesheet/theme correction, RC113 simplified home hierarchy with dedicated Ask, Explore and About destinations, and RC114 GitHub Actions runtime alignment.
 - The public site at [zakariaai.netlify.app](https://zakariaai.netlify.app/) currently identifies itself as **Zakaria AI — Community Concept Preview**. Its page describes scripted AI examples and in-memory demo interactions. Its Netlify-linked repository, production branch, build settings and deployed commit have not been verified.
 - The repository default branch is `main`; this candidate README and implementation are on the private draft feature branch only.
 - On the RC113 source files, the local workbench passed `node --check` for the updated browser script and eight narrow static source invariants. This is not a TSX compile or browser pass.
