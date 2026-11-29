@@ -40,3 +40,14 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - The learner dashboard's overall saved-progress summary uses a polite live region so updates are announced to assistive technology without forcing focus changes.
 - The learner dashboard browser acceptance asserts its exact title, selected-course title and polite live-region semantics; the RC44 all-route browser suite checks that every visited route has a descriptive Zakaria AI title and that non-home routes do not retain the generic home title.
 - This is presentation/accessibility-only: no route IDs, saved data, navigation destinations or institutional claims are changed.
+
+ 
+## RC104 — Original-purpose home architecture
+
+- Re-centres the first screen on the two original product purposes: general Islamic learning and Zakaria community information. The two are visibly distinct rather than blended into one ambiguous assistant.
+- Restores a clear, mobile-first entry point with two primary purpose cards, quick find and an expandable secondary tool directory. Secondary tools remain available without competing with the main choices.
+- Keeps the five original pathway cards and their existing destinations and interactions intact.
+- Makes the local-information boundary visible at the point of entry: public website references and education routes (including Rida Boys and Rida Girls) are directory links, not a live timetable, announcements feed, booking service or institutional endorsement.
+- Preserves the existing green-and-cream design tokens, responsive layout, theme support, route identities, personal study tools, About section and existing storage formats.
+- Adds a dedicated browser acceptance script for both purpose cards, the five pathways, expandable tool directory, navigation to the community directory, responsive overflow and light/dark appearance across 320px, 390px and 1280px viewports.
+- This remains a draft candidate. The new browser script is committed to CI but has not yet executed; full build, typecheck, unit tests and browser acceptance remain unverified because the recent Actions jobs exposed no execution steps or logs.
