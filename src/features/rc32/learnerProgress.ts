@@ -48,6 +48,7 @@ export function getNextStudyStep(
 ): NextStudyStep {
   if (!hasSavedRecord) return { kind: "start", task: null, index: null };
   const index = taskLabels.findIndex((_, taskIndex) => done[taskIndex] !== true);
-  if (index < 0) return { kind: "review", task: null, index: null };
-  return { kind: "continue", task: taskLabels[index], index };
+  const task = index >= 0 ? taskLabels[index] : undefined;
+  if (index < 0 || task === undefined) return { kind: "review", task: null, index: null };
+  return { kind: "continue", task, index };
 }
