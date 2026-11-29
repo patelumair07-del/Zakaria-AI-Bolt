@@ -3,8 +3,9 @@ import { buildRecallDeck, summariseRecallRatings } from "../recall-cards";
 
 describe("user-supplied recall decks", () => {
   it("keeps learner source text while prompts avoid revealing the answer", () => {
-    const deck = buildRecallDeck("First point about revision.\nSecond point about practice.", "Hifz review");
+    const deck = buildRecallDeck("First point about revision.\nSecond point about practice.", "Hifz review", "hifz");
     expect(deck.title).toBe("Hifz review");
+    expect(deck.studyArea).toBe("hifz");
     expect(deck.cards).toHaveLength(2);
     expect(deck.cards[0]).toMatchObject({
       sourceText: "First point about revision.",
@@ -13,6 +14,10 @@ describe("user-supplied recall decks", () => {
     });
     expect(deck.cards[0].prompt).not.toContain(deck.cards[0].sourceText);
     expect(deck.cards[1].sourceText).toBe("Second point about practice.");
+  });
+
+  it("defaults an unclassified deck to general revision", () => {
+    expect(buildRecallDeck("A learner supplied note.").studyArea).toBe("general");
   });
 
   it("limits decks to 20 prompts without changing the original note input", () => {
