@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summariseLearnerCourse, summariseLearnerOverall } from "../learnerProgress";
+import { getNextStudyStep, summariseLearnerCourse, summariseLearnerOverall } from "../learnerProgress";
 
 describe("local learner progress summaries", () => {
   it("counts completed tasks and minutes without changing the source arrays", () => {
@@ -39,5 +39,32 @@ describe("local learner progress summaries", () => {
       percent: 0,
     });
     expect(summariseLearnerOverall([]).percent).toBe(0);
+  });
+});
+
+
+describe("next study step suggestions", () => {
+  const labels = ["Sabaq", "Sabqi", "Manzil"];
+
+  it("suggests starting when no saved session exists", () => {
+    expect(getNextStudyStep(false, [], labels)).toEqual({ kind: "start", task: null, index: null });
+  });
+
+  it("selects the first unchecked task in the existing course order", () => {
+    expect(getNextStudyStep(true, [true, false, false], labels)).toEqual({ kind: "continue", task: "Sabqi", index: 1 });
+  });
+
+  it("does not treat missing checkmarks as completed", () => {
+    expect(getNextStudyStep(true, [true], labels)).toEqual({ kind: "continue", task: "Sabqi", index: 1 });
+  });
+
+  it("suggests reviewing or planning a new session when all listed tasks are checked", () => {
+    expect(getNextStudyStep(true, [true, true, true], labels)).toEqual({ kind: "review", task: null, index: null });
+  });
+
+  it("does not mutate the saved task array", () => {
+    const done = [true, false, true];
+    getNextStudyStep(true, done, labels);
+    expect(done).toEqual([true, false, true]);
   });
 });
