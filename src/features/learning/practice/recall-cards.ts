@@ -13,10 +13,8 @@ export interface RecallDeck { title: string; cards: RecallCard[]; source: "user_
 const MAX_INPUT = 6000;
 const MAX_CARDS = 20;
 
-function makePrompt(sourceText: string, index: number): string {
-  const cue = sourceText.split(/\s+/u).slice(0, 7).join(" ");
-  const suffix = sourceText.split(/\s+/u).length > 7 ? "…" : "";
-  return `Explain this point in your own words (${index + 1}): ${cue}${suffix}`;
+function makePrompt(_sourceText: string, index: number): string {
+  return \`Recall the key idea from note \${index + 1}.\`;
 }
 
 export function buildRecallDeck(notes: string, title = "My revision deck"): RecallDeck {
