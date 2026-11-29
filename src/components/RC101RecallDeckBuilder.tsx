@@ -21,21 +21,29 @@ export function RC101RecallDeckBuilder() {
   const [error, setError] = useState("");
   const [generatedInput, setGeneratedInput] = useState<{ notes: string; title: string } | null>(null);
   const [ratings, setRatings] = useState<Record<string, RecallRating>>({});
+  const [visitedCardIds, setVisitedCardIds] = useState<string[]>([]);
+
+  function markVisited(cardId: string) {
+    setVisitedCardIds(current => current.includes(cardId) ? current : [...current, cardId]);
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      setDeck(buildRecallDeck(notes, title));
+      const nextDeck = buildRecallDeck(notes, title);
+      setDeck(nextDeck);
       setGeneratedInput({ notes, title });
       setCardIndex(0);
       setRevealed(false);
       setCompleted(false);
       setRatings({});
+      setVisitedCardIds([nextDeck.cards[0].id]);
       setError("");
     } catch (cause) {
       setDeck(null);
       setGeneratedInput(null);
       setRatings({});
+      setVisitedCardIds([]);
       setError(cause instanceof Error ? cause.message : "Could not create the revision deck.");
     }
   }
@@ -44,12 +52,26 @@ export function RC101RecallDeckBuilder() {
     setCardIndex(0);
     setRevealed(false);
     setCompleted(false);
-    setRatings({});
+    setVisitedCardIds(deck ? [deck.cards[0].id] : []);
   }
 
   function shuffle() {
-    setDeck(current => current ? { ...current, cards: shuffleCards(current.cards) } : current);
-    restart();
+    setDeck(current => {
+      if (!current) return current;
+      const cards = shuffleCards(current.cards);
+      setVisitedCardIds(cards[0] ? [cards[0].id] : []);
+      return { ...current, cards };
+    });
+    setCardIndex(0);
+    setRevealed(false);
+    setCompleted(false);
+  }
+
+  function goToCard(nextIndex: number) {
+    if (!deck || nextIndex < 0 || nextIndex >= deck.cards.length) return;
+    setCardIndex(nextIndex);
+    setRevealed(false);
+    markVisited(deck.cards[nextIndex].id);
   }
 
   const currentCard = deck?.cards[cardIndex];
@@ -57,6 +79,7 @@ export function RC101RecallDeckBuilder() {
   const deckNeedsRefresh = Boolean(deck && generatedInput && (notes !== generatedInput.notes || title !== generatedInput.title));
   const ratingSummary = summariseRecallRatings(ratings);
   const ratedCount = ratingSummary.review + ratingSummary.nearly + ratingSummary.recalled;
+  const viewedCount = completed ? total : visitedCardIds.length;
 
   return (
     <section className="rc101-recall-builder" aria-labelledby="rc101-recall-title">
@@ -79,8 +102,8 @@ export function RC101RecallDeckBuilder() {
           <button type="button" onClick={shuffle}>Shuffle cards</button>
         </div>
         <div className="rc101-recall-progress">
-          <div><span>Card {Math.min(cardIndex+1,total)} of {total}</span><span>{Math.round(((completed?total:cardIndex+1)/total)*100)}% viewed</span></div>
-          <progress max={total} value={completed?total:cardIndex+1} aria-label="Revision deck progress"/>
+          <div><span>{viewedCount} of {total} cards viewed</span><span>{Math.round((viewedCount/total)*100)}% viewed</span></div>
+          <progress max={total} value={viewedCount} aria-label="Unique cards viewed"/>
         </div>
         {completed ? <div className="rc101-recall-complete" role="status">
           <h4>Session complete</h4>
@@ -105,12 +128,15 @@ export function RC101RecallDeckBuilder() {
             </div>
           </div>
           <div className="rc101-recall-controls">
-            <button type="button" className="rc101-recall-secondary" disabled={cardIndex===0} onClick={()=>{setCardIndex(index=>Math.max(0,index-1));setRevealed(false)}}>Previous</button>
+            <button type="button" className="rc101-recall-secondary" disabled={cardIndex===0} onClick={()=>goToCard(cardIndex-1)}>Previous</button>
             <button type="button" onClick={()=>setRevealed(value=>!value)}>{revealed?"Hide note":"Reveal my note"}</button>
-            <button type="button" className="rc101-recall-secondary" onClick={()=>{setRevealed(false);if(cardIndex===total-1)setCompleted(true);else setCardIndex(index=>index+1)}}>{cardIndex===total-1?"Finish":"Next"}</button>
+            <button type="button" className="rc101-recall-secondary" onClick={()=>{if(cardIndex===total-1){setCompleted(true)}else{goToCard(cardIndex+1)}}}>{cardIndex===total-1?"Finish":"Next"}</button>
           </div>
         </article>}
-        <button type="button" className="rc101-recall-reset" onClick={restart}>Restart session</button>
+        <div className="rc101-recall-session-actions">
+          <button type="button" className="rc101-recall-reset" onClick={restart}>Restart session</button>
+          <button type="button" className="rc101-recall-reset" onClick={()=>setRatings({})} disabled={ratedCount===0}>Clear self-checks</button>
+        </div>
       </div>}
       <p className="rc101-recall-privacy">This deck and your self-checks exist only in the current page session. They are not saved, uploaded or sent to the AI service. Refreshing or leaving this page clears them.</p>
     </section>
