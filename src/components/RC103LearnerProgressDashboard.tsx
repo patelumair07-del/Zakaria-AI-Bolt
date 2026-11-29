@@ -30,10 +30,14 @@ export function RC103LearnerProgressDashboard() {
       setRecords(readCourseRecords());
       setRefreshNotice("Progress refreshed from this browser's saved course records.");
     };
-    window.addEventListener("storage", refresh);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && !COURSES.some(id => event.key === "zakaria_revision_session_v1_" + id)) return;
+      refresh();
+    };
+    window.addEventListener("storage", onStorage);
     window.addEventListener("zakaria-personal-record-updated", refresh);
     return () => {
-      window.removeEventListener("storage", refresh);
+      window.removeEventListener("storage", onStorage);
       window.removeEventListener("zakaria-personal-record-updated", refresh);
     };
   }, []);
