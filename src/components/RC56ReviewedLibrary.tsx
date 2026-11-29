@@ -1,4 +1,5 @@
 import {useEffect,useState} from "react";
+import "../styles/rc56-knowledge.css";
 import {CATEGORY_LABELS,type KnowledgeCategory,type RetrievalResult} from "../zakaria-ai/knowledge/types";
 import {retrieveKnowledge,ALL_KNOWLEDGE_CATEGORIES,getVerifiedModuleStatus} from "../zakaria-ai/knowledge/retrieval";
 import {subscribeSession} from "../features/rc35/stagingSession";
