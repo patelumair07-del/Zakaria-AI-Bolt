@@ -1,9 +1,0 @@
-.rc56-coverage{margin:1rem 0;padding:1rem;border:1px solid var(--z-line);border-radius:12px;background:var(--z-raised,var(--z-surface));color:var(--z-ink)}
-.rc56-coverage>p:first-child{margin:.1rem 0 .65rem}
-.rc56-coverage details{border-top:1px solid var(--z-line);padding-top:.55rem}
-.rc56-coverage summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650}
-.rc56-coverage ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.45rem;list-style:none;padding:0;margin:.65rem 0}
-.rc56-coverage li{min-width:0;padding:.55rem .65rem;border:1px solid var(--z-line);border-radius:8px;background:var(--z-surface)}
-.rc56-coverage :focus-visible{outline:3px solid var(--z-focus);outline-offset:3px}
-.rc56-library article{margin:.8rem 0;padding:1rem;border:1px solid var(--z-line);border-radius:10px;background:var(--z-surface)}
-.rc56-library article p{overflow-wrap:anywhere}
