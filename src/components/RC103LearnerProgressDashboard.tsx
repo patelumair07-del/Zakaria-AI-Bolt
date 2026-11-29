@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { COURSES, COURSE_NAMES, blankStudy, readLegacy, type CourseId, type SavedRecord, type StudyValue } from "../features/rc32/legacyRecords";
-import { summariseLearnerCourse, summariseLearnerOverall } from "../features/rc32/learnerProgress";
+import { COURSES, COURSE_NAMES, COURSE_TASKS, blankStudy, readLegacy, type CourseId, type SavedRecord, type StudyValue } from "../features/rc32/legacyRecords";
+import { getNextStudyStep, summariseLearnerCourse, summariseLearnerOverall } from "../features/rc32/learnerProgress";
 
 type CourseRecords = Record<CourseId, SavedRecord<StudyValue>>;
 
@@ -89,8 +89,14 @@ export function RC103LearnerProgressDashboard() {
                 <p>{summary.completedTasks} of {summary.totalTasks} personal tasks checked</p>
                 <progress max={100} value={summary.percent} aria-label={name + " completed task percentage"} />
                 <p className="rc103-progress-minutes">{summary.completedMinutes} of {summary.plannedMinutes} planned minutes are attached to checked tasks</p>
-              </> : <p className="rc103-progress-empty">No saved session for this course yet. Your draft is not counted here.</p>}
-            <Link to={"/learning-goals?course=" + id}>Open {name} study plan</Link>
+                {(() => {
+                  const next = getNextStudyStep(true, record.value.done, COURSE_TASKS[id]);
+                  return next.kind === "continue"
+                    ? <p className="rc103-progress-next"><strong>Next suggested step:</strong> {next.task}</p>
+                    : <p className="rc103-progress-next">All listed planning tasks are checked. Review your notes or plan another session when useful.</p>;
+                })()}
+              </> : <p className="rc103-progress-empty">No saved session for this course yet. Start by setting up your first personal study plan.</p>}
+            <Link to={"/learning-goals?course=" + id}>{summary ? "Continue " : "Start "} {name} study plan</Link>
           </article>
         ))}
       </div>
