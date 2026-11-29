@@ -118,6 +118,7 @@ function BoltLanding() {
     onPromptClick={handlePromptClick}
     onClosePanel={() => setActivePathway(null)}
   />;
+  const previewNote = <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>;
 
   return (
     <>
@@ -135,7 +136,7 @@ function BoltLanding() {
             {pathwaysSection}
             <About />
           </details>
-        </> : pathname === "/ask" ? chatSection : pathname === "/explore" ? pathwaysSection : <About />}
+        </> : pathname === "/ask" ? <>{previewNote}{chatSection}</> : pathname === "/explore" ? <>{previewNote}{pathwaysSection}</> : <>{previewNote}<About /></>}
       </main>
       <Footer />
     </>
