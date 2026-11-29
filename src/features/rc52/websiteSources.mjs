@@ -1,5 +1,6 @@
 // RC52 public source links only. Reviewed 2026-11-25; no live schedule ingestion.
 export const SOURCE_REVIEW_DATE="2026-11-25";
+const ALLOWED_SOURCE_HOSTS = new Set(["zakariamasjid.org.uk","www.zakariamasjid.org.uk","rbhs.org.uk","www.rbhs.org.uk","rghs.org.uk","www.rghs.org.uk"]);
 export const SOURCE_DIRECTORY=Object.freeze([
   {
     "id": "home",
@@ -32,6 +33,24 @@ export const SOURCE_DIRECTORY=Object.freeze([
     "url": "https://www.zakariamasjid.org.uk/zakaria-madrasah",
     "description": "See the source for Madrasah, Hifz and Nazarah information.",
     "keywords": "hifz naazirah nazarah children application admissions"
+  },
+  {
+    "id": "rida-boys",
+    "group": "Education",
+    "title": "Rida Boys High School",
+    "url": "https://rbhs.org.uk/",
+    "description": "Primary school website for its own admissions, term dates, policies and contact information. Confirm current arrangements directly with the school.",
+    "keywords": "rida boys high school secondary school admissions term dates"
+    ,"reviewedOn": "2026-11-29"
+  },
+  {
+    "id": "rida-girls",
+    "group": "Education",
+    "title": "Rida Girls High School",
+    "url": "https://rghs.org.uk/",
+    "description": "Primary school website for its own admissions, term dates, policies and contact information. Confirm current arrangements directly with the school.",
+    "keywords": "rida girls high school secondary school admissions term dates"
+    ,"reviewedOn": "2026-11-29"
   },
   {
     "id": "sanatayn",
@@ -74,5 +93,11 @@ export const SOURCE_DIRECTORY=Object.freeze([
     "keywords": "phone address imam scholar funeral marriage nikah events visit"
   }
 ].map(Object.freeze));
-export function safeSourceUrl(value){return typeof value==="string"&&/^https:\/\/(?:www\.)?zakariamasjid\.org\.uk\/[a-z0-9/-]*$/.test(value)&&SOURCE_DIRECTORY.some(s=>s.url===value)}
+export function safeSourceUrl(value){
+  if(typeof value!=="string")return false;
+  try{
+    const url=new URL(value);
+    return url.protocol==="https:"&&url.username===""&&url.password===""&&url.port===""&&url.search===""&&url.hash===""&&ALLOWED_SOURCE_HOSTS.has(url.hostname)&&SOURCE_DIRECTORY.some(s=>s.url===value);
+  }catch{return false}
+}
 export function searchSources(query,group="all"){if(typeof query!=="string"||!["all","Salah","Education","Community"].includes(group))return [];const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[’']/g,"");const terms=norm(query.slice(0,100)).split(/\s+/).filter(Boolean);return SOURCE_DIRECTORY.filter(r=>(group==="all"||r.group===group)&&terms.every(t=>norm(r.title+" "+r.keywords+" "+r.description+" "+r.group).includes(t))&&safeSourceUrl(r.url))}
