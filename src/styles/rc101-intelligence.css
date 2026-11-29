@@ -87,3 +87,8 @@
 .rc101-recall-summary strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
 .rc101-recall-summary span{color:var(--z-muted);font-size:.72rem}
 @media(max-width:480px){.rc101-recall-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.rc101-recall-rating>div{display:grid;grid-template-columns:1fr}.rc101-recall-rating button{min-height:46px}}
+
+/* RC103: separate session navigation from the explicit destructive self-check reset. */
+.rc101-recall-session-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.75rem}
+.rc101-recall-session-actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:480px){.rc101-recall-session-actions{display:grid;grid-template-columns:1fr}.rc101-recall-session-actions button{min-height:48px}}
