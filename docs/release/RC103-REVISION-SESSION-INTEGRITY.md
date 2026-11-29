@@ -75,3 +75,10 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - Extracts a pure coverage counter and tests positive verified records, pending-review exclusion, mismatched provenance, duplicate IDs across categories and the current eight-category empty corpus. Browser assertions cover the zero-record disclosure and category breakdown.
 - No knowledge records, learner data, storage keys or server services were added or changed. The feature remains read-only.
 - The candidate stylesheet is present only on this feature branch. A candidate-only stylesheet was briefly created on the repository default branch by an omitted branch argument, then immediately deleted; a fresh default-branch fetch confirmed that path is absent. The final intended stylesheet exists on the candidate branch.
+
+## RC107 — Fail-closed knowledge coverage hardening
+
+- Makes the approved-library coverage counter tolerate malformed category modules at runtime. Missing, null or non-array category collections are treated as empty rather than crashing the coverage panel.
+- Adds regression cases for malformed module collections and missing/whitespace-only record IDs. Existing cross-category duplicate-ID quarantine remains in place.
+- This is defensive validation only: it adds no source records, approval decisions, learner-data writes or server dependencies.
+- The implementation and tests are committed to the existing RC103–RC106 candidate branch. They have not yet been executed by the full repository test suite; exact-head typecheck, Vitest, build and browser acceptance remain outstanding.
