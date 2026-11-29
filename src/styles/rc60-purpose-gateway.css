@@ -1,0 +1,30 @@
+/* RC60 — a calm two-pillar home experience, retaining the original green/cream theme tokens. */
+.rc60-purpose-gateway{width:min(1100px,calc(100% - 2rem));margin:1.25rem auto 1.5rem;padding:clamp(1rem,3vw,1.6rem);border:1px solid var(--z-line);border-radius:18px;background:var(--z-surface);color:var(--z-ink)}
+.rc60-purpose-heading{max-width:720px;margin:0 auto 1.15rem;text-align:center}
+.rc60-purpose-heading .rc32-eyebrow{margin-bottom:.35rem;color:var(--z-link)}
+.rc60-purpose-heading h2{font-size:clamp(1.4rem,3vw,1.9rem);margin:.2rem 0 .45rem}
+.rc60-purpose-heading>p:last-child{margin:0;color:var(--z-muted);line-height:1.55}
+.rc60-purpose-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.rc60-purpose-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:clamp(1rem,2.5vw,1.4rem);border:1px solid var(--z-line);border-radius:14px;background:var(--z-raised)}
+.rc60-purpose-card h3{font-size:clamp(1.08rem,2.4vw,1.35rem);line-height:1.3;margin:.2rem 0 .55rem;color:var(--z-ink)}
+.rc60-purpose-card>p:not(.rc60-purpose-kicker){line-height:1.55;color:var(--z-ink);margin:.25rem 0 .9rem}
+.rc60-purpose-kicker{font-size:.72rem;letter-spacing:.07em;font-weight:800;color:var(--z-link)}
+.rc60-purpose-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:auto}
+.rc60-purpose-actions a,.rc60-quick-tools>a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.65rem .9rem;border-radius:9px;font-weight:750;text-align:center;text-decoration:none}
+.rc60-purpose-actions .rc60-primary-link{background:var(--z-primary);color:var(--z-on-primary)}
+.rc60-purpose-actions .rc60-secondary-link{border:1px solid var(--z-line);background:var(--z-surface);color:var(--z-ink)}
+.rc60-purpose-card .rc60-boundary-note{width:100%;margin:1rem 0 0;padding:.7rem .8rem;border-left:3px solid var(--z-focus);border-radius:5px;background:var(--z-surface);font-size:.8rem;color:var(--z-muted);line-height:1.5}
+.rc60-quick-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;margin:1rem 0 .2rem}
+.rc60-quick-tools>a{border:1px solid var(--z-line);background:var(--z-surface);color:var(--z-ink)}
+.rc60-quick-tools button{min-height:48px}
+.rc60-more-tools{margin-top:1rem;border-top:1px solid var(--z-line);padding-top:.7rem}
+.rc60-more-tools summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:750;color:var(--z-ink)}
+.rc60-more-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;padding:.6rem 0 .2rem}
+.rc60-more-groups section{min-width:0}
+.rc60-more-groups h3{font-family:inherit;font-size:.9rem;color:var(--z-ink);margin-bottom:.45rem}
+.rc60-more-groups nav{display:grid;gap:.25rem}
+.rc60-more-groups a{display:flex;align-items:center;min-height:42px;padding:.35rem .5rem;border-radius:7px;color:var(--z-ink);text-decoration:underline;text-underline-offset:2px}
+.rc60-more-groups a:hover,.rc60-purpose-actions a:hover,.rc60-quick-tools>a:hover{outline:1px solid var(--z-focus);outline-offset:1px}
+.rc60-purpose-gateway :focus-visible{outline:3px solid var(--z-focus);outline-offset:3px}
+@media(max-width:680px){.rc60-purpose-grid{grid-template-columns:1fr}.rc60-more-groups{grid-template-columns:1fr}.rc60-purpose-gateway{width:calc(100% - 1rem);margin:1rem auto}.rc60-purpose-actions{display:grid;width:100%;grid-template-columns:1fr}.rc60-purpose-actions a{width:100%}}
+@media(prefers-reduced-motion:reduce){.rc60-purpose-gateway *{scroll-behavior:auto;transition:none!important}}
