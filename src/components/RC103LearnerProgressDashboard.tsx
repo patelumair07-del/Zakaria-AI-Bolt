@@ -77,6 +77,14 @@ export function RC103LearnerProgressDashboard() {
         </>}
       </section>
 
+      <aside className="rc103-progress-planner" aria-label="Plan your next revision week">
+        <div>
+          <h2>Turn your course plans into a week</h2>
+          <p>Build a draft seven-day revision plan from your saved course tasks. Review it before exporting; planning never marks tasks complete.</p>
+        </div>
+        <Link to="/revision">Build a seven-day revision plan</Link>
+      </aside>
+
       <div className="rc103-course-progress-grid">
         {rows.map(({ id, name, record, summary }) => (
           <article className="rc103-course-progress-card" key={id}>
