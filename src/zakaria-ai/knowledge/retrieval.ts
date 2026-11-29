@@ -166,7 +166,7 @@ export function countVerifiedDocuments(sourceModules: KnowledgeModuleMap): Recor
   // Fail closed if a module is malformed at runtime. The static type protects
   // normal callers; this boundary also protects coverage reporting from a bad
   // import, test fixture or future data adapter.
-  const safeModules = sourceModules && typeof sourceModules === "object" ? sourceModules : {};
+  const safeModules = (sourceModules && typeof sourceModules === "object" ? sourceModules : {}) as Partial<KnowledgeModuleMap>;
   const corpus = ALL_CATEGORIES.flatMap(cat => {
     const records: unknown = safeModules[cat];
     return Array.isArray(records)
