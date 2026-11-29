@@ -102,7 +102,7 @@ const routes=[
     "path": "/about"
   }
 ];
-const extra=["/today","/revision","/progress","/roadmap","/tools","/legacy-fallback"];
+const extra=["/today","/revision","/progress","/my-progress","/roadmap","/tools","/legacy-fallback"];
 const seed={"zakaria_revision_session_v1_hifz":JSON.stringify({version:1,done:[true,false,false],mins:[15,20,25]})};
 const report={schema:1,commit:process.env.GITHUB_SHA||null,checks:0,failures:[],visits:[],blockedExternalOrigins:[],scope:"Built localhost preview, Chromium, synthetic data only"};
 const blocked=new Set();
