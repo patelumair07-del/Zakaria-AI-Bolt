@@ -96,5 +96,5 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - Adds one focused action to the read-only learner dashboard: **Build a seven-day revision plan**. It connects the existing saved-course overview to the existing revision planner rather than creating a duplicate planning workflow.
 - Explains that the planner creates a draft for review and that planning does not mark course tasks complete. The dashboard remains read-only; this hand-off adds no storage key, record write, migration, upload, network call or schedule automation.
 - Uses the existing theme tokens, a visible keyboard focus treatment and a stacked mobile layout. It is intentionally one action rather than another crowded tool grid.
-- Extends the learner-dashboard browser acceptance to assert the action heading, exact `/revision` destination and planning boundary across three viewport widths and both themes.
+- Extends the learner-dashboard browser acceptance to assert the action heading, exact `/revision` destination and planning boundary across three viewport widths and both themes. It follows the action into the existing planner and verifies that navigation leaves the synthetic personal-record snapshot unchanged.
 - The source and acceptance assertion are committed, but exact-head execution remains pending. No build, typecheck, unit-test or browser pass is claimed.
