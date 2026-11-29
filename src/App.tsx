@@ -185,8 +185,16 @@ export default function App(){
  const {pathname,hash,search}=useLocation();
  useEffect(() => {
   const page = PAGE_TITLES[pathname] ?? (pathname === "/" ? "Home" : "Page not found");
-  document.title = page === "Home" ? "Zakaria AI — Dewsbury" : page + " | Zakaria AI — Dewsbury";
- }, [pathname, hash]);
+  const params = new URLSearchParams(search);
+  const course = params.get("course");
+  const courseTitles: Record<string, string> = {
+   hifz: "Hifz study plan", alim: "Alimiyyah study plan", sanatayn: "Sanatayn study plan",
+   naazirah: "Naazirah & Tajweed study plan", arabic: "Arabic foundations study plan",
+  };
+  const resolvedPage = pathname === "/learning-goals" && course && courseTitles[course]
+   ? courseTitles[course] : page;
+  document.title = resolvedPage === "Home" ? "Zakaria AI — Dewsbury" : resolvedPage + " | Zakaria AI — Dewsbury";
+ }, [pathname, hash, search]);
  const original=legacyDestination(pathname,hash);
  if(original&&NATIVE_PREVIEW_PATHS[original]&&pathname!==NATIVE_PREVIEW_PATHS[original]&&!(pathname==="/home"&&original==="home"))return <Navigate replace to={NATIVE_PREVIEW_PATHS[original]+search}/>;
  if(pathname==="/salah"||pathname==="/jamaat")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading prayer tools…"><RC35PrayerTools jamaat={pathname==="/jamaat"}/></Deferred></main><Footer/></>;
