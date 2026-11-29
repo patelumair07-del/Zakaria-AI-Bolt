@@ -99,7 +99,7 @@ export function RC101RecallDeckBuilder() {
         <button type="submit" disabled={!notes.trim()}>Create recall deck</button>
       </form>
       {error&&<p className="rc101-recall-error" role="alert">{error}</p>}
-      {deckNeedsRefresh&&<p className="rc101-recall-stale" role="status">Your notes or deck title have changed. This session still uses the previous version; create a new deck to update it.</p>}
+      {deckNeedsRefresh&&<p className="rc101-recall-stale" role="status">Your notes, deck title or study area have changed. This session still uses the previous version; create a new deck to update it.</p>}
       {deck&&<div className="rc101-recall-results">
         <div className="rc101-recall-session-heading">
           <div><h3>{deck.title}</h3><p>{RECALL_STUDY_AREA_LABELS[deck.studyArea]} · {total} prompts · source: your supplied notes</p></div>
