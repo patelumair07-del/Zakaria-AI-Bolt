@@ -118,7 +118,7 @@ Draft only. Do not merge or deploy until the full application checks execute and
 
 - Keeps the existing welcome hero and two primary RC104 purpose cards as the main home experience. The longer chat, five-pathway explorer and project information sections now sit behind one clearly labelled, keyboard-accessible disclosure, collapsed by default.
 - Hash destinations for `#chat`, `#explore` and `#about` open the disclosure before the existing anchor-scroll behaviour runs.
-- The `/ask`, `/explore` and `/about` routes now show their relevant section as a dedicated page instead of stacking all three sections together. Their existing component behaviour and navigation destinations are retained.
+- The `/ask`, `/explore` and `/about` routes now show their relevant section as a dedicated page instead of stacking all three sections together. Their existing component behaviour and navigation destinations are retained, and each page keeps the limited-preview / RC31 parity boundary note.
 - Extends the RC104 browser acceptance script to check the default collapsed state, keyboard-operable disclosure interaction, preservation of all five pathway cards, and separation of the three dedicated destinations. Existing viewport/theme and no-external-request checks remain.
 - The source and acceptance assertions are committed. They have not run on the exact candidate head; build, typecheck, full unit tests and Chromium acceptance remain unverified because the available GitHub Actions jobs fail before exposing executable steps.
 - No learner records, localStorage keys, data formats, network services, routes beyond presentation composition, live-site settings or deployment state were changed.
