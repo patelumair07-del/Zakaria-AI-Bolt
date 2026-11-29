@@ -14,7 +14,7 @@ RC103 continues the private, user-supplied-note revision studio from RC102.
 - Adds regression tests for progress calculations: empty records, mismatched arrays, completed-minute totals, and task-weighted overall percentages.
 - Adds a separate read-only **My learning progress** dashboard that reads the existing five local course records, summarises checked tasks and planned minutes, updates after an in-app save or cross-tab storage event, and links back to each course.
 - Keeps the historical `/progress` engineering-readiness page intact; the new learner dashboard uses `/my-progress` to avoid mixing release metrics with student records.
-- Browser acceptance coverage now checks backwards navigation, preserved self-checks on restart, explicit clearing, Hifz label display, and rating retention against stable card identity after shuffling.
+- Browser acceptance coverage now checks backwards navigation, preserved self-checks on restart, explicit clearing, Hifz label display, rating retention against stable card identity after shuffling, malformed-record isolation, and that corrupt saved data is never overwritten.
 
 ## Privacy and religious-content boundaries
 
