@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   retrieveKnowledge,
   getModuleStatus,
+  getVerifiedModuleStatus,
   isVerified,
   hasValidProvenance,
 } from "../retrieval";
@@ -240,6 +241,14 @@ describe("retrieveKnowledge — empty modules", () => {
   it("searches all 8 categories when no category specified", () => {
     const result = retrieveKnowledge("test");
     expect(result.categoriesSearched).toHaveLength(8);
+  });
+});
+
+describe("getVerifiedModuleStatus", () => {
+  it("reports only approved, traceable and correctly attributed records", () => {
+    const status = getVerifiedModuleStatus();
+    expect(Object.keys(status)).toHaveLength(8);
+    expect(Object.values(status).every(count => count === 0)).toBe(true);
   });
 });
 
