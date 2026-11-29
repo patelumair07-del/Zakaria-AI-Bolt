@@ -10,6 +10,7 @@ RC103 continues the private, user-supplied-note revision studio from RC102.
 - Shuffling starts a fresh viewed-card count while keeping ratings attached to their stable card IDs.
 - Adds a learner-selected study-area label for Hifz, Sabqi, Manzil, Alimiyyah, Sanatayn, Naazirah, Arabic, Dawah & Tabligh, or general revision. The label is organisational only and does not imply an official syllabus or generate religious content.
 - Validates the study-area value at runtime as well as in the TypeScript UI contract.
+- The stale-deck warning now names study-area edits as well as note/title edits, with browser coverage for changing and restoring the selection.
 - Adds regression tests for progress calculations: empty records, mismatched arrays, completed-minute totals, and task-weighted overall percentages.
 - Adds a separate read-only **My learning progress** dashboard that reads the existing five local course records, summarises checked tasks and planned minutes, updates after an in-app save or cross-tab storage event, and links back to each course.
 - Keeps the historical `/progress` engineering-readiness page intact; the new learner dashboard uses `/my-progress` to avoid mixing release metrics with student records.
