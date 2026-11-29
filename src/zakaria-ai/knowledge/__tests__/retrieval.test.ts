@@ -263,6 +263,24 @@ describe("countVerifiedDocuments", () => {
     expect(counts.worship).toBe(0);
   });
 
+  it("fails closed when a category module is malformed", () => {
+    const modules = emptyKnowledgeModules();
+    (modules as unknown as Record<string, unknown>).quran = null;
+    (modules as unknown as Record<string, unknown>).hadith = { id: "not-an-array" };
+    expect(countVerifiedDocuments(modules)).toEqual({
+      islamic: 0, quran: 0, hadith: 0, worship: 0, tabligh: 0, zakaria: 0, rida: 0, community: 0,
+    });
+  });
+
+  it("does not count missing or whitespace-only record IDs", () => {
+    const modules = emptyKnowledgeModules();
+    modules.islamic.push(makeDoc({ id: "" }));
+    modules.quran.push(makeDoc({ id: "   ", category: "quran", provenance: "general-islamic" }));
+    const counts = countVerifiedDocuments(modules);
+    expect(counts.islamic).toBe(0);
+    expect(counts.quran).toBe(0);
+  });
+
   it("quarantines duplicate IDs across different categories", () => {
     const modules = emptyKnowledgeModules();
     modules.islamic.push(makeDoc({ id: "shared-id" }));
