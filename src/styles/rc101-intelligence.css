@@ -48,3 +48,42 @@
 .rc101-recall-results li p{margin:.35rem 0 0;white-space:pre-wrap}
 @media(max-width:960px){.rc101-recall-builder{margin:1rem 12px}}
 @media(prefers-reduced-motion:reduce){.rc101-recall-builder *{scroll-behavior:auto}}
+
+/* RC102: focused card-by-card recall flow, with visible progress and touch-sized controls. */
+.rc101-recall-session-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.rc101-recall-session-heading h3{margin:0}
+.rc101-recall-session-heading p{margin:.3rem 0;color:var(--z-muted);font-size:.82rem}
+.rc101-recall-session-heading button,.rc101-recall-controls button,.rc101-recall-complete button,.rc101-recall-reset{min-height:44px;padding:.65rem .9rem;border:1px solid var(--z-line);border-radius:8px;background:var(--z-raised);color:var(--z-ink);font:inherit;font-weight:700}
+.rc101-recall-progress{margin:1rem 0}
+.rc101-recall-progress>div{display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.35rem;color:var(--z-muted);font-size:.8rem}
+.rc101-recall-progress progress{width:100%;height:.65rem;accent-color:#9c7f48}
+.rc101-recall-card{padding:clamp(1rem,3vw,1.4rem);border:1px solid var(--z-line);border-radius:10px;background:var(--z-raised)}
+.rc101-recall-card-label{margin:0 0 .4rem;color:var(--z-link);font-size:.7rem;font-weight:800;letter-spacing:.09em}
+.rc101-recall-card h4,.rc101-recall-complete h4{margin:.2rem 0 .8rem;font-size:1.1rem}
+.rc101-recall-hidden{color:var(--z-muted);font-size:.9rem}
+.rc101-recall-answer{margin:1rem 0;padding:1rem;border-left:3px solid #b89a5f;border-radius:6px;background:var(--z-surface);overflow-wrap:anywhere}
+.rc101-recall-answer>p:last-child{margin:0;white-space:pre-wrap;line-height:1.6}
+.rc101-recall-controls{display:flex;gap:.5rem;justify-content:space-between;flex-wrap:wrap;margin-top:1rem}
+.rc101-recall-controls button{flex:1 1 105px;background:var(--z-primary);color:var(--z-on-primary)}
+.rc101-recall-controls .rc101-recall-secondary{background:var(--z-surface);color:var(--z-ink)}
+.rc101-recall-controls button:disabled{opacity:.45;cursor:not-allowed}
+.rc101-recall-complete{padding:1rem;border:1px solid var(--z-line);border-radius:10px;background:var(--z-warm-surface)}
+.rc101-recall-complete p{color:var(--z-muted)}
+.rc101-recall-reset{margin-top:.75rem}
+.rc101-recall-builder button:focus-visible{outline:3px solid #b89a5f;outline-offset:2px}
+@media(max-width:480px){.rc101-recall-controls{display:grid;grid-template-columns:1fr 1fr}.rc101-recall-controls button:nth-child(2){grid-column:1/-1;grid-row:1}.rc101-recall-controls button{min-height:48px}}
+
+.rc101-recall-stale{margin:.6rem 0;padding:.7rem .85rem;border:1px solid var(--z-line);border-left:3px solid #9c7f48;border-radius:7px;background:var(--z-warm-surface);color:var(--z-warm-ink);font-size:.85rem}
+
+/* RC102: learner-owned confidence check; these labels are reflective, not grades. */
+.rc101-recall-rating{margin:1rem 0;padding:.85rem;border:1px solid var(--z-line);border-radius:8px;background:var(--z-surface)}
+.rc101-recall-rating>span{display:block;margin-bottom:.55rem;font-size:.82rem;font-weight:700}
+.rc101-recall-rating>div{display:flex;gap:.45rem;flex-wrap:wrap}
+.rc101-recall-rating button{min-height:42px;padding:.55rem .75rem;border:1px solid var(--z-line);border-radius:7px;background:var(--z-raised);color:var(--z-ink);font:inherit;font-size:.82rem}
+.rc101-recall-rating button.is-selected{border-color:#9c7f48;background:var(--z-primary);color:var(--z-on-primary);box-shadow:0 0 0 2px #b89a5f33}
+.rc101-recall-rating button:focus-visible{outline:3px solid #b89a5f;outline-offset:2px}
+.rc101-recall-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin:1rem 0}
+.rc101-recall-summary>div{display:flex;flex-direction:column;gap:.2rem;padding:.75rem .5rem;border:1px solid var(--z-line);border-radius:8px;background:var(--z-raised);text-align:center}
+.rc101-recall-summary strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.rc101-recall-summary span{color:var(--z-muted);font-size:.72rem}
+@media(max-width:480px){.rc101-recall-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.rc101-recall-rating>div{display:grid;grid-template-columns:1fr}.rc101-recall-rating button{min-height:46px}}

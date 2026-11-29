@@ -13,6 +13,10 @@ export interface RecallDeck { title: string; cards: RecallCard[]; source: "user_
 const MAX_INPUT = 6000;
 const MAX_CARDS = 20;
 
+function makePrompt(index: number): string {
+  return "Recall the key idea from note " + (index + 1) + ".";
+}
+
 export function buildRecallDeck(notes: string, title = "My revision deck"): RecallDeck {
   if (typeof notes !== "string" || !notes.trim()) throw new Error("Add your own notes before creating a recall deck.");
   if (notes.length > MAX_INPUT) throw new Error("Notes must be 6,000 characters or fewer.");
@@ -23,9 +27,25 @@ export function buildRecallDeck(notes: string, title = "My revision deck"): Reca
     source: "user_supplied_notes",
     cards: lines.map((sourceText, index) => ({
       id: "recall-" + (index + 1),
-      prompt: "Recall point " + (index + 1) + " from your notes.",
+      prompt: makePrompt(index),
       sourceText,
       provenance: "user_supplied",
     })),
   };
+}
+
+export type RecallRating = "review" | "nearly" | "recalled";
+
+export interface RecallRatingSummary {
+  review: number;
+  nearly: number;
+  recalled: number;
+}
+
+/** Counts only the learner's optional self-ratings; this is not an assessment. */
+export function summariseRecallRatings(ratings: Record<string, RecallRating>): RecallRatingSummary {
+  return Object.values(ratings).reduce<RecallRatingSummary>((summary, rating) => {
+    summary[rating] += 1;
+    return summary;
+  }, { review: 0, nearly: 0, recalled: 0 });
 }
