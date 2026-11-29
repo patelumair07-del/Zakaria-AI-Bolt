@@ -34,3 +34,20 @@ export function summariseLearnerOverall(rows: readonly LearnerCourseProgress[]):
     percent: totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0,
   };
 }
+
+export type NextStudyStep =
+  | { kind: "start"; task: null; index: null }
+  | { kind: "continue"; task: string; index: number }
+  | { kind: "review"; task: null; index: null };
+
+/** Suggests the next unchecked planning item without changing the saved record. */
+export function getNextStudyStep(
+  hasSavedRecord: boolean,
+  done: readonly boolean[],
+  taskLabels: readonly string[],
+): NextStudyStep {
+  if (!hasSavedRecord) return { kind: "start", task: null, index: null };
+  const index = taskLabels.findIndex((_, taskIndex) => done[taskIndex] !== true);
+  if (index < 0) return { kind: "review", task: null, index: null };
+  return { kind: "continue", task: taskLabels[index], index };
+}
