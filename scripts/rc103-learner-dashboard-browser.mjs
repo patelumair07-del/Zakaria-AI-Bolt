@@ -67,9 +67,11 @@ try {
         check(afterCrossTab.zakaria_revision_session_v1_hifz === expectedHifz, "Dashboard changed the Hifz record");
         check(afterCrossTab.zakaria_revision_session_v1_alim === JSON.stringify({ version: 1, done: [false, false, false], mins: [15, 15, 15] }), "Cross-tab synthetic record did not persist");
         check(Object.keys(afterCrossTab).sort().join("|") === Object.keys(before).sort().join("|"), "Dashboard changed the local storage key set");
-        await otherTab.goto(new URL("/", base).href, { waitUntil: "domcontentloaded" });
-        await otherTab.evaluate(() => localStorage.setItem("zakaria_revision_session_v1_hifz", "{malformed synthetic record"));
+        const corruptTab = await context.newPage();
+        await corruptTab.goto(new URL("/", base).href, { waitUntil: "domcontentloaded" });
+        await corruptTab.evaluate(() => localStorage.setItem("zakaria_revision_session_v1_hifz", "{malformed synthetic record"));
         await page.waitForFunction(() => document.querySelector(".rc103-course-progress-card")?.textContent?.includes("Saved record cannot be read"));
+        await corruptTab.close();
         check((await dashboard.locator(".rc103-course-progress-card").filter({ hasText: "Hifz" }).innerText()).includes("Saved record cannot be read"), "Malformed saved data was presented as valid progress");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("0 / 3"), "Unavailable course data was incorrectly included in overall progress");
         const afterMalformed = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
