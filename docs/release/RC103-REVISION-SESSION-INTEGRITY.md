@@ -18,8 +18,8 @@ RC103 continues the private, user-supplied-note revision studio from RC102.
 
 ## Privacy and religious-content boundaries
 
-- Notes, cards, visited state and self-checks remain in React component memory only.
-- No localStorage, network request, upload, AI call, analytics, or account persistence is introduced.
+- The revision deck's notes, cards, visited state and self-checks remain in React component memory only; the revision studio does not read or write browser storage.
+- The separate learner dashboard reads only the five existing local course-record keys. It performs no writes, record creation, migration, network request, upload, AI call, analytics or account persistence.
 - Prompts are generic and derive no religious answer, ruling, citation, Qur'an/Hadith claim, or official syllabus.
 - Self-checks remain learner reflection, not teacher assessment or a mastery score.
 
