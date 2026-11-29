@@ -96,6 +96,29 @@ function BoltLanding() {
     setActivePathway(null);
   }, [sendMessage]);
 
+  const chatSection = <ChatSection
+    connectionStatus={connectionStatus}
+    messages={messages}
+    isLoading={isLoading}
+    input={input}
+    onInputChange={setInput}
+    onSend={handleSend}
+    onLiveSend={stagingLiveAiAvailable()?handleLiveSend:undefined}
+    includeConversationContext={includeConversationContext}
+    conversationContextCount={conversationContextCount}
+    onConversationContextChange={setIncludeConversationContext}
+    onRetry={retryLastMessage}
+    onClear={()=>{clearChat();setInput("");}}
+    onExampleClick={handleExampleClick}
+    messagesEndRef={messagesEndRef}
+  />;
+  const pathwaysSection = <Pathways
+    activePathway={activePathway}
+    onPathwayClick={handlePathwayClick}
+    onPromptClick={handlePromptClick}
+    onClosePanel={() => setActivePathway(null)}
+  />;
+
   return (
     <>
       <Header />
@@ -103,30 +126,16 @@ function BoltLanding() {
         <Hero />
         {nativeHome ? <>
           <RC104PurposeGateway />
-        </> : <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>}
-        <ChatSection
-          connectionStatus={connectionStatus}
-          messages={messages}
-          isLoading={isLoading}
-          input={input}
-          onInputChange={setInput}
-          onSend={handleSend}
-          onLiveSend={stagingLiveAiAvailable()?handleLiveSend:undefined}
-          includeConversationContext={includeConversationContext}
-          conversationContextCount={conversationContextCount}
-          onConversationContextChange={setIncludeConversationContext}
-          onRetry={retryLastMessage}
-          onClear={()=>{clearChat();setInput("");}}
-          onExampleClick={handleExampleClick}
-          messagesEndRef={messagesEndRef}
-        />
-        <Pathways
-          activePathway={activePathway}
-          onPathwayClick={handlePathwayClick}
-          onPromptClick={handlePromptClick}
-          onClosePanel={() => setActivePathway(null)}
-        />
-        <About />
+          <details
+            className="rc104-home-extras"
+            open={hash === "#chat" || hash === "#explore" || hash === "#about"}
+          >
+            <summary>Explore more: learning pathways, AI chat and project information</summary>
+            {chatSection}
+            {pathwaysSection}
+            <About />
+          </details>
+        </> : pathname === "/ask" ? chatSection : pathname === "/explore" ? pathwaysSection : <About />}
       </main>
       <Footer />
     </>
