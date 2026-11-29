@@ -35,6 +35,6 @@ export function rankApproved(query,documents,limit=5){
   else if(titleText.startsWith(terms.join(" ")))score+=12;
   else if(terms.length>1&&titleText.includes(terms.join(" ")))score+=8;
   ranked.push({document:d,matched,score});
- }}
+ }
  return ranked.sort((a,b)=>b.matched-a.matched||b.score-a.score||(a.document.id<b.document.id?-1:a.document.id>b.document.id?1:0)).slice(0,limit).map(r=>r.document)
 }
