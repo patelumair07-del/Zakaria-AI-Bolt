@@ -31,6 +31,7 @@ try {
         await page.goto(new URL("/my-progress", base).href, { waitUntil: "networkidle" });
         const dashboard = page.locator(".rc103-learner-dashboard");
         check(await dashboard.getByRole("heading", { name: "My learning progress" }).count() === 1, "Learner dashboard route missing");
+        await page.waitForFunction(() => document.title === "My learning progress | Zakaria AI — Dewsbury");
         check(await page.title() === "My learning progress | Zakaria AI — Dewsbury", "Learner dashboard document title is not route-specific");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("5 / 6"), "Overall task count incorrect");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("83%"), "Overall percentage incorrect");
