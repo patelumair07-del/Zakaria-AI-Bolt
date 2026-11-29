@@ -65,3 +65,13 @@ Draft only. Do not merge or deploy until the full application checks execute and
 - Qur’an records expose any recorded translator, edition and language; Hadith records expose any recorded grade and grading source. Missing metadata is shown as not recorded rather than inferred. URL-backed primary sources open as external links with safe link attributes.
 - Adds 12 focused regression tests covering title/body ordering, phrase ranking, Arabic diacritics, Latin accent normalisation, stop words, low-coverage rejection, duplicate IDs, malformed records, stable ordering, result limits and invalid queries.
 - The new test is under `src/` and is included by the existing `npm test` Vitest run. It has been committed but not executed in this environment. Full typecheck/build and browser acceptance remain unverified.
+
+
+## RC106 — Reviewed-library coverage transparency
+
+- Adds a fail-closed count of records eligible for end-user search, separately from raw repository inventory. Counts require verified status, complete approval/source metadata, category/provenance agreement and a globally unique non-empty record ID.
+- Shows coverage across all eight categories in the reviewed-library interface, with a clear empty-corpus message. Pending drafts and malformed, unapproved, mismatched-provenance or duplicate-ID records do not contribute.
+- Keeps the existing intake inventory distinct and explicitly labelled as stored-record counts, not approval counts.
+- Adds a regression test for the current eight-category empty approved corpus and browser assertions for the zero-record disclosure and category breakdown.
+- No knowledge records, learner data, storage keys or server services were added or changed. The feature remains read-only.
+- The candidate stylesheet is present only on this feature branch. A candidate-only stylesheet was briefly created on the repository default branch by an omitted branch argument, then immediately deleted; a fresh default-branch fetch confirmed that path is absent. The final intended stylesheet exists on the candidate branch.
