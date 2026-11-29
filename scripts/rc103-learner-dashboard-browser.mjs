@@ -44,8 +44,23 @@ try {
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("6 / 6"), "Dashboard did not refresh after the in-app save event");
         check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("100%"), "Refreshed overall percentage incorrect");
         const after = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
-        check(after.zakaria_revision_session_v1_hifz !== before.zakaria_revision_session_v1_hifz, "Synthetic fixture update did not occur");
+        const expectedHifz = JSON.stringify({ version: 1, done: [true, true, true], mins: [15, 30, 45] });
+        check(after.zakaria_revision_session_v1_hifz === expectedHifz, "Synthetic same-tab record update did not occur");
         check(Object.keys(after).sort().join("|") === Object.keys(before).sort().join("|"), "Dashboard created or removed local storage keys");
+        check((await dashboard.locator(".rc103-dashboard-refresh").innerText()).includes("Progress refreshed"), "Refresh status did not update");
+        const otherTab = await context.newPage();
+        try {
+          await otherTab.goto(new URL("/", base).href, { waitUntil: "domcontentloaded" });
+          await otherTab.evaluate(() => localStorage.setItem("zakaria_revision_session_v1_alim", JSON.stringify({ version: 1, done: [false, false, false], mins: [15, 15, 15] })));
+          await page.waitForFunction(() => document.querySelector(".rc103-overall-progress")?.textContent?.includes("3 / 6"));
+          check((await dashboard.locator(".rc103-overall-progress").innerText()).includes("50%"), "Cross-tab storage event did not refresh overall progress");
+        } finally {
+          await otherTab.close();
+        }
+        const afterCrossTab = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
+        check(afterCrossTab.zakaria_revision_session_v1_hifz === expectedHifz, "Dashboard changed the Hifz record");
+        check(afterCrossTab.zakaria_revision_session_v1_alim === JSON.stringify({ version: 1, done: [false, false, false], mins: [15, 15, 15] }), "Cross-tab synthetic record did not persist");
+        check(Object.keys(afterCrossTab).sort().join("|") === Object.keys(before).sort().join("|"), "Dashboard changed the local storage key set");
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Horizontal overflow at " + viewport.width);
         check(external.length === 0, "Unexpected external request");
         check(errors.length === 0, "Uncaught browser error: " + errors.join("; "));
