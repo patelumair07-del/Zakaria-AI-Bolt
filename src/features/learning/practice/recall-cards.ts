@@ -14,7 +14,7 @@ const MAX_INPUT = 6000;
 const MAX_CARDS = 20;
 
 function makePrompt(index: number): string {
-  return \`Recall the key idea from note \${index + 1}.\`;
+  return "Recall the key idea from note " + (index + 1) + ".";
 }
 
 export function buildRecallDeck(notes: string, title = "My revision deck"): RecallDeck {
