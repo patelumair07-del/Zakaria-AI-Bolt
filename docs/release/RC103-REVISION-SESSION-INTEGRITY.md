@@ -36,5 +36,7 @@ Draft only. Do not merge or deploy until the full application checks execute and
 ## Route identity and browser tabs
 
 - RC103 adds route-specific document titles using the existing Zakaria AI identity. The home route retains the original site title; learner, revision, community, prayer, knowledge and support routes now expose descriptive browser-tab titles.
-- The learner dashboard browser acceptance asserts its exact title, and the RC44 all-route browser suite checks that every visited route has a descriptive Zakaria AI title and that non-home routes do not retain the generic home title.
-- This is presentation-only: no route IDs, saved data, navigation destinations or institutional claims are changed.
+- The Learning Goals title also follows the selected course query (Hifz, Alimiyyah, Sanatayn, Naazirah / Tajweed, or Arabic foundations), so separate study tabs are distinguishable.
+- The learner dashboard's overall saved-progress summary uses a polite live region so updates are announced to assistive technology without forcing focus changes.
+- The learner dashboard browser acceptance asserts its exact title, selected-course title and polite live-region semantics; the RC44 all-route browser suite checks that every visited route has a descriptive Zakaria AI title and that non-home routes do not retain the generic home title.
+- This is presentation/accessibility-only: no route IDs, saved data, navigation destinations or institutional claims are changed.
