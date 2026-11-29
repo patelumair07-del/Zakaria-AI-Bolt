@@ -19,6 +19,7 @@ const RC32TodayOverview = lazy(() => import("./components/RC32TodayOverview").th
 const RC32RevisionPlanner = lazy(() => import("./components/RC32RevisionPlanner").then(m => ({ default: m.RC32RevisionPlanner })));
 const RC101RecallDeckBuilder = lazy(() => import("./components/RC101RecallDeckBuilder").then(m => ({ default: m.RC101RecallDeckBuilder })));
 const RC32ProgressDashboard = lazy(() => import("./components/RC32ProgressDashboard").then(m => ({ default: m.RC32ProgressDashboard })));
+const RC103LearnerProgressDashboard = lazy(() => import("./components/RC103LearnerProgressDashboard").then(m => ({ default: m.RC103LearnerProgressDashboard })));
 const RC32FeatureRoadmap = lazy(() => import("./components/RC32FeatureRoadmap").then(m => ({ default: m.RC32FeatureRoadmap })));
 const HelpPrivacyCentre = lazy(() => import("./components/HelpPrivacyCentre").then(m => ({ default: m.HelpPrivacyCentre })));
 const RC32NativeLearning = lazy(() => import("./components/RC32NativeLearning").then(m => ({ default: m.RC32NativeLearning })));
@@ -107,6 +108,7 @@ function BoltLanding() {
             <p>Choose a starting point for your learning, worship preparation or personal revision.</p>
             <nav className="rc32-home-actions" aria-label="Home primary shortcuts">
               <Link className="rc32-home-action" to="/learning-goals">Continue personal revision</Link>
+              <Link className="rc32-home-action" to="/my-progress">My learning progress</Link>
               <Link className="rc32-home-action" to="/ask">Ask Zakaria AI · preview</Link>
               <Link className="rc32-home-action" to="/explore">Explore learning pathways</Link>
               <Link className="rc32-home-action" to="/activities">Dawah &amp; Tabligh preparation</Link>
@@ -185,6 +187,7 @@ export default function App(){
  if(pathname==='/help')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading help and privacy…"><HelpPrivacyCentre/></Deferred></main><Footer/></>;
  if(pathname==='/legacy-fallback')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading preserved route directory…"><RC31FallbackLauncher/></Deferred></main><Footer/></>;
  if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading revision planner…"><RC32RevisionPlanner/></Deferred><Deferred label="Loading private recall deck…"><RC101RecallDeckBuilder/></Deferred></main><Footer/></>;
+ if(pathname==='/my-progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading personal learning progress…"><RC103LearnerProgressDashboard/></Deferred></main><Footer/></>;
  if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading progress dashboard…"><RC32ProgressDashboard/></Deferred></main><Footer/></>;
  if(pathname==='/roadmap')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><Deferred label="Loading feature roadmap…"><RC32FeatureRoadmap/></Deferred></main><Footer/></>;
 
