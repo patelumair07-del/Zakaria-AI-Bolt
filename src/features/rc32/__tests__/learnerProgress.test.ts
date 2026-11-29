@@ -62,6 +62,10 @@ describe("next study step suggestions", () => {
     expect(getNextStudyStep(true, [true, true, true], labels)).toEqual({ kind: "review", task: null, index: null });
   });
 
+  it("handles an empty task catalogue without inventing a next task", () => {
+    expect(getNextStudyStep(true, [], [])).toEqual({ kind: "review", task: null, index: null });
+  });
+
   it("does not mutate the saved task array", () => {
     const done = [true, false, true];
     getNextStudyStep(true, done, labels);
