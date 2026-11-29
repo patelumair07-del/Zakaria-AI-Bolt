@@ -9,7 +9,7 @@ Zakaria AI is an independent concept and learning companion for the Zakaria comm
 ## What this candidate contains
 
 - **Original-purpose home:** two clearly separated entry points for general Islamic learning and Zakaria community information; quick find and an expandable tool directory; the original five pathway cards remain intact.
-- **Personal study workspace:** Hifz, Sabqi, Manzil, Alimiyyah, Sanatayn, Naazirah/Tajweed and Arabic course records; course portfolios, Hifz practice/review, a read-only Today overview and course-specific revision-calendar links.
+- **Personal study workspace:** Hifz, Sabqi, Manzil, Alimiyyah, Sanatayn, Naazirah/Tajweed and Arabic course records; course portfolios, Hifz practice/review, a read-only Today overview, course-specific revision-calendar links and read-only next-step guidance based on saved task checkmarks.
 - **Adaptive seven-day revision studio:** reads compatible saved course tasks, supports balanced rotation or course-first scheduling, respects daily time budgets and continuous-block limits, shows unscheduled work, and breaks the workload down by course. Exported plans are private plaintext files. The planner does not mark tasks complete or write study records.
 - **Dawah and Tabligh preparation:** six optional topics covering personal qualities, Taleem, Mashwarah, Gasht, Khurooj and responsible sharing; Gasht preparation variants, private Mashwarah agenda, personal packing checklist, plus a private conversation and follow-up planner with source-check prompts and respectful boundaries. Local arrangements are not invented, and the new planner is browser-local with explicit saving and export.
 - **Prayer and community information tools:** personal Salah planning, Jamaat/source information, a dated public-source directory including the Rida Boys and Rida Girls primary websites, visitor preparation and community navigation. Source links are not a live timetable or official announcements feed.
@@ -87,7 +87,7 @@ The release gate intentionally fails closed when evidence is missing, stale or u
 - PR #31 is still draft and unmerged: `feature/rc103-revision-session-integrity` → its RC102 parent branch. It includes RC103 learner progress and RC104 original-purpose home work.
 - The public site at [zakariaai.netlify.app](https://zakariaai.netlify.app/) currently identifies itself as **Zakaria AI — Community Concept Preview**. Its page describes scripted AI examples and in-memory demo interactions. Its Netlify-linked repository, production branch, build settings and deployed commit have not been verified.
 - The repository default branch is `main`; this candidate README and implementation are on the private draft feature branch only.
-- Recent GitHub Actions jobs have failed before exposing execution steps, with unavailable logs. The root cause is not established. No successful build or Chromium run is claimed for the exact RC107 head.
+- Recent GitHub Actions jobs have failed before exposing execution steps, with unavailable logs. The root cause is not established. No successful build or Chromium run is claimed for the exact RC108 head.
 - Full React/Vite typecheck, complete Vitest suite, browser/Chromium acceptance, Windows verification, physical-device accessibility checks and exact RC31 parity remain outstanding.
 - Real two-account Supabase RLS acceptance, live AI, authorised timetable/publishing and committee approval remain outstanding.
 
