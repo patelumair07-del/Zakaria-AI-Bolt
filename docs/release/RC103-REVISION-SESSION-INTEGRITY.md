@@ -8,7 +8,8 @@ RC103 continues the private, user-supplied-note revision studio from RC102.
 - Restarting a session resets navigation and viewed-card progress but preserves the learner's optional self-checks.
 - A separate, clearly named **Clear self-checks** action performs the destructive reset explicitly.
 - Shuffling starts a fresh viewed-card count while keeping ratings attached to their stable card IDs.
-- Browser acceptance coverage now checks backwards navigation, preserved self-checks on restart, and explicit clearing.
+- Adds a learner-selected study-area label for Hifz, Sabqi, Manzil, Alimiyyah, Sanatayn, Naazirah, Arabic, Dawah & Tabligh, or general revision. The label is organisational only and does not imply an official syllabus or generate religious content.
+- Browser acceptance coverage now checks backwards navigation, preserved self-checks on restart, explicit clearing, and Hifz label display.
 
 ## Privacy and religious-content boundaries
 
