@@ -51,7 +51,7 @@ npm run build
 npm run preview
 ```
 
-Useful focused regression suites from earlier milestones and the current RC108 candidate:
+Useful focused regression suites from earlier milestones and the current RC112 candidate:
 
 ```bash
 node scripts/rc98-roadmap-filter.test.mjs
@@ -84,10 +84,10 @@ The release gate intentionally fails closed when evidence is missing, stale or u
 
 ## Current release blockers
 
-- PR #31 is still draft and unmerged: `feature/rc103-revision-session-integrity` → its RC102 parent branch. It includes RC103 learner progress, RC104 original-purpose home work and RC105–RC110 reviewed-knowledge, learner-guidance and storage-integrity work.
+- PR #31 is still draft and unmerged: `feature/rc103-revision-session-integrity` → its RC102 parent branch. It includes RC103 learner progress, RC104 purpose-led home work, RC105–RC110 reviewed-knowledge and learning-integrity work, and RC112 home-gateway stylesheet/theme correction.
 - The public site at [zakariaai.netlify.app](https://zakariaai.netlify.app/) currently identifies itself as **Zakaria AI — Community Concept Preview**. Its page describes scripted AI examples and in-memory demo interactions. Its Netlify-linked repository, production branch, build settings and deployed commit have not been verified.
 - The repository default branch is `main`; this candidate README and implementation are on the private draft feature branch only.
-- Recent GitHub Actions jobs have failed before exposing execution steps, with unavailable logs. The root cause is not established. No successful build or Chromium run is claimed for the exact RC108 head.
+- Recent GitHub Actions jobs have failed before exposing execution steps, with unavailable logs. The root cause is not established. No successful build or Chromium run is claimed for the exact RC112 head.
 - Full React/Vite typecheck, complete Vitest suite, browser/Chromium acceptance, Windows verification, physical-device accessibility checks and exact RC31 parity remain outstanding.
 - Real two-account Supabase RLS acceptance, live AI, authorised timetable/publishing and committee approval remain outstanding.
 
