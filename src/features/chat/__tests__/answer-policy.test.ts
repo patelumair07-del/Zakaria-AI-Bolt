@@ -13,6 +13,7 @@ describe("governed chat answer policy", () => {
     ["Is this hadith authentic?", "hadith_source", "hadith"],
     ["What is an Islamic ruling on this?", "islamic_knowledge", "islamic"],
     ["Explain the basics of fiqh", "islamic_knowledge", "islamic"],
+    ["Is this halal?", "islamic_knowledge", "islamic"],
     ["How do I perform wudu?", "worship_practice", "worship"],
     ["What is the purpose of gasht in Tabligh?", "tabligh_dawah", "tabligh"],
     ["How do I arrange a Nikah at the masjid?", "masjid_services", "zakaria"],
@@ -21,6 +22,7 @@ describe("governed chat answer policy", () => {
     ["Are there youth activities?", "community_support", "community"],
     ["I need grief support", "wellbeing_support", "community"],
     ["What time is Jamaat at Zakaria Masjid?", "community_information", "zakaria"],
+    ["What are the prayer times today?", "community_information", "zakaria"],
     ["نماز کا وقت کیا ہے؟", "worship_practice", "worship"],
   ])("holds source-sensitive prompt: %s", (prompt, intent, category) => {
     const result = evaluateChatAnswerPolicy(prompt);
