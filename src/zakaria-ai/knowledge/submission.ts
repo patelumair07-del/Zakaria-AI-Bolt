@@ -2,7 +2,7 @@
  * RC101 source-intake boundary.
  * Every submission remains pending; this module cannot approve or publish material.
  */
-export type SourceKind = "official_zakaria" | "quran" | "hadith" | "scholarly" | "educational";
+export type SourceKind = "official_zakaria" | "quran" | "hadith" | "scholarly" | "educational" | "tabligh";
 export interface SourceSubmission {
   title: string;
   url: string;
@@ -13,7 +13,7 @@ export interface SourceSubmission {
   status: "pending_review";
   approvalRequired: true;
 }
-const kinds: readonly SourceKind[] = ["official_zakaria", "quran", "hadith", "scholarly", "educational"];
+const kinds: readonly SourceKind[] = ["official_zakaria", "quran", "hadith", "scholarly", "educational", "tabligh"];
 
 export function createSourceSubmission(input: { title: string; url: string; kind: unknown; language: string; submittedAt: string }): SourceSubmission {
   const title = input.title.trim();
