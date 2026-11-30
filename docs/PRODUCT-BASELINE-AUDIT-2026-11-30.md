@@ -1,0 +1,162 @@
+# Zakaria AI — original-product baseline audit
+
+**Audit date:** 30 November 2026  
+**Purpose:** establish the source of truth before further product development.  
+**Scope:** read-only review of the original Bolt repository, the later route-migration candidate, the separate Zakaria-AI repository, and the public Netlify preview.  
+**This document is an internal engineering record, not a release approval or mosque endorsement.**
+
+## Executive finding
+
+The strongest recoverable full-product candidate is the advanced seven-page React application in **`patelumair07-del/Zakaria-AI-Bolt`, branch `zakaria-v158-privacy-navigation-release-qa`, exact head `4ea6d9a556e5f5fc58beb4b2b2a3b57a48d08a85` (PR #20)**.
+
+It is materially more complete than the repository's `main` branch and more faithful to the original multi-page product than the later RC31 route-migration candidate. It must remain a candidate, not be silently promoted: PR #20 is still a draft stacked on PR #19, and its base is not `main`.
+
+The public URL `https://zakariaai.netlify.app/` currently presents a **static Community Concept Preview**, not this React application. Its own page says there is no sign-in, live AI, external analytics, server-backed account, storage or service integration; chat answers are scripted examples and interactions remain in memory. Page metadata carries `noindex,nofollow`. The live public experience therefore does not demonstrate the capabilities of the advanced React candidate.
+
+## 1. Canonical source decision
+
+### Selected working baseline
+
+- Repository: `patelumair07-del/Zakaria-AI-Bolt`
+- Candidate branch: `zakaria-v158-privacy-navigation-release-qa`
+- PR: [#20 — v158–v164: privacy, guided learning, Rida directory, study focus & visual QA](https://github.com/patelumair07-del/Zakaria-AI-Bolt/pull/20)
+- Exact PR head at audit: `4ea6d9a556e5f5fc58beb4b2b2a3b57a48d08a85`
+- PR state: open, draft, unmerged
+- PR base: `zakaria-v157-opt-in-course-checkmarks` (itself PR #19, also draft)
+- The candidate retains the richer React app, seven primary pages, 24 navigation destinations, the original 100-requirement register and 120 proposed extensions.
+
+This is the best source to continue auditing and developing. It is **not yet an authorised production release**.
+
+### Why `main` is not the baseline
+
+The default `main` README describes a small frontend concept: demo chat, five pathway cards, Home/Explore/About, and no live AI, database or external service. Its `src/App.tsx` renders the older compact Home/Chat/Pathways/About layout. That is not the richer seven-page candidate.
+
+Do not overwrite or merge the advanced candidate into `main` until the complete branch ancestry and divergence have been reviewed. Preserve `main` as a separate historical line.
+
+### Why RC31 is not the baseline
+
+The later RC31/RC114 candidate has 24 legacy route IDs and 24 URL mappings, but its own route registry declares `VERIFIED_RC31_NATIVE_ROUTES = []`. Legacy-only destinations fall back to a launcher that requires the user to supply a separately preserved 1,215,744-byte HTML file. The iframe is sandboxed without `allow-same-origin`, so it cannot share the React application's localStorage. This is an incomplete migration/compatibility path, not a complete native 24-route application.
+
+Retain its useful work as reference material; do not make it the canonical release source or discard the earlier advanced app.
+
+### Separate `Zakaria-AI` repository
+
+`patelumair07-del/Zakaria-AI` is a separate focused implementation with draft PRs for source attribution and multi-turn chat. Its PR descriptions state that the work is not yet build-verified and that the approved corpus is limited; it does not establish parity with the richer original app. Treat it as an implementation/reference line, not a replacement for the original product.
+
+## 2. What the public site actually is
+
+Read-only fetch of `https://zakariaai.netlify.app/` on 30 November 2026 returned:
+
+- Title: **Zakaria AI — Community Concept Preview**.
+- Description: independent concept preview for Islamic learning and the Dewsbury community.
+- Seven main areas and separate Rida Boys/Girls entries are described as a walkthrough.
+- Chat answers are scripted examples.
+- Course checkmarks are demonstrations, not pupil records or verified assessments.
+- Interactions remain in memory.
+- No sign-in, live AI, analytics, server-backed account, live Salah times, announcements, authentication, notifications, eMasjid Live or service integration.
+- The page explicitly disclaims official mosque endorsement.
+- Metadata includes `noindex,nofollow`.
+
+**Conclusion:** the Netlify site is a separate static concept preview. Its deployment source/commit and relationship to either GitHub repository have not been established in this audit. Do not claim the advanced React app is live there. Do not change Netlify settings or publish a replacement without explicit release approval.
+
+## 3. Advanced candidate contents
+
+The selected candidate includes:
+
+- Seven primary pages: Daily Reflection, Your Journey, Ask Zakaria AI, Explore, How It Works, Community and Start Here.
+- 24 total navigation destinations across the navigation groups.
+- A feature directory and original-vision register.
+- Student Study Hub, Hifz/Alimiyyah/Sanatayn/Arabic pathways, revision tools and a quiet focus timer.
+- Daily Deen/reflection, duas, dhikr, Salah tracker, Qur'an reference navigation and Hadith study guidance.
+- Zakaria/Rida/community source directories, visitor guidance, community enquiry preparation and community information pages.
+- Optional account and saved-conversation UI, private notebook and carefully bounded device-only progress features.
+- Source review and privacy/safeguarding guardrails.
+- PWA/offline behaviour and performance/accessibility work.
+- Separate Tabligh/Da'wah and community pathways rather than making Tabligh the whole product.
+
+A page or navigation entry is not proof that every associated capability is complete. Each feature still needs its own acceptance criteria and evidence.
+
+## 4. Original requirement register
+
+The candidate contains the original 100 tracked requirements and a separate catalogue of 120 proposed extensions.
+
+The last recorded register summary is:
+
+| Register status | Count | Meaning |
+|---|---:|---|
+| Linked to a page | 71 | A related route/page exists; feature completion is not established |
+| Official-source link | 6 | A source link exists; dynamic accuracy or service integration is not established |
+| Planned | 23 | No linked page in the register |
+| **Original total** | **100** | Original scope |
+| Proposed extensions | **120** | Separate backlog; not original shipped features |
+
+Do not present 71/100 as 71% complete. Do not combine the 120 proposed items with the original 100 when reporting delivery progress.
+
+The next audit must give every original requirement a separate status: **implemented and evidenced / partial / link-only / planned / blocked / needs human approval**. Each row must cite the actual component/API/data path and an executable acceptance test or explicitly state that evidence is missing.
+
+## 5. Exact-head engineering evidence
+
+At the exact PR #20 head `4ea6d9a556e5f5fc58beb4b2b2a3b57a48d08a85`, GitHub reported both workflows completed successfully:
+
+- General CI run [44939938384](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/44939938384).
+- Real React dependency/build proof run [44939938398](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/44939938398).
+
+Observed completed steps include:
+
+- Locked dependency installation.
+- Offline and mocked safety checks.
+- Full Vitest suite.
+- Semantic TypeScript typecheck.
+- Production Vite/React build.
+- Compiled-output audits.
+- Chromium browser smoke of the real compiled React build.
+- Desktop/mobile guest screenshot capture.
+- Disposable PostgreSQL migration and RLS smoke tests.
+- Separate static PWA service-worker/offline browser tests.
+
+The Node 22 and Node 24 real React jobs both succeeded.
+
+**Important evidence boundary:** disposable PostgreSQL is not live Supabase Auth/RLS acceptance. Mocked Edge/provider tests are not live AI-provider tests. Static PWA tests are not proof that the deployed Netlify URL serves this React build. The workflows' Netlify draft preview and live staging jobs were skipped. No public deployment or paid provider request is evidenced by these runs.
+
+The candidate's own release-gates document still requires private HTTPS staging, real-account/session/privacy acceptance, qualified Islamic and safeguarding review, current Masjid/Rida fact approval, and explicit owner production authorisation.
+
+## 6. Known blockers
+
+1. **Deployment mismatch:** the public Netlify URL serves a separate static concept preview; its source/commit and Netlify project configuration have not been identified.
+2. **No authorised production release:** PR #20 remains draft and unmerged; no release approval exists.
+3. **Knowledge approval:** all eight reviewed knowledge categories were deliberately empty in the later RC56/RC114 line. The advanced candidate has source safety and review infrastructure, but any corpus content and approval status must be re-audited before use. Never populate it with invented sample material.
+4. **Religious and local fact review:** Qur'an text/translation, hadith authenticity, rulings, Tabligh educational material, Masjid services/timetables, Rida admissions and community-service availability need appropriate authoritative source and named human review.
+5. **Live service acceptance:** real Supabase accounts, session expiry, account switching, deletion, consent withdrawal, RLS and provider transport need isolated staging acceptance.
+6. **Safeguarding:** qualified safeguarding review and documented human escalation are still required before broad community/minor use.
+7. **Product acceptance:** passing CI does not replace manual real-device, keyboard, screen-reader and community-user acceptance.
+
+## 7. Immediate plan
+
+### Phase A — freeze the baseline
+- Keep PR #20 and its ancestry intact.
+- Keep RC31/RC114, the newer `Zakaria-AI` repo and `main` as reference lines.
+- No cherry-picks or merges until file-level and behaviour-level reconciliation is complete.
+- Establish a protected working branch from the exact PR #20 head.
+
+### Phase B — build the evidence matrix
+- Extract all 100 original requirements.
+- For each, record current component/route, real behaviour, persistence/network boundary, source/authority needs, tests, result and remaining work.
+- Separately record the 120 proposed extensions.
+- Audit all 24 navigation destinations for actual route rendering and functional acceptance.
+
+### Phase C — deployment reconciliation
+- Identify the exact Netlify site ID, linked repository/branch, build settings, deploy commit and rollback target through a read-only account inspection.
+- Compare the deployed static files with the candidate build.
+- Do not alter site settings, deploy or change the public URL until separately approved.
+
+### Phase D — close product gaps
+Prioritise the complete community companion, real source-grounded chat, verified content, student experience, community information, privacy and mobile quality. Avoid cosmetic PR accumulation.
+
+### Phase E — release gates
+Run exact-head CI, real-account isolated staging, provider failure/security checks, browser/device/accessibility acceptance, named editorial/safeguarding review and explicit owner release approval.
+
+## 8. Decision
+
+**Use PR #20's v158–v164 advanced React candidate as the recovery baseline for further audit and development. Do not use `main`, the current static Netlify concept preview, or the RC31 route-migration branch as the release baseline.**
+
+This decision identifies the strongest source of truth; it does not certify that the app is complete or ready to launch.
