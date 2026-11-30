@@ -16,7 +16,8 @@ The page copy explicitly says that recorded source details do **not** independen
 
 - `node scripts/smoke-community-alerts.mjs`: **21/21 assertions passed** against the changed files and their migration, public REST, app mounting and style dependencies.
 - Added Vitest cases for requested provenance fields, rejection of an unsafe `javascript:` URL, and rejection of missing source-check metadata.
-- Full Vitest, TypeScript, production build and Chromium suite have **not yet been rerun** on this branch. No claim is made that those pass.
+- The PR #42 GitHub Actions run started, but all application, PostgreSQL and browser jobs failed before any step ran: runner ID was 0 and every job reported zero steps. The separate Node 22/24 React build jobs had the same runner-allocation failure. This is infrastructure failure, not a code test result.
+- Full Vitest, TypeScript, production build and Chromium suite therefore remain **unverified**. No claim is made that those pass.
 - Live Supabase/RLS data and actual published community notices were not accessed.
 
 ## Source coverage audit of the PR #20 candidate
