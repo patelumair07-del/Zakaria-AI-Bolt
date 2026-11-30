@@ -162,7 +162,8 @@ This corrects a potentially misleading inference from the later RC56/RC114 branc
 ## 7. Known blockers
 
 1. **Deployment mismatch:** the public Netlify URL serves a separate static concept preview; its source/commit and Netlify project configuration have not been identified.
-2. **No authorised production release:** PR #20 remains draft and unmerged; no release approval exists.
+2. **Stale repository documentation:** the candidate branch README still calls v143 the canonical continuation even though the branch includes later v158–v168 work. Update the handoff/readme only after the baseline and branch lineage are formally agreed, so documentation cannot point the next developer at the wrong version.
+3. **No authorised production release:** PR #20 remains draft and unmerged; no release approval exists.
 3. **Knowledge approval:** all eight reviewed knowledge categories were deliberately empty in the later RC56/RC114 line. The advanced candidate has source safety and review infrastructure, but any corpus content and approval status must be re-audited before use. Never populate it with invented sample material.
 4. **Religious and local fact review:** Qur'an text/translation, hadith authenticity, rulings, Tabligh educational material, Masjid services/timetables, Rida admissions and community-service availability need appropriate authoritative source and named human review.
 5. **Live service acceptance:** real Supabase accounts, session expiry, account switching, deletion, consent withdrawal, RLS and provider transport need isolated staging acceptance.
