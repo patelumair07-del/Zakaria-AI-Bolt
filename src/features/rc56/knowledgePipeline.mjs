@@ -1,4 +1,7 @@
-// RC56: pure pending-review packet codec and deterministic search of already authorised records.\nexport const TABLIGH_TOPIC_LABELS = Object.freeze({qualities:"Qualities", taleem:"Taleem", mashwarah:"Mashwarah", gasht:"Gasht", khurooj:"Khurooj", sharing:"Sharing", general:"General / legacy material"});\nconst draftKeys=["category","language","title","claim","sourceTitle","sourceReference","websiteId","reviewQuestion","tablighTopic"];\nconst legacyDraftKeys=draftKeys.filter(k=>k!=="tablighTopic");
+// RC56: pure pending-review packet codec and deterministic search of already authorised records.
+export const TABLIGH_TOPIC_LABELS = Object.freeze({qualities:"Qualities", taleem:"Taleem", mashwarah:"Mashwarah", gasht:"Gasht", khurooj:"Khurooj", sharing:"Sharing", general:"General / legacy material"});
+const draftKeys=["category","language","title","claim","sourceTitle","sourceReference","websiteId","reviewQuestion","tablighTopic"];
+const legacyDraftKeys=draftKeys.filter(k=>k!=="tablighTopic");
 function exact(v,keys){return !!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(v,k))}
 function field(v,max,required=true){if(typeof v!=="string"||v.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(v))throw Error("Invalid draft text.");const out=v.trim();if(required&&!out)throw Error("Complete the required source fields.");return out}
 function draftIdentity(d){return JSON.stringify([d.category,d.language,d.title,d.claim,d.sourceTitle,d.sourceReference,d.websiteId].map(s=>s.normalize("NFKC").toLowerCase().replace(/\s+/gu," ").trim()))}
@@ -8,7 +11,10 @@ export function sourceDraft(v,allowedSources){
  if(!exact(v,draftKeys)&&!exact(v,legacyDraftKeys))throw Error("Unexpected draft fields. Approval metadata is not accepted.");
  const category=v.category,language=v.language;
  if(!["islamic","quran","hadith","worship","tabligh","zakaria","rida","community"].includes(category)||!["en","ar","ur","bn"].includes(language))throw Error("Unsupported category or language.");
- const local=["zakaria","rida","community"].includes(category);\n const tablighTopic=field(v.tablighTopic??(category==="tabligh"?"general":""),32,category==="tabligh");\n if(category==="tabligh"&&!Object.prototype.hasOwnProperty.call(TABLIGH_TOPIC_LABELS,tablighTopic))throw Error("Choose a supported Tabligh topic.");\n if(category!=="tabligh"&&tablighTopic)throw Error("A Tabligh topic can only be used with the Tabligh category.");
+ const local=["zakaria","rida","community"].includes(category);
+ const tablighTopic=field(v.tablighTopic??(category==="tabligh"?"general":""),32,category==="tabligh");
+ if(category==="tabligh"&&!Object.prototype.hasOwnProperty.call(TABLIGH_TOPIC_LABELS,tablighTopic))throw Error("Choose a supported Tabligh topic.");
+ if(category!=="tabligh"&&tablighTopic)throw Error("A Tabligh topic can only be used with the Tabligh category.");
  const websiteId=field(v.websiteId,32,false);
  const selected=websiteId?allowedSources.find(s=>s.id===websiteId):null;
  if(websiteId&&(!local||!selected))throw Error("Choose a listed Zakaria source for a community draft.");
