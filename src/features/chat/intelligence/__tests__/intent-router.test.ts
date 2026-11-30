@@ -31,4 +31,16 @@ describe("deterministic study intent suggestions", () => {
     expect(suggestStudyIntent("Are there youth activities?").intent).toBe("community_support");
     expect(suggestStudyIntent("I need grief support").intent).toBe("wellbeing_support");
   });
+  it("recognises Urdu and Arabic-script worship and Tabligh prompts", () => {
+    expect(suggestStudyIntent("نماز کیسے پڑھوں؟").intent).toBe("worship_practice");
+    expect(suggestStudyIntent("وضو کا طریقہ بتائیں").intent).toBe("worship_practice");
+    expect(suggestStudyIntent("تبلیغ کیا ہے؟").intent).toBe("tabligh_dawah");
+    expect(suggestStudyIntent("دعوت و تبلیغ").intent).toBe("tabligh_dawah");
+  });
+  it("recognises Urdu and Arabic Qur'an, Hadith, education and Masjid prompts", () => {
+    expect(suggestStudyIntent("قرآن کے بارے میں بتائیں").intent).toBe("quran_source");
+    expect(suggestStudyIntent("حدیث کی وضاحت کریں").intent).toBe("hadith_source");
+    expect(suggestStudyIntent("مدرسہ میں داخلہ").intent).toBe("education_information");
+    expect(suggestStudyIntent("نکاح کا طریقہ").intent).toBe("masjid_services");
+  });
 });
