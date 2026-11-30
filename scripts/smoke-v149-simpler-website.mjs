@@ -136,6 +136,9 @@ const fixture = '<!doctype html><main><h1>A simpler way to learn about Islam.</h
 check('valid four-action Home DOM is accepted by Chromium verifier', () => {
   assert.equal(verifySimpleHomeDom(fixture), true);
 });
+check('missing community entry point is rejected by Chromium verifier', () => {
+  assert.equal(verifySimpleHomeDom(fixture.replace('<button>Community &amp; the masjid</button>', '')), false);
+});
 check('missing a first step is rejected by Chromium verifier', () => {
   assert.equal(verifySimpleHomeDom(fixture.replace('Reflect today',''),false), false);
 });
