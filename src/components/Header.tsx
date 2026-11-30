@@ -15,7 +15,7 @@ interface HeaderProps {
 
 /** Exact primary labels from the project owner's header reference. */
 const QUICK_LINKS = MAIN_PAGES;
-const PRIMARY_QUICK_LINK_IDS = new Set<NavSection>(["chat", "daily-deen", "explore"]);
+const PRIMARY_QUICK_LINK_IDS = new Set<NavSection>(["chat", "daily-deen", "explore", "updates"]);
 export function Header({ active, onNavigate, language, onLanguageChange }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"cream" | "forest">(() => {
