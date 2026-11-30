@@ -62,9 +62,9 @@ export function ChatSection({
   return (
     <section className="chat-section" id="chat" aria-label="Chat with Zakaria AI">
       <div className="chat-card">
-        <div className="zakaria-chat-identity"><span className="zakaria-chat-mark"><HeaderLogo/></span><div><p className="zakaria-chat-name">Zakaria AI</p><p className="zakaria-chat-role">Independent Islamic learning companion</p></div></div>
-        <h2 className="chat-section-heading">Ask about Islamic learning</h2>
-        <p className="chat-section-sub">Explore a topic, prepare a question or find a reference. Ask a qualified scholar for religious rulings.</p>
+        <div className="zakaria-chat-identity"><span className="zakaria-chat-mark"><HeaderLogo/></span><div><p className="zakaria-chat-name">Zakaria AI</p><p className="zakaria-chat-role">Independent community companion</p></div></div>
+        <h2 className="chat-section-heading">Ask Zakaria AI</h2>
+        <p className="chat-section-sub">Ask about Islamic learning, worship, education, Zakaria Masjid information and community life. Source-sensitive questions are held back until reviewed evidence can be used safely. Ask a qualified scholar for religious rulings.</p>
 
         <RC57SourceAssistant/>
         <RC53LocalGuide/>
@@ -86,7 +86,7 @@ export function ChatSection({
           <textarea
             id="chat-input"
             className="chat-input"
-            placeholder="Type your question…"
+            placeholder="Ask Zakaria AI about learning, worship or community life…"
             value={input}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -106,7 +106,7 @@ export function ChatSection({
         </div>
         {isLoading&&<button type="button" className="chat-stop-btn" onClick={onStop} aria-label="Stop current response">Stop response</button>}
 
-        {input.trim().length>0&&<div className="rc101-chat-hints" role="note" aria-label="On-device study suggestions"><span>On-device suggestion: <strong>{intentLabel}</strong></span><span>Script hint: <strong>{languageHint.hint}</strong></span>{intentHint.requiresReviewedSources&&<span className="rc101-source-hint">Use reviewed sources for this topic; no source has been verified by this hint.</span>}</div>}
+        {input.trim().length>0&&<div className="rc101-chat-hints" role="note" aria-label="On-device study suggestions"><span>On-device suggestion: <strong>{intentLabel}</strong></span><span>Script hint: <strong>{languageHint.hint}</strong></span>{intentHint.requiresReviewedSources&&<span className="rc101-source-hint">This topic requires reviewed evidence; the chat will not generate an ungrounded answer.</span>}</div>}
 
         {onLiveSend&&<div className="chat-live-controls">
           <label htmlFor="ai-response-mode">How should Zakaria AI help?</label>
@@ -184,6 +184,7 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
       <div className="msg-avatar" aria-label={isUser?"You":"Zakaria AI"}>{isUser ? "You" : <HeaderLogo/>}</div>
       <div className="msg-bubble">
         {message.status === "cancelled"&&<span className="prototype-label">Response stopped</span>}
+        {message.status === "guarded"&&<span className="prototype-label">Source-safety hold · no AI answer generated</span>}
         {message.content}
         {!isUser && !isError && message.status === "demo" && (
           <span className="prototype-label">Prototype response — no live AI is connected</span>
