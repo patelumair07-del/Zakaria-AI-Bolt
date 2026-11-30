@@ -21,6 +21,7 @@ interface ChatSectionProps {
   onLiveSend?:(mode:AiResponseMode)=>void;
   includeConversationContext: boolean;
   conversationContextCount: number;
+  conversationContextPreview: ChatMessage[];
   onConversationContextChange: (enabled: boolean) => void;
   onRetry: () => void;
   onStop: () => void;
@@ -39,6 +40,7 @@ export function ChatSection({
   onLiveSend,
   includeConversationContext,
   conversationContextCount,
+  conversationContextPreview,
   onConversationContextChange,
   onRetry,
   onStop,
@@ -115,6 +117,16 @@ export function ChatSection({
             <input type="checkbox" checked={includeConversationContext} disabled={isLoading} onChange={(event)=>onConversationContextChange(event.target.checked)}/>
             Include earlier messages for context
           </label>
+          {includeConversationContext && <details className="chat-context-preview">
+            <summary>Review the {conversationContextCount} message(s) eligible to be shared</summary>
+            {conversationContextPreview.length === 0 ? <p>No earlier eligible messages are available. Your current question will still be sent if you confirm.</p> : <ol>
+              {conversationContextPreview.map((item) => <li key={item.id}>
+                <strong>{item.role === "user" ? "You" : "Previous live AI answer"}</strong>
+                <p>{item.content}</p>
+              </li>)}
+            </ol>}
+            <p>Local demo answers, errors and unfinished responses are excluded.</p>
+          </details>}
           <p className="chat-privacy-note">Off by default. When enabled, the next live request will include {conversationContextCount} earlier eligible message(s) from this chat (maximum 8). Local demo replies, notebooks and saved study records are excluded. Nothing is sent until you choose the staging AI action and confirm.</p>
           <button type="button" disabled={!input.trim()||input.length>MAX_CHAT_LENGTH||isLoading} onClick={()=>onLiveSend(responseMode)}>Send this question to staging AI</button>
         </div>}
