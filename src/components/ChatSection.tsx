@@ -145,7 +145,7 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
   const copyAnswer=async()=>{
     try {
       if(!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(formatChatMessageForCopy(message));
+      await navigator.clipboard.writeText(formatChatMessageForCopy(message, message.source ? safeQuranCitationUrl(message.source) : null));
       setCopyStatus("copied");
     } catch {
       setCopyStatus("failed");
