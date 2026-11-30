@@ -100,13 +100,19 @@ npm run smoke:browser
 
 Do not install a paid browser service. If the Chromebook cannot run Chromium reliably, use its existing Chrome browser for manual local preview and document the missing automated browser evidence.
 
-## 6. Explicitly out of scope for this runbook
+## 6. Existing GitHub Actions cost-sensitive switches
+
+The existing CI workflow contains optional manual inputs for publishing a static Netlify draft preview and approving one Groq-backed staging canary. Keep both at their defaults (**false**). Never dispatch the workflow with `approve_paid_canary=true` or `publish_static_preview=true` under the zero-cost policy. The separate real React build workflow can run the locked build without Supabase/Groq secrets; do not enable its connected-staging input unless the user separately approves a verified free staging configuration.
+
+GitHub Actions is not guaranteed unlimited. Use the account's included allowance only; if it is exhausted, stop hosted runs and use the local sequence below.
+
+## 7. Explicitly out of scope for this runbook
 
 These commands do **not** deploy or configure anything. Do not run deployment, migration, provider-canary, live staging or Netlify commands as part of ordinary local QA.
 
 No production secrets should be copied into the terminal, source files, logs or GitHub. Do not call Groq or any other paid/usage-billed provider. Do not run live Supabase migrations or test against real user data.
 
-## 7. Evidence record
+## 8. Evidence record
 
 For every run, record:
 
@@ -120,6 +126,6 @@ For every run, record:
 
 Never turn a mocked test into a claim of live provider, live database, production or user acceptance.
 
-## 8. Local preview is not production
+## 9. Local preview is not production
 
 `npm run dev` and `npm run preview` serve the app on the local machine only. They do not publish to Netlify. Production changes require a separate explicit approval and deployment review.
