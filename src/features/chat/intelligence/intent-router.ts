@@ -4,7 +4,7 @@
  * Source-sensitive requests are always flagged for reviewed-source handling.
  */
 export type StudyIntent =
-  | "quran_source" | "hadith_source" | "hifz_practice" | "arabic_vocabulary"
+  | "quran_source" | "hadith_source" | "islamic_knowledge" | "hifz_practice" | "arabic_vocabulary"
   | "quiz" | "revision" | "explain" | "compare" | "community_information"
   | "worship_practice" | "tabligh_dawah" | "masjid_services"
   | "education_information" | "community_support" | "wellbeing_support" | "general";
@@ -18,6 +18,7 @@ export interface IntentSuggestion {
 const rules: Array<{ intent: StudyIntent; terms: string[]; source?: boolean; reason: string }> = [
   { intent: "quran_source", terms: ["quran", "qur'an", "quranic", "surah", "ayah", "verse", "القرآن", "قرآن", "قران", "قرآني", "سورۃ", "سورة", "آية", "آيات"], source: true, reason: "Qur'an reference language detected." },
   { intent: "hadith_source", terms: ["hadith", "hadeeth", "sunnah narration", "isnad", "chain of narration", "الحديث", "حديث", "حدیث", "احادیث", "احاديث", "سنت"], source: true, reason: "Hadith or narration language detected." },
+  { intent: "islamic_knowledge", terms: ["islamic knowledge", "islamic ruling", "religious ruling", "fatwa", "fiqh", "aqidah", "aqeeda", "aqeedah", "five pillars", "pillars of islam", "halal or haram", "halal or haraam", "حلال", "حرام", "فقه", "عقيدة", "عقيده", "فتوى", "فتاوى"], source: true, reason: "General Islamic knowledge or ruling language detected; use reviewed material and qualified scholarship." },
   { intent: "hifz_practice", terms: ["hifz", "sabqi", "manzil", "memorise", "memorize", "memorisation", "memorization", "revision cycle", "حفظ", "سبق", "منزل"], reason: "Memorisation or revision terminology detected." },
   { intent: "arabic_vocabulary", terms: ["arabic word", "arabic vocabulary", "translate this", "meaning of this word", "root letters", "sarf", "nahw", "عربی لفظ", "عربی الفاظ", "صرف", "نحو"], reason: "Arabic vocabulary or language-study terminology detected." },
   { intent: "tabligh_dawah", terms: ["tabligh", "tablighi", "da'wah", "dawah", "khurooj", "gasht", "mashwarah", "mashwara", "tabligh taleem", "six points", "تبلیغ", "تبلیغی", "تبلیغی جماعت", "دعوت", "دعوة", "الدعوة", "گشت", "خروج"], source: true, reason: "Tabligh or Da'wah topic detected; use reviewed material for factual or practice-specific claims." },
