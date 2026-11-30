@@ -10,6 +10,9 @@ const validAlert = {
   starts_at: null,
   expires_at: new Date(Date.now() + 60_000).toISOString(),
   published_at: new Date(Date.now() - 60_000).toISOString(),
+  source_label: "Official public notice",
+  source_url: "https://www.example.org/notices/road-advisory",
+  source_verified_at: new Date(Date.now() - 120_000).toISOString(),
 };
 
 function response(body: unknown, ok = true) {
@@ -31,6 +34,7 @@ describe("community alerts API", () => {
     vi.mocked(fetch).mockResolvedValue(response([validAlert]));
     await expect(listCommunityAlerts()).resolves.toEqual([validAlert]);
     expect(fetch).toHaveBeenCalledWith(expect.stringContaining("/rest/v1/community_alerts?"), expect.objectContaining({ cache: "no-store", redirect: "error" }));
+    expect(decodeURIComponent(String(vi.mocked(fetch).mock.calls[0][0]))).toContain("source_label,source_url,source_verified_at");
   });
 
   it("fails closed when the feed is not configured", async () => {
@@ -41,6 +45,17 @@ describe("community alerts API", () => {
 
   it("rejects malformed response rows rather than rendering them", async () => {
     vi.mocked(fetch).mockResolvedValue(response([{ ...validAlert, title: "" }]));
+    await expect(listCommunityAlerts()).rejects.toThrow("invalid data");
+  });
+
+  it("rejects unsafe source URLs instead of rendering untrusted links", async () => {
+    vi.mocked(fetch).mockResolvedValue(response([{ ...validAlert, source_url: "javascript:alert(1)" }]));
+    await expect(listCommunityAlerts()).rejects.toThrow("invalid data");
+  });
+
+  it("rejects missing source verification metadata", async () => {
+    const { source_verified_at: _removed, ...incomplete } = validAlert;
+    vi.mocked(fetch).mockResolvedValue(response([incomplete]));
     await expect(listCommunityAlerts()).rejects.toThrow("invalid data");
   });
 
