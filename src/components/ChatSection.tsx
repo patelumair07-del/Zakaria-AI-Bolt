@@ -1,30 +1,40 @@
-import { SendIcon } from "./icons";
+import {RC53LocalGuide} from "./RC53LocalGuide";
+import {RC57SourceAssistant} from "./RC57SourceAssistant";
+import {MAX_CHAT_LENGTH} from "../zakaria-ai/provider/requestLimits";
+import { SendIcon, HeaderLogo } from "./icons";
 import { examplePrompts } from "../data/pathways";
 import type { ChatMessage } from "../features/chat/types";
+import { CONNECTION_LABELS, safeQuranCitationUrl, type ChatConnectionStatus } from "../features/chat/display-safety";
 
 interface ChatSectionProps {
+  connectionStatus: ChatConnectionStatus;
   messages: ChatMessage[];
   isLoading: boolean;
   input: string;
   onInputChange: (value: string) => void;
   onSend: () => void;
+  onLiveSend?:()=>void;
   onRetry: () => void;
+  onClear?: () => void;
   onExampleClick: (prompt: string) => void;
   messagesEndRef: React.RefObject<HTMLDivElement>;
 }
 
 export function ChatSection({
+  connectionStatus,
   messages,
   isLoading,
   input,
   onInputChange,
   onSend,
+  onLiveSend,
   onRetry,
+  onClear,
   onExampleClick,
   messagesEndRef,
 }: ChatSectionProps) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode!==229) {
       e.preventDefault();
       onSend();
     }
@@ -33,14 +43,18 @@ export function ChatSection({
   return (
     <section className="chat-section" id="chat" aria-label="Chat with Zakaria AI">
       <div className="chat-card">
-        <h2 className="chat-section-heading">Ask Zakaria AI anything</h2>
-        <p className="chat-section-sub">Tap a suggestion or type your own question</p>
+        <div className="zakaria-chat-identity"><span className="zakaria-chat-mark"><HeaderLogo/></span><div><p className="zakaria-chat-name">Zakaria AI</p><p className="zakaria-chat-role">Independent Islamic learning companion</p></div></div>
+        <h2 className="chat-section-heading">Ask about Islamic learning</h2>
+        <p className="chat-section-sub">Explore a topic, prepare a question or find a reference. Ask a qualified scholar for religious rulings.</p>
 
+        <RC57SourceAssistant/>
+        <RC53LocalGuide/>
         <div className="chat-examples" role="group" aria-label="Example prompts">
           {examplePrompts.map((prompt) => (
             <button
               key={prompt}
               className="chat-example-chip"
+              disabled={isLoading}
               onClick={() => onExampleClick(prompt)}
             >
               {prompt}
@@ -57,6 +71,7 @@ export function ChatSection({
             value={input}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
+            maxLength={MAX_CHAT_LENGTH}
             rows={1}
             aria-label="Type your question"
             disabled={isLoading}
@@ -64,17 +79,22 @@ export function ChatSection({
           <button
             className="chat-send-btn"
             onClick={onSend}
-            disabled={!input.trim() || isLoading}
+            disabled={!input.trim() || input.length>MAX_CHAT_LENGTH || isLoading}
             aria-label="Send message"
           >
             <SendIcon />
           </button>
         </div>
 
+        {onLiveSend&&<button type="button" disabled={!input.trim()||input.length>MAX_CHAT_LENGTH||isLoading} onClick={onLiveSend}>Send this question to staging AI</button>}
+        <p className="chat-privacy-note">{input.length}/{MAX_CHAT_LENGTH} characters · regular Send uses the local prototype.</p>
         <div className="chat-notice">
           <span className="chat-notice-dot" aria-hidden="true" />
-          Live AI is connected
+          <span role="status" aria-live="polite">{CONNECTION_LABELS[connectionStatus]}</span>
         </div>
+
+        {onClear&&(messages.length>0||input.length>0)&&<button type="button" onClick={()=>{if(window.confirm("Clear this chat and cancel any pending request? Already transmitted text cannot be recalled."))onClear()}}>Clear private chat</button>}
+        <p className="chat-privacy-note">Regular Send, example prompts and learning shortcuts stay local. The separate staging AI action sends only the current question after confirmation, without conversation history. Do not include private information. This independent prototype is not a Fatwa service.</p>
 
         {messages.length > 0 && (
           <div className="chat-messages" role="log" aria-live="polite" aria-label="Chat messages">
@@ -93,7 +113,7 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
   if (message.status === "loading") {
     return (
       <div className="msg msg-assistant msg-loading" aria-label="Loading response">
-        <div className="msg-avatar">Z</div>
+        <div className="msg-avatar" aria-label="Zakaria AI"><HeaderLogo/></div>
         <div className="msg-bubble">
           <span className="loading-dot" />
           <span className="loading-dot" />
@@ -108,24 +128,26 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
 
   return (
     <div className={`msg ${isUser ? "msg-user" : "msg-assistant"} ${isError ? "msg-error" : ""}`}>
-      <div className="msg-avatar">{isUser ? "You" : "Z"}</div>
+      <div className="msg-avatar" aria-label={isUser?"You":"Zakaria AI"}>{isUser ? "You" : <HeaderLogo/>}</div>
       <div className="msg-bubble">
         {message.content}
         {!isUser && !isError && message.status === "demo" && (
           <span className="prototype-label">Prototype response — no live AI is connected</span>
         )}
-        {!isUser && !isError && message.source && (
-          <div className="msg-source">
-            <span className="msg-source-label">Source:</span>{" "}
-            <span className="msg-source-ref">{message.source.reference}</span>
-            {" — "}
-            <span className="msg-source-translation">{message.source.translation} translation</span>
-            {" "}
-            <a href={message.source.sourceUrl} target="_blank" rel="noopener noreferrer" className="msg-source-link">
-              View verse
-            </a>
-          </div>
-        )}
+        {!isUser && !isError && message.source && (() => {
+          const safeUrl = safeQuranCitationUrl(message.source);
+          return safeUrl ? (
+            <div className="msg-source">
+              <span className="msg-source-label">Reference link (text not independently checked):</span>{" "}
+              <span className="msg-source-ref">{message.source.reference}</span>
+              {" — "}
+              <span className="msg-source-translation">{message.source.translation} translation</span>{" "}
+              <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="msg-source-link">
+                Open Qur'an reference
+              </a>
+            </div>
+          ) : <p className="msg-source" role="note">The source link could not be validated and was withheld.</p>;
+        })()}
         {isError && (
           <button
             className="msg-retry-btn"

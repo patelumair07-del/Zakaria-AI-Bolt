@@ -1,0 +1,49 @@
+name: RC32 Native Home Chromium acceptance
+on:
+  push:
+    branches: [zakaria-rc32-lockfile-ci-20261123]
+    paths:
+      - "src/**"
+      - "scripts/rc32-home-browser.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/rc32-native-home-browser.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-home-chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - name: Locked app dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Real TypeScript, tests and Vite production build
+        run: |
+          npm run typecheck
+          npm test -- --passWithNoTests
+          npm run build
+      - name: Install pinned browser automation dependency without editing lockfile
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - name: Install Chromium and system libraries
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run actual browser acceptance against built site
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/zakaria-home-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then cat /tmp/zakaria-home-preview.log; exit 1; fi
+          node scripts/rc32-home-browser.mjs
+          node scripts/rc32-native-storage-browser.mjs

@@ -1,39 +1,71 @@
 import { useCallback, useRef, useState, useEffect } from "react";
-import { Header, type NavSection } from "./components/Header";
+import { Header } from "./components/Header";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { RC32TodayOverview } from "./components/RC32TodayOverview";
+import { RC32RevisionPlanner } from "./components/RC32RevisionPlanner";
+import { RC32ProgressDashboard } from "./components/RC32ProgressDashboard";
+import { RC32FeatureRoadmap } from "./components/RC32FeatureRoadmap";
+import { RC32NativeLearning } from "./components/RC32NativeLearning";
+import { RC32NativeDawah } from "./components/RC32NativeDawah";
+import { RC32EncryptedBackup } from "./components/RC32EncryptedBackup";
+import { RC31FallbackLauncher } from "./components/RC31FallbackLauncher";
+import { legacyDestination, NATIVE_PREVIEW_PATHS, destinationFor as destinationForHome } from "./features/rc32/route-registry";
+import { RC35PrayerTools } from "./components/RC35PrayerTools";
+import { RC38Community, RC38_ROUTES, AllTools, type CommunityRoute } from "./components/RC38Community";
+import { RC37Learning, RC37_ROUTES, type LearningRoute } from "./components/RC37Learning";
+import { RC36KnowledgeTools } from "./components/RC36KnowledgeTools";
+import { RC35Account } from "./components/RC35Account";
+import { HomeQuickFind } from "./components/HomeQuickFind";
+import "./styles/rc32-tools.css";
 import { Hero } from "./components/Hero";
+import {RC52CommunityGateway} from "./components/RC52CommunityGateway";
 import { ChatSection } from "./components/ChatSection";
 import { Pathways } from "./components/Pathways";
 import { About } from "./components/About";
 import { Footer } from "./components/Footer";
+import { subscribeSession,stagingLiveAiAvailable } from "./features/rc35/stagingSession";
 import { useZakariaChat } from "./features/chat/use-zakaria-chat";
 import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
 
-export default function App() {
-  const [activeSection, setActiveSection] = useState<NavSection>("home");
+function BoltLanding() {
+  const { hash, pathname } = useLocation();
+  const nativeHome=pathname==="/"||pathname==="/home";
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
-  const { messages, isLoading, sendMessage, retryLastMessage } = useZakariaChat();
+  const { messages, isLoading, connectionStatus, sendMessage, retryLastMessage, clearChat } = useZakariaChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  useEffect(()=>subscribeSession(()=>{setInput("");setActivePathway(null)}),[]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if(messages.length)messagesEndRef.current?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"instant":"smooth" });
   }, [messages]);
 
-  const handleNavigate = useCallback((section: NavSection) => {
-    setActiveSection(section);
-    const el = document.getElementById(section);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  }, []);
+  useEffect(() => {
+    const sectionId=hash==="#explore"||pathname==="/explore"?"explore":
+      hash==="#chat"||pathname==="/ask"?"chat":
+      hash==="#about"||pathname==="/about"?"about":null;
+    if(!sectionId)return;
+    const section=document.getElementById(sectionId);
+    if(!section)return;
+    const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
+    const frame=requestAnimationFrame(()=>section.scrollIntoView({behavior:reduceMotion?"instant":"smooth",block:"start"}));
+    return()=>cancelAnimationFrame(frame);
+  }, [hash,pathname]);
 
   const handleSend = useCallback(() => {
     if (!input.trim()) return;
     sendMessage(input);
     setInput("");
   }, [input, sendMessage]);
+
+  const handleLiveSend=useCallback(()=>{
+    if(!input.trim()||isLoading||!stagingLiveAiAvailable())return;
+    if(!window.confirm("Send only this question to the staging AI service? No conversation history is included. Do not send private information. A request may incur provider usage."))return;
+    if(!stagingLiveAiAvailable())return;
+    void sendMessage(input,"staging-live");setInput("");
+  },[input,isLoading,sendMessage]);
 
   const handleExampleClick = useCallback((prompt: string) => {
     sendMessage(prompt);
@@ -50,16 +82,54 @@ export default function App() {
 
   return (
     <>
-      <Header active={activeSection} onNavigate={handleNavigate} />
-      <main className="app-main">
+      <Header />
+      <main className="app-main" id="main-content" tabIndex={-1}>
         <Hero />
+        {nativeHome ? <>
+          <section className="rc32-native-home" aria-labelledby="rc32-home-actions-title">
+            <p className="rc32-eyebrow">INDEPENDENT ISLAMIC LEARNING PREVIEW</p>
+            <h2 id="rc32-home-actions-title">Start with what you need</h2>
+            <p>Choose a starting point for your learning, worship preparation or personal revision.</p>
+            <nav className="rc32-home-actions" aria-label="Home primary shortcuts">
+              <Link className="rc32-home-action" to="/learning-goals">Continue personal revision</Link>
+              <Link className="rc32-home-action" to="/ask">Ask Zakaria AI · preview</Link>
+              <Link className="rc32-home-action" to="/explore">Explore learning pathways</Link>
+              <HomeQuickFind />
+            </nav>
+            <details className="rc32-home-secondary">
+              <summary>More learning and community tools</summary>
+              <nav aria-label="Additional learning tools">
+                <Link to="/today">Today overview</Link>
+                <Link to="/activities">Dawah &amp; Tabligh preparation</Link>
+                <Link to="/backup">Encrypted backups</Link>
+                <Link to="/account">Staging account</Link>
+                <Link to="/salah">Salah planning</Link>
+                <Link to="/jamaat">Jamaat source information</Link>
+                <Link to="/quran-references">Qur’an reference finder</Link>
+                <Link to="/scholar">Prepare a scholar question</Link>
+                <Link to="/source-review">Source review checklist</Link>
+                <Link to="/daily-deen">Daily Deen</Link><Link to="/duas">Qur’anic duas</Link><Link to="/hadith-guide">Hadith study guide</Link><Link to="/deen-tools">Personal Deen tools</Link><Link to="/journey">My learning journey</Link><Link to="/start-here">Start here</Link>
+                <Link to="/progress">IP / VP / LPR progress</Link>
+                <Link to="/roadmap">Feature roadmap</Link>
+                <Link to="/tools">All 24 learning tools</Link>
+                <Link to="/legacy-fallback">Original application fallback</Link>
+              </nav>
+            </details>
+          </section>
+          <RC52CommunityGateway/>
+          <RC32TodayOverview embedded />
+        </> : <aside className="rc32-preview-note" role="note">This is a limited Bolt preview section, not a certified replacement for an original RC31 route. The standalone RC31 application retains all 24 historical destinations.</aside>}
+        <details className="rc32-shortcuts"><summary>React preview and storage information</summary><p><Link to="/today">Today overview</Link> · <Link to="/revision">Personal revision calendar</Link> · <Link to="/progress">IP / VP / LPR progress</Link> · <Link to="/roadmap">New feature proposals</Link></p><p>The original RC31 app and its 24 route IDs remain a separate preserved offline application. Saved data does not automatically cross website origins. Live AI and official publishing are not established.</p></details>
         <ChatSection
+          connectionStatus={connectionStatus}
           messages={messages}
           isLoading={isLoading}
           input={input}
           onInputChange={setInput}
           onSend={handleSend}
+          onLiveSend={stagingLiveAiAvailable()?handleLiveSend:undefined}
           onRetry={retryLastMessage}
+          onClear={()=>{clearChat();setInput("");}}
           onExampleClick={handleExampleClick}
           messagesEndRef={messagesEndRef}
         />
@@ -74,4 +144,29 @@ export default function App() {
       <Footer />
     </>
   );
+}
+
+/** Three URL-addressable native tools; no RC31 canonical route is yet replaced here. The original standalone RC31 and RC32 fallback remain external to this Bolt app. */
+export default function App(){
+ const {pathname,hash,search}=useLocation();
+ const original=legacyDestination(pathname,hash);
+ if(original&&NATIVE_PREVIEW_PATHS[original]&&pathname!==NATIVE_PREVIEW_PATHS[original]&&!(pathname==="/home"&&original==="home"))return <Navigate replace to={NATIVE_PREVIEW_PATHS[original]+search}/>;
+ if(pathname==="/salah"||pathname==="/jamaat")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC35PrayerTools jamaat={pathname==="/jamaat"}/></main><Footer/></>;
+ if(pathname==="/account")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC35Account/></main><Footer/></>;
+ if(original&&hash.startsWith("#/tab/")&&(pathname==="/"||pathname==="/home"))return <Navigate replace to={destinationForHome(original)+search}/>;
+ if(original&&!NATIVE_PREVIEW_PATHS[original])return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC31FallbackLauncher targetRoute={original}/></main><Footer/></>;
+ if(pathname==="/surah"||pathname==="/quran-references"||pathname==="/scholar"||pathname==="/source-review")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC36KnowledgeTools key={pathname} route={pathname.slice(1) as "surah"|"quran-references"|"scholar"|"source-review"}/></main><Footer/></>;
+ if(RC37_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC37Learning key={pathname} route={pathname.slice(1) as LearningRoute}/></main><Footer/></>;
+ if(RC38_ROUTES.some(route=>pathname==="/"+route))return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC38Community key={pathname} route={pathname.slice(1) as CommunityRoute}/></main><Footer/></>;
+ if(pathname==="/tools")return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><AllTools/></main><Footer/></>;
+ if(pathname==='/today')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32TodayOverview/></main><Footer/></>;
+ if(pathname==='/learning-goals')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32NativeLearning/></main><Footer/></>;
+ if(pathname==='/activities')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32NativeDawah/></main><Footer/></>;
+ if(pathname==='/backup')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32EncryptedBackup/></main><Footer/></>;
+ if(pathname==='/legacy-fallback')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC31FallbackLauncher/></main><Footer/></>;
+ if(pathname==='/revision')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32RevisionPlanner/></main><Footer/></>;
+ if(pathname==='/progress')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32ProgressDashboard/></main><Footer/></>;
+ if(pathname==='/roadmap')return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><RC32FeatureRoadmap/></main><Footer/></>;
+ if(["/","/home","/ask","/explore","/about"].includes(pathname))return <BoltLanding/>;
+ return <><Header/><main className="app-main" id="main-content" tabIndex={-1}><section className="rc32-tool"><h1>Page not found</h1><p>This address is not a recognised Zakaria AI destination.</p><Link to="/">Return Home</Link> · <Link to="/legacy-fallback">Original route directory</Link></section></main><Footer/></>;
 }

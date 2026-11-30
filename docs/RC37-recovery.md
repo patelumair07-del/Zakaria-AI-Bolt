@@ -1,0 +1,2 @@
+# RC37 source recovery
+Recovered 36 dua entries and 7 reflection records from indexed RC23 archive lines 8029 and 7992. Parsed as data without executing archive code. Existing favourite preferences are read without writes; explicit save preserves unknown IDs and historical completion days, rejects extra fields, and guards stale writes/rollback. No new backup keys or independent religious review. Six native candidates preserve original fallback.

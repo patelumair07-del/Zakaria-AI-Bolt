@@ -49,14 +49,7 @@ interface HeaderLogoProps {
 }
 
 export function HeaderLogo({ className }: HeaderLogoProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M12 2c-1.5 2-1.5 3.5 0 5.5 1.5-2 1.5-3.5 0-5.5z" />
-      <path d="M5 22V12a3 3 0 0 1 6 0v10" />
-      <path d="M13 22V12a3 3 0 0 1 6 0v10" />
-      <path d="M3 22h18" />
-    </svg>
-  );
+  return <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false"><path d="M4 29V13C4 8 10 5 16 2C22 5 28 8 28 13V29Z" fill="#15110e"/><path d="M6 27V13C6 9 11 6.4 16 4C21 6.4 26 9 26 13V27Z" fill="none" stroke="#b89a5f" strokeWidth="1.1"/><path d="M16 8L18.5 12.5L24 13L20 17L21 22L16 19.5L11 22L12 17L8 13L13.5 12.5Z" fill="#9c7f48"/><path d="M16 11L18 15L16 19L14 15Z" fill="#f7eedb"/><path d="M9 25H23" stroke="#b89a5f" strokeWidth="1.4" strokeLinecap="round"/></svg>;
 }
 
 interface SendIconProps {

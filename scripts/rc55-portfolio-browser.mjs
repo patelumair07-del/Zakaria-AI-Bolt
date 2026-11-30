@@ -1,0 +1,52 @@
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+const base=new URL(process.env.ZAKARIA_BROWSER_BASE||"http://127.0.0.1:4173");
+const browser=await chromium.launch({headless:true,...(process.env.ZAKARIA_CHROMIUM_PATH?{executablePath:process.env.ZAKARIA_CHROMIUM_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]}:{})});
+let checks=0;const check=(v,m)=>{assert.ok(v,m);checks++};
+try{for(const width of [320,390,1280])for(const mode of ["light","dark"]){
+ const context=await browser.newContext({viewport:{width,height:900},colorScheme:mode,reducedMotion:"reduce"});
+ try{
+ const external=[],errors=[];await context.route("**/*",r=>{const u=new URL(r.request().url());if(u.origin===base.origin||["data:","blob:"].includes(u.protocol))return r.continue();external.push(u.origin);return r.abort()});
+ const page=await context.newPage();page.on("pageerror",e=>errors.push(String(e)));
+ await page.goto(new URL("/learning-goals",base).href,{waitUntil:"networkidle"});
+ const before=await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
+ const w=page.locator(".rc54-workshop"),p=page.locator(".rc55-portfolio");
+ await w.locator("summary").click();await w.getByRole("button",{name:"Start personal review round"}).click();
+ await w.getByLabel("Review outcome for 1:1",{exact:true}).selectOption("teacher");
+ await w.getByRole("button",{name:"Add review to portfolio"}).click();
+ await p.locator("summary").click();check((await p.innerText()).includes("1 of 7 items reviewed"),"Hifz capture");
+ await w.getByLabel("Review outcome for 1:1",{exact:true}).selectOption("repeat");
+ page.once("dialog",d=>d.dismiss());await w.getByRole("button",{name:"Add review to portfolio"}).click();
+ check((await p.innerText()).includes("1 teacher questions"),"cancel replacement");
+ page.once("dialog",d=>d.accept());await w.getByRole("button",{name:"Add review to portfolio"}).click();
+ check((await p.innerText()).includes("1 repetition"),"confirmed replacement");
+ await page.getByRole("button",{name:"Alimiyyah",exact:true}).click();
+ check((await p.innerText()).includes("1/12 rounds"),"retained on course switch");
+ check(await p.getByRole("button",{name:"Open in workshop"}).isDisabled(),"wrong course blocked");
+ await w.locator("summary").click();await w.getByRole("button",{name:"Start personal review round"}).click();
+ await w.getByLabel("Review outcome for Review assigned lesson").selectOption("prompted");
+ await w.getByRole("button",{name:"Add review to portfolio"}).click();
+ check((await p.innerText()).includes("2 of 10 items reviewed"),"cross-course capture");
+ await p.getByRole("button",{name:"Prepare portfolio transfer text"}).click();
+ const raw=await p.getByLabel("Portfolio transfer text (plaintext; copy manually and keep private)").inputValue();
+ check(JSON.parse(raw).entries.length===2,"transfer data");
+ const input=p.getByLabel("Paste portfolio transfer text");
+ await input.fill('{"format":"zakaria-review-portfolio","version":1,"entries":[{"target":{"course":"hifz","surah":1,"start":8,"end":8,"stage":"Sabaq"},"marks":["teacher"]}]}');
+ await p.getByRole("button",{name:"Validate and import portfolio"}).click();
+ check((await p.innerText()).includes("2/12 rounds"),"invalid import leaves portfolio untouched");
+ await input.fill(raw);page.once("dialog",d=>d.dismiss());await p.getByRole("button",{name:"Validate and import portfolio"}).click();
+ check(await input.inputValue()===raw,"cancelled import retains input");
+ page.once("dialog",d=>d.accept());await p.getByRole("button",{name:"Validate and import portfolio"}).click();
+ check(await input.inputValue()==="","accepted import clears pasted text");
+ await page.getByRole("button",{name:"Hifz",exact:true}).click();
+ page.once("dialog",d=>d.accept());await p.getByRole("button",{name:"Open in workshop"}).first().click();
+ check(await w.getByLabel("Review outcome for 1:1",{exact:true}).inputValue()==="repeat","restore outcome");
+ check(await w.evaluate(el=>el.open),"restored workshop automatically visible");
+ page.once("dialog",d=>d.accept());await p.getByRole("button",{name:"Clear portfolio"}).click();
+ check((await p.innerText()).includes("0/12 rounds"),"clear portfolio");
+ check(await w.getByLabel("Review outcome for 1:1",{exact:true}).inputValue()==="repeat","active round preserved");
+ check(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()))===before,"no persisted changes");
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"no overflow");
+ check(external.length===0&&errors.length===0,"no external requests or page errors");
+ }finally{await context.close()}
+}console.log(JSON.stringify({checks,failures:0}))}finally{await browser.close()}

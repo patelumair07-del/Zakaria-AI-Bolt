@@ -5,12 +5,13 @@ export function About() {
         <h2 className="about-heading">About Zakaria AI</h2>
         <p className="about-text">
           Zakaria AI is a digital companion concept for the Zakaria community in Dewsbury, West Yorkshire.
-          It is designed to help community members find general Islamic guidance and, in time, verified
+          Its gold-and-ink design and service navigation take inspiration from the main Zakaria Masjid website. It is designed to help community members find general Islamic guidance and, in time, verified
           local information about Zakaria Masjid and community activities.
         </p>
         <p className="about-text">
-          This is currently a prototype. No live AI model, database, or external service is connected.
-          All chat responses are clearly labelled as prototype content.
+          This is an independent development prototype, not an official masjid service.
+          An AI staging provider may be contacted when configured; live model operation and source verification are not production-approved.
+          Prototype responses are labelled separately.
         </p>
         <div className="about-safety">
           <div className="about-safety-title">Accuracy and safety commitments</div>

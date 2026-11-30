@@ -1,0 +1,22 @@
+import {describe,it,expect,afterEach} from "vitest";
+import {retrieveKnowledge,isVerified} from "../retrieval";
+import {PROVENANCE_BY_CATEGORY,type KnowledgeDocument,type KnowledgeCategory} from "../types";
+import {islamicModule} from "../islamic";
+import {quranModule} from "../quran";
+import {hadithModule} from "../hadith";
+import {worshipModule} from "../worship";
+import {tablighModule} from "../tabligh";
+import {zakariaModule} from "../zakaria";
+import {ridaModule} from "../rida";
+import {communityModule} from "../community";
+const modules={islamic:islamicModule,quran:quranModule,hadith:hadithModule,worship:worshipModule,tabligh:tablighModule,zakaria:zakariaModule,rida:ridaModule,community:communityModule};
+const categories=Object.keys(modules) as KnowledgeCategory[];
+const before=Object.fromEntries(categories.map(c=>[c,[...modules[c]]])) as typeof modules;
+afterEach(()=>{for(const c of categories)modules[c].splice(0,modules[c].length,...before[c])});
+const fixture=(category:KnowledgeCategory,id="fixture",over:Partial<KnowledgeDocument>={}):KnowledgeDocument=>({id,title:"Prayer timetable",content:"Synthetic fixture — not religious knowledge",category,provenance:PROVENANCE_BY_CATEGORY[category],sourceTitle:"Synthetic source",verificationStatus:"verified",approved:true,approvedBy:"Synthetic reviewer",language:"en",createdAt:"2026-01-01",updatedAt:"2026-01-01",...over});
+describe("RC56 actual retrieval wrapper",()=>{
+ it.each(categories)("includes only correctly attributed approved fixtures in %s",c=>{const a=fixture(c);modules[c].push(a,fixture(c,"pending",{approved:false,verificationStatus:"pending-review"}));expect(retrieveKnowledge("prayer",c).documents).toEqual([a])});
+ it("quarantines duplicate IDs across category filters",()=>{islamicModule.push(fixture("islamic"));quranModule.push(fixture("quran"));expect(retrieveKnowledge("prayer").documents).toEqual([]);expect(retrieveKnowledge("prayer","islamic").documents).toEqual([]);expect(retrieveKnowledge("prayer","quran").documents).toEqual([])});
+ it("rejects a record in the wrong module and invalid category input",()=>{islamicModule.push(fixture("quran"));expect(retrieveKnowledge("prayer").documents).toEqual([]);expect(retrieveKnowledge("prayer","" as KnowledgeCategory).documents).toEqual([])});
+ it("does not throw on malformed approval metadata",()=>{for(const d of [null,{},fixture("islamic","x",{sourceTitle:5 as unknown as string})])expect(isVerified(d as KnowledgeDocument)).toBe(false)});
+});

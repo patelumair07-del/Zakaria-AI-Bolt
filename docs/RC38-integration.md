@@ -1,0 +1,2 @@
+# RC38 native route consolidation
+Recovered original seven directory entries and six groups (24 tabs) from indexed RC23 lines 321 and 7100; notebook key, item shape and limits from lines 7261–7295. External sources are inherited, not live verified. Guest notebook is plaintext local-only, hidden while signed in, no account storage access or vault expansion. All routes retain original fallback. No exact RC31 binary parity or official approval.

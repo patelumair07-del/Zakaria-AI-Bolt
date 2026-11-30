@@ -296,7 +296,7 @@ a {
 }
 
 .chat-card {
-  background: var(--white);
+  background: var(--z-surface);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-md);
   padding: var(--sp-5);
@@ -378,7 +378,7 @@ a {
   height: 48px;
   border-radius: var(--r-md);
   background: var(--green-600);
-  color: var(--white);
+  color: var(--z-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -473,7 +473,7 @@ a {
 
 .msg-user .msg-avatar {
   background: var(--green-600);
-  color: var(--white);
+  color: var(--z-on-primary);
 }
 
 .msg-assistant .msg-avatar {
@@ -490,7 +490,7 @@ a {
 
 .msg-user .msg-bubble {
   background: var(--green-600);
-  color: var(--white);
+  color: var(--z-on-primary);
   border-bottom-right-radius: var(--r-sm);
 }
 
@@ -564,7 +564,7 @@ a {
 
 .msg-retry-btn:hover:not(:disabled) {
   background: var(--error);
-  color: var(--white);
+  color: var(--z-on-primary);
 }
 
 .msg-retry-btn:disabled {
@@ -636,7 +636,7 @@ a {
 }
 
 .pathway-card {
-  background: var(--white);
+  background: var(--z-surface);
   border-radius: var(--r-lg);
   padding: var(--sp-4);
   box-shadow: var(--shadow-sm);
@@ -693,7 +693,7 @@ a {
 
 /* Pathway panel */
 .pathway-panel {
-  background: var(--white);
+  background: var(--z-surface);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-md);
   padding: var(--sp-5);

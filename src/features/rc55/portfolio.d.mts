@@ -1,0 +1,12 @@
+import type {CourseId} from "../rc32/legacyRecords";
+import type {ReviewMark,ReviewRound,Stage} from "../rc54/reviewSession";
+export type ReviewTarget={course:"hifz";surah:number;start:number;end:number;stage:Stage}|{course:Exclude<CourseId,"hifz">};
+export type ReviewEntry={target:ReviewTarget;marks:ReviewMark[]};
+export type ResolveRound=(target:ReviewTarget)=>ReviewRound;
+export function canonicalEntry(value:unknown,resolve:ResolveRound):ReviewEntry;
+export function entryKey(entry:ReviewEntry):string;
+export function validateEntries(values:unknown,resolve:ResolveRound):ReviewEntry[];
+export function encodePortfolio(values:unknown,resolve:ResolveRound):string;
+export function decodePortfolio(raw:unknown,resolve:ResolveRound):ReviewEntry[];
+export function captureEntry(values:unknown,value:unknown,resolve:ResolveRound,replace?:boolean):ReviewEntry[];
+export function portfolioSummary(values:unknown,resolve:ResolveRound):{rounds:number;total:number;reviewed:number;counts:Record<ReviewMark,number>};

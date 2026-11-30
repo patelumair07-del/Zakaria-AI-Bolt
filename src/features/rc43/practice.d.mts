@@ -1,0 +1,12 @@
+import type {SurahMeta} from "../../zakaria-ai/quran/surahs";
+export type PracticeMode="number"|"name"|"verses";
+export type PracticeScope="all"|"first"|"last";
+export type PracticeResult={index:number;choice:string|null;outcome:"correct"|"incorrect"|"skipped"};
+export type PracticeState={mode:PracticeMode;scope:PracticeScope;queue:number[];position:number;results:PracticeResult[];review:boolean};
+export function makeQuestion(rows:SurahMeta[],mode:PracticeMode,index:number):{index:number;mode:PracticeMode;prompt:string;arabic:string;correct:string;options:string[];explanation:string;source:string};
+export function startSession(mode:PracticeMode,scope:PracticeScope):PracticeState;
+export function currentIndex(state:PracticeState):number|null;
+export function answerSession(state:PracticeState,rows:SurahMeta[],choice:string|null):PracticeState;
+export function advanceSession(state:PracticeState):PracticeState;
+export function reviewSession(state:PracticeState):PracticeState;
+export function sessionStats(state:PracticeState):{correct:number;incorrect:number;skipped:number;answered:number;total:number};

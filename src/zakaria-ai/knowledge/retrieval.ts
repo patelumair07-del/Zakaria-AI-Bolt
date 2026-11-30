@@ -1,3 +1,4 @@
+import {rankApproved} from "../../features/rc56/knowledgePipeline.mjs";
 import {
   type KnowledgeCategory,
   type KnowledgeDocument,
@@ -49,27 +50,17 @@ const ALL_CATEGORIES: KnowledgeCategory[] = [
 
 export function isVerified(doc: KnowledgeDocument): boolean {
   return (
+    !!doc && typeof doc === "object" &&
     doc.approved === true &&
     doc.verificationStatus === "verified" &&
-    !!doc.approvedBy?.trim() &&
-    !!doc.sourceTitle.trim() &&
-    !!doc.title.trim() &&
-    !!doc.content.trim()
+    [doc.approvedBy, doc.sourceTitle, doc.title, doc.content].every(value => typeof value === "string" && value.trim().length > 0)
   );
 }
 
 export function hasValidProvenance(doc: KnowledgeDocument): boolean {
+  if (!doc || !Object.prototype.hasOwnProperty.call(PROVENANCE_BY_CATEGORY, doc.category)) return false;
   const expected = PROVENANCE_BY_CATEGORY[doc.category];
   return expected !== undefined && doc.provenance === expected;
-}
-
-function matchesQuery(doc: KnowledgeDocument, query: string): boolean {
-  const q = query.toLowerCase();
-  return (
-    doc.title.toLowerCase().includes(q) ||
-    doc.content.toLowerCase().includes(q) ||
-    (doc.subcategory?.toLowerCase().includes(q) ?? false)
-  );
 }
 
 export function retrieveKnowledge(
@@ -77,16 +68,20 @@ export function retrieveKnowledge(
   category?: KnowledgeCategory,
   limit = 5,
 ): RetrievalResult {
-  const searchCategories: KnowledgeCategory[] = category
-    ? [category]
-    : ALL_CATEGORIES;
+  const searchCategories: KnowledgeCategory[] = category === undefined
+    ? ALL_CATEGORIES
+    : ALL_CATEGORIES.includes(category) ? [category] : [];
 
-  const results = searchCategories
-    .flatMap((cat) => modules[cat])
-    .filter(isVerified)
-    .filter(hasValidProvenance)
-    .filter((doc) => matchesQuery(doc, question))
-    .slice(0, limit);
+  // Quarantine duplicate IDs across the entire approved corpus, not just
+  // within the requested category. A category filter must not bypass it.
+  const corpus = ALL_CATEGORIES.flatMap(cat => modules[cat].filter(doc => !!doc && doc.category === cat))
+    .filter(isVerified).filter(hasValidProvenance);
+  const counts = new Map<string, number>();
+  for (const doc of corpus) {
+    if (typeof doc.id === "string" && doc.id.trim()) counts.set(doc.id, (counts.get(doc.id) ?? 0) + 1);
+  }
+  const eligible = corpus.filter(doc => counts.get(doc.id) === 1 && searchCategories.includes(doc.category));
+  const results = rankApproved(question, eligible, limit);
 
   if (results.length > 0) {
     return {

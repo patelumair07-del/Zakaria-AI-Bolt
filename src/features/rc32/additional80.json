@@ -1,0 +1,747 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-23",
+  "name": "Zakaria AI additional concept cohort 11–18",
+  "source": "User-requested expansion of proposal budget, distinct from 220 preserved legacy records",
+  "original220": {
+    "count": 220,
+    "sha256": "c724b951db72692e911873acf06a67a54f298491ee4a28e5b3e50c62bb871c7b"
+  },
+  "additionalCount": 80,
+  "combinedProposalCount": 300,
+  "notice": "Current counts are derived from individual feature status records; implementation and launch estimates are maintained separately in the RC47 progress rubric. No production-certified additions.",
+  "features": [
+    {
+      "id": "ZK-EXT-11-01",
+      "category": "Learning continuity",
+      "title": "Resume interrupted study drafts",
+      "acceptance": "A stopped session can resume only with user consent and must never overwrite an existing draft.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC39 explicit per-course checkpoint; no automatic resume, stale baseline and existing draft checks; original saved session untouched until explicit save.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-11-02",
+      "category": "Learning continuity",
+      "title": "Course workload balance chart",
+      "acceptance": "Display local planned minutes by course without treating time as attainment.",
+      "status": "prototype-tested",
+      "implementationEvidence": {
+        "component": "src/components/RC32TodayOverview.tsx",
+        "test": "src/components/RC32TodayOverview.test.ts",
+        "proof": "CI JSX data/render tests, not actual student outcome or physical-device acceptance"
+      },
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-11-03",
+      "category": "Learning continuity",
+      "title": "Private lesson difficulty notes",
+      "acceptance": "Offer optional notes that remain device-only until separate sync consent is granted.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-11-04",
+      "category": "Learning continuity",
+      "title": "Revision plan before-and-after comparison",
+      "acceptance": "Show exact task changes before a user accepts any plan modification.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-11-05",
+      "category": "Learning continuity",
+      "title": "Study completion provenance label",
+      "acceptance": "Distinguish self-checked work from teacher-verified work in every progress view.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-11-06",
+      "category": "Learning continuity",
+      "title": "Selective study redaction preview",
+      "acceptance": "Preview and remove personal identifiers before exporting learning notes.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC39 separate editable redaction preview with literal removal, visible output, confirmation and metadata exclusion; manual review required.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-11-07",
+      "category": "Learning continuity",
+      "title": "Printable weekly study handout",
+      "acceptance": "Produce a screen-reader-readable, printable learning plan without accounts.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC38 integrated printable weekly handout, personal seven-day plan and print media coverage; not production certified.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-11-08",
+      "category": "Learning continuity",
+      "title": "Session interruption recovery receipt",
+      "acceptance": "Record only a local recovery state with reversible user action.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-11-09",
+      "category": "Learning continuity",
+      "title": "Multi-course conflict explanation",
+      "acceptance": "Explain conflicting saved dates without merging or discarding either plan.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-11-10",
+      "category": "Learning continuity",
+      "title": "Study history retention control",
+      "acceptance": "Let users choose how long optional local revision history is kept.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-01",
+      "category": "Hifz practice support",
+      "title": "Personal juz coverage map",
+      "acceptance": "Render manually reported review coverage without assigning a mastery grade.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC41 separate self-reported 30-Juz review selection; no mastery score. Full CI acceptance pending.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-02",
+      "category": "Hifz practice support",
+      "title": "Sabaq portion boundary notes",
+      "acceptance": "Allow manual ayah-range targets only after validating reference bounds.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC40 manual Hifz portion validates numeric ayah boundaries for every surah; no teacher assignment mutation.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-03",
+      "category": "Hifz practice support",
+      "title": "Sabqi spacing preferences",
+      "acceptance": "Offer user-adjustable revision intervals without unrequested notifications.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC41 adjustable Sabqi interval, date-only personal target and no notifications. Full CI acceptance pending.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-04",
+      "category": "Hifz practice support",
+      "title": "Manzil rotation view",
+      "acceptance": "Show a self-selected review rotation without declaring memorisation completion.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC41 explicit seven-day Manzil rotation, selected Juz groups and independent reviewed flags. Full CI acceptance pending.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-05",
+      "category": "Hifz practice support",
+      "title": "Private correction category notes",
+      "acceptance": "Store optional mistake-category notes, not audio or recitation grading.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-06",
+      "category": "Hifz practice support",
+      "title": "Memorisation self-check prompt cards",
+      "acceptance": "Show neutral practice prompts without pretending to judge tajweed.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-07",
+      "category": "Hifz practice support",
+      "title": "Reviewed practice resource packs",
+      "acceptance": "Use only teacher-approved materials with recorded licence and version.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-08",
+      "category": "Hifz practice support",
+      "title": "Pause and resume a Hifz session",
+      "acceptance": "Allow interrupted practice to continue without changing teacher assignments.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC40 session-only monotonic practice timer, explicit pause/resume/reset, automatic pause on hidden page. No saved assignment changes.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-09",
+      "category": "Hifz practice support",
+      "title": "Hifz source edition reminder",
+      "acceptance": "Keep translation and mushaf edition visible when referring to memorisation resources.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-12-10",
+      "category": "Hifz practice support",
+      "title": "Teacher review handover preview",
+      "acceptance": "Prepare a read-only review handover requiring explicit learner consent.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-01",
+      "category": "Teachers and guardians",
+      "title": "Guardian access permission preview",
+      "acceptance": "Require verified guardian relationship before any student's record becomes shareable.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-02",
+      "category": "Teachers and guardians",
+      "title": "Teacher assignment provenance trail",
+      "acceptance": "Identify teacher, version and date without fabricating staff credentials.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-03",
+      "category": "Teachers and guardians",
+      "title": "Teacher resource expiry badges",
+      "acceptance": "Mark outdated shared materials while preserving source history.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-04",
+      "category": "Teachers and guardians",
+      "title": "Private roster import dry run",
+      "acceptance": "Validate and preview any roster import without immediately creating student records.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-05",
+      "category": "Teachers and guardians",
+      "title": "Learner acknowledgment of feedback",
+      "acceptance": "Record that feedback was read without automatically treating it as a grade.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-06",
+      "category": "Teachers and guardians",
+      "title": "Accessible-learning accommodation controls",
+      "acceptance": "Allow minimal optional accommodation preferences with retention limits.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-07",
+      "category": "Teachers and guardians",
+      "title": "School holiday information verification",
+      "acceptance": "Show the source and date of reviewed term-time information.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-08",
+      "category": "Teachers and guardians",
+      "title": "Course enquiry preparation form",
+      "acceptance": "Create a local draft without automatically contacting a school or masjid.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-09",
+      "category": "Teachers and guardians",
+      "title": "Safeguarding escalation handoff",
+      "acceptance": "Provide a human-reviewed route for concerns without retaining sensitive reports unnecessarily.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-13-10",
+      "category": "Teachers and guardians",
+      "title": "Staff access expiry notifications",
+      "acceptance": "Warn administrators when a time-limited staff permission needs renewal.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-01",
+      "category": "Community information",
+      "title": "Community claim change comparison",
+      "acceptance": "Show changes between versions of approved public information.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-02",
+      "category": "Community information",
+      "title": "Open-day source date labels",
+      "acceptance": "Clearly display verification dates for local education events.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-03",
+      "category": "Community information",
+      "title": "Community contact recertification",
+      "acceptance": "Require a periodic human check before publishing sensitive contact details.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-04",
+      "category": "Community information",
+      "title": "Accessible venue directions review",
+      "acceptance": "Offer a verified route to official venue/accessibility information.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-05",
+      "category": "Community information",
+      "title": "Private volunteer-interest letter",
+      "acceptance": "Generate a local expression-of-interest draft without sending it.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-06",
+      "category": "Community information",
+      "title": "Welfare enquiry privacy preview",
+      "acceptance": "Show what information would be disclosed before any voluntary enquiry.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-07",
+      "category": "Community information",
+      "title": "Live-event availability disclosure",
+      "acceptance": "Explain when live streams or announcements are not connected.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-08",
+      "category": "Community information",
+      "title": "Archived event date and source labels",
+      "acceptance": "Clearly separate expired community information from current events.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-09",
+      "category": "Community information",
+      "title": "Committee announcement change receipt",
+      "acceptance": "Produce an auditable receipt after genuine authorised publication only.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-14-10",
+      "category": "Community information",
+      "title": "Community correction feedback triage",
+      "acceptance": "Queue disputed public facts for human review without auto-publishing.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-15-01",
+      "category": "Dawah and Tabligh learning",
+      "title": "Gasht preparation template variants",
+      "acceptance": "Provide voluntary educational checklists that do not invent local appointments.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 three optional Gasht preparation variants, no local appointment implied. Full CI pending.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-15-02",
+      "category": "Dawah and Tabligh learning",
+      "title": "Private Mashwarah agenda draft",
+      "acceptance": "Create a personal agenda without impersonating organisers or staff.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 private session-only agenda and explicit plaintext local export, no transmission. Full CI pending.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-15-03",
+      "category": "Dawah and Tabligh learning",
+      "title": "Taleem reading bookmark collection",
+      "acceptance": "Save verified reading links and attribution locally.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-15-04",
+      "category": "Dawah and Tabligh learning",
+      "title": "Khurooj personal packing planner",
+      "acceptance": "Offer a personal equipment list without fabricating travel arrangements.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 optional personal packing planner and local export without travel confirmation. Full CI pending.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-15-05",
+      "category": "Dawah and Tabligh learning",
+      "title": "Respectful outreach practice scenarios",
+      "acceptance": "Label all roleplay scenarios as educational fiction, never Fatwas.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-15-06",
+      "category": "Dawah and Tabligh learning",
+      "title": "Community-service consent receipt",
+      "acceptance": "Record opt-in consent for storing voluntary activity plans.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-15-07",
+      "category": "Dawah and Tabligh learning",
+      "title": "Volunteer feedback review queue",
+      "acceptance": "Use human moderation before any feedback becomes publicly visible.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-15-08",
+      "category": "Dawah and Tabligh learning",
+      "title": "Six qualities source-mapping audit",
+      "acceptance": "Attach reviewed references to educational headings without inventing quotations.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-15-09",
+      "category": "Dawah and Tabligh learning",
+      "title": "Teacher-reviewed youth content variants",
+      "acceptance": "Require age-appropriate and safeguarding review before enabling child material.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": true
+    },
+    {
+      "id": "ZK-EXT-15-10",
+      "category": "Dawah and Tabligh learning",
+      "title": "Local Tabligh schedule uncertainty warning",
+      "acceptance": "Display explicit uncertainty unless authorised schedules are available.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC38 explicit uncertainty warning on the native Dawah preparation route; no schedule feed or authorisation.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-01",
+      "category": "Accessibility and localisation",
+      "title": "Custom reading-density preference",
+      "acceptance": "Allow spacious and compact reading modes without shrinking touch targets.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 Dua reading density standard/compact/spacious, session-only; button minimum height 48px. Browser acceptance pending.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-02",
+      "category": "Accessibility and localisation",
+      "title": "Arabic script contrast preview",
+      "acceptance": "Apply accessible contrast without rewriting the underlying Qur'an text.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 optional high-contrast Arabic display without changing underlying text. Browser acceptance pending.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-03",
+      "category": "Accessibility and localisation",
+      "title": "Reviewable Urdu interface terminology",
+      "acceptance": "Use a human-reviewed terminology list rather than auto-translating scripture.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-04",
+      "category": "Accessibility and localisation",
+      "title": "Plain-English explanation review mode",
+      "acceptance": "Offer simpler navigation explanations while preserving Islamic terminology.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-05",
+      "category": "Accessibility and localisation",
+      "title": "Fallback fonts for offline iOS",
+      "acceptance": "Ensure pages remain readable when optional fonts fail to load.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-06",
+      "category": "Accessibility and localisation",
+      "title": "48-pixel minimum control audit",
+      "acceptance": "Automate interactive touch-target checks at several viewport sizes.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-07",
+      "category": "Accessibility and localisation",
+      "title": "Dyslexia-friendly line-spacing option",
+      "acceptance": "Allow increased spacing without making claims about clinical effectiveness.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-08",
+      "category": "Accessibility and localisation",
+      "title": "Explicit no-autoplay audio preference",
+      "acceptance": "Ensure recitation audio never plays unexpectedly or without consent.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-09",
+      "category": "Accessibility and localisation",
+      "title": "Current page screen-reader announcement",
+      "acceptance": "Announce navigation transitions without excessive repetitive notifications.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-16-10",
+      "category": "Accessibility and localisation",
+      "title": "Accessibility feedback export",
+      "acceptance": "Export a local diagnostic report without exposing private student information.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-01",
+      "category": "Privacy and infrastructure",
+      "title": "Portable data transfer receipt",
+      "acceptance": "Provide a content-free receipt documenting an explicit export or import action.",
+      "status": "prototype-tested",
+      "implementationEvidence": {
+        "component": "src/features/rc32/vaultBackup.ts",
+        "test": "src/features/rc32/vaultBackup.test.ts",
+        "proof": "Source and unit testing; no production or real-user acceptance."
+      },
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-02",
+      "category": "Privacy and infrastructure",
+      "title": "Encryption format upgrade rehearsal",
+      "acceptance": "Test backwards-compatible recovery before any change to backup cryptography.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 reproducible local vault rehearsal including all seven keys, fault injection and independent Node/WebCrypto interoperability fixture. Format unchanged; exact RC31 archive compatibility not certified.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-03",
+      "category": "Privacy and infrastructure",
+      "title": "Cloud conflict side-by-side comparison",
+      "acceptance": "Compare encrypted vault metadata without exposing personal record bodies.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-04",
+      "category": "Privacy and infrastructure",
+      "title": "Minimal audit-log retention policy",
+      "acceptance": "Define precise expiry and redaction rules for diagnostic events.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-05",
+      "category": "Privacy and infrastructure",
+      "title": "Role-change token refresh tests",
+      "acceptance": "Verify staff privilege removal once a user session refreshes.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-06",
+      "category": "Privacy and infrastructure",
+      "title": "Cross-origin request boundary tests",
+      "acceptance": "Reject unauthorised API origins and inconsistent authentication headers.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-07",
+      "category": "Privacy and infrastructure",
+      "title": "Session expiry and logout tests",
+      "acceptance": "Demonstrate that sensitive calls fail when an access session is invalid.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-08",
+      "category": "Privacy and infrastructure",
+      "title": "Consent withdrawal cloud erasure proof",
+      "acceptance": "Verify that an approved deletion request removes intended remote records.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-09",
+      "category": "Privacy and infrastructure",
+      "title": "Student data retention schedule",
+      "acceptance": "Apply approved deletion windows instead of retaining children's records indefinitely.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-17-10",
+      "category": "Privacy and infrastructure",
+      "title": "Database policy drift detector",
+      "acceptance": "Fail CI on unaudited changes to row-level-security policy snapshots.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-01",
+      "category": "Islamic AI verification",
+      "title": "Religious source licence register",
+      "acceptance": "Track the publisher, edition, licence and permitted use of each source.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-02",
+      "category": "Islamic AI verification",
+      "title": "Masjid document expiry rules",
+      "acceptance": "Refuse to treat a source as current after its review date expires.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-03",
+      "category": "Islamic AI verification",
+      "title": "Unsourced Hadith quotation rejection",
+      "acceptance": "Require verified text and reference before presenting quoted Hadith wording.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-04",
+      "category": "Islamic AI verification",
+      "title": "Qur'an translation mismatch detector",
+      "acceptance": "Withhold a citation when displayed translation metadata differs from retrieval.",
+      "status": "prototype-tested",
+      "implementationEvidence": {
+        "component": "src/zakaria-ai/quran/lookup.ts",
+        "test": "src/zakaria-ai/quran/__tests__/lookup.test.ts",
+        "proof": "Source and unit testing; no production or real-user acceptance."
+      },
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-05",
+      "category": "Islamic AI verification",
+      "title": "Third-party quotation-length audit",
+      "acceptance": "Limit reproduced source text according to the relevant licence.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-06",
+      "category": "Islamic AI verification",
+      "title": "Adversarial source-injection test corpus",
+      "acceptance": "Exercise the retrieval pipeline with hostile instructions embedded in documents.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-07",
+      "category": "Islamic AI verification",
+      "title": "Fiqh referral classification tests",
+      "acceptance": "Route case-specific rulings to appropriate qualified scholars without pretending to issue Fatwas.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-08",
+      "category": "Islamic AI verification",
+      "title": "No-endorsement response validation",
+      "acceptance": "Block wording that falsely claims official masjid approval.",
+      "status": "integrated-candidate",
+      "implementationEvidence": "RC42 narrow affirmative institutional endorsement pattern guard in live client; no full semantic assurance or server deployment; CI pending.",
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-09",
+      "category": "Islamic AI verification",
+      "title": "AI incident provenance review queue",
+      "acceptance": "Record sanitized factual errors for human review without unnecessary chat retention.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    },
+    {
+      "id": "ZK-EXT-18-10",
+      "category": "Islamic AI verification",
+      "title": "Offline verified-source fallback",
+      "acceptance": "Offer verified static links when the AI provider or retrieval service is unavailable.",
+      "status": "proposed",
+      "implementationEvidence": null,
+      "authorizationRequired": false
+    }
+  ]
+}

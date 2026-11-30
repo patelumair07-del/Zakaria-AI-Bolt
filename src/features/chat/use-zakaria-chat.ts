@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "./types";
 import {
   createUserMessage,
@@ -6,45 +6,31 @@ import {
   createLoadingMessage,
   createErrorMessage,
 } from "./demo-responses";
-import { demoProvider } from "../../zakaria-ai/provider/demo";
-import {
-  liveProvider,
-  ProviderNotConfiguredError,
-  ProviderUnavailableError,
-} from "../../zakaria-ai/provider/live";
-import type { AiProvider } from "../../zakaria-ai/provider/types";
+import {MAX_CHAT_LENGTH} from "../../zakaria-ai/provider/requestLimits";
+import {generateChatReply,type ChatSendMode} from "./sendPolicy";
+import { subscribeSession } from "../rc35/stagingSession";
+import type { ChatConnectionStatus } from "./display-safety";
 
-/**
- * Chat hook — manages message state and the send flow.
- *
- * Two distinct failure modes:
- *
- * - ProviderNotConfigured: the edge function confirmed no AI provider is
- *   set up. Falls back to demo mode and caches that decision for the session.
- *   Demo responses are always labelled as prototype — never presented as
- *   genuine AI.
- *
- * - ProviderUnavailable: network failure, timeout, auth error, or server
- *   error. Shows a visible error message. Never falls back to demo, so
- *   users never mistake a demo response for a real AI answer after a
- *   live-provider failure.
- */
-
-const activeProvider: AiProvider = liveProvider;
-let liveProviderAvailable = true;
-
+/** Local chat by default; live staging sends are explicit, single-question actions. */
 export function useZakariaChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const abortRef = useRef(false);
+  const [connectionStatus, setConnectionStatus] = useState<ChatConnectionStatus>("unverified");
+  const requestId = useRef(0);
+  const busy = useRef(false);
+  const pending=useRef<AbortController|null>(null);
   const lastMessageRef = useRef<string>("");
+  const lastMode=useRef<ChatSendMode>("offline");
 
-  const sendMessage = useCallback(async (text: string) => {
+  const sendMessage = useCallback(async (text: string,mode:ChatSendMode="offline") => {
     const trimmed = text.trim();
-    if (!trimmed || isLoading) return;
+    if (!trimmed || trimmed.length>MAX_CHAT_LENGTH || busy.current) return;
+    const controller=new AbortController();pending.current=controller;
 
-    abortRef.current = false;
+    const ticket=++requestId.current;
+    busy.current=true;
     lastMessageRef.current = trimmed;
+    lastMode.current=mode;
     setIsLoading(true);
 
     const userMsg = createUserMessage(trimmed);
@@ -52,40 +38,18 @@ export function useZakariaChat() {
     setMessages((prev) => [...prev, userMsg, loadingMsg]);
 
     try {
-      let result;
-      if (liveProviderAvailable) {
-        try {
-          result = await activeProvider.generate({
-            message: trimmed,
-            history: messages,
-          });
-        } catch (err) {
-          if (err instanceof ProviderNotConfiguredError) {
-            // Provider not configured — safe to fall back to demo.
-            // Demo responses are always labelled as prototype.
-            liveProviderAvailable = false;
-            result = await demoProvider.generate({ message: trimmed });
-          } else if (err instanceof ProviderUnavailableError) {
-            // Provider is configured but currently unreachable.
-            // Show a visible error — never present demo as live AI.
-            throw new Error(err.message);
-          } else {
-            throw err;
-          }
-        }
-      } else {
-        result = await demoProvider.generate({ message: trimmed });
-      }
+      const result=await generateChatReply(trimmed,mode,controller.signal);
+      if (ticket!==requestId.current||controller.signal.aborted) return;
 
-      if (abortRef.current) return;
-
+      setConnectionStatus(result.mode === "live" ? "live" : "demo");
       const assistantMsg = createAssistantMessage(result.content, result.mode, result.source);
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== loadingMsg.id),
         assistantMsg,
       ]);
     } catch (err) {
-      if (abortRef.current) return;
+      if (ticket!==requestId.current) return;
+      setConnectionStatus("unavailable");
       const errorText =
         err instanceof Error && err.message.length > 0
           ? err.message
@@ -96,21 +60,29 @@ export function useZakariaChat() {
         errorMsg,
       ]);
     } finally {
-      setIsLoading(false);
+      if(ticket===requestId.current){pending.current=null;busy.current=false;setIsLoading(false);}
     }
-  }, [isLoading, messages]);
+  }, []);
 
   const clearChat = useCallback(() => {
-    abortRef.current = true;
+    requestId.current++;
+    pending.current?.abort();pending.current=null;
+    busy.current=false;
+    lastMessageRef.current="";lastMode.current="offline";
+    setConnectionStatus("unverified");
     setMessages([]);
     setIsLoading(false);
   }, []);
 
-  const retryLastMessage = useCallback(() => {
-    if (isLoading || !lastMessageRef.current) return;
-    setMessages((prev) => prev.filter((m) => m.status !== "error"));
-    sendMessage(lastMessageRef.current);
-  }, [isLoading, sendMessage]);
+  useEffect(()=>{const unsubscribe=subscribeSession(clearChat);return()=>{unsubscribe();requestId.current++;pending.current?.abort();pending.current=null;busy.current=false;}},[clearChat]);
 
-  return { messages, isLoading, sendMessage, clearChat, retryLastMessage };
+  const retryLastMessage = useCallback(() => {
+    if (busy.current || !lastMessageRef.current) return;
+    const mode=lastMode.current;
+    if(mode==="staging-live"&&!window.confirm("Send this question again to the staging AI service? No conversation history will be included. A request may incur provider usage."))return;
+    setMessages((prev) => prev.filter((m) => m.status !== "error"));
+    void sendMessage(lastMessageRef.current,mode);
+  }, [sendMessage]);
+
+  return { messages, isLoading, connectionStatus, sendMessage, clearChat, retryLastMessage };
 }

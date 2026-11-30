@@ -1,0 +1,124 @@
+name: RC44 Full application acceptance
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rc44-acceptance-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'zakaria-rc32-lockfile-ci-20261123')
+    name: Locked React application / Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.16.0', '24']
+    env:
+      VITE_ZAKARIA_STAGING_AUTH: 'false'
+      VITE_ZAKARIA_STAGING_LIVE_AI: 'false'
+      VITE_ZAKARIA_STAGING_VAULT: 'false'
+      VITE_ZAKARIA_STAGING_TIMETABLE: 'false'
+    steps:
+      - name: Runner health
+        run: |
+          echo "Runner ready"
+          uname -a
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Locked install, mandatory unit tests and production build
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          node scripts/rc47-offline-check.mjs
+          node scripts/rc48-offline-check.mjs
+          node scripts/rc49-offline-check.mjs
+          node scripts/rc49-isolation-evidence-check.mjs
+          node scripts/rc51-identity-check.mjs
+          node scripts/rc52-sources-check.mjs
+          node scripts/rc53-guide-check.mjs
+          node scripts/rc58-crypto-check.mjs
+          node scripts/rc58-followup-check.mjs
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm test
+          npm run build
+          test -s dist/index.html
+          node --check scripts/staging-vault-isolation.mjs
+          node scripts/audit-production-bundle.mjs dist
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          node scripts/rc63-release-transfer.mjs pack dist "$tmp/transfer" "${GITHUB_SHA}" > "$tmp/receipt.json"
+          digest=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).manifestSha256' "$tmp/receipt.json")
+          node scripts/rc63-release-transfer.mjs restore "$tmp/transfer" "$tmp/restored" "${GITHUB_SHA}" "$digest"
+          node scripts/rc59-reproducible-build.mjs dist "$tmp/restored"
+  chromium:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'zakaria-rc32-lockfile-ci-20261123')
+    name: Actual built-app Chromium acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      VITE_ZAKARIA_STAGING_AUTH: 'false'
+      VITE_ZAKARIA_STAGING_LIVE_AI: 'false'
+      VITE_ZAKARIA_STAGING_VAULT: 'false'
+      VITE_ZAKARIA_STAGING_TIMETABLE: 'false'
+    steps:
+      - name: Runner health
+        run: echo "Browser runner ready"
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '22.16.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: All-route smoke and existing interaction and recovery suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/zakaria-rc44-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then cat /tmp/zakaria-rc44-preview.log; exit 1; fi
+          result=0
+          node scripts/rc44-all-route-browser.mjs || result=1
+          node scripts/rc32-home-browser.mjs || result=1
+          node scripts/rc32-native-storage-browser.mjs || result=1
+          node scripts/rc51-brand-browser.mjs || result=1
+          node scripts/rc52-source-browser.mjs || result=1
+          node scripts/rc53-guide-browser.mjs || result=1
+          node scripts/rc54-review-browser.mjs || result=1
+          node scripts/rc55-portfolio-browser.mjs || result=1
+          node scripts/rc56-knowledge-browser.mjs || result=1
+          node scripts/rc57-source-assistant-browser.mjs || result=1
+          node scripts/rc58-portfolio-browser.mjs || result=1
+          node scripts/rc60-privacy-browser.mjs || result=1
+          bash scripts/rc62-synthetic-acceptance.sh || result=1
+          exit "$result"
+      - name: Preserve synthetic browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc44-browser-evidence
+          path: test-results/rc44/
+          if-no-files-found: warn
+          retention-days: 7

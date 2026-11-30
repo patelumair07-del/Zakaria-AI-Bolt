@@ -1,0 +1,7 @@
+.rc57-source-assistant{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.rc57-source-assistant form{display:grid;gap:.55rem;min-width:0}
+.rc57-source-assistant form select,.rc57-source-assistant form input,.rc57-source-assistant textarea{box-sizing:border-box;max-width:100%;width:100%;min-width:0;border:1px solid var(--z-line);border-radius:8px;padding:.65rem;background:var(--z-surface);color:var(--z-ink);font:inherit}
+.rc57-source-assistant form select,.rc57-source-assistant form input,.rc57-source-assistant button{min-height:44px}
+.rc57-source-assistant textarea{resize:vertical;white-space:pre-wrap}
+.rc57-source-assistant article{margin:.75rem 0;padding:.75rem;border:1px solid var(--z-line);border-radius:8px;min-width:0}
+.rc57-source-assistant a:focus-visible,.rc57-source-assistant input:focus-visible,.rc57-source-assistant select:focus-visible,.rc57-source-assistant button:focus-visible{outline:2px solid var(--z-focus);outline-offset:2px}
