@@ -179,12 +179,12 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
             </div>
           ) : <p className="msg-source" role="note">The source link could not be validated and was withheld.</p>;
         })()}
-        {isError && (
+        {(isError || message.status === "cancelled") && (
           <button
             className="msg-retry-btn"
             onClick={onRetry}
             disabled={isLoading}
-            aria-label="Retry last message"
+            aria-label={isError ? "Retry last message" : "Send last message again"}
           >
             Try again
           </button>
