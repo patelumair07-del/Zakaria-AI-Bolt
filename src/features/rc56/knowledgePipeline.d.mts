@@ -1,6 +1,8 @@
 import type {KnowledgeCategory,KnowledgeDocument} from "../../zakaria-ai/knowledge/types";
 import type {WebsiteSource} from "../rc52/websiteSources.mjs";
-export type SourceDraft={category:KnowledgeCategory;language:KnowledgeDocument["language"];title:string;claim:string;sourceTitle:string;sourceReference:string;websiteId:string;reviewQuestion:string};
+export const TABLIGH_TOPIC_LABELS: Readonly<Record<"qualities"|"taleem"|"mashwarah"|"gasht"|"khurooj"|"sharing"|"general",string>>;
+export type TablighTopic = keyof typeof TABLIGH_TOPIC_LABELS;
+export type SourceDraft={category:KnowledgeCategory;language:KnowledgeDocument["language"];title:string;claim:string;sourceTitle:string;sourceReference:string;websiteId:string;reviewQuestion:string;tablighTopic:TablighTopic|""};
 export function sourceDraft(v:unknown,sources:readonly WebsiteSource[]):SourceDraft;
 export function validateBatch(v:unknown,sources:readonly WebsiteSource[]):SourceDraft[];
 export function saveDraft(rows:unknown,draft:unknown,index:number|null,sources:readonly WebsiteSource[]):SourceDraft[];
