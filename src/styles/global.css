@@ -964,3 +964,38 @@ section[id] {
   outline: 2px solid var(--green-600);
   outline-offset: 2px;
 }
+
+.chat-context-preview {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--cream-50);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+.chat-context-preview summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--ink);
+}
+.chat-context-preview ol {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding-left: 22px;
+}
+.chat-context-preview li {
+  overflow-wrap: anywhere;
+}
+.chat-context-preview li p {
+  margin: 3px 0 0;
+  white-space: pre-wrap;
+}
+.chat-context-preview > p {
+  margin: 8px 0 0;
+}
+.chat-context-preview summary:focus-visible {
+  outline: 2px solid var(--green-600);
+  outline-offset: 3px;
+}
