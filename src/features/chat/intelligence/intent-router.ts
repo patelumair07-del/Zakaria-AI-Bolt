@@ -5,7 +5,9 @@
  */
 export type StudyIntent =
   | "quran_source" | "hadith_source" | "hifz_practice" | "arabic_vocabulary"
-  | "quiz" | "revision" | "explain" | "compare" | "community_information" | "general";
+  | "quiz" | "revision" | "explain" | "compare" | "community_information"
+  | "worship_practice" | "tabligh_dawah" | "masjid_services"
+  | "education_information" | "community_support" | "wellbeing_support" | "general";
 export type IntentConfidence = "high" | "medium" | "low";
 export interface IntentSuggestion {
   intent: StudyIntent;
@@ -22,7 +24,13 @@ const rules: Array<{ intent: StudyIntent; terms: string[]; source?: boolean; rea
   { intent: "revision", terms: ["help me revise", "revision plan", "revise", "recap", "active recall"], reason: "Revision or recap language detected." },
   { intent: "compare", terms: ["compare", "difference between", "versus", "vs"], reason: "A comparison was requested." },
   { intent: "explain", terms: ["explain", "teach me", "step by step", "what does it mean"], reason: "An explanation was requested." },
-  { intent: "community_information", terms: ["zakaria masjid", "masjid timetable", "jamaat time", "madrasah", "education centre"], source: true, reason: "Local institutional information requested; only reviewed official sources may answer it." },
+  { intent: "tabligh_dawah", terms: ["tabligh", "tablighi", "da'wah", "dawah", "khurooj", "gasht", "mashwarah", "mashwara", "tabligh taleem", "six points"], source: true, reason: "Tabligh or Da'wah topic detected; use reviewed material for factual or practice-specific claims." },
+  { intent: "worship_practice", terms: ["salah", "salat", "namaz", "wudu", "wudhu", "ghusl", "dua", "du'a", "dhikr", "zikr", "fasting", "sawm", "zakat", "sadaqah", "hajj", "umrah", "tahajjud", "taraweeh"], source: true, reason: "Worship or devotional-practice topic detected; do not present this hint as a ruling." },
+  { intent: "masjid_services", terms: ["shahada", "nikah", "janazah", "janaza", "funeral service", "masjid contact", "mosque contact", "visitor information"], source: true, reason: "Masjid service information requested; only verified local information should be used." },
+  { intent: "education_information", terms: ["madrasah", "madrasa", "rida boys", "rida girls", "rida early years", "education centre", "education center", "alimiyyah", "sanatayn", "nazirah", "naazirah", "tajweed class", "admissions", "school term", "nursery"], source: true, reason: "Islamic education or institutional information detected; verify local details before answering." },
+  { intent: "community_support", terms: ["volunteer", "charity", "food support", "welfare support", "youth activity", "youth activities", "family support", "community event", "community activities", "women's class", "ladies class"], source: true, reason: "Community support or activity information requested; verify local availability." },
+  { intent: "wellbeing_support", terms: ["wellbeing", "well-being", "counselling", "counseling", "grief support", "family advice", "stress support"], reason: "Wellbeing support topic detected; the hint does not assess needs or replace qualified support." },
+  { intent: "community_information", terms: ["zakaria masjid", "masjid timetable", "jamaat time", "jamaat timetable", "prayer timetable", "madrasah contact", "education centre contact"], source: true, reason: "Local institutional information requested; only reviewed official sources may answer it." },
 ];
 function containsTerm(text: string, term: string): boolean {
   const words = " " + text.replace(/[^a-z0-9]+/g, " ") + " ";
