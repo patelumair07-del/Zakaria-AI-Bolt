@@ -15,16 +15,28 @@ function categoryFor(intent: StudyIntent, input: string): KnowledgeCategory | nu
   switch (intent) {
     case "quran_source": return "quran";
     case "hadith_source": return "hadith";
+    case "islamic_knowledge": return "islamic";
     case "worship_practice": return "worship";
     case "tabligh_dawah": return "tabligh";
     case "masjid_services":
     case "community_information": return "zakaria";
-    case "education_information": return /\brida\b/i.test(input) ? "rida" : "zakaria";
+    case "education_information": return /\brida\b|رضا\s*(?:بوائز|گرلز)/iu.test(input) ? "rida" : "zakaria";
     case "community_support":
     case "wellbeing_support": return "community";
     default: return null;
   }
 }
+
+const CATEGORY_LABELS: Record<KnowledgeCategory, string> = {
+  islamic: "general Islamic knowledge",
+  quran: "Qur'an",
+  hadith: "Hadith",
+  worship: "worship and practice",
+  tabligh: "Tabligh and Da'wah",
+  zakaria: "Zakaria Masjid and community",
+  rida: "Rida education",
+  community: "community support",
+};
 
 /**
  * The general chat is not yet connected to reviewed-record retrieval.
@@ -47,7 +59,7 @@ export function evaluateChatAnswerPolicy(input: string): ChatAnswerPolicy {
   const category = categoryFor(suggestion.intent, input);
   const status = getVerifiedModuleStatus();
   const verifiedRecordCount = category ? status[category] : 0;
-  const categoryLabel = category ? category.replace(/_/g, " ") : "reviewed";
+  const categoryLabel = category ? CATEGORY_LABELS[category] : "reviewed";
   const availability = verifiedRecordCount > 0
     ? `There are ${verifiedRecordCount} verified record(s) in the ${categoryLabel} library, but the main chat is not yet connected to retrieve and quote them safely.`
     : `The ${categoryLabel} knowledge library currently has no verified records.`;
