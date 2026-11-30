@@ -1,12 +1,13 @@
 import { isValidRef } from "../../zakaria-ai/quran/parse";
 import type { ChatSourceMeta } from "./types";
 
-export type ChatConnectionStatus = "unverified" | "live" | "demo" | "unavailable";
+export type ChatConnectionStatus = "unverified" | "live" | "demo" | "unavailable" | "guarded";
 export const CONNECTION_LABELS: Record<ChatConnectionStatus, string> = {
   unverified: "AI connection unverified — responses may be unavailable or demo-only.",
   live: "A live AI response was received. Verify religious claims with trustworthy sources.",
   demo: "Prototype responses only — no verified live AI response.",
   unavailable: "AI service unavailable — no live answer was returned.",
+  guarded: "Source-sensitive question held back — no ungrounded AI answer was generated.",
 };
 /**
  * A link shape check, NOT independent verification of a verse's text, translation or meaning.

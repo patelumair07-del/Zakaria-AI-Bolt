@@ -6,12 +6,14 @@ import {
   createLoadingMessage,
   createErrorMessage,
   createCancelledMessage,
+  createGuardedMessage,
 } from "./demo-responses";
 import {MAX_CHAT_LENGTH} from "../../zakaria-ai/provider/requestLimits";
 import {generateChatReply,type ChatSendMode} from "./sendPolicy";
 import { subscribeSession } from "../rc35/stagingSession";
 import type { ChatConnectionStatus } from "./display-safety";
 import { buildLiveConversationContext } from "./conversation-context";
+import { evaluateChatAnswerPolicy } from "./answer-policy";
 import {AI_RESPONSE_MODE_LABELS,DEFAULT_AI_RESPONSE_MODE,type AiResponseMode} from "./response-modes";
 
 /** Local chat by default; sending earlier messages requires a separate user opt-in. */
@@ -39,11 +41,18 @@ export function useZakariaChat() {
   ) => {
     const trimmed = text.trim();
     if (!trimmed || trimmed.length>MAX_CHAT_LENGTH || busy.current) return;
-    const controller=new AbortController();pending.current=controller;
 
+    lastMessageRef.current = trimmed;
+    const policy = evaluateChatAnswerPolicy(trimmed);
+    if (!policy.allowModel) {
+      setMessages((prev) => [...prev, createUserMessage(trimmed), createGuardedMessage(policy.message ?? "No reviewed source is connected to this question yet.")]);
+      setConnectionStatus("guarded");
+      return;
+    }
+
+    const controller=new AbortController();pending.current=controller;
     const ticket=++requestId.current;
     busy.current=true;
-    lastMessageRef.current = trimmed;
     lastMode.current=mode;
     lastResponseMode.current=responseMode;
     const history = mode === "staging-live"

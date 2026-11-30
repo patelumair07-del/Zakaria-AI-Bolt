@@ -62,3 +62,13 @@ export function createCancelledMessage(): ChatMessage {
     timestamp: Date.now(),
   };
 }
+
+export function createGuardedMessage(message: string): ChatMessage {
+  return {
+    id: crypto.randomUUID(),
+    role: "assistant",
+    content: message,
+    status: "guarded",
+    timestamp: Date.now(),
+  };
+}
