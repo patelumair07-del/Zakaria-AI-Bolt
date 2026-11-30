@@ -79,7 +79,7 @@ check('existing privacy controls and chat transcript remain', () => {
   assert.match(app, /activeSection === "chat" && <ChatSection/);
 });
 check('primary desktop header shows only essential destinations', () => {
-  assert.match(header, /PRIMARY_QUICK_LINK_IDS = new Set<NavSection>\(\["chat", "daily-deen", "explore"\]\)/);
+  assert.match(header, /PRIMARY_QUICK_LINK_IDS = new Set<NavSection>\(\["chat", "daily-deen", "explore", "updates"\]\)/);
   assert.match(header, /aria-label="Seven main pages"/);
 });
 check('all remaining main pages still exist in accessible More menu', () => {
