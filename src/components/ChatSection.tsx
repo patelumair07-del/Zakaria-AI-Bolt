@@ -22,6 +22,7 @@ interface ChatSectionProps {
   conversationContextCount: number;
   onConversationContextChange: (enabled: boolean) => void;
   onRetry: () => void;
+  onStop: () => void;
   onClear?: () => void;
   onExampleClick: (prompt: string) => void;
   messagesEndRef: React.RefObject<HTMLDivElement>;
@@ -39,6 +40,7 @@ export function ChatSection({
   conversationContextCount,
   onConversationContextChange,
   onRetry,
+  onStop,
   onClear,
   onExampleClick,
   messagesEndRef,
@@ -99,6 +101,7 @@ export function ChatSection({
             <SendIcon />
           </button>
         </div>
+        {isLoading&&<button type="button" className="msg-retry-btn" onClick={onStop} aria-label="Stop current response">Stop response</button>}
 
         {input.trim().length>0&&<div className="rc101-chat-hints" role="note" aria-label="On-device study suggestions"><span>On-device suggestion: <strong>{intentLabel}</strong></span><span>Script hint: <strong>{languageHint.hint}</strong></span>{intentHint.requiresReviewedSources&&<span className="rc101-source-hint">Use reviewed sources for this topic; no source has been verified by this hint.</span>}</div>}
 
@@ -157,6 +160,7 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
     <div className={`msg ${isUser ? "msg-user" : "msg-assistant"} ${isError ? "msg-error" : ""}`}>
       <div className="msg-avatar" aria-label={isUser?"You":"Zakaria AI"}>{isUser ? "You" : <HeaderLogo/>}</div>
       <div className="msg-bubble">
+        {message.status === "cancelled"&&<span className="prototype-label">Response stopped</span>}
         {message.content}
         {!isUser && !isError && message.status === "demo" && (
           <span className="prototype-label">Prototype response — no live AI is connected</span>
