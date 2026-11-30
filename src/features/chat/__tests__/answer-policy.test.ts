@@ -11,10 +11,13 @@ describe("governed chat answer policy", () => {
   it.each([
     ["Find the Qur'an verse about patience", "quran_source", "quran"],
     ["Is this hadith authentic?", "hadith_source", "hadith"],
+    ["What is an Islamic ruling on this?", "islamic_knowledge", "islamic"],
+    ["Explain the basics of fiqh", "islamic_knowledge", "islamic"],
     ["How do I perform wudu?", "worship_practice", "worship"],
     ["What is the purpose of gasht in Tabligh?", "tabligh_dawah", "tabligh"],
     ["How do I arrange a Nikah at the masjid?", "masjid_services", "zakaria"],
     ["Tell me about Rida Girls admissions", "education_information", "rida"],
+    ["رضا گرلز کے داخلے کب ہیں؟", "education_information", "rida"],
     ["Are there youth activities?", "community_support", "community"],
     ["I need grief support", "wellbeing_support", "community"],
     ["What time is Jamaat at Zakaria Masjid?", "community_information", "zakaria"],
