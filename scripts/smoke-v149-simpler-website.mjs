@@ -37,9 +37,11 @@ check('homepage does not claim mosque affiliation or production AI', () => {
   assert.match(hero, /Not an official mosque service/);
   assert.match(hero, /AI chat may be unavailable while testing/);
 });
-check('three and only three accessible quick-choice actions', () => {
-  const found = [...home.matchAll(/id: "(chat|explore|daily-deen)"/g)].map(m => m[1]);
-  assert.deepEqual(found, ['chat','explore','daily-deen']);
+check('four accessible quick-choice actions include community navigation', () => {
+  const found = [...home.matchAll(/id: "(chat|explore|daily-deen|updates)"/g)].map(m => m[1]);
+  assert.deepEqual(found, ['chat','explore','daily-deen','updates']);
+  assert.match(home, /Community & the masjid/);
+  assert.match(home, /visitor guidance, community information/);
   assert.match(home, /FIRST_STEPS\.map/);
 });
 check('home buttons navigate using real route state, not fake endpoints', () => {
