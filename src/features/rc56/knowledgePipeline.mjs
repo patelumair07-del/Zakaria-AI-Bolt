@@ -4,7 +4,7 @@ const draftKeys=["category","language","title","claim","sourceTitle","sourceRefe
 const legacyDraftKeys=draftKeys.filter(k=>k!=="tablighTopic");
 function exact(v,keys){return !!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(v,k))}
 function field(v,max,required=true){if(typeof v!=="string"||v.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(v))throw Error("Invalid draft text.");const out=v.trim();if(required&&!out)throw Error("Complete the required source fields.");return out}
-function draftIdentity(d){return JSON.stringify([d.category,d.language,d.title,d.claim,d.sourceTitle,d.sourceReference,d.websiteId].map(s=>s.normalize("NFKC").toLowerCase().replace(/\s+/gu," ").trim()))}
+function draftIdentity(d){return JSON.stringify([d.category,d.language,d.title,d.claim,d.sourceTitle,d.sourceReference,d.websiteId,d.tablighTopic??""].map(s=>s.normalize("NFKC").toLowerCase().replace(/\s+/gu," ").trim()))}
 function normalise(s){return s.normalize("NFKD").replace(/\p{M}/gu,"").replace(/\u0640/gu,"").normalize("NFKC").toLowerCase().replace(/[’'ʼ]/gu,"").replace(/[^\p{L}\p{N}]+/gu," ").trim()}
 function queryTerms(q){if(typeof q!=="string"||q.length>1200)return [];const stop=new Set("a an the is are was were what how why where when who which can could should would do does did i me my you your of in on to for and or about please tell explain give with from it this that".split(" "));const terms=[...new Set(normalise(q).split(/\s+/u).filter(t=>t.length>1&&!stop.has(t)))];return terms.length<=24?terms:[]}
 export function sourceDraft(v,allowedSources){
