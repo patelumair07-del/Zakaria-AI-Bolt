@@ -120,7 +120,22 @@ The Node 22 and Node 24 real React jobs both succeeded.
 
 The candidate's own release-gates document still requires private HTTPS staging, real-account/session/privacy acceptance, qualified Islamic and safeguarding review, current Masjid/Rida fact approval, and explicit owner production authorisation.
 
-## 5A. Existing knowledge corpus found in the selected baseline
+## 5. Chat architecture found in the selected baseline
+
+The selected candidate is not merely a static UI. Source inspection confirms an actual server-mediated chat path:
+
+- React `useZakariaChat` uses `liveProvider`; the browser calls the Supabase Edge Function and does not hold the Groq provider secret.
+- The Edge Function is `supabase/functions/zakaria-ai-chat/index.ts`. It validates bounded input/history, checks topic scope and privacy/safeguarding gates, applies database-backed provider quotas, and calls Groq server-side when configured.
+- The Edge Function uses `VERIFIED_ZAKARIA_KNOWLEDGE` with `rankReviewedChatKnowledge` and injects matching reviewed summaries into the model context. It also checks official local sources, handles current local timetable/event claims conservatively, and uses direct exact-reference retrieval for supported Qur'an and Hadith requests.
+- The UI has three response styles: Clear answer, Study together and Prepare for a scholar. Scholar-prep is a question-preparation aid, not a fatwa or a promise of direct scholar access.
+- Chat history sharing is opt-in. The hook includes cancellation, retry and safeguards against sending recognised private information.
+- In production, an unconfigured provider is supposed to produce an explicit error; scripted demo fallback is development-only.
+
+**What this proves:** the original candidate has a real AI integration architecture, retrieval and safety controls in source, not just a demo response generator.
+
+**What this does not prove:** that the Supabase project and Groq secret are currently configured, deployed, correctly bound to the intended project, or accepted in live staging. The exact-head CI is not a live-provider test. Those facts still require isolated staging inspection and a deliberately approved test.
+
+## 6. Existing knowledge corpus found in the selected baseline
 
 A direct source audit of `supabase/functions/_shared/zakaria-knowledge.ts` found **39 static knowledge records** in the selected PR #20 candidate:
 
@@ -144,7 +159,7 @@ Important limitations:
 
 This corrects a potentially misleading inference from the later RC56/RC114 branch: that separate candidate's eight-category library was empty, but **the selected advanced PR #20 baseline does contain the 39 records above**. Do not delete or replace them during recovery. Audit them individually for source freshness, claim accuracy, review authority and retrieval behaviour.
 
-## 6. Known blockers
+## 7. Known blockers
 
 1. **Deployment mismatch:** the public Netlify URL serves a separate static concept preview; its source/commit and Netlify project configuration have not been identified.
 2. **No authorised production release:** PR #20 remains draft and unmerged; no release approval exists.
@@ -154,14 +169,14 @@ This corrects a potentially misleading inference from the later RC56/RC114 branc
 6. **Safeguarding:** qualified safeguarding review and documented human escalation are still required before broad community/minor use.
 7. **Product acceptance:** passing CI does not replace manual real-device, keyboard, screen-reader and community-user acceptance.
 
-## 7. Audit artefacts created
+## 8. Audit artefacts created
 
 - [Original 100 acceptance matrix](./ORIGINAL-100-ACCEPTANCE-MATRIX.md): all 100 register entries extracted, with register metadata preserved and acceptance status explicitly set to NOT AUDITED.
 - [Native 24-route acceptance matrix](./NATIVE-24-ROUTE-ACCEPTANCE-MATRIX.md): all 24 actual tab destinations mapped to their React implementation and required acceptance checks. Source mapping is not completion evidence.
 
 The source register contains 10 groups of 10 (100 entries), with 71 linked-page, 6 official-source and 23 planned metadata. Within those 100 records, 97 have `recovered` origin and 3 have `proposed` origin. The separate 120-item extension backlog remains separate and is not part of the original-100 acceptance denominator.
 
-## 8. Immediate plan
+## 9. Immediate plan
 
 ### Phase A — freeze the baseline
 - Keep PR #20 and its ancestry intact.
@@ -186,7 +201,7 @@ Prioritise the complete community companion, real source-grounded chat, verified
 ### Phase E — release gates
 Run exact-head CI, real-account isolated staging, provider failure/security checks, browser/device/accessibility acceptance, named editorial/safeguarding review and explicit owner release approval.
 
-## 9. Decision
+## 10. Decision
 
 **Use PR #20's v158–v164 advanced React candidate as the recovery baseline for further audit and development. Do not use `main`, the current static Netlify concept preview, or the RC31 route-migration branch as the release baseline.**
 
