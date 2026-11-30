@@ -50,7 +50,7 @@ check('three button names rely on visible text for accessibility', () => {
   assert.match(home, /<strong>\{step\.title\}<\/strong>/);
   assert.doesNotMatch(home, /aria-label=\{step\.action\}/);
 });
-check('home mounts three first steps ahead of the advanced tool directory', () => {
+check('home mounts four first steps ahead of the advanced tool directory', () => {
   assert.ok(app.indexOf('<HomeQuickStart onNavigate={handleNavigate} />') >
             app.indexOf('<Hero language={interfaceLanguage} />'));
   assert.ok(app.indexOf('<HomeQuickStart onNavigate={handleNavigate} />') <
@@ -130,8 +130,8 @@ check('reduced motion preference prevents hover travel', () => {
 check('real Chromium smoke requires v149 home structure', () => {
   assert.match(browser, /verifySimpleHomeDom\(home\.stdout\)/);
 });
-const fixture = '<!doctype html><main><h1>A simpler way to learn about Islam.</h1><section id="v149-choices-title">What would you like to do?<button>Ask about Islam</button><button>Explore &amp; learn</button><button>Reflect today</button></section><details class="v149-tools-disclosure"><summary>See all tools</summary><div id="features-title"></div></details><a href="#/tab/chat">Ask</a></main>';
-check('valid compact Home DOM is accepted by Chromium verifier', () => {
+const fixture = '<!doctype html><main><h1>A simpler way to learn about Islam.</h1><section id="v149-choices-title">What would you like to do?<button>Ask about Islam</button><button>Explore &amp; learn</button><button>Reflect today</button><button>Community &amp; the masjid</button></section><details class="v149-tools-disclosure"><summary>See all tools</summary><div id="features-title"></div></details><a href="#/tab/chat">Ask</a></main>';
+check('valid four-action Home DOM is accepted by Chromium verifier', () => {
   assert.equal(verifySimpleHomeDom(fixture), true);
 });
 check('missing a first step is rejected by Chromium verifier', () => {
