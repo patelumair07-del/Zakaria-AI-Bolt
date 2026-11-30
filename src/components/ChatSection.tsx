@@ -101,7 +101,7 @@ export function ChatSection({
             <SendIcon />
           </button>
         </div>
-        {isLoading&&<button type="button" className="msg-retry-btn" onClick={onStop} aria-label="Stop current response">Stop response</button>}
+        {isLoading&&<button type="button" className="chat-stop-btn" onClick={onStop} aria-label="Stop current response">Stop response</button>}
 
         {input.trim().length>0&&<div className="rc101-chat-hints" role="note" aria-label="On-device study suggestions"><span>On-device suggestion: <strong>{intentLabel}</strong></span><span>Script hint: <strong>{languageHint.hint}</strong></span>{intentHint.requiresReviewedSources&&<span className="rc101-source-hint">Use reviewed sources for this topic; no source has been verified by this hint.</span>}</div>}
 
