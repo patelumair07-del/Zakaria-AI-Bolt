@@ -1,9 +1,9 @@
 import type { NavSection } from "../features/navigation/full-tabs";
 
 /**
- * Home's three obvious first actions. The full directory stays available but
- * is deliberately progressive, so a first-time visitor sees fewer choices.
- * No account, history permission or network call is created here.
+ * Home's four obvious first actions cover the companion's main entry points.
+ * The full directory stays available; no account, history permission or
+ * network call is created by these navigation choices.
  */
 const FIRST_STEPS: ReadonlyArray<{
   id: NavSection;
@@ -32,6 +32,13 @@ const FIRST_STEPS: ReadonlyArray<{
     title: "Reflect today",
     description: "Take a quiet moment with a small, practical reflection.",
     action: "Daily reflection",
+  },
+  {
+    id: "updates",
+    number: "04",
+    title: "Community & the masjid",
+    description: "Find visitor guidance, community information and ways to prepare an enquiry.",
+    action: "Explore community",
   },
 ];
 
