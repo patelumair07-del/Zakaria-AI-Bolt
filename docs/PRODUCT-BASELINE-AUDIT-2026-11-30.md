@@ -130,7 +130,14 @@ The candidate's own release-gates document still requires private HTTPS staging,
 6. **Safeguarding:** qualified safeguarding review and documented human escalation are still required before broad community/minor use.
 7. **Product acceptance:** passing CI does not replace manual real-device, keyboard, screen-reader and community-user acceptance.
 
-## 7. Immediate plan
+## 7. Audit artefacts created
+
+- [Original 100 acceptance matrix](./ORIGINAL-100-ACCEPTANCE-MATRIX.md): all 100 register entries extracted, with register metadata preserved and acceptance status explicitly set to NOT AUDITED.
+- [Native 24-route acceptance matrix](./NATIVE-24-ROUTE-ACCEPTANCE-MATRIX.md): all 24 actual tab destinations mapped to their React implementation and required acceptance checks. Source mapping is not completion evidence.
+
+The source register contains 10 groups of 10 (100 entries), with 71 linked-page, 6 official-source and 23 planned metadata. Within those 100 records, 97 have `recovered` origin and 3 have `proposed` origin. The separate 120-item extension backlog remains separate and is not part of the original-100 acceptance denominator.
+
+## 8. Immediate plan
 
 ### Phase A — freeze the baseline
 - Keep PR #20 and its ancestry intact.
@@ -155,7 +162,7 @@ Prioritise the complete community companion, real source-grounded chat, verified
 ### Phase E — release gates
 Run exact-head CI, real-account isolated staging, provider failure/security checks, browser/device/accessibility acceptance, named editorial/safeguarding review and explicit owner release approval.
 
-## 8. Decision
+## 9. Decision
 
 **Use PR #20's v158–v164 advanced React candidate as the recovery baseline for further audit and development. Do not use `main`, the current static Netlify concept preview, or the RC31 route-migration branch as the release baseline.**
 
