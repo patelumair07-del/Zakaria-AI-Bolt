@@ -6,8 +6,14 @@ describe("language script hints", () => {
     expect(detectLanguageHint("Please explain this").hint).toBe("english");
     expect(detectLanguageHint("السلام عليكم hello").hint).toBe("mixed");
   });
-  it("does not overstate language certainty", () => {
-    expect(detectLanguageHint("مرحبا").confidence).toBe("medium");
+  it("does not claim Arabic language when the shared script is ambiguous", () => {
+    expect(detectLanguageHint("مرحبا")).toMatchObject({ hint: "arabic-script", confidence: "low" });
+    expect(detectLanguageHint("دعوت و تبلیغ")).toMatchObject({ hint: "arabic-script", confidence: "low" });
+  });
+  it("recognises distinctive Urdu letters without claiming translation", () => {
+    expect(detectLanguageHint("نماز کیسے پڑھوں؟")).toMatchObject({ hint: "urdu", confidence: "medium" });
+  });
+  it("does not overstate empty input", () => {
     expect(detectLanguageHint("")).toMatchObject({ hint: "unknown", confidence: "low" });
   });
 });
