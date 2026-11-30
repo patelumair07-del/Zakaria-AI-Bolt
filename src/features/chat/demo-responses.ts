@@ -52,3 +52,13 @@ export function createErrorMessage(error: string): ChatMessage {
     timestamp: Date.now(),
   };
 }
+
+export function createCancelledMessage(): ChatMessage {
+  return {
+    id: crypto.randomUUID(),
+    role: "assistant",
+    content: "Response stopped. Your question remains in this chat; send it again whenever you are ready.",
+    status: "cancelled",
+    timestamp: Date.now(),
+  };
+}

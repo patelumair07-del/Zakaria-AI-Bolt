@@ -49,7 +49,7 @@ function BoltLanding() {
   const [input, setInput] = useState("");
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
 
-  const { messages, isLoading, connectionStatus, includeConversationContext, conversationContextCount, setIncludeConversationContext, sendMessage, retryLastMessage, clearChat } = useZakariaChat();
+  const { messages, isLoading, connectionStatus, includeConversationContext, conversationContextCount, setIncludeConversationContext, sendMessage, stopResponse, retryLastMessage, clearChat } = useZakariaChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   useEffect(()=>subscribeSession(()=>{setInput("");setActivePathway(null)}),[]);
 
@@ -108,6 +108,7 @@ function BoltLanding() {
     conversationContextCount={conversationContextCount}
     onConversationContextChange={setIncludeConversationContext}
     onRetry={retryLastMessage}
+    onStop={stopResponse}
     onClear={()=>{clearChat();setInput("");}}
     onExampleClick={handleExampleClick}
     messagesEndRef={messagesEndRef}

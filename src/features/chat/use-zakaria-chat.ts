@@ -5,6 +5,7 @@ import {
   createAssistantMessage,
   createLoadingMessage,
   createErrorMessage,
+  createCancelledMessage,
 } from "./demo-responses";
 import {MAX_CHAT_LENGTH} from "../../zakaria-ai/provider/requestLimits";
 import {generateChatReply,type ChatSendMode} from "./sendPolicy";
@@ -81,6 +82,20 @@ export function useZakariaChat() {
     }
   }, [includeConversationContext]);
 
+  /** Abort the active provider request without clearing the conversation or marking the provider unavailable. */
+  const stopResponse = useCallback(() => {
+    if (!busy.current) return;
+    requestId.current++;
+    pending.current?.abort();
+    pending.current=null;
+    busy.current=false;
+    setIsLoading(false);
+    setMessages((prev) => [
+      ...prev.filter((message) => message.status !== "loading"),
+      createCancelledMessage(),
+    ]);
+  }, []);
+
   const clearChat = useCallback(() => {
     requestId.current++;
     pending.current?.abort();pending.current=null;
@@ -102,7 +117,7 @@ export function useZakariaChat() {
     const responseMode=lastResponseMode.current;
     const historyNotice=history.length ? " It will include " + history.length + " earlier message(s)." : "";
     if(mode==="staging-live"&&!window.confirm("Send this question again to the staging AI service using the "+AI_RESPONSE_MODE_LABELS[responseMode]+" style?"+historyNotice+" Do not include private information. A request may incur provider usage."))return;
-    setMessages((prev) => prev.filter((m) => m.status !== "error"));
+    setMessages((prev) => prev.filter((m) => m.status !== "error" && m.status !== "cancelled"));
     void sendMessage(lastMessageRef.current,mode,history,responseMode);
   }, [sendMessage]);
 
@@ -114,6 +129,7 @@ export function useZakariaChat() {
     conversationContextCount: buildLiveConversationContext(messages).length,
     setIncludeConversationContext,
     sendMessage,
+    stopResponse,
     clearChat,
     retryLastMessage,
   };
