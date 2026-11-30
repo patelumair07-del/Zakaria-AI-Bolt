@@ -120,6 +120,30 @@ The Node 22 and Node 24 real React jobs both succeeded.
 
 The candidate's own release-gates document still requires private HTTPS staging, real-account/session/privacy acceptance, qualified Islamic and safeguarding review, current Masjid/Rida fact approval, and explicit owner production authorisation.
 
+## 5A. Existing knowledge corpus found in the selected baseline
+
+A direct source audit of `supabase/functions/_shared/zakaria-knowledge.ts` found **39 static knowledge records** in the selected PR #20 candidate:
+
+| Category | Records |
+|---|---:|
+| Zakaria Masjid | 12 |
+| Community | 7 |
+| Rida | 4 |
+| Tabligh | 16 |
+| **Total** | **39** |
+
+The source metadata breaks down as 20 `official-zakaria`, 3 `official-rida` and 16 `tabligh` provenance records. The file says the Zakaria public pages were source-reviewed on 22 October 2026, with later records checked on 24 October 2026.
+
+Important limitations:
+
+- The metadata's `approved` and `approvedBy` fields are internal source-review gates. They do **not** establish approval by Zakaria Masjid trustees, Rida leadership or a qualified Islamic scholar. The source-selection code itself explicitly warns that review metadata is not evidence of scholarly or institutional approval.
+- The 16 Tabligh records are educational summaries sourced from Tablighi Jamaat websites and selected primary references. They are not official Zakaria Masjid instructions or a local jamaat schedule.
+- Three Tabligh records use text references rather than a source URL; their underlying Qur'an/Hadith references and exact wording need independent review.
+- The selected corpus does not contain dedicated `islamic`, `quran`, `hadith` or `worship` category records. Three Tabligh records cite Qur'an/Hadith references, but that is not a general Qur'an, Hadith or fiqh knowledge library.
+- Static contact, service, school and community records must be rechecked for current accuracy before a public release. They cannot establish current timetable times, availability, fees, appointments or live announcements.
+
+This corrects a potentially misleading inference from the later RC56/RC114 branch: that separate candidate's eight-category library was empty, but **the selected advanced PR #20 baseline does contain the 39 records above**. Do not delete or replace them during recovery. Audit them individually for source freshness, claim accuracy, review authority and retrieval behaviour.
+
 ## 6. Known blockers
 
 1. **Deployment mismatch:** the public Netlify URL serves a separate static concept preview; its source/commit and Netlify project configuration have not been identified.
