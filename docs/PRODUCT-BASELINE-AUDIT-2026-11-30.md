@@ -174,6 +174,7 @@ This corrects a potentially misleading inference from the later RC56/RC114 branc
 
 - [Original 100 acceptance matrix](./ORIGINAL-100-ACCEPTANCE-MATRIX.md): all 100 register entries extracted, with register metadata preserved and acceptance status explicitly set to NOT AUDITED.
 - [Native 24-route acceptance matrix](./NATIVE-24-ROUTE-ACCEPTANCE-MATRIX.md): all 24 actual tab destinations mapped to their React implementation and required acceptance checks. Source mapping is not completion evidence.
+- [Free local development runbook](./FREE-LOCAL-DEVELOPMENT-RUNBOOK.md): exact no-cost terminal, test, build and local-preview workflow. It explicitly excludes deployment and paid-provider calls.
 
 The source register contains 10 groups of 10 (100 entries), with 71 linked-page, 6 official-source and 23 planned metadata. Within those 100 records, 97 have `recovered` origin and 3 have `proposed` origin. The separate 120-item extension backlog remains separate and is not part of the original-100 acceptance denominator.
 
