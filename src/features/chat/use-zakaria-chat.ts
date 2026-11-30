@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "./types";
 import {
   createUserMessage,
@@ -22,6 +22,7 @@ export function useZakariaChat() {
   const [includeConversationContext, setIncludeConversationContext] = useState(false);
   const messagesRef = useRef<ChatMessage[]>([]);
   messagesRef.current = messages;
+  const conversationContextPreview = useMemo(() => buildLiveConversationContext(messages), [messages]);
   const requestId = useRef(0);
   const busy = useRef(false);
   const pending=useRef<AbortController|null>(null);
@@ -126,8 +127,8 @@ export function useZakariaChat() {
     isLoading,
     connectionStatus,
     includeConversationContext,
-    conversationContextCount: buildLiveConversationContext(messages).length,
-    conversationContextPreview: buildLiveConversationContext(messages),
+    conversationContextCount: conversationContextPreview.length,
+    conversationContextPreview,
     setIncludeConversationContext,
     sendMessage,
     stopResponse,
