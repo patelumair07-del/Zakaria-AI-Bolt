@@ -4,7 +4,7 @@
 
 export type ChatRole = "user" | "assistant";
 
-export type ChatStatus = "demo" | "live" | "loading" | "error";
+export type ChatStatus = "demo" | "live" | "loading" | "error" | "cancelled";
 
 export interface ChatMessage {
   id: string;
