@@ -177,6 +177,34 @@ This corrects a potentially misleading inference from the later RC56/RC114 branc
 
 The source register contains 10 groups of 10 (100 entries), with 71 linked-page, 6 official-source and 23 planned metadata. Within those 100 records, 97 have `recovered` origin and 3 have `proposed` origin. The separate 120-item extension backlog remains separate and is not part of the original-100 acceptance denominator.
 
+## No-cost development and operations policy
+
+**Owner constraint:** no spending is authorised for this project. This applies to the build, testing, hosting, AI, automation, monitoring, design and release process. A free tier is acceptable only while it remains genuinely free; no paid upgrade, trial that converts to billing, top-up, usage-based charge, paid add-on or auto-reload may be enabled.
+
+| Need | No-cost route | Guardrail / fallback |
+|---|---|---|
+| Source control and review | Existing GitHub repository, branches, pull requests and Issues | Keep work in draft PRs; do not enable paid add-ons. |
+| CI and automated tests | Existing GitHub Actions workflows, using available included allowance | Monitor included minutes/concurrency. If quota is unavailable, run the same pinned commands locally and attach logs; never buy minutes. |
+| Development environment | Existing local terminal / Node toolchain and the repository lockfile | Use the user's existing Chromebook/Linux environment when online. Do not install paid IDEs or hosted workspaces. |
+| Browser testing | Existing Chromium/Chrome and Playwright/Chromium tests where already configured | Use local browser/manual device checks; no paid browser farm. |
+| Preview hosting | Existing Netlify free allowance only if account status permits; otherwise Cloudflare Pages free tier or GitHub Pages for a compatible static build | First inspect current account limits and build requirements. No credit purchase, paid plan or automatic billing. If free hosting is unavailable, use a local preview until it is. |
+| AI provider | Existing provider only if a genuinely free tier is available, billing is disabled, and hard usage limits can be enforced | Do not rely on a free tier remaining available. No card-backed trial or pay-as-you-go. If no safe free provider exists, keep AI provider disabled and offer a clearly labelled source-grounded offline learning/FAQ mode. |
+| Knowledge and retrieval | Curated source files in Git, local deterministic retrieval and the existing Supabase code if its current project allowance is free | No paid vector database, search API or content subscription. Keep sources cited, dated and reviewed. |
+| Backend and authentication | Existing Supabase project only while within its free allowance; local mocks for development | Verify actual project billing/usage before using live services. If free allowance is exceeded, disable the dependent feature or provide local guest mode; never trigger paid usage. |
+| Automation / browser agents | GitHub API, existing browser/terminal, manual checklists and local scripts | No TinyFish credits, paid agent usage or wallet top-ups. |
+| Design and documentation | Existing repository, Markdown, CSS and free local tools | No paid design subscriptions required. |
+| Monitoring / analytics | Privacy-preserving logs and manual checks; no external analytics by default | No paid monitoring or tracking SDKs. |
+| Domain / public launch | Existing domain only if already paid and current; otherwise a free host subdomain | Do not purchase a domain or renew/add services without explicit permission. |
+
+### Hard cost controls
+
+1. Do not follow any prompt or service suggestion to top up a wallet or start a paid plan.
+2. Do not enter payment details or enable auto-reload, auto-upgrade, paid overages or usage-based billing.
+3. Before using any hosted API, verify that billing is disabled or a hard zero-cost limit exists. A provider's advertised free tier alone is not enough.
+4. Never silently replace a provider with another service that may charge.
+5. If a feature cannot operate safely without paid infrastructure, mark it **FREE-TIER BLOCKED** and keep it disabled rather than incur costs.
+6. All user-facing limitations must be clear; never label a scripted or offline response as live AI.
+
 ## 9. Immediate plan
 
 ### Phase A — freeze the baseline
