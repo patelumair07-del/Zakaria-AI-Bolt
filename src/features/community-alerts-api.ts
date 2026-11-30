@@ -10,10 +10,22 @@ export interface CommunityAlert {
   starts_at: string | null;
   expires_at: string | null;
   published_at: string;
+  source_label: string;
+  source_url: string | null;
+  source_verified_at: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isSafeHttpsSource(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !!url.hostname && !url.username && !url.password;
+  } catch {
+    return false;
+  }
 }
 
 function parseAlert(value: unknown): CommunityAlert | null {
@@ -26,7 +38,10 @@ function parseAlert(value: unknown): CommunityAlert | null {
     !(value.location_label === null || (typeof value.location_label === "string" && value.location_label.length <= 120)) ||
     !(value.starts_at === null || (typeof value.starts_at === "string" && Number.isFinite(Date.parse(value.starts_at)))) ||
     !(value.expires_at === null || (typeof value.expires_at === "string" && Number.isFinite(Date.parse(value.expires_at)))) ||
-    typeof value.published_at !== "string" || !Number.isFinite(Date.parse(value.published_at))
+    typeof value.published_at !== "string" || !Number.isFinite(Date.parse(value.published_at)) ||
+    typeof value.source_label !== "string" || !value.source_label.trim() || value.source_label.length > 120 ||
+    !(value.source_url === null || (typeof value.source_url === "string" && value.source_url.length <= 2048 && isSafeHttpsSource(value.source_url))) ||
+    typeof value.source_verified_at !== "string" || !Number.isFinite(Date.parse(value.source_verified_at))
   ) return null;
 
   return {
@@ -38,6 +53,9 @@ function parseAlert(value: unknown): CommunityAlert | null {
     starts_at: typeof value.starts_at === "string" ? value.starts_at : null,
     expires_at: typeof value.expires_at === "string" ? value.expires_at : null,
     published_at: value.published_at,
+    source_label: value.source_label.trim(),
+    source_url: typeof value.source_url === "string" ? value.source_url : null,
+    source_verified_at: value.source_verified_at,
   };
 }
 
@@ -51,7 +69,7 @@ export async function listCommunityAlerts(signal?: AbortSignal): Promise<Communi
 
   const now = new Date().toISOString();
   const query = new URLSearchParams({
-    select: "id,alert_type,title,body,location_label,starts_at,expires_at,published_at",
+    select: "id,alert_type,title,body,location_label,starts_at,expires_at,published_at,source_label,source_url,source_verified_at",
     status: "eq.published",
     published_at: `lte.${now}`,
     order: "published_at.desc",
