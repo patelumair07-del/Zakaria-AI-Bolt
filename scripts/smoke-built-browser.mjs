@@ -35,6 +35,7 @@ export function verifySimpleHomeDom(html) {
     html.includes('Ask about Islam') &&
     html.includes('Explore &amp; learn') &&
     html.includes('Reflect today') &&
+    html.includes('Community &amp; the masjid') &&
     html.includes('class="v149-tools-disclosure"') &&
     !/<details class="v149-tools-disclosure"[^>]*\sopen(?:=|>|\s)/i.test(html) &&
     html.includes('See all tools') &&
