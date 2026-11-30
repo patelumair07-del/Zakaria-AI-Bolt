@@ -8,6 +8,7 @@ import {MAX_CHAT_LENGTH} from "../zakaria-ai/provider/requestLimits";
 import { SendIcon, HeaderLogo } from "./icons";
 import { examplePrompts } from "../data/pathways";
 import type { ChatMessage } from "../features/chat/types";
+import { formatChatMessageForCopy } from "../features/chat/message-copy";
 import { CONNECTION_LABELS, safeQuranCitationUrl, type ChatConnectionStatus } from "../features/chat/display-safety";
 
 interface ChatSectionProps {
@@ -140,6 +141,16 @@ export function ChatSection({
 }
 
 function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; onRetry: () => void; isLoading: boolean }) {
+  const [copyStatus,setCopyStatus]=useState<"idle"|"copied"|"failed">("idle");
+  const copyAnswer=async()=>{
+    try {
+      if(!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(formatChatMessageForCopy(message, message.source ? safeQuranCitationUrl(message.source) : null));
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+  };
   if (message.status === "loading") {
     return (
       <div className="msg msg-assistant msg-loading" aria-label="Loading response">
@@ -179,6 +190,7 @@ function MessageBubble({ message, onRetry, isLoading }: { message: ChatMessage; 
             </div>
           ) : <p className="msg-source" role="note">The source link could not be validated and was withheld.</p>;
         })()}
+        {!isUser&&!isError&&message.status!=="cancelled"&&message.content.trim().length>0&&<div className="msg-copy-row"><button type="button" className="msg-copy-btn" onClick={()=>void copyAnswer()}>{copyStatus==="copied"?"Copied":"Copy answer"}</button><span role="status" aria-live="polite">{copyStatus==="failed"?"Copy unavailable in this browser. You can select the answer text manually.":""}</span></div>}
         {(isError || message.status === "cancelled") && (
           <button
             className="msg-retry-btn"

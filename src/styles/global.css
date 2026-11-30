@@ -932,3 +932,35 @@ section[id] {
   white-space: nowrap;
   border: 0;
 }
+
+.msg-copy-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.msg-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.msg-copy-btn:hover {
+  background: var(--cream-50);
+  border-color: var(--cream-700);
+  color: var(--ink);
+}
+.msg-copy-btn:focus-visible {
+  outline: 2px solid var(--green-600);
+  outline-offset: 2px;
+}
