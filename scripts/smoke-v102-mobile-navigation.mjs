@@ -32,6 +32,8 @@ check('group headings label their sublists',()=>assert.match(header,/aria-labell
 check('menu links navigate via canonical routes',()=>assert.match(header,/href=\{tabPath\(tab\.id\)\}/));
 check('menu links report current page',()=>assert.match(header,/aria-current=\{active === tab\.id \? "page" : undefined\}/));
 check('menu navigation closes menu',()=>assert.match(header,/nextMobileMenuOpen\(current, "navigate"\)/));
+check('mobile route selection returns focus to persistent menu trigger',()=>assert.match(header,/const navigateFromMenu = \(section: NavSection\) => \{[\s\S]*?onNavigate\(section\);[\s\S]*?menuButtonRef\.current\?\.focus\(\);/));
+check('desktop More menu route selection returns focus to disclosure summary',()=>assert.match(header,/const navigateFromMoreMenu = \(section: NavSection\) => \{[\s\S]*?moreNavRef\.current\.open = false;[\s\S]*?moreSummaryRef\.current\?\.focus\(\);/));
 check('Escape restores focus to toggle',()=>assert.match(header,/menuButtonRef\.current\?\.focus\(\)/));
 check('outside clicks only close when outside entire header',()=>{
   assert.match(header,/<header ref=\{mobileNavRef\}/);
