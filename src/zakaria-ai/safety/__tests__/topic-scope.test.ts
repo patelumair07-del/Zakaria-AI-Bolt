@@ -54,6 +54,20 @@ describe("Zakaria AI Islamic-only topic boundary", () => {
     expect(classifyTopicScope("Tell me the latest news", history).allowed).toBe(false);
   });
 
+  it("allows bounded student learning support without completing assessed work", () => {
+    expect(classifyTopicScope("Help me make a revision plan for my biology exam").allowed).toBe(true);
+    expect(classifyTopicScope("Explain algebra in simple terms").allowed).toBe(true);
+    expect(classifyTopicScope("Quiz me on photosynthesis").allowed).toBe(true);
+    expect(classifyTopicScope("Solve this maths problem").allowed).toBe(false);
+    expect(classifyTopicScope("Write my homework essay").allowed).toBe(false);
+  });
+
+  it("allows practical community participation guidance without claiming live facts", () => {
+    expect(classifyTopicScope("How can I volunteer in my local community?").allowed).toBe(true);
+    expect(classifyTopicScope("What should I know before visiting a mosque?").allowed).toBe(true);
+    expect(classifyTopicScope("How can I make a community enquiry?").allowed).toBe(true);
+  });
+
   it("provides a clear out-of-scope explanation", () => {
     expect(OUT_OF_SCOPE_REPLY).toMatch(/Islam, the Deen/i);
     expect(OUT_OF_SCOPE_REPLY).toMatch(/Islamic perspective/i);
