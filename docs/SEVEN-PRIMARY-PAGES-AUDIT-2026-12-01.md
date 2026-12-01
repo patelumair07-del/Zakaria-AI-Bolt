@@ -123,3 +123,18 @@ For exact PR #42 head `81fc2960588130886c7e8b120f90e98aba2cb784`:
 - Manual static Netlify preview, live staging preflight and technical staging evidence remained skipped. No deployment occurred.
 
 **Limits:** the new interaction check proves only the native disclosure's behaviour in the compiled browser build. It does not certify full keyboard-only usability, screen-reader quality, real mobile-device behaviour, AI responses, Supabase, mosque data, or religious/editorial accuracy. Keep PR #42 draft and unmerged; no production deployment, paid service, billing change, public launch or community outreach is authorised.
+
+## Real-browser navigation and focus verification (2026-12-01)
+
+A second compiled-app browser harness now exercises actual navigation interactions at mobile (390×844) and desktop (1365×900) sizes. It does not use mocks for the React page, and it does not contact a backend.
+
+- Mobile: opens the Pages directory, sends Escape, verifies it closes and focus returns to the persistent menu trigger, reopens it, selects Explore, verifies the directory closes and the destination main landmark receives focus, then activates the skip link and confirms focus remains on main without changing the route hash.
+- Desktop: opens More, sends Escape, verifies the disclosure closes and focus returns to its summary, reopens it, selects How It Works, verifies the disclosure closes and the destination main landmark receives focus, then activates the skip link and confirms the route hash is unchanged.
+- The browser output recorded every assertion as true for both viewports. This is real Chromium interaction evidence for those paths, not full screen-reader, browser/device matrix or user testing.
+
+For exact PR #42 head `c19f298dcdba6fe2a34be12385c9507ecd6557a2`:
+- Full CI run [46691367144](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46691367144) completed successfully. In addition to the previous suites, the real compiled React chat-prompt disclosure and mobile/desktop navigation-focus browser interactions passed.
+- React dependency/build proof [46691366889](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46691366889) completed successfully on Node 22 and Node 24.
+- The 16-image guest-only desktop/mobile visual capture completed successfully. No production deployment or live staging check was performed; the opt-in deployment and staging jobs remained skipped.
+
+**Remaining:** perform human keyboard and screen-reader checks on a supported real device/browser combination, obtain qualified religious/editorial review, verify authorised current community information, and test approved live services only within zero-spend constraints. These automated browser paths do not certify launch readiness.
