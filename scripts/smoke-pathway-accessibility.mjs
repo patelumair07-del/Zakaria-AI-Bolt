@@ -9,11 +9,11 @@ function check(name, condition) {
   console.log(`PASS ${name}`);
 }
 
-check("pathway cards are explicit non-submit buttons", /<button[\\s\\S]*?type="button"[\\s\\S]*?className=\{\`pathway-card/.test(source));
-check("expanded pathway exposes the associated details panel", /aria-expanded=\{activePathway === pathway.id\}[\\s\\S]*?aria-controls=\{activePathway === pathway.id \? "pathway-details-panel" : undefined\}/.test(source));
+check("pathway cards are explicit non-submit buttons", /<button[\s\S]*?type="button"[\s\S]*?className=\{\`pathway-card/.test(source));
+check("expanded pathway exposes the associated details panel", /aria-expanded=\{activePathway === pathway.id\}[\s\S]*?aria-controls=\{activePathway === pathway.id \? "pathway-details-panel" : undefined\}/.test(source));
 check("details panel has the stable controlled id", /id="pathway-details-panel" className="pathway-panel"/.test(source));
-check("close action is an explicit button", /type="button"[\\s\\S]*?className="pathway-panel-close"/.test(source));
-check("suggested prompt actions are explicit buttons", /key=\{prompt\}[\\s\\S]*?type="button"[\\s\\S]*?className="pathway-prompt"/.test(source));
+check("close action is an explicit button", /type="button"[\s\S]*?className="pathway-panel-close"/.test(source));
+check("suggested prompt actions are explicit buttons", /key=\{prompt\}[\s\S]*?type="button"[\s\S]*?className="pathway-prompt"/.test(source));
 check("pathway cards preserve their accessible labels", /aria-label=\{\`\$\{pathway.title\} — \$\{pathway.description\}\`\}/.test(source));
 check("pathway prompt selection still invokes the existing callback", /onClick=\{\(\) => onPromptClick\(prompt\)\}/.test(source));
 
