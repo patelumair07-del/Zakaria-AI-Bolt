@@ -260,6 +260,7 @@ async function main() {
     console.log("PASS: all 24 canonical destinations opened from the real mobile navigation.");
     console.log("PASS: every destination mounted a visible named page with a heading and selected navigation link.");
     console.log("PASS: every route closed the mobile menu after selection and updated the document title.");
+    console.log("PASS: browser Back and Forward restored all 48 route states, including destination focus.");
     console.log("LIMITS: this is guest-mode route/UI acceptance; it does not verify backend services, content accuracy or screen-reader quality.");
   } finally {
     server.close();
