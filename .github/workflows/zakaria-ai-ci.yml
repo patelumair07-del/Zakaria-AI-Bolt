@@ -183,6 +183,8 @@ jobs:
         run: node scripts/smoke-chat-prompt-disclosure-browser.mjs
       - name: Real Chromium mobile and desktop navigation focus interactions
         run: node scripts/smoke-navigation-focus-browser.mjs
+      - name: Real Chromium acceptance for all 24 canonical destinations
+        run: node --experimental-strip-types scripts/smoke-all-destinations-browser.mjs
       - name: Capture guest-only desktop/mobile React screenshots for design review
         run: node scripts/capture-v163-visual-qa.mjs
       - name: Archive private design-review screenshots (no account data)
