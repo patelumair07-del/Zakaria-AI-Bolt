@@ -68,7 +68,7 @@ check('question builder only pre-fills input',()=>assert.match(app,/onUse=\{ques
 check('question builder never calls sendMessage',()=>assert.doesNotMatch(question,/sendMessage\(|fetch\(/));
 check('question builder requires send for actual request',()=>assert.match(question,/does not send anything until/));
 for(const x of ['Qur’an','Hadith','Salah','Dua']) check(`question builder provides ${x}`,()=>assert.ok(question.includes(x)));
-check('explore has four curated learning collections',()=>assert.equal((explore.match(/^  \{ title:/gm)||[]).length,4));
+check('explore has six curated learning collections',()=>assert.equal((explore.match(/^  \{ title:/gm)||[]).length,6));
 check('explore keeps existing directory and full routes',()=>assert.match(app,/<ExploreHighlights onNavigate=\{handleNavigate\} \/><FeatureDirectory/));
 check('explore links to source review and community',()=>{assert.match(explore,/source-review/);assert.match(explore,/updates/);});
 check('explore card navigation is actual callback',()=>assert.match(explore,/onNavigate\(link.page\)/));
