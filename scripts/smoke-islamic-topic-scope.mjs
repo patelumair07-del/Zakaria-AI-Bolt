@@ -67,7 +67,7 @@ for (const [name, message, history, expected] of cases) {
   assert.equal(classifyTopicScope(message, history).allowed, expected, name);
 }
 assert.equal(getSafetyResponse('Is it permissible to hit a child in Islam?'), null, 'education question about hitting a child does not trigger safety');
-assert.match(OUT_OF_SCOPE_REPLY, /Islam, the Deen/i);
+assert.match(OUT_OF_SCOPE_REPLY, /Islam and the Deen/i);
 assert.match(SAFETY_REPLY, /999/);
 assert.match(hookSource, /getSafetyResponse\(trimmed, historyForScope\) \?\? SAFETY_REPLY/);
 assert.match(edgeSource, /classifyTopicScope\(message, history\)/);
