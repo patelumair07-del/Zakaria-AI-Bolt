@@ -90,7 +90,7 @@ export const examplePrompts: string[] = [
   "What are the Five Masjid A'maals, and are they obligatory?",
   "How can I learn about da'wah respectfully?",
   "How can I prepare an enquiry about Nikah or funeral services?",
-  "How can I ask about volunteering or community outreach?",
+  "How can I volunteer in my local community?",
   "What should a new Muslim know about visiting a masjid?",
   "Can you explain the five pillars of Islam?",
   "Show me Qur'an 2:255",
