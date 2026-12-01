@@ -5,6 +5,9 @@ import { readFile } from 'node:fs/promises';
 const edgeSource = await readFile(new URL('../supabase/functions/zakaria-ai-chat/index.ts', import.meta.url), 'utf8');
 const hookSource = await readFile(new URL('../src/features/chat/use-zakaria-chat.ts', import.meta.url), 'utf8');
 const instructionsSource = await readFile(new URL('../src/zakaria-ai/instructions.ts', import.meta.url), 'utf8');
+const chatSectionSource = await readFile(new URL('../src/components/ChatSection.tsx', import.meta.url), 'utf8');
+const howItWorksSource = await readFile(new URL('../src/components/HowItWorks.tsx', import.meta.url), 'utf8');
+const homeQuickStartSource = await readFile(new URL('../src/components/HomeQuickStart.tsx', import.meta.url), 'utf8');
 
 const cases = [
   ['Standalone verse allowed', '2:255', undefined, true],
@@ -78,5 +81,8 @@ assert.match(instructionsSource, /bounded student learning support/);
 assert.match(instructionsSource, /practical community participation guidance/);
 assert.match(edgeSource, /bounded student learning support/);
 assert.match(edgeSource, /practical community participation guidance/);
+assert.match(chatSectionSource, /study support or volunteering/);
+assert.match(howItWorksSource, /Assessed work and unrelated general-purpose tasks remain out of scope/);
+assert.match(homeQuickStartSource, /Ask Zakaria AI/);
 const total = cases.length + 9;
 console.log(`Islamic topic-scope smoke test passed: ${total}/${total} assertions.`);
