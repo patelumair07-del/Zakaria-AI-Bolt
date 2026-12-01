@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY, getSafetyResponse } from '../supabase/functions/_shared/topic-scope.ts';
 import { readFile } from 'node:fs/promises';
+import { examplePrompts } from '../src/data/pathways.ts';
 
 const edgeSource = await readFile(new URL('../supabase/functions/zakaria-ai-chat/index.ts', import.meta.url), 'utf8');
 const hookSource = await readFile(new URL('../src/features/chat/use-zakaria-chat.ts', import.meta.url), 'utf8');
@@ -86,5 +87,6 @@ assert.match(chatSectionSource, /study support or volunteering/);
 assert.match(howItWorksSource, /Assessed work and unrelated general-purpose tasks remain out of scope/);
 assert.match(homeQuickStartSource, /Ask Zakaria AI/);
 assert.match(navigationSource, /Ask about Islam, community information, study support and volunteering/);
-const total = cases.length + 16;
+assert.ok(examplePrompts.every(prompt => classifyTopicScope(prompt).allowed), 'every suggested chat prompt must pass the shared topic gate');
+const total = cases.length + 17;
 console.log(`Islamic topic-scope smoke test passed: ${total}/${total} assertions.`);
