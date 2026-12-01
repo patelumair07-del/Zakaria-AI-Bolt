@@ -138,3 +138,28 @@ For exact PR #42 head `c19f298dcdba6fe2a34be12385c9507ecd6557a2`:
 - The 16-image guest-only desktop/mobile visual capture completed successfully. No production deployment or live staging check was performed; the opt-in deployment and staging jobs remained skipped.
 
 **Remaining:** perform human keyboard and screen-reader checks on a supported real device/browser combination, obtain qualified religious/editorial review, verify authorised current community information, and test approved live services only within zero-spend constraints. These automated browser paths do not certify launch readiness.
+
+## Complete 24-destination real Chromium acceptance (2026-12-01)
+
+A dedicated browser acceptance script, `scripts/smoke-all-destinations-browser.mjs`, now drives the real compiled React application through every canonical destination using the mobile Pages directory. It imports the actual `ALL_TABS` registry and independently asserts the exact expected 24 destination IDs before launching Chromium.
+
+For each destination the test:
+- Opens the actual mobile Pages menu and expands the native “All tools and resources” disclosure.
+- Finds and clicks the real navigation link for the destination.
+- Confirms the hash route and document title match the canonical ID and label.
+- Confirms the corresponding `tab-panel-<id>` region is visible and contains a non-empty page heading.
+- Confirms the matching mobile navigation link reports `aria-current="page"`.
+- Rejects the page-level loading fallback and the page error boundary.
+- Confirms the mobile navigation menu has closed after route selection.
+
+The browser is guest-only. Outbound hostname resolution is blocked while localhost/127.0.0.1 remains available for the compiled application. No sign-in, provider request, live Supabase integration or community data call is part of this acceptance pass.
+
+For exact PR #42 head `e50014f7ed36ad553c3101d33a4001d43670e5a6`:
+- Full CI run [46738915696](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46738915696) completed successfully. The 24-destination browser acceptance, seven-primary-page Chromium smoke, chat prompt disclosure interaction, mobile and desktop navigation-focus interactions, guest screenshot capture, dependency audit, PWA/offline checks, Vitest, TypeScript, production build and disposable PostgreSQL/RLS checks all passed.
+- React dependency/build proof [46738915744](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46738915744) completed successfully on Node 22 and Node 24, including real compiled-page Chromium checks.
+- The visual QA artifact `zakaria-v163-guest-visual-qa` captured all seven primary pages at desktop and mobile sizes (16 screenshots). The latest mobile Chat and Explore screens were visually inspected. The Chat page retains four first-use prompts with eight secondary prompts collapsed.
+- Manual static Netlify preview, live staging preflight and technical staging evidence were skipped. No public deployment or production configuration change occurred.
+
+**Acceptance result:** 24/24 canonical destinations mounted through real mobile navigation with the route, title, heading, active-link and menu-closure assertions passing. This closes the destination-mount/navigation gap in the automated guest-mode browser suite. It does not certify sign-in/account workflows, live AI or Supabase behaviour, current mosque data, source accuracy, screen-reader quality, real-device usability, scholar approval or launch readiness.
+
+**Current approval boundary:** PR #42 remains draft and unmerged. No production deployment, paid service, billing change, public launch or community outreach is authorised.
