@@ -84,5 +84,5 @@ assert.match(edgeSource, /practical community participation guidance/);
 assert.match(chatSectionSource, /study support or volunteering/);
 assert.match(howItWorksSource, /Assessed work and unrelated general-purpose tasks remain out of scope/);
 assert.match(homeQuickStartSource, /Ask Zakaria AI/);
-const total = cases.length + 9;
+const total = cases.length + 15;
 console.log(`Islamic topic-scope smoke test passed: ${total}/${total} assertions.`);
