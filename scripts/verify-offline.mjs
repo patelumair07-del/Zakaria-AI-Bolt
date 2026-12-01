@@ -84,7 +84,7 @@ const suites = [
   { file: "scripts/smoke-v103-seven-main-pages.mjs", expected: 69 },
   { file: "scripts/smoke-v100-full-tabs.mjs", expected: 59 },
   { file: "scripts/smoke-v101-connected-pages.mjs", expected: 107 },
-  { file: "scripts/smoke-v102-mobile-navigation.mjs", expected: 64 },
+  { file: "scripts/smoke-v102-mobile-navigation.mjs", expected: 66 },
   { file: "scripts/smoke-v95-release-browser-gate.mjs", expected: 22 },
   { file: "scripts/smoke-v89-source-and-local-intent.mjs", expected: 54 },
   { file: "scripts/smoke-v88-quran-answer-integrity.mjs", expected: 108 },
