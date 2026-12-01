@@ -30,7 +30,7 @@ const harness = `<script>
     }
     clearInterval(timer);
     const summary = details.querySelector("summary");
-    const visible = document.querySelectorAll(".chat-examples > .chat-example-chip");
+    const visible = document.querySelectorAll(".chat-examples:not(.chat-examples-expanded) > .chat-example-chip");
     const hidden = details.querySelectorAll(".chat-example-chip");
     const startsClosed = !details.open;
     const countsCorrect = visible.length === 4 && hidden.length === 8;
