@@ -12,7 +12,7 @@ export function ExploreHighlights({ onNavigate }: { onNavigate: (page: NavSectio
   return <section className="page-content" aria-labelledby="v104-explore-title">
     <p className="full-page-kicker">Featured collections</p>
     <h2 id="v104-explore-title">Choose what you want to learn</h2>
-    <p className="page-muted">Four easy routes into the existing full-page tools. No new account, personal data or automatic chat request required.</p>
+    <p className="page-muted">Explore six guided collections across the existing full-page tools. No new account, personal data or automatic chat request required.</p>
     <div className="v104-collections">{collections.map(collection => <article className="v104-collection" key={collection.title}>
       <span className="v104-collection-icon" aria-hidden="true">{collection.icon}</span><h3>{collection.title}</h3><p>{collection.summary}</p>
       <div className="start-path-links">{collection.links.map(link => <button type="button" key={link.page} onClick={() => onNavigate(link.page)}>{link.label}<span aria-hidden="true">↗</span></button>)}</div>
