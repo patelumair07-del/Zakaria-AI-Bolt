@@ -201,6 +201,15 @@ const EXPLICIT_WORLDLY_PATTERN = /\b(weather|forecast|football|soccer|basketball
 const HARD_WORLDLY_REQUEST_PATTERN = /\b(weather|forecast|write (?:me )?(?:some )?code|write a (?:python|javascript|typescript|bash|shell) script|coding|programming|debug (?:my|this|the)|homework|solve (?:this |the )?(?:equation|maths problem|math problem)|recommend (?:a |an )?(?:laptop|phone|computer|product)|shopping list|recipe for|latest (?:news|fortnite|sports)|translate this|write my (?:cv|resume)|stock (?:market|price)|crypto price|bitcoin price|sports score|weather tomorrow|who won (?:the )?(?:football|soccer|basketball|cricket) match|latest (?:football|soccer|basketball|cricket) results|give me (?:a )?(?:football|soccer|basketball) score)\b/i;
 const ISLAMIC_FRAMING_PATTERN = /\b(according to islam|according to the quran|according to the sunnah|from an? islamic perspective|from an? islamic point of view|islamic view|islamic perspective|islamic ruling|what does islam say|what do muslim scholars say|is it halal|is it haram|is this halal|is this haram|is it permissible in islam|is it allowed in islam|is it forbidden in islam|in islam|in the deen|from a religious perspective)\b/i;
 const SHORT_FOLLOW_UP_PATTERN = /^\s*(?:(?:and|but|so)\s+)?(?:why|how|what about that|what about it|can you explain|explain more|go on|continue|tell me more|what do you mean|is that allowed|is that right|really|why is that|how so|then what|what next|please explain)[?!.,\s]*$/i;
+ 
+// Explicit, bounded learning support: explain concepts and help users organise
+// their own revision. Assessed work, direct homework completion and code-writing
+// remain blocked by HARD_WORLDLY_REQUEST_PATTERN above.
+const STUDENT_LEARNING_SUPPORT_PATTERN = /^\s*(?:(?:can|could) you )?(?:help me (?:revise|study|prepare for (?:an? )?exam|understand)\b|make (?:me )?a (?:revision|study) plan\b|create (?:me )?a (?:revision|study) timetable\b|explain .{2,120}|teach me .{2,100}|quiz me on .{2,100}|give me (?:practice|revision) questions (?:about|on) .{2,100})[?.!\s]*$/i;
+
+// General community participation guidance is allowed; changing local facts
+// (availability, contacts, dates, timetables and services) still require sources.
+const COMMUNITY_SUPPORT_PATTERN = /^\s*(?:how can i (?:volunteer|help my local community|support my community|support a neighbour|help someone in my community)|how do i (?:prepare for visiting|get involved with) (?:a )?(?:mosque|masjid|community)|what should i (?:know|bring|prepare) before visiting (?:a )?(?:mosque|masjid)|how can i make (?:a )?(?:community|volunteering) enquiry)[?.!\s]*$/i;
 
 function hasRecentIslamicContext(history: unknown): boolean {
   if (!Array.isArray(history)) return false;
@@ -253,6 +262,9 @@ export function classifyTopicScope(message: string, history?: unknown): TopicSco
     return { allowed: true, reason: "safety", safetyCategory: triageToSafetyCategory(triage.category) };
   }
   if (islamicTopic || islamicFraming || isStandaloneQuranReferenceRequest(text)) {
+    return { allowed: true, reason: "islamic-topic" };
+  }
+  if (STUDENT_LEARNING_SUPPORT_PATTERN.test(text) || COMMUNITY_SUPPORT_PATTERN.test(text)) {
     return { allowed: true, reason: "islamic-topic" };
   }
   if ((SHORT_FOLLOW_UP_PATTERN.test(text) || SAFETY_FOLLOW_UP.test(text)) && hasRecentIslamicContext(history)) {
