@@ -1,5 +1,3 @@
-[Reading 41 lines from start (total: 41 lines, 0 remaining)]
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ALL_TABS } from "../src/features/navigation/full-tabs.ts";
@@ -26,8 +24,7 @@ for (const id of ids) {
   } else if (id === "learning-goals") {
     mounted = /hidden=\{activeSection !== "learning-goals"\}/.test(app) && /<StudentStudyHub\b/.test(app);
   } else {
-    const routeCondition = new RegExp('activeSection === "' + id + '"');
-    mounted = routeCondition.test(app);
+    mounted = new RegExp('activeSection === "' + id + '"').test(app);
   }
   if (!mounted) missing.push(id);
 }
@@ -41,5 +38,3 @@ console.log("PASS: every destination has a dedicated App mounting path.");
 console.log("PASS: Home, Account and preserved Student Study Hub mounting paths are checked explicitly.");
 console.log("PASS: active routes retain page error, loading and accessible-region boundaries.");
 console.log("24-destination App mapping audit: 4/4 passed; static source assertions only.");
-
-[executed on device: penguin (fbe76812-4cca-4d50-814b-440b38dbdd7f)]
