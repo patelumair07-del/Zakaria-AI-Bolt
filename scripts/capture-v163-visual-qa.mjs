@@ -1,5 +1,5 @@
 /**
- * v163: Capture real compiled React at guest-only desktop/mobile sizes.
+ * v163: Capture all seven primary pages in real compiled React at guest-only desktop/mobile sizes.
  * Never navigates signed-in pages or captures private data.
  * Screenshots are review evidence, not a substitute for interactive testing.
  */
@@ -22,7 +22,15 @@ const captures=[
  ["mobile-start-here-tall","start-here",390,2100],
  ["mobile-community","updates",390,844],
  ["mobile-community-tall","updates",390,2500],
- ["desktop-community","updates",1365,1500]
+ ["desktop-community","updates",1365,1500],
+ ["desktop-daily-reflection","daily-deen",1365,1500],
+ ["mobile-daily-reflection","daily-deen",390,1600],
+ ["desktop-your-journey","journey",1365,1500],
+ ["mobile-your-journey","journey",390,1600],
+ ["desktop-ask-zakaria-ai","chat",1365,1400],
+ ["mobile-ask-zakaria-ai","chat",390,1600],
+ ["desktop-explore","explore",1365,1500],
+ ["mobile-explore","explore",390,1600]
 ];
 function browserExe() {
  for(const name of [process.env.ZAKARIA_TEST_BROWSER,"chromium","chromium-browser","google-chrome"]){
@@ -91,5 +99,5 @@ try{
  for(const [name,route,w,h] of captures){
   await capture(browser,base+"#/tab/"+route,name,w,h);
  }
- console.log("v163 real React visual evidence: "+captures.length+"/"+captures.length+" screens captured. Human review still required.");
+ console.log("v163 real React visual evidence: "+captures.length+"/"+captures.length+" screens captured across all seven primary pages. Human review still required.");
 }finally{server.close();}
