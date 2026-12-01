@@ -61,3 +61,24 @@ For exact PR #42 head `857914c8acbf9d4ac2510f7edebb3780a8a8ec61`, full CI run `4
 - Database: migrations and RLS smoke tests against disposable PostgreSQL.
 
 The manual static Netlify preview, live staging preflight and technical staging evidence jobs were skipped. No deployment occurred. These results do not certify live Supabase, live AI provider behaviour, real user journeys, screen-reader compatibility, religious/editorial accuracy or launch readiness.
+
+## Chat accessibility and complete visual capture update (2026-12-01)
+
+Chat accessibility changes on PR #42:
+- The current conversation is now exposed as a named region.
+- Answer feedback controls use a named group; the answer-review panel uses a named region.
+- The per-keystroke character counter is no longer a polite live region, avoiding repeated announcements while typing.
+- The conversation history retains its polite live-log semantics, and the composer retains its programmatic label.
+- `scripts/smoke-chat-accessibility.mjs` adds seven static source assertions and is included in the offline verification suite. These assertions do not replace screen-reader testing.
+
+For exact PR #42 head `8311802fe2cbced0a159e9d81c63656464e045cd`, full CI run `46683729980` completed successfully:
+- Application: offline/mocked suite, 500 synthetic privacy scenarios, 100 privacy/accessibility/release contracts, Vitest, TypeScript, production build, compiled-file audit, real React Chromium smoke, guest desktop/mobile screenshot capture, standalone preview Chromium interactions, dependency advisory audit and artifact retention.
+- Static PWA: loopback HTTP, Chromium service-worker installation/offline reload, keyboard/privacy interactions and reviewed static PWA artifact.
+- Database: migrations and RLS smoke tests against disposable PostgreSQL.
+- Manual static Netlify preview remained skipped; no deployment was performed.
+
+The guest-only visual QA artifact `zakaria-v163-guest-visual-qa` was inspected manually after the run. Captures cover all seven primary pages at desktop and mobile widths (16 images total). The visual system is consistent, text hierarchy is clear, and the sampled mobile layouts stack without obvious horizontal overflow. The Chat and Daily Reflection mobile captures were inspected at full resolution; the chat composer and prompt chips remain readable, and reflection cards are legible. This is a visual screenshot review, not full interaction, responsive-device, screen-reader or religious-content acceptance.
+
+The visual review does not close the editorial gate: the Daily Reflection content still needs qualified review of exact references, paraphrase accuracy, translations/context and age suitability. Live AI, Supabase, mosque notices/timetable, authentication and current local information remain unverified.
+
+**Current status:** the exact PR #42 head has a green full CI run and all-seven-page desktop/mobile visual captures reviewed. Keep PR #42 draft and unmerged. No production deployment, paid service, billing change or outreach is authorised.
