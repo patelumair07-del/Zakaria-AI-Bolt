@@ -10,7 +10,7 @@ import { normaliseScriptureReferenceText, isStandaloneQuranReferenceRequest } fr
  */
 
 export const OUT_OF_SCOPE_REPLY =
-  "I'm here to help with Islam and the Deen, verified Zakaria Masjid/community information, study and learning support, and practical community participation—not unrelated general-purpose tasks. If your question is outside those areas, I may not be the right assistant.";
+  "I'm here to help with Islam and the Deen, verified Zakaria Masjid/community information, study and learning support, and practical community participation—not unrelated general-purpose tasks. For a Deen question, ask from an Islamic perspective. If your question is outside those areas, I may not be the right assistant.";
 
 export const SAFETY_REPLY =
   "I’m sorry you’re dealing with this. If you or someone else is in immediate danger or there is a medical emergency in the UK, call 999 (or 112) now. If you might hurt yourself, move away from anything you could use to harm yourself and contact someone you trust to stay with you; in the UK, Samaritans can be reached free on 116 123. I’m not an emergency service.";
