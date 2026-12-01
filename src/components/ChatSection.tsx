@@ -83,7 +83,7 @@ export function ChatSection({
         <p className="chat-section-sub" lang={language}>{language === "ur" ? "اسلامی تعلیم، مسجد اور کمیونٹی کی معلومات، پڑھائی میں مدد یا رضاکارانہ خدمات کے بارے میں پوچھیں۔ مقامی معلومات صرف تصدیق کے بعد فراہم کی جاتی ہیں۔" : "Ask about Islamic learning, mosque and community information, study support or volunteering. Live local details are only shared when verified."}</p>
         {language === "ur" && <p className="chat-language-disclosure" role="note" lang="ur" dir="rtl">اردو سہولت ابھی جزوی ہے۔ کچھ بٹن، مثالی سوالات اور رازداری کی تفصیلی معلومات انگریزی میں ہیں۔ قرآن، حدیث، حوالہ جات اور پچھلے جوابات کا خودکار ترجمہ نہیں کیا جاتا۔</p>}
 
-        <div className="v151-conversation" aria-label="Current conversation">
+        <div className="v151-conversation" role="region" aria-label="Current conversation">
         {messages.length > 0 && (
           <div className="chat-toolbar">
             <span lang={language} dir="auto">{copy.questionCount(questionCount)}</span>
@@ -162,7 +162,7 @@ export function ChatSection({
         )}
         <div className="chat-input-meta">
           <span lang={language} dir="auto">{copy.keyboardHint}</span>
-          <span aria-live="polite">{input.length}/{MAX_CHAT_MESSAGE_LENGTH}</span>
+          <span>{input.length}/{MAX_CHAT_MESSAGE_LENGTH}</span>
         </div>
 
         <div className="chat-notice" lang={language} dir="auto">
@@ -371,7 +371,7 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
               {copyStatus === "copied" ? "Copied to this device’s clipboard." : copyStatus === "unavailable" ? "Clipboard access is unavailable in this browser." : ""}
             </span>
           </div>
-          <div className="answer-feedback" aria-label="Answer feedback">
+          <div className="answer-feedback" role="group" aria-label="Answer feedback">
             <span className="answer-feedback-question">Was this answer useful?</span>
             <button type="button" className="answer-feedback-btn" aria-pressed={answerFeedback === "helpful"} onClick={() => setAnswerFeedback("helpful")}>Helpful</button>
             <button type="button" className="answer-feedback-btn" aria-pressed={answerFeedback === "review"} onClick={() => setAnswerFeedback("review")}>Needs review</button>
@@ -382,7 +382,7 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
               {reportOpen ? "Close answer review" : "Report a concern"}
             </button>
             {reportOpen && (
-              <div className="answer-report-panel" aria-label="Prepare an answer review report">
+              <div className="answer-report-panel" role="region" aria-label="Prepare an answer review report">
                 <p>Copying a report does not submit it. If you choose to submit, the answer excerpt and your notes are stored in the configured private review queue and shared with authorised reviewers. Remove personal or sensitive details first.</p>
                 <label htmlFor={`report-category-${message.id}`}>What is the concern?</label>
                 <select id={`report-category-${message.id}`} value={reportCategory} onChange={(event) => setReportCategory(event.target.value)}>
