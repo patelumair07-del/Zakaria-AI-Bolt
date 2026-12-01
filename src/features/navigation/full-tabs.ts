@@ -3,7 +3,7 @@ export const TAB_GROUPS = [
   { id: "start", label: "Start", tabs: [
     { id: "home", label: "Home", description: "Find your way around Zakaria AI.", icon: "⌂" },
     { id: "start-here", label: "Start Here", description: "Choose an Islamic-learning route with clear next steps.", icon: "↗" },
-    { id: "chat", label: "Ask Zakaria AI", description: "Ask a question about Islam and the Deen.", icon: "✦" },
+    { id: "chat", label: "Ask Zakaria AI", description: "Ask about Islam, community information, study support and volunteering.", icon: "✦" },
     { id: "daily-deen", label: "Daily Reflection", description: "Read a daily Qur’an and Hadith reflection.", icon: "☀" },
   ] },
   { id: "quran", label: "Qur’an & learning", tabs: [
