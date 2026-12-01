@@ -1,7 +1,7 @@
 import type { NavSection } from '../features/navigation/full-tabs';
 
 const collections: ReadonlyArray<{ title: string; summary: string; icon: string; links: { page: NavSection; label: string }[] }> = [
-  { title: 'Qur’an & hadith sources', summary: 'Start from a traceable reference, then read context before relying on explanations.', icon: '۞', links: [{ page: 'quran-references', label: 'Find a Qur’an reference' }, { page: 'hadith-guide', label: 'Hadith study guide' }, { page: 'source-review', label: 'Source checker' }] },
+  { title: 'Qur’an & hadith sources', summary: 'Start from a traceable reference, then read context before relying on explanations.', icon: '◈', links: [{ page: 'quran-references', label: 'Find a Qur’an reference' }, { page: 'hadith-guide', label: 'Hadith study guide' }, { page: 'source-review', label: 'Source checker' }] },
   { title: 'Learn at your pace', summary: 'Use small, optional learning prompts; progress never claims to measure religious merit.', icon: '✦', links: [{ page: 'journey', label: 'My study plan' }, { page: 'activities', label: 'Guided activities' }, { page: 'learning-goals', label: 'Learning goals' }] },
   { title: 'Salah & daily practice', summary: 'Browse study resources without publishing private worship information.', icon: '◷', links: [{ page: 'salah', label: 'Private salah tracker' }, { page: 'duas', label: 'Daily duas' }, { page: 'deen-tools', label: 'Deen tools' }] },
   { title: 'Mosque & community', summary: 'Follow dated official information only when validated; ask a qualified scholar for personal rulings.', icon: '⌂', links: [{ page: 'updates', label: 'Community hub' }, { page: 'visitor', label: 'Visitor guide' }, { page: 'scholar', label: 'Prepare a scholar question' }] },
