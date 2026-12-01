@@ -15,8 +15,8 @@ const FIRST_STEPS: ReadonlyArray<{
   {
     id: "chat",
     number: "01",
-    title: "Ask about Islam",
-    description: "Have a question about faith or practice? Start here.",
+    title: "Ask Zakaria AI",
+    description: "Ask about Islam, get study support or prepare a community enquiry.",
     action: "Open the chat",
   },
   {
