@@ -80,7 +80,7 @@ export function ChatSection({
     <section className="chat-section" id="chat" aria-label={copy.regionLabel}>
       <div className="chat-card">
         <h2 className="chat-section-heading" lang={language}>{language === "ur" ? "میں آپ کی کیا مدد کر سکتا ہوں؟" : "How can I help?"}</h2>
-        <p className="chat-section-sub" lang={language}>{language === "ur" ? "اسلامی تعلیمات یا مسجد کی خدمات کے بارے میں پوچھیں۔ مقامی معلومات صرف تصدیق کے بعد فراہم کی جاتی ہیں۔" : "Ask about Islamic learning or mosque services. Local details are only shared when verified."}</p>
+        <p className="chat-section-sub" lang={language}>{language === "ur" ? "اسلامی تعلیم، مسجد اور کمیونٹی کی معلومات، پڑھائی میں مدد یا رضاکارانہ خدمات کے بارے میں پوچھیں۔ مقامی معلومات صرف تصدیق کے بعد فراہم کی جاتی ہیں۔" : "Ask about Islamic learning, mosque and community information, study support or volunteering. Live local details are only shared when verified."}</p>
         {language === "ur" && <p className="chat-language-disclosure" role="note" lang="ur" dir="rtl">اردو سہولت ابھی جزوی ہے۔ کچھ بٹن، مثالی سوالات اور رازداری کی تفصیلی معلومات انگریزی میں ہیں۔ قرآن، حدیث، حوالہ جات اور پچھلے جوابات کا خودکار ترجمہ نہیں کیا جاتا۔</p>}
 
         <div className="v151-conversation" aria-label="Current conversation">
