@@ -8,6 +8,7 @@ const instructionsSource = await readFile(new URL('../src/zakaria-ai/instruction
 const chatSectionSource = await readFile(new URL('../src/components/ChatSection.tsx', import.meta.url), 'utf8');
 const howItWorksSource = await readFile(new URL('../src/components/HowItWorks.tsx', import.meta.url), 'utf8');
 const homeQuickStartSource = await readFile(new URL('../src/components/HomeQuickStart.tsx', import.meta.url), 'utf8');
+const navigationSource = await readFile(new URL('../src/features/navigation/full-tabs.ts', import.meta.url), 'utf8');
 
 const cases = [
   ['Standalone verse allowed', '2:255', undefined, true],
@@ -84,5 +85,6 @@ assert.match(edgeSource, /practical community participation guidance/);
 assert.match(chatSectionSource, /study support or volunteering/);
 assert.match(howItWorksSource, /Assessed work and unrelated general-purpose tasks remain out of scope/);
 assert.match(homeQuickStartSource, /Ask Zakaria AI/);
-const total = cases.length + 15;
+assert.match(navigationSource, /Ask about Islam, community information, study support and volunteering/);
+const total = cases.length + 16;
 console.log(`Islamic topic-scope smoke test passed: ${total}/${total} assertions.`);
