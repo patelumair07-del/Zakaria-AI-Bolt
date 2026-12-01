@@ -39,6 +39,14 @@ const harness = `<script>
     if (summary) summary.click();
     const closes = !details.open;
     const noPromptSent = document.querySelectorAll(".chat-messages .msg").length === 0;
+    document.documentElement.dataset.chatPromptDisclosureDetails =
+      "summary=" + Boolean(summary) +
+      ";startsClosed=" + startsClosed +
+      ";visible=" + visible.length +
+      ";hidden=" + hidden.length +
+      ";opens=" + opens +
+      ";closes=" + closes +
+      ";noPromptSent=" + noPromptSent;
     document.documentElement.dataset.chatPromptDisclosure =
       startsClosed && countsCorrect && opens && closes && noPromptSent ? "pass" : "fail";
   }, 100);
@@ -97,7 +105,8 @@ async function main() {
     });
     if (result.code !== 0 || !/data-chat-prompt-disclosure="pass"/.test(result.stdout)) {
       const state = /data-chat-prompt-disclosure="([^"]+)"/.exec(result.stdout)?.[1] || "not-recorded";
-      throw new Error(`Compiled chat prompt disclosure browser interaction failed (exit=${result.code}, state=${state}, htmlBytes=${result.stdout.length}, stderrBytes=${result.stderr.length}).`);
+      const details = /data-chat-prompt-disclosure-details="([^"]+)"/.exec(result.stdout)?.[1] || "not-recorded";
+      throw new Error(`Compiled chat prompt disclosure browser interaction failed (exit=${result.code}, state=${state}, checks=${details}, htmlBytes=${result.stdout.length}, stderrBytes=${result.stderr.length}).`);
     }
     console.log("PASS: compiled React chat starts with four visible prompts and eight collapsed prompts.");
     console.log("PASS: real Chromium opened the disclosure, rendered all eight prompts, then closed it again.");
