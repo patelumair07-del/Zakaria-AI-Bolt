@@ -4,14 +4,13 @@ import { normaliseScriptureReferenceText, isStandaloneQuranReferenceRequest } fr
 /**
  * Conservative topic boundary for Zakaria AI.
  *
- * Zakaria AI is intended for Islam, the Deen, Islamic practice and verified
- * Zakaria Masjid/community information—not as a general-purpose assistant.
- * This is a deterministic guard, not a semantic classifier. It intentionally
- * asks users to reframe ambiguous questions from an Islamic perspective.
+ * Zakaria AI is a community-first, Deen-centred companion with bounded student
+ * learning and practical community participation support—not a general-purpose
+ * assistant. This deterministic guard is not a semantic classifier.
  */
 
 export const OUT_OF_SCOPE_REPLY =
-  "I'm here to help with Islam, the Deen, Islamic practice, and verified Zakaria Masjid/community information—not general worldly topics. If you'd like, ask your question from an Islamic perspective (for example, what Islam teaches about it), and I'll do my best to help.";
+  "I'm here to help with Islam and the Deen, verified Zakaria Masjid/community information, study and learning support, and practical community participation—not unrelated general-purpose tasks. If your question is outside those areas, I may not be the right assistant.";
 
 export const SAFETY_REPLY =
   "I’m sorry you’re dealing with this. If you or someone else is in immediate danger or there is a medical emergency in the UK, call 999 (or 112) now. If you might hurt yourself, move away from anything you could use to harm yourself and contact someone you trust to stay with you; in the UK, Samaritans can be reached free on 116 123. I’m not an emergency service.";
@@ -205,7 +204,7 @@ const SHORT_FOLLOW_UP_PATTERN = /^\s*(?:(?:and|but|so)\s+)?(?:why|how|what about
 // Explicit, bounded learning support: explain concepts and help users organise
 // their own revision. Assessed work, direct homework completion and code-writing
 // remain blocked by HARD_WORLDLY_REQUEST_PATTERN above.
-const STUDENT_LEARNING_SUPPORT_PATTERN = /^\s*(?:(?:can|could) you )?(?:help me (?:revise|study|prepare for (?:an? )?exam|understand)\b|make (?:me )?a (?:revision|study) plan\b|create (?:me )?a (?:revision|study) timetable\b|explain .{2,120}|teach me .{2,100}|quiz me on .{2,100}|give me (?:practice|revision) questions (?:about|on) .{2,100})[?.!\s]*$/i;
+const STUDENT_LEARNING_SUPPORT_PATTERN = /^\s*(?:(?:can|could) you )?(?:help me (?:revise|study|prepare for (?:an? )?exam|understand)\b|help me make (?:a )?(?:revision|study) plan\b|make (?:me )?a (?:revision|study) plan\b|create (?:me )?a (?:revision|study) timetable\b|explain .{2,120}|teach me .{2,100}|quiz me on .{2,100}|give me (?:practice|revision) questions (?:about|on) .{2,100})[?.!\s]*$/i;
 
 // General community participation guidance is allowed; changing local facts
 // (availability, contacts, dates, timetables and services) still require sources.
