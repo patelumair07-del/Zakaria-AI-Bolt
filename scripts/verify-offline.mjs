@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const suites = [
   { file: "scripts/smoke-chat-button-semantics.mjs", expected: 2 },
   { file: "scripts/smoke-official-contact-freshness.mjs", expected: 5 },
-  { file: "scripts/smoke-v169-explore-pathways.mjs", expected: 11 },
+  { file: "scripts/smoke-v169-explore-pathways.mjs", expected: 12 },
   { file: "scripts/smoke-all-destination-mounts.mjs", expected: 4 },
   { file: "scripts/smoke-v164-focus-and-visual.mjs", expected: 25 },
   { file: "scripts/smoke-v163-guided-and-visual.mjs", expected: 29 },
