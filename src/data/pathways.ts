@@ -82,16 +82,16 @@ export const pathways: Pathway[] = [
  * Users are directed to verification/enquiry routes for changing local facts.
  */
 export const examplePrompts: string[] = [
+  "Can you explain the five pillars of Islam?",
+  "Show me Qur'an 2:255",
+  "What are the Six Points of Tabligh?",
+  "How can I learn about da'wah respectfully?",
   "Where can I check the current prayer and jamaat timetable?",
   "What does Zakaria Madrasah teach?",
   "What is Rida Boys High School?",
   "What is Rida Girls High School?",
-  "What are the Six Points of Tabligh?",
   "What are the Five Masjid A'maals, and are they obligatory?",
-  "How can I learn about da'wah respectfully?",
   "How can I prepare an enquiry about Nikah or funeral services?",
   "How can I volunteer in my local community?",
   "What should a new Muslim know about visiting a masjid?",
-  "Can you explain the five pillars of Islam?",
-  "Show me Qur'an 2:255",
 ];
