@@ -69,7 +69,7 @@ describe("Zakaria AI Islamic-only topic boundary", () => {
   });
 
   it("provides a clear out-of-scope explanation", () => {
-    expect(OUT_OF_SCOPE_REPLY).toMatch(/Islam, the Deen/i);
+    expect(OUT_OF_SCOPE_REPLY).toMatch(/Islam and the Deen/i);
     expect(OUT_OF_SCOPE_REPLY).toMatch(/Islamic perspective/i);
   });
 });
