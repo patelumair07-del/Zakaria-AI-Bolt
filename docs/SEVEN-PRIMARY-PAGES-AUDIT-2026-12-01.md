@@ -163,3 +163,16 @@ For exact PR #42 head `e50014f7ed36ad553c3101d33a4001d43670e5a6`:
 **Acceptance result:** 24/24 canonical destinations mounted through real mobile navigation with the route, title, heading, active-link and menu-closure assertions passing. This closes the destination-mount/navigation gap in the automated guest-mode browser suite. It does not certify sign-in/account workflows, live AI or Supabase behaviour, current mosque data, source accuracy, screen-reader quality, real-device usability, scholar approval or launch readiness.
 
 **Current approval boundary:** PR #42 remains draft and unmerged. No production deployment, paid service, billing change, public launch or community outreach is authorised.
+
+
+## Full route-history acceptance and Node-matrix exception (2026-12-01)
+
+For PR #42 head `6a4d62cb6bac2cbb550332646509b415c923c515`:
+- Full application CI run [46740407328](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46740407328) completed successfully. This includes the 24-destination Chromium acceptance script. That script fails unless all 24 navigation selections and all 48 browser Back/Forward restorations succeed; each history restoration checks the expected hash, title, visible page/heading, closed mobile menu and focus on the main landmark.
+- The separate React build-proof workflow [46740407332](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46740407332) passed on Node 24. Its Node 22 job passed exact locked dependency installation, 628 Vitest tests, TypeScript typecheck, Vite production build and compiled-output audit, but its separate compiled-page Chromium smoke timed out on Home with zero HTML bytes. The job correctly records Node 22 browser evidence as **NOT VERIFIED**; it is not a green Node 22 proof. The main application CI's real Chromium route suite did pass.
+- The timeout did not establish an application rendering defect: the failed Node 22 smoke received no document HTML before exit 124, and the Node 24 real-browser job passed. Treat this as an unresolved Node 22 browser-runner/harness failure until rerun evidence exists; do not silently waive it.
+- Manual static Netlify preview, live staging preflight and technical staging evidence were skipped. No deployment occurred.
+
+A follow-up commit `a73d9cbc5a0c0b882440cc2ab417bd7c746b30cb` adds an explicit success line to the 24-route browser harness so future CI logs visibly report the 48/48 history result, rather than relying only on the harness's pass condition. That logging-only change still requires fresh exact-head CI before it is treated as verified.
+
+**Current approval boundary:** PR #42 remains open, draft and unmerged. No production deployment, paid service, billing change, public launch or community outreach is authorised. Religious/editorial review, live services, authorised current community information, real-device accessibility and user acceptance remain release gates.
