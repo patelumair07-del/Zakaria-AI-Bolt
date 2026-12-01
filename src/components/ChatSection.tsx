@@ -126,6 +126,7 @@ export function ChatSection({
             disabled={isLoading}
           />
           <button
+            type="button"
             className="chat-send-btn"
             onClick={handleSafeSend}
             disabled={!input.trim() || isLoading}
@@ -140,6 +141,7 @@ export function ChatSection({
           {examplePrompts.map((prompt) => (
             <button
               key={prompt}
+              type="button"
               className="chat-example-chip"
               onClick={() => onExampleClick(prompt)}
             >
@@ -415,6 +417,7 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
         )}
         {isError && message.retryable !== false && (
           <button
+            type="button"
             className="msg-retry-btn"
             onClick={onRetry}
             disabled={isLoading}
