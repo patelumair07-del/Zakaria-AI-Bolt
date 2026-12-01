@@ -82,3 +82,27 @@ The guest-only visual QA artifact `zakaria-v163-guest-visual-qa` was inspected m
 The visual review does not close the editorial gate: the Daily Reflection content still needs qualified review of exact references, paraphrase accuracy, translations/context and age suitability. Live AI, Supabase, mosque notices/timetable, authentication and current local information remain unverified.
 
 **Current status:** the exact PR #42 head has a green full CI run and all-seven-page desktop/mobile visual captures reviewed. Keep PR #42 draft and unmerged. No production deployment, paid service, billing change or outreach is authorised.
+
+## Route-focus accessibility and exact-head CI update (2026-12-01)
+
+The candidate adds `scripts/smoke-route-focus-accessibility.mjs`, registered in the dependency-free offline suite with nine source-level assertions. It checks that:
+- Initial page load does not steal focus.
+- Explicit in-app navigation arms focus only when changing destination.
+- The main landmark receives focus after the destination route renders.
+- Browser Back/Forward navigation arms destination focus.
+- Navigation event listeners are cleaned up.
+- The main landmark is programmatically focusable.
+- The skip link focuses the main landmark without replacing the route hash.
+- Escape closes the mobile page directory and returns focus to its trigger.
+- Changing routes closes the mobile directory.
+
+These are source-contract checks only. They do **not** demonstrate keyboard-only usability in a live browser, screen-reader announcement quality, focus visibility on every route, or correct focus behaviour across all browser/device combinations. The built React browser smoke still verifies route mounting and selected navigation state, not full keyboard interaction.
+
+For exact PR #42 head `b3e06da59bc44ab87b2fadf15dbaea8dd5e52549`:
+- Main CI run [46685403314](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46685403314) completed successfully. Application tests/build, static PWA browser/export and disposable PostgreSQL/RLS jobs passed.
+- React dependency/build proof [46685403352](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46685403352) completed successfully.
+- Manual static Netlify preview, live staging preflight and technical staging evidence jobs were skipped intentionally. No deployment occurred.
+
+**Next accessibility evidence required:** exercise all seven pages with keyboard-only navigation in a real browser, check focus visibility and destination focus after both in-app navigation and Back/Forward, then conduct screen-reader checks. Do not describe the source assertions as completed accessibility testing.
+
+The candidate remains draft and unmerged. Live AI/Supabase integrations, authorised current community data, qualified religious/editorial review, and launch approval remain outstanding.
