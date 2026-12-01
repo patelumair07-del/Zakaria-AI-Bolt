@@ -35,8 +35,22 @@ const harness = `<script>
     document.documentElement.dataset[name] = Object.values(values).every(Boolean) ? "pass" : "fail";
   };
   const escape = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  async function settleInitialReactEffects() {
+    const routeReady = await waitFor(() =>
+      document.title === "Home | Zakaria AI" &&
+      document.getElementById("main-content") &&
+      document.getElementById("tab-panel-home")
+    );
+    if (!routeReady) return false;
+    // Header's initial passive effects close disclosures. Do not race those
+    // effects by clicking a native summary as soon as its first DOM exists.
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return true;
+  }
   async function mobile() {
-    const toggleReady = await waitFor(() => document.querySelector(".mobile-page-toggle") && document.getElementById("mobile-page-directory"));
+    const settled = await settleInitialReactEffects();
+    const toggleReady = settled && await waitFor(() => document.querySelector(".mobile-page-toggle") && document.getElementById("mobile-page-directory"));
     const toggle = document.querySelector(".mobile-page-toggle");
     const directory = document.getElementById("mobile-page-directory");
     if (!toggleReady) { record("mobileNavigation", { toggleReady: false }); return; }
@@ -57,10 +71,16 @@ const harness = `<script>
     record("mobileNavigation", { opened, escaped, escapeFocus, reopened, routeLinkFound: Boolean(explore), navigated, skipFocus });
   }
   async function desktop() {
-    const ready = await waitFor(() => document.querySelector(".v149-more-nav") && document.querySelector(".v102-skip-link"));
+    const settled = await settleInitialReactEffects();
+    const ready = settled && await waitFor(() =>
+      document.querySelector(".v149-more-nav") &&
+      document.querySelector(".v102-skip-link")
+    );
     const more = document.querySelector(".v149-more-nav");
     const summary = more?.querySelector("summary");
     if (!ready || !summary) { record("desktopNavigation", { ready: false }); return; }
+    // Establish a known closed baseline after React's initial effects finish.
+    more.open = false;
     summary.click();
     const opened = await waitFor(() => more.open);
     escape();
