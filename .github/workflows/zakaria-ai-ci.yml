@@ -178,6 +178,7 @@ jobs:
         run: node scripts/check-browser-available.mjs
       - name: Chromium browser smoke test of real React build
         run: npm run smoke:browser
+      # Exercises native open/close behaviour on the compiled React chat page without sending a prompt.
       - name: Real Chromium interaction test for chat prompt disclosure
         run: node scripts/smoke-chat-prompt-disclosure-browser.mjs
       - name: Capture guest-only desktop/mobile React screenshots for design review
