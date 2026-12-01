@@ -17,5 +17,6 @@ check("Da’wah links resolve to existing start, chat and source-review pages",(
 check("every Explore destination resolves to an existing full page",()=>{const ids=[...collections.matchAll(/page: '([^']+)'/g)].map(match=>match[1]);assert.ok(ids.length>=18);for(const id of ids)assert.ok(ALL_TABS.some(tab=>tab.id===id),id);});
 check("all collection links remain explicit non-submit buttons",()=>assert.match(source,/<button type="button" key=\{link\.page\} onClick=\{\(\) => onNavigate\(link\.page\)\}/));
 check("intro accurately describes all six visible collections",()=>assert.match(source,/Explore six guided collections/));
+check("Explore decorative collection icons avoid unsupported Arabic ornament glyphs",()=>assert.doesNotMatch(collections,/۞/));
 let passed=0;for(const item of checks){item.fn();console.log("PASS v169 "+(++passed)+": "+item.name);}
 console.log("v169 Explore learning and community pathways: "+passed+"/"+checks.length+" passed; static local assertions only.");
