@@ -177,7 +177,8 @@ async function main() {
       const child = spawn(browser, [
         "--headless=new", "--disable-gpu", "--disable-dev-shm-usage", "--no-sandbox",
         "--disable-extensions", "--disable-background-networking", "--no-first-run",
-        "--no-default-browser-check", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost",
+        "--no-default-browser-check",
+        "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
         "--window-size=390,844", "--virtual-time-budget=90000",
         "--user-data-dir=" + profile, "--dump-dom", url,
       ], { stdio: ["ignore", "pipe", "pipe"], env: browserEnv, detached: process.platform !== "win32" });
@@ -200,10 +201,19 @@ async function main() {
     const state = /data-all-destinations="([^"]+)"/.exec(result.stdout)?.[1] || "not-recorded";
     const details = /data-all-destinations-details="([^"]+)"/.exec(result.stdout)?.[1] || "not-recorded";
     if (result.code !== 0 || state !== "pass") {
+      const stderrSummary = result.stderr
+        .split(/\\r?\\n/)
+        .filter(Boolean)
+        .slice(-5)
+        .join(" | ")
+        .replace(/https?:\\/\\/\\S+/g, "[url]")
+        .replace(/\\/home\\/runner\\/\\S+/g, "[runner-path]")
+        .slice(-650);
       throw new Error(
         "24-destination Chromium acceptance failed (exit=" + result.code +
         ", state=" + state + ", details=" + details +
-        ", htmlBytes=" + result.stdout.length + ", stderrBytes=" + result.stderr.length + ")."
+        ", htmlBytes=" + result.stdout.length + ", stderrBytes=" + result.stderr.length +
+        ", stderrTail=" + stderrSummary + ")."
       );
     }
     console.log("PASS: all 24 canonical destinations opened from the real mobile navigation.");
