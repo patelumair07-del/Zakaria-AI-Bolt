@@ -34,7 +34,7 @@ check(guard.includes('RECENT_LOGIN_WINDOW_SECONDS = 300'),'v108 five-minute thre
 check(client.includes('"DELETE"')||client.includes("'DELETE'"),'client still sends confirmation');
 check(sha.includes('mustSupport'),'Claude merged disclosure test still present');
 check(community.includes('OfficialContactCard'),'Community surfaces only cited contacts');
-check(card.includes('29 October 2026'),'contact facts date-labelled');
+check(card.includes('1 December 2026'),'contact facts date-labelled');
 check(card.includes('https://www.zakariamasjid.org.uk/contact'),'contact uses exact official source');
 for(const value of ['2 Chapel Street','WF12 9NQ','01924 461427','39 Warren Street','WF12 9LX','01924 925915']) check(card.includes(value),`official contact: ${value}`);
 check(/not the masjid's official service/i.test(card),'no endorsement inferred');
