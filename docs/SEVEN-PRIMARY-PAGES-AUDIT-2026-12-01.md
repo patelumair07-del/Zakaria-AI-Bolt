@@ -30,11 +30,11 @@
 4. **Privacy claims need to stay precise.** Journey and reflection are session-only. Notebook and chat have separate storage/consent controls. A manually downloaded reflection is an unencrypted file.
 5. **Religious trust remains a release gate.** This audit does not validate Qur’an/Hadith content, translations, tafsir, hadith grading, fiqh rulings, scholar approval or institutional endorsement.
 6. **Local information remains a release gate.** No live prayer times, mosque events, admissions, availability, contacts or announcements were checked here. A source URL or timestamp alone does not prove a claim is true or official.
-7. **Browser evidence is mixed for this exact snapshot.** The dedicated application workflow's `smoke:browser` step timed out on Home after 40 seconds with zero HTML bytes; its other application tests, typecheck, build and PostgreSQL/RLS job passed. The separate React build-proof workflow passed Node 22 and Node 24, including real Chromium loading. Do not describe the failed application browser job as a clean pass; rerun the complete application browser workflow on an isolated run to rule out runner contention/flakiness.
+7. **Exact-head CI and browser evidence passed on 2026-12-01.** For commit `5e4b01e5558ff07c0d77a54654144c4f55f3cd94`, full application CI run `46673220895` passed, including Vitest/offline verification, TypeScript, Vite production build, real React Chromium smoke, desktop/mobile screenshot capture, static PWA/offline browser checks and disposable PostgreSQL/RLS checks. React build-proof run `46673220904` passed on Node 22 and Node 24, including real compiled-page Chromium checks. These are automated checks on the exact candidate commit, not manual accessibility review or live-service certification.
 
 ## Acceptance still outstanding
 
-- Run the complete compiled React browser suite without a concurrent Chromium-heavy workflow; retain the exact commit and output.
+- Manually inspect the retained desktop/mobile screenshots and exercise all seven pages on a real narrow viewport; CI screenshot capture is not a substitute for human visual review.
 - Manually inspect all seven pages at desktop and narrow mobile widths; exercise every primary action, keyboard focus, Back/Forward, loading/error and empty states.
 - Conduct screen-reader checks and confirm focus movement after route changes.
 - Review Daily Reflection's source records and paraphrases with qualified editorial reviewers before public religious-content claims.
@@ -42,4 +42,4 @@
 - Test Chat with a free, hard-capped staging configuration only if one is already available and explicitly approved. No paid calls or billing setup.
 - Keep PR #42 draft. No merge, production deployment, Netlify/Supabase/provider changes, public launch or community outreach is authorised by this audit.
 
-**Conclusion:** all seven primary pages are present in the recovered React source and have route-level automated contracts. Several components have useful local regression coverage. The product is **not yet certified launch-ready**: live integrations, content review, real-user accessibility/usability and the flaky application browser run remain open.
+**Conclusion:** all seven primary pages are present in the recovered React source and have route-level automated contracts. The current exact candidate commit has passed full automated application CI and the separate Node 22/24 React build-proof workflow, including real Chromium checks. The product is **not yet certified launch-ready**: live integrations, religious/editorial review, human visual inspection, real-user accessibility/usability and authorised local-information verification remain open.
