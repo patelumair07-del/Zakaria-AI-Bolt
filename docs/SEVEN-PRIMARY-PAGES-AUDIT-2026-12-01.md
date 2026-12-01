@@ -106,3 +106,20 @@ For exact PR #42 head `b3e06da59bc44ab87b2fadf15dbaea8dd5e52549`:
 **Next accessibility evidence required:** exercise all seven pages with keyboard-only navigation in a real browser, check focus visibility and destination focus after both in-app navigation and Back/Forward, then conduct screen-reader checks. Do not describe the source assertions as completed accessibility testing.
 
 The candidate remains draft and unmerged. Live AI/Supabase integrations, authorised current community data, qualified religious/editorial review, and launch approval remain outstanding.
+
+## Compact chat first-use prompts and real-browser interaction (2026-12-01)
+
+The Chat page now presents four starter prompts initially: a basic Islamic-learning question, a Qur'an reference lookup, a Tabligh question and a respectful da'wah question. Eight additional prompts remain available in a collapsed native disclosure. This reduces the initial mobile scroll without removing the existing community, school and service prompts.
+
+- The starter prompt order was changed to represent the app's wider Islamic-learning and community purpose rather than leading with several local institution questions.
+- The disclosure uses native `details/summary`, remains collapsed on first load, and has a visible keyboard-focus outline and a 44px minimum summary target.
+- `scripts/smoke-chat-prompt-disclosure.mjs` adds eight source-level assertions and is registered in the dependency-free offline suite.
+- `scripts/smoke-chat-prompt-disclosure-browser.mjs` exercises the actual compiled React Chat route in headless Chromium. It verifies four top-level prompts, eight nested prompts, initial collapsed state, open/close behaviour, and that no chat message is submitted. It does not contact an AI provider.
+- The guest-only screenshot artifact for the exact candidate head was inspected after capture. The mobile Chat page shows the four starter prompts and the collapsed “Show 8 more example questions” disclosure; the composer, privacy status and answer-style settings remain visible without scrolling through all twelve examples. This is screenshot review, not full device or accessibility acceptance.
+
+For exact PR #42 head `81fc2960588130886c7e8b120f90e98aba2cb784`:
+- Full CI run [46690371718](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46690371718) completed successfully. Offline/mocked safety verification, Vitest, TypeScript, production build, compiled React Chromium smoke, the new real Chromium chat-disclosure interaction, guest desktop/mobile screenshot capture, static PWA browser/offline checks, standalone preview Chromium checks, npm advisory audit, artifact retention and disposable PostgreSQL/RLS tests passed.
+- React dependency/build proof [46690371812](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/46690371812) completed successfully on Node 22 and Node 24, including real compiled-page Chromium checks.
+- Manual static Netlify preview, live staging preflight and technical staging evidence remained skipped. No deployment occurred.
+
+**Limits:** the new interaction check proves only the native disclosure's behaviour in the compiled browser build. It does not certify full keyboard-only usability, screen-reader quality, real mobile-device behaviour, AI responses, Supabase, mosque data, or religious/editorial accuracy. Keep PR #42 draft and unmerged; no production deployment, paid service, billing change, public launch or community outreach is authorised.
