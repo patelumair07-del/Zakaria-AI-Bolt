@@ -184,6 +184,7 @@ const suites = [
   { file: "scripts/smoke-pwa-offline.mjs", expected: 15 },
   { file: "scripts/smoke-honorific-formatting.mjs", expected: 15 },
   { file: "scripts/smoke-first-use-prompts.mjs", expected: 7 },
+  { file: "scripts/smoke-pathway-accessibility.mjs", expected: 7 },
   { file: "scripts/smoke-zakaria-knowledge.mjs", expected: 126 },
   { file: "scripts/smoke-zakaria-live-parser.mjs", expected: 18 },
   { file: "scripts/test-zakaria-live-integration.mjs", expected: 14 },
