@@ -13,6 +13,7 @@ const suites = [
   { file: "scripts/smoke-chat-accessibility.mjs", expected: 7 },
   { file: "scripts/smoke-route-focus-accessibility.mjs", expected: 9 },
   { file: "scripts/smoke-chat-button-semantics.mjs", expected: 2 },
+  { file: "scripts/smoke-chat-prompt-disclosure.mjs", expected: 8 },
   { file: "scripts/smoke-official-contact-freshness.mjs", expected: 5 },
   { file: "scripts/smoke-v169-explore-pathways.mjs", expected: 12 },
   { file: "scripts/smoke-all-destination-mounts.mjs", expected: 4 },
