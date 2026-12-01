@@ -138,7 +138,7 @@ export function ChatSection({
 
         {messages.length === 0 && (
         <div className="chat-examples" role="group" aria-label={copy.examplesLabel}>
-          {examplePrompts.map((prompt) => (
+          {examplePrompts.slice(0, 4).map((prompt) => (
             <button
               key={prompt}
               type="button"
@@ -148,6 +148,23 @@ export function ChatSection({
               {prompt}
             </button>
           ))}
+          {examplePrompts.length > 4 && (
+            <details className="chat-more-examples">
+              <summary>Show {examplePrompts.length - 4} more example questions</summary>
+              <div className="chat-examples chat-examples-expanded">
+                {examplePrompts.slice(4).map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    className="chat-example-chip"
+                    onClick={() => onExampleClick(prompt)}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
         </div>
 
         )}
