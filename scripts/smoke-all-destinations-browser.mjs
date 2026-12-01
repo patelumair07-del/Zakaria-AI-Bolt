@@ -202,12 +202,12 @@ async function main() {
     const details = /data-all-destinations-details="([^"]+)"/.exec(result.stdout)?.[1] || "not-recorded";
     if (result.code !== 0 || state !== "pass") {
       const stderrSummary = result.stderr
-        .split(/\\r?\\n/)
+        .split(/\r?\n/)
         .filter(Boolean)
         .slice(-5)
         .join(" | ")
-        .replace(/https?:\\/\\/\\S+/g, "[url]")
-        .replace(/\\/home\\/runner\\/\\S+/g, "[runner-path]")
+        .replace(/https?:\/\/\S+/g, "[url]")
+        .replace(/\/home\/runner\/\S+/g, "[runner-path]")
         .slice(-650);
       throw new Error(
         "24-destination Chromium acceptance failed (exit=" + result.code +
