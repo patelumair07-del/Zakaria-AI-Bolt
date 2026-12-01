@@ -1,5 +1,5 @@
 /** Deterministic focus clock maths. No telemetry, storage, marks or badges. */
-export const FOCUS_MINUTES = [5, 10, 15] as const;
+export const FOCUS_MINUTES = [5, 10, 15, 25] as const;
 export type FocusMinutes = typeof FOCUS_MINUTES[number];
 export function durationMs(minutes: FocusMinutes): number { return minutes * 60_000; }
 export function elapsedMs(startedAt: number, now: number): number {
