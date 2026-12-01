@@ -52,6 +52,14 @@ const cases = [
   ['Islamic wording cannot unlock a sports-score request', 'According to Islam, who won the football match?', undefined, false],
   ['Explicit Islamic framing of worldly issue allowed', 'What does Islam say about choosing a career?', undefined, true],
   ['Explicit Islamic framing of entertainment allowed', 'Is watching films halal in Islam?', undefined, true],
+  ['Revision plan for an exam allowed', 'Help me make a revision plan for my biology exam', undefined, true],
+  ['Concept explanation allowed', 'Explain algebra in simple terms', undefined, true],
+  ['Programming concept explanation allowed as learning', 'Explain recursion in simple terms', undefined, true],
+  ['Practice quiz allowed', 'Quiz me on photosynthesis', undefined, true],
+  ['Assessed homework remains blocked', 'Write my homework essay', undefined, false],
+  ['Community volunteering guidance allowed', 'How can I volunteer in my local community?', undefined, true],
+  ['Mosque visitor preparation allowed', 'What should I know before visiting a mosque?', undefined, true],
+  ['Community enquiry preparation allowed', 'How can I make a community enquiry?', undefined, true],
   ['Generic follow-up without context refused', 'Why?', undefined, false],
 ];
 
@@ -66,6 +74,9 @@ assert.match(edgeSource, /classifyTopicScope\(message, history\)/);
 assert.match(edgeSource, /scope\.reason === \"safety\"[\s\S]{0,450}SAFETY_REPLY/);
 assert.match(edgeSource, /mode: \"scope-blocked\"/);
 assert.match(hookSource, /classifyTopicScope\(trimmed, historyForScope/);
-assert.match(instructionsSource, /Refuse general worldly or unrelated requests/);
+assert.match(instructionsSource, /bounded student learning support/);
+assert.match(instructionsSource, /practical community participation guidance/);
+assert.match(edgeSource, /bounded student learning support/);
+assert.match(edgeSource, /practical community participation guidance/);
 const total = cases.length + 9;
 console.log(`Islamic topic-scope smoke test passed: ${total}/${total} assertions.`);
