@@ -75,6 +75,17 @@ const harness = `<script>
     const nav = document.getElementById("mobile-page-directory");
     const more = nav.querySelector(".v149-mobile-more");
     const failures = [];
+    let historyChecks = 0;
+    const routeIsActive = route => {
+      const panel = document.getElementById("tab-panel-" + route.id);
+      const heading = panel?.querySelector("h1");
+      return location.hash === "#/tab/" + route.id &&
+        document.title === route.label + " | Zakaria AI" &&
+        panel && !panel.hidden && panel.getClientRects().length > 0 &&
+        heading && heading.textContent.trim().length > 0 &&
+        toggle.getAttribute("aria-expanded") === "false" && nav.hidden &&
+        document.activeElement === document.getElementById("main-content");
+    };
 
     for (const route of routes) {
       try {
@@ -129,11 +140,38 @@ const harness = `<script>
         break;
       }
     }
-    const complete = failures.length === 0 && results.length === routes.length;
+    if (failures.length === 0 && results.length === routes.length) {
+      // The last selected destination is also the initial deep link. Back
+      // should therefore restore routes 22..0 and then the original About
+      // entry. Forward must then restore all 24 selected destinations.
+      const initialRoute = routes[routes.length - 1];
+      const backTargets = [...routes.slice(0, -1).reverse(), initialRoute];
+      for (const route of backTargets) {
+        history.back();
+        const restored = await waitFor(() => routeIsActive(route), 120);
+        if (!restored) {
+          failures.push("Back to " + route.id + " did not restore route, title, menu state and focus");
+          break;
+        }
+        historyChecks += 1;
+      }
+      if (failures.length === 0) {
+        for (const route of routes) {
+          history.forward();
+          const restored = await waitFor(() => routeIsActive(route), 120);
+          if (!restored) {
+            failures.push("Forward to " + route.id + " did not restore route, title, menu state and focus");
+            break;
+          }
+          historyChecks += 1;
+        }
+      }
+    }
+    const complete = failures.length === 0 && results.length === routes.length && historyChecks === 48;
     finish(complete ? "pass" : "fail", complete
-      ? "mounted-and-navigable=" + results.length + "/24"
-      : "passed=" + results.length + "/24;failure=" + failures[0]);
-    console.log("Destination browser acceptance: " + results.length + "/24; failures=" + failures.length);
+      ? "mounted-and-navigable=" + results.length + "/24;back-forward=" + historyChecks + "/48"
+      : "passed=" + results.length + "/24;back-forward=" + historyChecks + "/48;failure=" + (failures[0] || "history count mismatch"));
+    console.log("Destination browser acceptance: " + results.length + "/24; Back/Forward checks=" + historyChecks + "/48; failures=" + failures.length);
   }
   run().catch(error => finish("fail", "harness-error:" + (error instanceof Error ? error.message : "unknown")));
 })();
