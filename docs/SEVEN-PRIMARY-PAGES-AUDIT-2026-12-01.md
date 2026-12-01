@@ -43,3 +43,21 @@
 - Keep PR #42 draft. No merge, production deployment, Netlify/Supabase/provider changes, public launch or community outreach is authorised by this audit.
 
 **Conclusion:** all seven primary pages are present in the recovered React source and have route-level automated contracts. The current exact candidate commit has passed full automated application CI and the separate Node 22/24 React build-proof workflow, including real Chromium checks. The product is **not yet certified launch-ready**: live integrations, religious/editorial review, human visual inspection, real-user accessibility/usability and authorised local-information verification remain open.
+
+## Latest accessibility and CI update (2026-12-01)
+
+The Guided Start disclosure received a targeted accessibility improvement on the current PR #42 head:
+- Its `aria-controls="zd-guide-controls"` target now remains mounted while collapsed and is hidden with the native `hidden` attribute.
+- The disclosure exposes its expanded/collapsed state through `aria-expanded`.
+- Role and goal selectors have explicit associated labels.
+- The recommendation heading uses a polite, atomic live region so updated suggestions can be announced.
+- Navigation actions are explicit non-submit buttons.
+
+The new `scripts/smoke-guided-start-accessibility.mjs` adds six static source assertions for those properties. It is included in the offline verification suite. This is a source-level regression check, not a screen-reader test.
+
+For exact PR #42 head `857914c8acbf9d4ac2510f7edebb3780a8a8ec61`, full CI run `46681230435` completed successfully:
+- Application tests/build: offline and mocked safety suite, 100 privacy/accessibility/release contracts, Vitest, TypeScript, production build, real React Chromium smoke and guest desktop/mobile screenshot capture.
+- Static PWA: loopback HTTP checks, Chromium service-worker installation/offline reload and privacy/keyboard interactions.
+- Database: migrations and RLS smoke tests against disposable PostgreSQL.
+
+The manual static Netlify preview, live staging preflight and technical staging evidence jobs were skipped. No deployment occurred. These results do not certify live Supabase, live AI provider behaviour, real user journeys, screen-reader compatibility, religious/editorial accuracy or launch readiness.
