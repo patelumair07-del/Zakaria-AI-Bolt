@@ -44,8 +44,7 @@ const harness = `<script>
     if (!routeReady) return false;
     // Header's initial passive effects close disclosures. Do not race those
     // effects by clicking a native summary as soon as its first DOM exists.
-    await new Promise(resolve => setTimeout(resolve, 300));
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await new Promise(resolve => setTimeout(resolve, 500));
     return true;
   }
   async function mobile() {
@@ -97,8 +96,13 @@ const harness = `<script>
     const skipFocus = document.activeElement === main && location.hash === routeHash;
     record("desktopNavigation", { opened, escaped, escapeFocus, reopened, routeLinkFound: Boolean(how), navigated, skipFocus });
   }
-  if (window.matchMedia("(max-width: 760px)").matches) mobile();
-  else desktop();
+  const isMobile = window.matchMedia("(max-width: 760px)").matches;
+  const mode = isMobile ? "mobileNavigation" : "desktopNavigation";
+  (isMobile ? mobile() : desktop()).catch(error => {
+    record(mode, { harnessException: false });
+    document.documentElement.dataset[mode + "Error"] =
+      error instanceof Error ? error.message.slice(0, 180) : "unknown harness exception";
+  });
 })();
 </script>`;
 
@@ -127,9 +131,11 @@ async function run(browser, url, width, height) {
     });
     const key = width <= 760 ? "mobileNavigation" : "desktopNavigation";
     const state = new RegExp('data-' + key.replace(/[A-Z]/g, c => "-" + c.toLowerCase()) + '="([^"]+)"').exec(result.stdout)?.[1] || "not-recorded";
-    const details = new RegExp('data-' + key.replace(/[A-Z]/g, c => "-" + c.toLowerCase()) + '-details="([^"]+)"').exec(result.stdout)?.[1] || "not-recorded";
+    const suffix = key.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
+    const details = new RegExp('data-' + suffix + '-details="([^"]+)"').exec(result.stdout)?.[1] || "not-recorded";
+    const harnessError = new RegExp('data-' + suffix + '-error="([^"]+)"').exec(result.stdout)?.[1] || "none";
     if (result.code !== 0 || state !== "pass") {
-      throw new Error(`${key} real-browser interaction failed (exit=${result.code}, state=${state}, checks=${details}, htmlBytes=${result.stdout.length}, stderrBytes=${result.stderr.length}).`);
+      throw new Error(`${key} real-browser interaction failed (exit=${result.code}, state=${state}, checks=${details}, harnessError=${harnessError}, htmlBytes=${result.stdout.length}, stderrBytes=${result.stderr.length}).`);
     }
     console.log(`PASS: ${key} real Chromium interaction checks: ${details}`);
   } finally { await rm(profile, { recursive: true, force: true }); }
