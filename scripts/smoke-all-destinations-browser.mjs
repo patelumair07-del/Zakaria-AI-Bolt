@@ -61,12 +61,16 @@ const harness = `<script>
     const navReady = await waitFor(() =>
       document.querySelector(".mobile-page-toggle") &&
       document.getElementById("mobile-page-directory") &&
-      document.getElementById("main-content")
+      document.getElementById("main-content") &&
+      document.title === "About Zakaria AI | Zakaria AI" &&
+      document.getElementById("tab-panel-about")
     );
     if (!navReady) {
-      finish("fail", "navigation-shell-not-mounted");
+      finish("fail", "initial-about-route-or-navigation-shell-not-mounted");
       return;
     }
+    // Let App/Header passive effects finish before the first real menu click.
+    await new Promise(resolve => setTimeout(resolve, 500));
     const toggle = document.querySelector(".mobile-page-toggle");
     const nav = document.getElementById("mobile-page-directory");
     const more = nav.querySelector(".v149-mobile-more");
