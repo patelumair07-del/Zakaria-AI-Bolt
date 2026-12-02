@@ -37,7 +37,7 @@ export function DailyDua() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<DuaCategory | "all">("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyMessage, setCopyMessage] = useState("");
 
   useEffect(() => {
     const now = new Date();
@@ -83,10 +83,9 @@ export function DailyDua() {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(formatCopyText(selectedDua));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1_600);
+      setCopyMessage("Dua copied to clipboard.");
     } catch {
-      setCopied(false);
+      setCopyMessage("Clipboard unavailable. You can still select and copy the text manually.");
     }
   };
 
@@ -122,8 +121,9 @@ export function DailyDua() {
               <button type="button" onClick={handleCompleted} disabled={completedToday}>{completedToday ? "✓ Read today" : "Mark as read today"}</button>
               <button type="button" onClick={handleFavorite}>{isFavorite ? "★ Saved" : "☆ Save dua"}</button>
               <button type="button" onClick={() => updatePreferences({ showTransliteration: !preferences.showTransliteration })}>{preferences.showTransliteration ? "Hide transliteration" : "Show transliteration"}</button>
-              <button type="button" onClick={handleCopy}>{copied ? "Copied" : "Copy"}</button>
+              <button type="button" onClick={handleCopy}>Copy</button>
             </div>
+            <p className="daily-dua-copy-status" role="status" aria-live="polite">{copyMessage}</p>
 
             <div className="daily-dua-navigation">
               <button type="button" onClick={() => setSelectedDua(getAdjacentDua(selectedDua.id, -1))}>← Previous dua</button>
@@ -148,17 +148,17 @@ export function DailyDua() {
           </div>
 
           <div className="daily-dua-filters" aria-label="Filter duas">
-            <button type="button" className={category === "all" ? "is-active" : ""} onClick={() => setCategory("all")}>All</button>
+            <button type="button" className={category === "all" ? "is-active" : ""} aria-pressed={category === "all"} onClick={() => setCategory("all")}>All</button>
             {(Object.entries(DUA_CATEGORY_LABELS) as [DuaCategory, string][]).map(([value, label]) => (
-              <button key={value} type="button" className={category === value ? "is-active" : ""} onClick={() => setCategory(value)}>{label}</button>
+              <button key={value} type="button" className={category === value ? "is-active" : ""} aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>
             ))}
-            <button type="button" className={favoritesOnly ? "is-active" : ""} onClick={() => setFavoritesOnly((value) => !value)}>★ Favourites</button>
+            <button type="button" className={favoritesOnly ? "is-active" : ""} aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly((value) => !value)}>★ Favourites</button>
           </div>
 
           {filteredDuas.length > 0 ? (
             <div className="daily-dua-library-grid">
               {filteredDuas.map((dua) => (
-                <button key={dua.id} type="button" className={dua.id === selectedDua.id ? "daily-dua-library-card is-selected" : "daily-dua-library-card"} onClick={() => setSelectedDua(dua)}>
+                <button key={dua.id} type="button" className={dua.id === selectedDua.id ? "daily-dua-library-card is-selected" : "daily-dua-library-card"} aria-pressed={dua.id === selectedDua.id} onClick={() => { setSelectedDua(dua); setCopyMessage(""); }}>
                   <span>{DUA_CATEGORY_LABELS[dua.category]}</span>
                   <strong>{dua.title}</strong>
                   <small>{dua.reference}{preferences.favoriteIds.includes(dua.id) ? " · ★ Saved" : ""}</small>
