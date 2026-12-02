@@ -58,6 +58,15 @@ export function DailyDua() {
     }
   }, [preferences]);
 
+  useEffect(() => {
+    const syncPreferences = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      setPreferences(parseDuaPreferences(event.key === null ? null : event.newValue));
+    };
+    window.addEventListener("storage", syncPreferences);
+    return () => window.removeEventListener("storage", syncPreferences);
+  }, []);
+
   const filteredDuas = useMemo(() => {
     const base = favoritesOnly ? DAILY_DUAS.filter((dua) => preferences.favoriteIds.includes(dua.id)) : DAILY_DUAS;
     return filterDuas(base, query, category, preferences.favoriteIds);
