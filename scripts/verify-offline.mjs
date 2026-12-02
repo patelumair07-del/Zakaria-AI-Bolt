@@ -206,7 +206,7 @@ const suites = [
   { file: "scripts/smoke-study-notebook.mjs", expected: 93 },
   { file: "scripts/smoke-v69-backup-and-quran-boundaries.mjs", expected: 507 },
   { file: "scripts/smoke-deen-backup-restore.mjs", expected: 28 },
-  { file: "scripts/smoke-daily-dua.mjs", expected: 36 },
+  { file: "scripts/smoke-daily-dua.mjs", expected: 39 },
   { file: "scripts/smoke-daily-dua-property-matrix.mjs", expected: 89814 },
   { file: "scripts/smoke-million-citation-security-matrix.mjs", expected: 900000 },
   { file: "scripts/smoke-nine-million-ayah-boundaries.mjs", expected: 9000000 },
