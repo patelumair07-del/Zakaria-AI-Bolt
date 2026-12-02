@@ -47,6 +47,17 @@ const harness = String.raw`<script>
       .find(button => /Mark as read today|Read today/.test(button.textContent));
     if (!copy || !save || !read || !status) return finish("fail", "daily-dua-controls-missing");
     if (state.copied.length) return finish("fail", "clipboard-used-without-action");
+    // The test viewport is a narrow phone-sized screen: reject clipped layouts
+    // and undersized interactive targets rather than relying on CSS source checks.
+    if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+      return finish("fail", "mobile-horizontal-overflow");
+    }
+    const mobileTargets = [...section.querySelectorAll(
+      ".daily-dua-actions button, .daily-dua-navigation button, .daily-dua-filters button, .daily-dua-search input"
+    )];
+    if (!mobileTargets.length || mobileTargets.some(target => target.getBoundingClientRect().height < 44)) {
+      return finish("fail", "mobile-target-below-44px");
+    }
     const selected = section.querySelector(".daily-dua-library-card[aria-pressed='true']");
     if (!selected) return finish("fail", "initial-selection-not-announced");
     selected.click();
@@ -114,7 +125,7 @@ const harness = String.raw`<script>
       return finish("fail", "favourite-or-completion-preference-not-persisted");
     }
     if (state.copied.length !== 1) return finish("fail", "unexpected-clipboard-side-effect");
-    finish("pass", "compiled-react=pass;selection-aria=pass;favourite=pass;category-filter=pass;favourites-filter=pass;copy=pass;copy-status=pass;clipboard-fallback=pass;transliteration=pass;read-today=pass;local-preferences=pass");
+    finish("pass", "compiled-react=pass;selection-aria=pass;favourite=pass;category-filter=pass;favourites-filter=pass;copy=pass;copy-status=pass;clipboard-fallback=pass;transliteration=pass;read-today=pass;local-preferences=pass;mobile-layout=pass;44px-targets=pass");
   }
   run().catch(error => finish("fail", "harness-error:" + (error instanceof Error ? error.message : "unknown")));
   window.__dailyDuaTestState = state;
