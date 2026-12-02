@@ -3,7 +3,6 @@
  * No provider, backend, login or real clipboard/download side effects.
  * Run after npm run build.
  */
-import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -72,12 +71,12 @@ const harness = String.raw`<script>
       finish("fail", "unexpected-automatic-export-on-mount"); return;
     }
     const note = "A private reflection note — الحمد لله";
-    textarea.value = note;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(textarea, note);
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
     if (!await waitFor(() => textarea.value === note && status.textContent.includes(note.length + "/2000"))) {
       finish("fail", "typing-or-character-count-failed"); return;
     }
-    prompt.value = "1";
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(prompt, "1");
     prompt.dispatchEvent(new Event("change", { bubbles: true }));
     if (!await waitFor(() => prompt.value === "1" && textarea.value === note)) {
       finish("fail", "prompt-change-did-not-retain-draft"); return;
