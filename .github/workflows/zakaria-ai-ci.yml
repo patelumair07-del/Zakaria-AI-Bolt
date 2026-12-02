@@ -183,6 +183,8 @@ jobs:
         run: node scripts/smoke-chat-prompt-disclosure-browser.mjs
       - name: Real Chromium acceptance for Start Here role and goal journeys
         run: npm run smoke:guided-start-browser
+      - name: Real Chromium acceptance for Daily Reflection privacy and actions
+        run: npm run smoke:reflection-browser
       - name: Real Chromium mobile and desktop navigation focus interactions
         run: node scripts/smoke-navigation-focus-browser.mjs
       - name: Real Chromium acceptance for all 24 canonical destinations
