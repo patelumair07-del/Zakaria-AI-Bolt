@@ -80,6 +80,11 @@ export function DailyDua() {
     setPreferences((current) => ({ ...current, ...patch }));
   };
 
+  const selectDua = (dua: DailyDuaEntry) => {
+    setSelectedDua(dua);
+    setCopyMessage("");
+  };
+
   const handleFavorite = () => {
     updatePreferences({ favoriteIds: toggleFavorite(preferences.favoriteIds, selectedDua.id) });
   };
@@ -127,17 +132,17 @@ export function DailyDua() {
             <a className="daily-dua-source" href={selectedDua.source} target="_blank" rel="noreferrer">Check the verse and context on Quran.com <span aria-hidden="true">↗</span></a>
 
             <div className="daily-dua-actions" aria-label="Dua actions">
-              <button type="button" onClick={handleCompleted} disabled={completedToday}>{completedToday ? "✓ Read today" : "Mark as read today"}</button>
+              <button type="button" onClick={handleCompleted} disabled={completedToday} aria-pressed={completedToday}>{completedToday ? "✓ Read today" : "Mark as read today"}</button>
               <button type="button" onClick={handleFavorite}>{isFavorite ? "★ Saved" : "☆ Save dua"}</button>
-              <button type="button" onClick={() => updatePreferences({ showTransliteration: !preferences.showTransliteration })}>{preferences.showTransliteration ? "Hide transliteration" : "Show transliteration"}</button>
+              <button type="button" onClick={() => updatePreferences({ showTransliteration: !preferences.showTransliteration })} aria-pressed={preferences.showTransliteration}>{preferences.showTransliteration ? "Hide transliteration" : "Show transliteration"}</button>
               <button type="button" onClick={handleCopy}>Copy</button>
             </div>
             <p className="daily-dua-copy-status" role="status" aria-live="polite">{copyMessage}</p>
 
             <div className="daily-dua-navigation">
-              <button type="button" onClick={() => setSelectedDua(getAdjacentDua(selectedDua.id, -1))}>← Previous dua</button>
-              <button type="button" onClick={() => setSelectedDua(getDailyDua(today))}>Today's dua</button>
-              <button type="button" onClick={() => setSelectedDua(getAdjacentDua(selectedDua.id, 1))}>Next dua →</button>
+              <button type="button" onClick={() => selectDua(getAdjacentDua(selectedDua.id, -1))}>← Previous dua</button>
+              <button type="button" onClick={() => selectDua(getDailyDua(today))}>Today's dua</button>
+              <button type="button" onClick={() => selectDua(getAdjacentDua(selectedDua.id, 1))}>Next dua →</button>
             </div>
           </article>
 
@@ -167,7 +172,7 @@ export function DailyDua() {
           {filteredDuas.length > 0 ? (
             <div className="daily-dua-library-grid">
               {filteredDuas.map((dua) => (
-                <button key={dua.id} type="button" className={dua.id === selectedDua.id ? "daily-dua-library-card is-selected" : "daily-dua-library-card"} aria-pressed={dua.id === selectedDua.id} onClick={() => { setSelectedDua(dua); setCopyMessage(""); }}>
+                <button key={dua.id} type="button" className={dua.id === selectedDua.id ? "daily-dua-library-card is-selected" : "daily-dua-library-card"} aria-pressed={dua.id === selectedDua.id} onClick={() => selectDua(dua)}>
                   <span>{DUA_CATEGORY_LABELS[dua.category]}</span>
                   <strong>{dua.title}</strong>
                   <small>{dua.reference}{preferences.favoriteIds.includes(dua.id) ? " · ★ Saved" : ""}</small>
