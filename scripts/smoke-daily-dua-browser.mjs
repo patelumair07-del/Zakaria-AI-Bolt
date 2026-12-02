@@ -54,7 +54,9 @@ const harness = String.raw`<script>
       return finish("fail", "selected-card-state-failed");
     }
     save.click();
-    if (!await waitFor(() => /Saved/.test(save.textContent))) return finish("fail", "favourite-action-failed");
+    if (!await waitFor(() => /Saved/.test(save.textContent) && save.getAttribute("aria-pressed") === "true")) {
+      return finish("fail", "favourite-action-or-pressed-state-failed");
+    }
     const favouriteFilter = [...section.querySelectorAll(".daily-dua-filters button")]
       .find(button => button.textContent.includes("Favourites"));
     if (!favouriteFilter || favouriteFilter.getAttribute("aria-pressed") !== "false") {
