@@ -123,7 +123,9 @@ async function main() {
   }
   const browser = resolveBrowser();
   if (!browser) throw new Error('BLOCKED: Chromium/Chrome not available. No real browser test was performed.');
+  let servedRequests = 0;
   const server = createServer((req, res) => {
+    servedRequests += 1;
     const path = new URL(req.url || '/', 'http://localhost').pathname;
     let decoded;
     try { decoded = decodeURIComponent(path); } catch { res.writeHead(400).end(); return; }
@@ -141,6 +143,13 @@ async function main() {
   });
   const url = `http://127.0.0.1:${server.address().port}/`;
   try {
+    // Prove the local HTTP origin responds before involving Chromium. This
+    // separates a harness/server failure from a browser-startup failure.
+    const probe = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    const probeHtml = await probe.text();
+    if (!probe.ok || probeHtml.length < 100 || !probeHtml.includes('/assets/')) {
+      throw new Error(`Browser harness HTTP preflight failed (status=${probe.status}, htmlBytes=${probeHtml.length}).`);
+    }
     // Each route gets a disposable browser profile, avoiding leaked Chromium
     // subprocess locks from earlier routes on overloaded GitHub runners.
     const loadDom = async (urlToLoad) => {
@@ -150,7 +159,7 @@ async function main() {
       try { return await new Promise((resolveProcess) => {
       const child = spawn(browser, [
         '--headless=new', '--disable-gpu', '--disable-dev-shm-usage', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
-        '--disable-extensions', '--disable-background-networking',
+        '--disable-extensions', '--disable-background-networking', '--timeout=15000',
         '--virtual-time-budget=3500', `--user-data-dir=${pageProfile}`, '--dump-dom', urlToLoad,
       ], { stdio: ['ignore', 'pipe', 'pipe'], env: browserEnv, detached: process.platform !== 'win32' });
       let out = '', err = '', timedOut = false;
@@ -158,7 +167,7 @@ async function main() {
         timedOut = true;
         try { if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGKILL');
           else child.kill('SIGKILL'); } catch { try { child.kill('SIGKILL'); } catch {} }
-      }, 40_000);
+      }, 30_000);
       child.stdout.on('data', (chunk) => { if (out.length < 2_000_000) out += chunk; });
       child.stderr.on('data', (chunk) => { if (err.length < 100_000) err += chunk; });
       child.on('error', (error) => { err += error.message; });
@@ -174,7 +183,8 @@ async function main() {
       const hasMain = /id=["']main-content["']/.test(home.stdout);
       const hasFeatures = home.stdout.includes('id="features-title"');
       const chromeNetworkError = /chrome-error|ERR_CONNECTION|ERR_PROXY|ERR_TUNNEL|ERR_BLOCKED|ERR_FAILED/.test(home.stdout + home.stderr);
-      throw new Error(`Browser smoke failed on Home (exit ${home.code}); title=${JSON.stringify(title)}; root=${hasRoot}; main=${hasMain}; features=${hasFeatures}; chromeNetworkError=${chromeNetworkError}; htmlBytes=${home.stdout.length}; stderrBytes=${home.stderr.length}.`);
+      const stderrTail = home.stderr.slice(-500).replace(/[\\r\\n]+/g, ' ').replace(/[^\\x20-\\x7E]/g, '?');
+      throw new Error(`Browser smoke failed on Home (exit ${home.code}); title=${JSON.stringify(title)}; root=${hasRoot}; main=${hasMain}; features=${hasFeatures}; chromeNetworkError=${chromeNetworkError}; htmlBytes=${home.stdout.length}; stderrBytes=${home.stderr.length}; serverRequests=${servedRequests}; stderrTail=${JSON.stringify(stderrTail)}.`);
     }
     const chat = await loadDom(`${url}#/tab/chat`);
     if (chat.code !== 0 || !verifyChatDom(chat.stdout) || !verifySimplerChatDom(chat.stdout)) {
