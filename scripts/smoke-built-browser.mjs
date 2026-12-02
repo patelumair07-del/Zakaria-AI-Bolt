@@ -150,6 +150,8 @@ async function main() {
     if (!probe.ok || probeHtml.length < 100 || !probeHtml.includes('/assets/')) {
       throw new Error(`Browser harness HTTP preflight failed (status=${probe.status}, htmlBytes=${probeHtml.length}).`);
     }
+    // Exclude the successful Node preflight from browser request diagnostics.
+    servedRequests = 0;
     // Each route gets a disposable browser profile, avoiding leaked Chromium
     // subprocess locks from earlier routes on overloaded GitHub runners.
     const loadDom = async (urlToLoad) => {
@@ -174,7 +176,19 @@ async function main() {
       child.on('close', (exitCode) => { clearTimeout(timeout); resolveProcess({ stdout: out, stderr: err, code: timedOut ? 124 : exitCode }); });
       }); } finally { await rm(pageProfile, { recursive: true, force: true }); }
     };
-    const home = await loadDom(url);
+    // Chromium can sporadically fail before its first localhost request on a
+    // busy hosted runner. Retry only that transport/startup signature; never
+    // retry a rendered-page assertion or an app/network response failure.
+    const loadHomeWithStartupRetry = async () => {
+      let result;
+      for (let attempt = 1; attempt <= 3; attempt += 1) {
+        result = await loadDom(url);
+        if (result.code !== 124 || result.stdout.length > 0) return { ...result, attempts: attempt };
+        if (attempt < 3) await new Promise(resolveRetry => setTimeout(resolveRetry, 750 * attempt));
+      }
+      return { ...result, attempts: 3 };
+    };
+    const home = await loadHomeWithStartupRetry();
     if (home.code !== 0 || !verifyRenderedDom(home.stdout) || !verifySimpleHomeDom(home.stdout)) {
       // Only report bounded, structural diagnostics; never dump page contents,
       // raw URLs, authenticated responses, or environment/config values.
@@ -183,8 +197,8 @@ async function main() {
       const hasMain = /id=["']main-content["']/.test(home.stdout);
       const hasFeatures = home.stdout.includes('id="features-title"');
       const chromeNetworkError = /chrome-error|ERR_CONNECTION|ERR_PROXY|ERR_TUNNEL|ERR_BLOCKED|ERR_FAILED/.test(home.stdout + home.stderr);
-      const stderrTail = home.stderr.slice(-500).replace(/[\\r\\n]+/g, ' ').replace(/[^\\x20-\\x7E]/g, '?');
-      throw new Error(`Browser smoke failed on Home (exit ${home.code}); title=${JSON.stringify(title)}; root=${hasRoot}; main=${hasMain}; features=${hasFeatures}; chromeNetworkError=${chromeNetworkError}; htmlBytes=${home.stdout.length}; stderrBytes=${home.stderr.length}; serverRequests=${servedRequests}; stderrTail=${JSON.stringify(stderrTail)}.`);
+      const stderrTail = home.stderr.slice(-500).replace(/[\r\n]+/g, ' ').replace(/[^\x20-\x7E]/g, '?');
+      throw new Error(`Browser smoke failed on Home (exit ${home.code}); title=${JSON.stringify(title)}; root=${hasRoot}; main=${hasMain}; features=${hasFeatures}; chromeNetworkError=${chromeNetworkError}; htmlBytes=${home.stdout.length}; stderrBytes=${home.stderr.length}; attempts=${home.attempts ?? 1}; browserRequests=${servedRequests}; stderrTail=${JSON.stringify(stderrTail)}.`);
     }
     const chat = await loadDom(`${url}#/tab/chat`);
     if (chat.code !== 0 || !verifyChatDom(chat.stdout) || !verifySimplerChatDom(chat.stdout)) {
