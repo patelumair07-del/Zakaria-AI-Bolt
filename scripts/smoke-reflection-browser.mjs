@@ -63,14 +63,22 @@ const harness = String.raw`<script>
     const download = buttons.find(button => button.textContent.trim() === "Download .txt");
     const clear = buttons.find(button => button.textContent.trim() === "Clear reflection");
     if (!copy || !download || !clear) { finish("fail", "reflection-actions-missing"); return; }
-    const storageBefore = JSON.stringify({
-      local: Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)]),
-      session: Object.keys(sessionStorage).sort().map(key => [key, sessionStorage.getItem(key)])
-    });
+    const note = "A private reflection note — الحمد لله";
+    // Other app features may legitimately touch browser storage while the
+    // route changes. Audit reflection-specific keys and the unique draft text,
+    // rather than failing on unrelated auth/notebook/browser state.
+    const reflectionStorage = () => {
+      const entries = [localStorage, sessionStorage].flatMap(storage =>
+        Object.keys(storage).sort().map(key => [key, storage.getItem(key)])
+      );
+      return JSON.stringify(entries.filter(([key, value]) =>
+        /reflection|daily-deen|v104/i.test(key) || String(value ?? "").includes(note)
+      ));
+    };
+    const storageBefore = reflectionStorage();
     if (state.copied.length || state.blobs.length || state.clickedDownloads.length) {
       finish("fail", "unexpected-automatic-export-on-mount"); return;
     }
-    const note = "A private reflection note — الحمد لله";
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(textarea, note);
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
     if (!await waitFor(() => textarea.value === note && status.textContent.includes(note.length + "/2000"))) {
@@ -123,11 +131,8 @@ const harness = String.raw`<script>
       document.querySelector(".v104-workspace [role=status]").textContent.includes("Reflection cleared from this session"))) {
       finish("fail", "clear-did-not-empty-draft"); return;
     }
-    const storageAfter = JSON.stringify({
-      local: Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)]),
-      session: Object.keys(sessionStorage).sort().map(key => [key, sessionStorage.getItem(key)])
-    });
-    if (storageAfter !== storageBefore) { finish("fail", "reflection-mutated-browser-storage"); return; }
+    const storageAfter = reflectionStorage();
+    if (storageAfter !== storageBefore || storageAfter !== "[]") { finish("fail", "reflection-draft-or-prompt-persisted"); return; }
     if (state.copied.length !== 1 || state.blobs.length !== 1 || state.clickedDownloads.length !== 1) {
       finish("fail", "export-actions-were-not-strictly-user-initiated"); return;
     }
@@ -149,7 +154,7 @@ const harness = String.raw`<script>
     if (!await waitFor(() => textareaAfterReturn.value === "")) {
       finish("fail", "persisted-pageshow-did-not-clear-private-reflection"); return;
     }
-    finish("pass", "typing=pass;prompt-retention=pass;navigation-retention=pass;copy=pass;download=pass;clear=pass;pagehide-clear=pass;bfcache-restore-clear=pass;storage=unchanged");
+    finish("pass", "typing=pass;prompt-retention=pass;navigation-retention=pass;copy=pass;download=pass;clear=pass;pagehide-clear=pass;bfcache-restore-clear=pass;reflection-storage=unchanged");
   }
   run().catch(error => finish("fail", "harness-error:" + (error instanceof Error ? error.message : "unknown")));
   window.__reflectionTestState = state;
