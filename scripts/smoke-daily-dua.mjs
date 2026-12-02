@@ -57,9 +57,11 @@ check("today completion detection uses the local day key", () => assert.equal(is
 check("dua streak counts consecutive local days", () => assert.equal(getDuaStreak(["2026-10-25", "2026-10-26", "2026-10-27"], new Date(2026, 9, 27, 12)), 3));
 check("DailyDua is mounted in the application", () => { assert.match(app, /import \{ DailyDua \}/); assert.match(app, /<DailyDua\s*\/>/); });
 check("DailyDua interface exposes library, favourites, copy and read-today controls", () => { assert.match(component, /Dua library/); assert.match(component, /Favourites/); assert.match(component, /Mark as read today/); assert.match(component, /navigator\.clipboard\.writeText/); });
+check("changing the selected dua clears stale clipboard feedback", () => { assert.match(component, /const selectDua = \(dua: DailyDuaEntry\) => \{\s*setSelectedDua\(dua\);\s*setCopyMessage\(""\);/); assert.equal((component.match(/selectDua\(/g) ?? []).length, 4); });
+check("read and transliteration toggles expose pressed state", () => { assert.match(component, /onClick=\{handleCompleted\} disabled=\{completedToday\} aria-pressed=\{completedToday\}/); assert.match(component, /showTransliteration\}\} aria-pressed=\{preferences\.showTransliteration\}/); });
 check("DailyDua interface has responsive and focus-visible accessibility styling", () => { assert.match(css, /daily-dua-library-grid/); assert.match(css, /daily-dua-actions button:focus-visible/); assert.match(css, /@media \(max-width: 580px\)/); });
 check("Daily Dua preferences synchronise across browser tabs", () => { assert.match(component, /window\.addEventListener\("storage", syncPreferences\)/); assert.match(component, /window\.removeEventListener\("storage", syncPreferences\)/); assert.match(component, /event\.key !== STORAGE_KEY && event\.key !== null/); assert.match(component, /event\.key === null \? null : event\.newValue/); });
 
-assert.equal(passed, 37);
+assert.equal(passed, 39);
 console.log(`\n${passed}/${passed} daily-dua feature assertions passed.`);
 console.log("Scope: local data, pure logic and source/UI contract checks; Qur'anic source text still warrants qualified review before public release.");
