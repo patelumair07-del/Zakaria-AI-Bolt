@@ -84,6 +84,24 @@ const harness = String.raw`<script>
     const copied = state.copied[0];
     if (!copied.includes("Meaning:") || !copied.includes("Source:") ||
         !copied.includes("https://quran.com/")) return finish("fail", "copied-content-incomplete");
+    // Exercise the genuine failure path without depending on browser clipboard permissions.
+    Object.defineProperty(navigator, "clipboard", { configurable: true,
+      value: { writeText: async () => { throw new Error("clipboard-denied"); } } });
+    copy.click();
+    if (!await waitFor(() => status.textContent.includes("Clipboard unavailable"))) {
+      return finish("fail", "clipboard-failure-fallback-not-announced");
+    }
+    const transliteration = [...section.querySelectorAll(".daily-dua-actions button")]
+      .find(button => /transliteration/i.test(button.textContent));
+    if (!transliteration) return finish("fail", "transliteration-control-missing");
+    transliteration.click();
+    if (!await waitFor(() => !section.querySelector(".daily-dua-transliteration"))) {
+      return finish("fail", "transliteration-hide-failed");
+    }
+    transliteration.click();
+    if (!await waitFor(() => Boolean(section.querySelector(".daily-dua-transliteration")))) {
+      return finish("fail", "transliteration-show-failed");
+    }
     read.click();
     if (!await waitFor(() => /Read today/.test(read.textContent))) return finish("fail", "read-today-action-failed");
     const stored = Object.entries(localStorage).find(([key]) => key === "zakaria-ai.daily-dua.preferences.v1");
@@ -94,7 +112,7 @@ const harness = String.raw`<script>
       return finish("fail", "favourite-or-completion-preference-not-persisted");
     }
     if (state.copied.length !== 1) return finish("fail", "unexpected-clipboard-side-effect");
-    finish("pass", "compiled-react=pass;selection-aria=pass;favourite=pass;category-filter=pass;favourites-filter=pass;copy=pass;copy-status=pass;read-today=pass;local-preferences=pass");
+    finish("pass", "compiled-react=pass;selection-aria=pass;favourite=pass;category-filter=pass;favourites-filter=pass;copy=pass;copy-status=pass;clipboard-fallback=pass;transliteration=pass;read-today=pass;local-preferences=pass");
   }
   run().catch(error => finish("fail", "harness-error:" + (error instanceof Error ? error.message : "unknown")));
   window.__dailyDuaTestState = state;
