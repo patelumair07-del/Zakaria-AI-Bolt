@@ -133,7 +133,7 @@ export function DailyDua() {
 
             <div className="daily-dua-actions" aria-label="Dua actions">
               <button type="button" onClick={handleCompleted} disabled={completedToday} aria-pressed={completedToday}>{completedToday ? "✓ Read today" : "Mark as read today"}</button>
-              <button type="button" onClick={handleFavorite}>{isFavorite ? "★ Saved" : "☆ Save dua"}</button>
+              <button type="button" onClick={handleFavorite} aria-pressed={isFavorite}>{isFavorite ? "★ Saved" : "☆ Save dua"}</button>
               <button type="button" onClick={() => updatePreferences({ showTransliteration: !preferences.showTransliteration })} aria-pressed={preferences.showTransliteration}>{preferences.showTransliteration ? "Hide transliteration" : "Show transliteration"}</button>
               <button type="button" onClick={handleCopy}>Copy</button>
             </div>
