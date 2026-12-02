@@ -119,7 +119,7 @@ const harness = String.raw`<script>
       finish("fail", "unencrypted-export-warning-missing"); return;
     }
     clearAgain.click();
-    if (!await waitFor(() => textareaAfterReturn.value === "" &&
+    if (!await waitFor(() => textareaAfterReturn.value === "" && promptAfterReturn.value === "0" &&
       document.querySelector(".v104-workspace [role=status]").textContent.includes("Reflection cleared from this session"))) {
       finish("fail", "clear-did-not-empty-draft"); return;
     }
@@ -131,7 +131,25 @@ const harness = String.raw`<script>
     if (state.copied.length !== 1 || state.blobs.length !== 1 || state.clickedDownloads.length !== 1) {
       finish("fail", "export-actions-were-not-strictly-user-initiated"); return;
     }
-    finish("pass", "typing=pass;prompt-retention=pass;navigation-retention=pass;copy=pass;download=pass;clear=pass;storage=unchanged");
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(textareaAfterReturn, "pagehide draft");
+    textareaAfterReturn.dispatchEvent(new Event("input", { bubbles: true }));
+    if (!await waitFor(() => textareaAfterReturn.value === "pagehide draft")) {
+      finish("fail", "could-not-prepare-pagehide-lifecycle-check"); return;
+    }
+    dispatchEvent(new Event("pagehide"));
+    if (!await waitFor(() => textareaAfterReturn.value === "")) {
+      finish("fail", "pagehide-did-not-clear-private-reflection"); return;
+    }
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(textareaAfterReturn, "bfcache draft");
+    textareaAfterReturn.dispatchEvent(new Event("input", { bubbles: true }));
+    if (!await waitFor(() => textareaAfterReturn.value === "bfcache draft")) {
+      finish("fail", "could-not-prepare-pageshow-lifecycle-check"); return;
+    }
+    dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    if (!await waitFor(() => textareaAfterReturn.value === "")) {
+      finish("fail", "persisted-pageshow-did-not-clear-private-reflection"); return;
+    }
+    finish("pass", "typing=pass;prompt-retention=pass;navigation-retention=pass;copy=pass;download=pass;clear=pass;pagehide-clear=pass;bfcache-restore-clear=pass;storage=unchanged");
   }
   run().catch(error => finish("fail", "harness-error:" + (error instanceof Error ? error.message : "unknown")));
   window.__reflectionTestState = state;
@@ -184,7 +202,7 @@ async function main() {
     console.log("PASS: compiled React Daily Reflection typing, 2,000-character counter and prompt retention.");
     console.log("PASS: draft and prompt survive in-app navigation without browser storage.");
     console.log("PASS: copy and plain-text export occur only after explicit button actions.");
-    console.log("PASS: export content, filename, MIME type and unencrypted warning verified; clear resets the draft.");
+    console.log("PASS: export content, filename, MIME type and unencrypted warning verified; clear, pagehide and persisted pageshow clear the draft.");
     console.log("LIMITS: guest-mode browser acceptance; clipboard/download APIs are safely instrumented; no backend/provider contacted.");
   } finally { server.close(); await rm(profile,{recursive:true,force:true}); }
 }
