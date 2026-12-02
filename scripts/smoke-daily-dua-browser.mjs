@@ -126,7 +126,7 @@ async function main() {
   const profile = await mkdtemp(join(tmpdir(), "zakaria-daily-dua-"));
   const env = { ...process.env }; delete env.DBUS_SESSION_BUS_ADDRESS;
   try {
-    const url = "http://127.0.0.1:" + server.address().port + "/#/tab/daily-deen";
+    const url = "http://127.0.0.1:" + server.address().port + "/#/tab/duas";
     const result = await new Promise(resolveProcess => {
       const child = spawn(browser, ["--headless=new","--disable-gpu","--disable-dev-shm-usage","--no-sandbox",
         "--disable-extensions","--disable-background-networking","--no-first-run","--no-default-browser-check",
