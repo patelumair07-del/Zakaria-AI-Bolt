@@ -66,8 +66,11 @@ const harness = String.raw`<script>
       session: Object.keys(sessionStorage).sort().map(key => [key, sessionStorage.getItem(key)])
     });
     toggle.click();
-    if (toggle.getAttribute("aria-expanded") !== "true" || controls.hidden) {
-      finish("fail", "guided-start-disclosure-did-not-open"); return;
+    const disclosureOpened = await waitFor(() =>
+      toggle.getAttribute("aria-expanded") === "true" && !controls.hidden
+    );
+    if (!disclosureOpened) {
+      finish("fail", "guided-start-disclosure-did-not-open-after-react-render"); return;
     }
     for (const key of Object.keys(expected)) {
       const [roleId, goalId] = key.split(":");
@@ -77,7 +80,10 @@ const harness = String.raw`<script>
       goal.dispatchEvent(new Event("change", { bubbles: true }));
       const cardsReady = await waitFor(() => {
         const cards = [...controls.querySelectorAll(".zd-guide-card")];
-        return cards.length === 3 && cards.every(card => card.querySelector("h4") && card.querySelector("button"));
+        const wantedLabels = expected[key].map(item => item.label);
+        return cards.length === 3 &&
+          cards.every((card, index) => card.querySelector("h4")?.textContent.trim() === wantedLabels[index]) &&
+          cards.every(card => card.querySelector("button"));
       });
       if (!cardsReady) { failures.push(key + ": recommendation cards missing"); break; }
       const cards = [...controls.querySelectorAll(".zd-guide-card")];
@@ -106,7 +112,9 @@ const harness = String.raw`<script>
 
     const reset = controls.querySelector(".zd-guide-reset");
     reset.click();
-    const resetOk = role.value === "new" && goal.value === "learn";
+    const resetOk = await waitFor(() => role.value === "new" && goal.value === "learn" &&
+      [...controls.querySelectorAll(".zd-guide-card h4")].map(node => node.textContent.trim()).join("|") ===
+      expected["new:learn"].map(item => item.label).join("|"));
     if (!resetOk) { finish("fail", "reset-did-not-restore-default-selections"); return; }
     const defaultCards = [...controls.querySelectorAll(".zd-guide-card h4")].map(node => node.textContent.trim());
     const defaultExpected = expected["new:learn"].map(item => item.label);
