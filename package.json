@@ -161,7 +161,8 @@
     "verify:v143-staging-dist": "node --experimental-strip-types scripts/check-v143-connected-build.mjs --dist",
     "stats:advanced": "node scripts/report-advanced-stats.mjs",
     "perf:bundle": "node scripts/report-v162-bundle.mjs --write",
-    "smoke:guided-start-browser": "node --experimental-strip-types scripts/smoke-guided-start-browser.mjs"
+    "smoke:guided-start-browser": "node --experimental-strip-types scripts/smoke-guided-start-browser.mjs",
+    "smoke:reflection-browser": "node --experimental-strip-types scripts/smoke-reflection-browser.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
