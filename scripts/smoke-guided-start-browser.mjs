@@ -29,7 +29,7 @@ for (const role of VISITOR_ROLES) {
 }
 assert.equal(Object.keys(expected).length, 20, "Expected all five roles and four goals.");
 
-const harness = String.raw\`<script>
+const harness = String.raw`<script>
 (() => {
   const expected = __EXPECTED__;
   const waitFor = (predicate, limit = 120) => new Promise(resolve => {
@@ -127,7 +127,7 @@ const harness = String.raw\`<script>
   }
   run().catch(error => finish("fail", "harness-error:" + (error instanceof Error ? error.message : "unknown")));
 })();
-</script>\`;
+</script>`;
 const instrumentedHarness = harness.replace("__EXPECTED__", JSON.stringify(expected));
 
 async function main() {
