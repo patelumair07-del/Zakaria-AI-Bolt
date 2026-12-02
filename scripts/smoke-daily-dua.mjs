@@ -22,7 +22,7 @@ const css = await readFile(new URL("../src/styles/global.css", import.meta.url),
 let passed = 0;
 function check(name, fn) { fn(); passed += 1; console.log(`PASS ${name}`); }
 
-check("dua library has at least thirty verified-source entries", () => { assert.ok(DAILY_DUAS.length >= 30); assert.equal(new Set(Array.from({ length: 30 }, (_, index) => getDailyDua(new Date(2027, 0, index + 1)).id)).size, 30); });
+check("dua library has at least thirty source-linked entries", () => { assert.ok(DAILY_DUAS.length >= 30); assert.equal(new Set(Array.from({ length: 30 }, (_, index) => getDailyDua(new Date(2027, 0, index + 1)).id)).size, 30); });
 check("dua ids are unique", () => assert.equal(new Set(DAILY_DUAS.map((dua) => dua.id)).size, DAILY_DUAS.length));
 check("every declared category has at least one dua", () => { for (const category of Object.keys(DUA_CATEGORY_LABELS)) assert.ok(DAILY_DUAS.some((dua) => dua.category === category)); });
 check("every dua contains Arabic script", () => { for (const dua of DAILY_DUAS) assert.match(dua.arabic, /[\u0600-\u06ff]/u); });
