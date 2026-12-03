@@ -26,6 +26,7 @@ describe("Zakaria AI Islamic-only topic boundary", () => {
     "Solve this maths problem",
     "Recommend a laptop to buy",
     "How do I get a job?",
+    "Help me draft a message to my landlord about repairs.",
     "I am Muslim; who won the football match?",
     "According to Islam, write code to scrape a website",
     "In Islam, what is the weather tomorrow?",
