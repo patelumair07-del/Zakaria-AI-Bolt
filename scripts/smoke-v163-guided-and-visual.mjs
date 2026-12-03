@@ -103,5 +103,12 @@ test("Community pathway layout has responsive two-column and single-column break
 test("Community pathway stylesheet is imported by the real app entry",()=>{
   assert.match(main,/v165-community-pathways.css/);
 });
-let n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
+
+test("Family learning comparison is mounted in the real Community hub",()=>assert.match(read("src/components/CommunityHub.tsx"),/<FamilyLearningPlanner \/>/));
+test("Family comparison offers only the five named official education sources",()=>{const src=read("src/components/FamilyLearningPlanner.tsx");for(const name of ["Zakaria Madrasah","Zakaria Education Centre","Rida Boys High School","Rida Girls High School","Rida Early Years Nursery"])assert.ok(src.includes(name));});
+test("Family comparison records six practical areas without inventing institution facts",()=>{const src=read("src/components/FamilyLearningPlanner.tsx");for(const phrase of ["Age range and entry requirements","Learning approach and curriculum","Timings, attendance and term dates","Fees, funding and additional costs","Safeguarding, accessibility and learner support","Location, travel and collection arrangements"])assert.ok(src.includes(phrase));assert.match(src,/Not checked \/ not recorded/);});
+test("Changing an institution clears its old notes to prevent misattribution",()=>{const src=read("src/components/FamilyLearningPlanner.tsx");assert.match(src,/setFirst\(event.target.value as typeof first\); setLeft\(emptyNotes\(\)\)/);assert.match(src,/setSecond\(event.target.value as typeof second\); setRight\(emptyNotes\(\)\)/);});
+test("Family comparison stays temporary and performs no network or storage actions",()=>{const src=read("src/components/FamilyLearningPlanner.tsx");assert.match(src,/cleared when you leave/);assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|sendBeacon|supabase/);});
+test("Family comparison has copy, reset, accessible status and responsive styling",()=>{const src=read("src/components/FamilyLearningPlanner.tsx"),style=read("src/styles/v166-family-learning-planner.css");assert.match(src,/navigator\.clipboard\.writeText\(report\)/);assert.match(src,/Clear notes/);assert.match(src,/role="status" aria-live="polite"/);assert.match(style,/@media\(max-width:680px\)/);assert.match(main,/v166-family-learning-planner.css/);});
+\nlet n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
 console.log("v163 guided onboarding, community directory and screenshot QA: "+n+"/"+tests.length+" passed.");
