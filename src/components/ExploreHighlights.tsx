@@ -1,4 +1,5 @@
 import type { NavSection } from '../features/navigation/full-tabs';
+import { TablighLearningPath } from './TablighLearningPath';
 
 const collections: ReadonlyArray<{ title: string; summary: string; icon: string; links: { page: NavSection; label: string }[] }> = [
   { title: 'Qur’an & hadith sources', summary: 'Start from a traceable reference, then read context before relying on explanations.', icon: '◈', links: [{ page: 'quran-references', label: 'Find a Qur’an reference' }, { page: 'hadith-guide', label: 'Hadith study guide' }, { page: 'source-review', label: 'Source checker' }] },
