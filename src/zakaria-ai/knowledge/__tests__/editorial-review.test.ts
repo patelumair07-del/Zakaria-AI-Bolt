@@ -265,7 +265,7 @@ describe("lesson editorial review eligibility", () => {
 
   it("increments version and invalidates prior approval after an edit", () => {
     const revised = createRevisedLessonVersion(
-      approvedRecord, "editor-2", "2026-12-03T13:00:00Z", "Updated wording", undefined, "Revised lesson wording",
+      approvedRecord, "editor-2", "2026-12-03T13:00:00.000Z", "Updated wording", undefined, "Revised lesson wording",
     );
     expect(revised.version).toBe(2);
     expect(revised.createdBy).toBe("editor-2");
@@ -276,9 +276,32 @@ describe("lesson editorial review eligibility", () => {
     expect(revised.history[revised.history.length - 1]?.version).toBe(2);
   });
 
+  it("requires canonical ISO timestamps for non-review transitions", () => {
+    const draft = { ...approvedRecord, status: "draft" as const, reviewer: undefined };
+    expect(() => transitionEditorialStatus(
+      draft, "pending-review", "editor-2", "2026-12-03T13:00:00Z", "Submit",
+    )).toThrow(/canonical ISO timestamp/);
+  });
+
+  it("rejects a transition timestamp earlier than the latest history event", () => {
+    const draft = { ...approvedRecord, status: "draft" as const, reviewer: undefined };
+    expect(() => transitionEditorialStatus(
+      draft, "pending-review", "editor-2", "2026-12-03T09:59:59.000Z", "Submit",
+    )).toThrow(/cannot predate the previous history event/);
+  });
+
+  it("requires canonical and chronological timestamps for revisions", () => {
+    expect(() => createRevisedLessonVersion(
+      approvedRecord, "editor-2", "2026-12-03T13:00:00Z", "Updated wording",
+    )).toThrow(/canonical ISO timestamp/);
+    expect(() => createRevisedLessonVersion(
+      approvedRecord, "editor-2", "2026-12-03T09:59:59.000Z", "Updated wording",
+    )).toThrow(/cannot predate the previous history event/);
+  });
+
   it("does not permit revisions to archived lessons", () => {
     expect(() => createRevisedLessonVersion(
-      { ...approvedRecord, status: "archived" }, "editor-2", "2026-12-03T13:00:00Z", "Edit",
+      { ...approvedRecord, status: "archived" }, "editor-2", "2026-12-03T13:00:00.000Z", "Edit",
     )).toThrow(/Archived lessons/);
   });
 
