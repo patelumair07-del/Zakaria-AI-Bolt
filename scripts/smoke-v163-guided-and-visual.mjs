@@ -71,5 +71,37 @@ test("Official contact details have a mobile legible source card",()=>{
   assert.match(css,/\.zd-official-contact strong/);
   assert.match(css,/scroll-margin-top: 105px/);
 });
+test("Community quick pathways are mounted in the real Community page",()=>{
+  const hub=read("src/components/CommunityHub.tsx");
+  assert.match(hub,/CommunityQuickPaths onNavigate=\{onNavigate\}/);
+});
+test("Six practical community intents are represented",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  for(const phrase of ["visiting the masjid","prayer information","learning for my family","improve my own learning","religious question","get involved"])assert.ok(src.toLowerCase().includes(phrase));
+});
+test("Quick pathways navigate to canonical app pages",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  for(const page of ["visitor","jamaat","learning-goals","scholar"])assert.match(src,new RegExp('page: "'+page+'"'));
+});
+test("Quick pathways scroll to existing source finder and enquiry anchors",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  assert.match(src,/v154-network-heading/);assert.match(src,/zd-enquiry-title/);
+  assert.match(src,/getElementById\(path.target\)/);
+});
+test("Quick pathways respect reduced-motion preferences",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  assert.match(src,/prefers-reduced-motion: reduce/);
+});
+test("Quick pathways are navigation-only with no storage or network calls",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|sendBeacon/);
+});
+test("Community pathway layout has responsive two-column and single-column breakpoints",()=>{
+  const css=read("src/styles/v165-community-pathways.css");
+  assert.match(css,/@media\(max-width:900px\)/);assert.match(css,/@media\(max-width:600px\)/);
+});
+test("Community pathway stylesheet is imported by the real app entry",()=>{
+  assert.match(main,/v165-community-pathways.css/);
+});
 let n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
 console.log("v163 guided onboarding, community directory and screenshot QA: "+n+"/"+tests.length+" passed.");
