@@ -24,6 +24,7 @@ function makeDoc(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument 
     editorialReview: {
       lessonId: "doc-1",
       createdBy: "synthetic-author",
+      reviewedContent: "The five pillars are Shahada, Salah, Zakat, Sawm, and Hajj.",
       version: 1,
       status: "approved",
       source: {
