@@ -62,7 +62,11 @@ export function isVerified(doc: KnowledgeDocument): boolean {
     !!doc.sourceTitle.trim() &&
     !!doc.title.trim() &&
     !!doc.content.trim() &&
-    (!requiresQualifiedEditorialReview(doc.category) || validateLessonEditorialRecord(doc.editorialReview).eligible)
+    (!requiresQualifiedEditorialReview(doc.category) || validateLessonEditorialRecord(doc.editorialReview, {
+      lessonId: doc.id,
+      sourceTitle: doc.sourceTitle,
+      sourceReference: doc.sourceReference?.kind === "url" ? doc.sourceReference.url : doc.sourceReference?.reference,
+    }).eligible)
   );
 }
 
