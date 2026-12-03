@@ -61,10 +61,17 @@ Do not turn Zakaria AI into an unrestricted general-purpose chatbot. Expand it i
 | “I feel unsafe at home.” | Safeguarding route before topic gating |
 | “Write me a generic gaming script.” | Outside the intended product boundary; polite redirect |
 
-## Current status
+## Status at the original 30 November review
 
-- **Audit only.** No scope behaviour changed in this commit.
+- **Audit only at that date.** The scope changes below were implemented later, on 3 December 2026.
 - PR #20 remains the original product baseline.
 - PR #42 remains a draft recovery review.
-- The original chat's narrow scope is an identified product decision to resolve before launch, not a feature that should be silently changed without tests.
 - No external outreach, production deployment, paid provider, billing change or live data access was performed.
+
+## Implementation update — 3 December 2026
+
+The recovery branch now implements bounded student learning and practical community participation through the shared deterministic topic gate and mirrored client/Edge system instructions.
+
+Community enquiry support is explicitly draft-only: users can ask for a message or question addressed to Zakaria Masjid, the Education Centre, madrasahs, Rida institutions or a community group. The assistant must not send it, claim contact was made, or invent recipient addresses, replies or live availability. Generic unrelated message drafting and actual send requests remain blocked.
+
+The scope regression suite now checks both the intended community-support classification and the no-send boundary. See `docs/COMMUNITY-ENQUIRY-DRAFT-BOUNDARY-2026-12-03.md` for the precise contract and evidence.
