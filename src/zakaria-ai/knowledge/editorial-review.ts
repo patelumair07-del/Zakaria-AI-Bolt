@@ -81,6 +81,18 @@ function validTimestamp(value: unknown): value is string {
     new Date(value).toISOString() === value;
 }
 
+function hasChronologicalHistory(history: EditorialEvent[]): boolean {
+  if (!Array.isArray(history)) return false;
+  let previous = Number.NEGATIVE_INFINITY;
+  for (const event of history) {
+    if (!event || !validTimestamp(event.occurredAt)) return false;
+    const current = Date.parse(event.occurredAt);
+    if (current < previous) return false;
+    previous = current;
+  }
+  return true;
+}
+
 function followsHistory(history: EditorialEvent[], occurredAt: string): boolean {
   if (!Array.isArray(history)) return false;
   const previous = history[history.length - 1];
@@ -154,6 +166,7 @@ export function validateLessonEditorialRecord(
   if (!Array.isArray(record.history) || record.history.length === 0) {
     errors.push("An immutable editorial history entry is required.");
   } else {
+    if (!hasChronologicalHistory(record.history)) errors.push("Editorial history timestamps must be canonical and chronological.");
     const finalEvent = record.history[record.history.length - 1];
     if (finalEvent.to !== "approved" || finalEvent.from !== "pending-review" ||
         finalEvent.version !== record.version || !nonBlank(finalEvent.actorId) ||
