@@ -175,3 +175,32 @@ export function getLearningJourney(track: StudentTrack): readonly LearningJourne
 export function nextLearningJourneyStage(completed: readonly boolean[]): number {
   return completed.findIndex(done => !done);
 }
+
+
+export type StudyResourceRoute = "surah" | "quran-references" | "hadith-guide" | "scholar";
+export type StudyResource = { title: string; description: string; route: StudyResourceRoute };
+const STUDY_RESOURCES: Record<StudentTrack, readonly StudyResource[]> = {
+  hifz: [
+    {title:"Surah Practice",description:"Practise recognising surah numbers. This does not assess memorisation or recitation.",route:"surah"},
+    {title:"Qur'an References",description:"Check a numbered surah and ayah against the linked source.",route:"quran-references"},
+  ],
+  alim: [
+    {title:"Hadith Study Guide",description:"Review the checks needed before repeating a hadith claim.",route:"hadith-guide"},
+    {title:"Qur'an References",description:"Open a numbered Qur'an reference at the linked source.",route:"quran-references"},
+    {title:"Ask a Scholar",description:"Prepare a question for qualified scholarly guidance.",route:"scholar"},
+  ],
+  sanatayn: [
+    {title:"Qur'an References",description:"Check the surah and ayah reference for assigned reading.",route:"quran-references"},
+    {title:"Hadith Study Guide",description:"Understand source, wording, grading and context checks.",route:"hadith-guide"},
+    {title:"Ask a Scholar",description:"Prepare a question for a qualified teacher or scholar.",route:"scholar"},
+  ],
+  foundations: [
+    {title:"Surah Practice",description:"Practise recognising surah numbers; this is not a recitation assessment.",route:"surah"},
+    {title:"Qur'an References",description:"Check a numbered surah and ayah using the linked source.",route:"quran-references"},
+  ],
+};
+
+/** Existing internal routes only; no external source or institution is invented here. */
+export function getStudyResources(track: StudentTrack): readonly StudyResource[] {
+  return STUDY_RESOURCES[track];
+}
