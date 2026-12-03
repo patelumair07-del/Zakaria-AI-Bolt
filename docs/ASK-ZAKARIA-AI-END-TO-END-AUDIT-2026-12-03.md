@@ -54,3 +54,13 @@ Both client and server editorial approval gates now validate the *entire* review
 ## Current conclusion
 
 The Ask Zakaria AI architecture has meaningful safety and provenance controls in source. Its live operation, current provider configuration, religious correctness and real-world user experience remain unverified. It is not launch-ready.
+
+
+## Product follow-up — 3 December 2026
+
+- Explore now contains an interactive source-linked Tabligh pathway for the Six Points and the Five Masjid A'maals. The two frameworks are kept separate and each topic exposes its source title, source link and checked date.
+- A topic-specific prompt can be prepared in Ask Zakaria AI using the existing Study together mode. It clears history sharing, opens the prompt for user review and does not send automatically.
+- Common Dawat-e-Illallah / Daawat e Illallah transliterations now pass the topic boundary and rank against the existing sixth-point source record.
+- Chat settings now expose a broad audience-presentation preference for children (adult-supported), teens, youth, adults, middle-aged and elderly users. It sends only a broad category, does not store exact age, and is session-only. Existing account age category remains the default; chat-only override resets on account identity change.
+- Added Vitest, source-contract and compiled Chromium acceptance coverage for these changes. These checks are **not yet verified** because GitHub Actions jobs continue to fail before executing any steps (runner ID 0, zero steps). Do not infer a code failure or a code pass from those runs.
+
