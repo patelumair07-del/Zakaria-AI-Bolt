@@ -118,3 +118,31 @@ export function parseChatSourceMeta(value: unknown): ChatSourceMeta | undefined 
 
   return undefined;
 }
+
+const REVIEWED_KNOWLEDGE_HOSTS = new Set([
+  "www.zakariamasjid.org.uk", "rbhs.org.uk", "rghs.org.uk",
+  "ridanursery.org.uk", "tablighi-jamaat.com", "cdn.tablighi-jamaat.com",
+]);
+
+/** Validate the reviewed knowledge records supplied to the model. This shows context availability, not which claims the model used or human approval of its answer. */
+export function parseChatKnowledgeSources(value: unknown): import("./types").ChatKnowledgeSourceMeta[] {
+  if (!Array.isArray(value)) return [];
+  const result: import("./types").ChatKnowledgeSourceMeta[] = [];
+  const seen = new Set<string>();
+  for (const item of value.slice(0, 3)) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    if (typeof record.title !== "string" || !record.title.trim() || record.title.length > MAX_SOURCE_LABEL_CHARS ||
+        typeof record.sourceUrl !== "string" || record.sourceUrl.length > MAX_SOURCE_URL_CHARS ||
+        typeof record.checkedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(record.checkedAt)) continue;
+    const date = new Date(record.checkedAt + "T00:00:00Z");
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== record.checkedAt) continue;
+    let url: URL;
+    try { url = new URL(record.sourceUrl); } catch { continue; }
+    if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash ||
+        url.toString() !== record.sourceUrl || !REVIEWED_KNOWLEDGE_HOSTS.has(url.hostname) || seen.has(url.toString())) continue;
+    seen.add(url.toString());
+    result.push({ title: record.title.trim(), sourceUrl: url.toString(), checkedAt: record.checkedAt });
+  }
+  return result;
+}
