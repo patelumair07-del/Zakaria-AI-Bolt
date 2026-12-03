@@ -38,6 +38,19 @@ const harness = `<script>
     const opens = details.open && [...hidden].every(button => button.getClientRects().length > 0);
     if (summary) summary.click();
     const closes = !details.open;
+    const settings = document.querySelector(".v151-chat-settings");
+    if (settings) settings.open = true;
+    const audience = document.querySelector("#v169-chat-audience");
+    const audienceDisclosure = document.querySelector(".v169-audience-choice p")?.textContent || "";
+    const audienceReady = Boolean(audience && audience.value === "general" && audienceDisclosure.includes("exact age is never sent"));
+    let audienceSelectable = false;
+    if (audience) {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(audience, "kids");
+      audience.dispatchEvent(new Event("change", { bubbles: true }));
+      audienceSelectable = audience.value === "kids" && audience.selectedOptions[0]?.textContent.includes("adult-supported");
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(audience, "general");
+      audience.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     const noPromptSent = document.querySelectorAll(".chat-messages .msg").length === 0;
     document.documentElement.dataset.chatPromptDisclosureDetails =
       "summary=" + Boolean(summary) +
@@ -46,9 +59,11 @@ const harness = `<script>
       ";hidden=" + hidden.length +
       ";opens=" + opens +
       ";closes=" + closes +
+      ";audienceReady=" + audienceReady +
+      ";audienceSelectable=" + audienceSelectable +
       ";noPromptSent=" + noPromptSent;
     document.documentElement.dataset.chatPromptDisclosure =
-      startsClosed && countsCorrect && opens && closes && noPromptSent ? "pass" : "fail";
+      startsClosed && countsCorrect && opens && closes && audienceReady && audienceSelectable && noPromptSent ? "pass" : "fail";
   }, 100);
 })();
 </script>`;
