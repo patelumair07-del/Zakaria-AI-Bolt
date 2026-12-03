@@ -10,15 +10,15 @@ The Qur'an, Hadith, General Islamic Knowledge and Worship knowledge modules rema
 
 For the four lesson categories above, knowledge retrieval now requires an explicit editorial record with:
 
-- A lesson identifier and positive version number.
-- Source title, author/editor, publisher, edition, publication year, locator and identifier.
+- A lesson identifier and positive version number, bound to the exact lesson ID.
+- Source title, author/editor, publisher, edition, publication year, locator, identifier and exact source reference, bound to the document's own source title and reference.
 - Original language and a declared representation: direct quotation, translation, paraphrase or summary.
 - Translator identity whenever the content is classified as a translation.
 - A reviewer identity, name, stated qualification, institution/authority, review timestamp, rationale and evidence reference.
 - An explicit approve decision.
 - An editorial history whose latest event approves the same current version.
 
-Missing or incomplete editorial evidence fails closed in both the client knowledge retrieval layer and the Supabase Edge Function's shared server-side source selector. The server-side gate independently checks that the latest approval event matches the reviewer identity, version and exact ISO timestamp. Existing non-Islamic directory records are not forced into the religious review schema. The Tabligh pathway remains under its existing source/provenance handling and is not reclassified as one of the four currently empty lesson modules.
+Missing or incomplete editorial evidence fails closed in both the client knowledge retrieval layer and the Supabase Edge Function's shared server-side source selector. Both gates bind the approval to the lesson ID and exact source title/reference. The server-side gate independently checks that the latest approval event matches the reviewer identity, version and exact ISO timestamp. Existing non-Islamic directory records are not forced into the religious review schema. The Tabligh pathway remains under its existing source/provenance handling and is not reclassified as one of the four currently empty lesson modules.
 
 ## Workflow states
 
