@@ -13,7 +13,7 @@ The connected production project has those answer-review tables. The separate de
 New code in `src/zakaria-ai/knowledge/editorial-review-authorization.ts` defines:
 
 - `EditorialReviewerMembership`: a trusted provisioned membership record with user ID, display name, qualification, institution/authority, credential evidence reference, grant timestamp, granting administrator, active state and revocation timestamp.
-- `authoriseEditorialReviewer`: checks the authenticated actor against the trusted membership record, checks active/non-revoked status, rejects self-granted membership, requires complete qualification evidence, binds the decision's identity/qualification/authority/evidence to the provisioned record, and ensures the review happened after membership was granted.
+- `authoriseEditorialReviewer`: checks the authenticated actor against the trusted membership record, checks active/non-revoked status, rejects self-granted membership, requires complete qualification evidence, binds the decision's identity/qualification/authority to the provisioned record, requires a separate review-specific evidence reference, and ensures the review happened after membership was granted. Credential-verification evidence and lesson-decision evidence are distinct records.
 - `transitionWithAuthorisedReviewer`: permits a review transition only after the above checks pass.
 
 **Critical integration boundary:** the membership argument must be loaded server-side from a protected database table after authenticating the request. A membership object supplied by the browser is not trusted and cannot grant authority. The pure domain helper is not itself an authentication or database security boundary.
