@@ -79,7 +79,7 @@ export function TablighLearningPath() {
       )}
 
       <p className="v169-tabligh-boundary">
-        <strong>Important:</strong> The Six Points and Five Masjid A'maals are distinct Tablighi frameworks. They are not the Five Pillars of Islam, and organisational targets are not automatically universal religious obligations. Nothing here confirms that Zakaria Masjid currently runs a particular jamaat, gasht, ta'leem or mashwara schedule. Confirm local arrangements through authorised official channels.
+        <strong>Important:</strong> The Six Points and Five Masjid A'maals are distinct Tablighi frameworks. They are not the Five Pillars of Islam, and organisational targets are not automatically universal religious obligations. These source records were checked for educational summarisation; that is not qualified scholarly review or Zakaria Masjid endorsement. Nothing here confirms that Zakaria Masjid currently runs a particular jamaat, gasht, ta'leem or mashwara schedule. Confirm local arrangements through authorised official channels.
       </p>
     </section>
   );
