@@ -13,6 +13,7 @@ import { DEEN_ANSWER_MODES, type DeenAnswerMode } from "../features/chat/answer-
 import { describeAnswerEvidence } from "../features/chat/answer-evidence";
 import { checkChatPrivacy, type PrivacyPreflight } from "../features/chat/privacy-preflight";
 import { parseChatSourceMeta } from "../features/chat/source-validation";
+import { parseChatKnowledgeSources } from "../features/chat/source-validation";
 
 interface ChatSectionProps {
   messages: ChatMessage[];
@@ -276,8 +277,13 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
   const [submissionBusy, setSubmissionBusy] = useState(false);
   const evidence = describeAnswerEvidence(message);
   const validatedSource = parseChatSourceMeta(message.source);
+  const validatedKnowledgeSources = parseChatKnowledgeSources(message.knowledgeSources);
   const handleCopyReport = async () => {
-    const sourceLine = validatedSource ? `${validatedSource.reference} — ${validatedSource.sourceUrl}` : "No source attached to this answer";
+    const sourceLines = [
+      ...(validatedSource ? [`Attached source: ${validatedSource.reference} — ${validatedSource.sourceUrl}`] : []),
+      ...validatedKnowledgeSources.map((source) => `Reviewed context supplied: ${source.title} — ${source.sourceUrl} (last checked ${source.checkedAt})`),
+    ];
+    const sourceLine = sourceLines.length ? sourceLines.join("\\n") : "No source record attached to this answer";
     const report = [
       "Zakaria AI answer review (user-prepared; not submitted automatically)",
       `Concern: ${reportCategory}`,
@@ -329,7 +335,11 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
   };
 
   const handleCopy = async () => {
-    const sourceLine = validatedSource ? `\n\nSource: ${validatedSource.reference} (${validatedSource.sourceUrl})` : "";
+    const sourceLines = [
+      ...(validatedSource ? [`Source: ${validatedSource.reference} (${validatedSource.sourceUrl})`] : []),
+      ...validatedKnowledgeSources.map((source) => `Reviewed context supplied: ${source.title} (${source.sourceUrl}; last checked ${source.checkedAt})`),
+    ];
+    const sourceLine = sourceLines.length ? `\\n\\n${sourceLines.join("\\n")}` : "";
     const text = `${formatAssistantHonorifics(message.content)}${sourceLine}`;
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
@@ -389,6 +399,20 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
               </>
             )}
           </div>
+        )}
+        {!isUser && !isError && validatedKnowledgeSources.length > 0 && (
+          <details className="msg-knowledge-sources">
+            <summary>Reviewed context supplied to the AI ({validatedKnowledgeSources.length})</summary>
+            <p>These reviewed records were supplied as context for this response. This does not identify which individual claims came from each record or mean that a human or scholar approved the generated answer.</p>
+            <ul>
+              {validatedKnowledgeSources.map((source) => (
+                <li key={source.sourceUrl}>
+                  <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                  <span> — last checked {source.checkedAt}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
         {!isUser && !isError && evidence && (
           <details className={`answer-evidence answer-evidence--${evidence.kind}`}>
