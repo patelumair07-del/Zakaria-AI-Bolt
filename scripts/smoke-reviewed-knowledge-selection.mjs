@@ -71,9 +71,9 @@ check("retrieval query resolution is bounded and ignores blank history entries",
 
 
 check("edge retrieval uses prior user turns but does not inherit a private latest turn",()=>{
- assert.match(edgeSource,/buildZakariaKnowledgeContext\\(message, history \\?\\? \\[\\]\\)/);
- assert.match(edgeSource,/findChatPrivacyFlags\\(latestPreviousUserMessage\\.content\\)\\.length === 0/);
- assert.match(edgeSource,/rankReviewedChatKnowledge\\(retrievalQuestion, VERIFIED_ZAKARIA_KNOWLEDGE\\)/);
+ assert.ok(edgeSource.includes("buildZakariaKnowledgeContext(message, history ?? [])"));
+ assert.ok(edgeSource.includes("findChatPrivacyFlags(latestPreviousUserMessage.content).length === 0"));
+ assert.ok(edgeSource.includes("rankReviewedChatKnowledge(retrievalQuestion, VERIFIED_ZAKARIA_KNOWLEDGE)"));
 });
 
 const editorial = {
