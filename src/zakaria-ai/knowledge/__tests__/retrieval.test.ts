@@ -132,9 +132,22 @@ describe("hasValidProvenance", () => {
     expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "url", url: "   " } }))).toBe(false);
   });
 
-  it("accepts a non-empty text citation for non-official educational content", () => {
-    expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "text", reference: "Qur'an 16:125" } }))).toBe(true);
-    expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "text", reference: "   " } }))).toBe(false);
+  it("accepts text citations only for Tabligh records and rejects empty citations", () => {
+    expect(hasValidProvenance(makeDoc({ category: "tabligh", provenance: "tabligh", sourceReference: { kind: "text", reference: "Qur'an 16:125" } }))).toBe(true);
+    expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "text", reference: "Qur'an 16:125" } }))).toBe(false);
+    expect(hasValidProvenance(makeDoc({ category: "tabligh", provenance: "tabligh", sourceReference: { kind: "text", reference: "   " } }))).toBe(false);
+  });
+
+  it("rejects non-canonical checked dates and unsafe URL components", () => {
+    expect(hasValidProvenance(makeDoc({ lastCheckedAt: "2026-02-30" }))).toBe(false);
+    for (const url of [
+      "https://user:pass@example.com/source",
+      "https://example.com:8443/source",
+      "https://example.com/source?redirect=other",
+      "https://example.com/source#fragment",
+    ]) {
+      expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "url", url } }))).toBe(false);
+    }
   });
 
   it("accepts matching provenance for zakaria category only with an official source URL", () => {
