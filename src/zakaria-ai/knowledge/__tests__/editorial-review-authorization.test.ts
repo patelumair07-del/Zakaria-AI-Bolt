@@ -113,6 +113,15 @@ describe("trusted Islamic editorial reviewer authorisation", () => {
     expect(result.errors).toContain("Reviewer membership must be granted by a different trusted administrator.");
   });
 
+  it("rejects a non-canonical membership grant timestamp", () => {
+    const result = authoriseEditorialReviewer({
+      actorId: "reviewer-02", lessonAuthorId: "author-01", decision,
+      membership: { ...membership, grantedAt: "2026-12-03T09:00:00Z" },
+    });
+    expect(result.authorised).toBe(false);
+    expect(result.errors).toContain("Reviewer membership grant timestamp is invalid.");
+  });
+
   it("rejects incomplete provisioned qualification evidence", () => {
     const result = authoriseEditorialReviewer({
       actorId: "reviewer-02", lessonAuthorId: "author-01", decision,
@@ -161,6 +170,13 @@ describe("trusted Islamic editorial reviewer authorisation", () => {
     });
     expect(result.authorised).toBe(false);
     expect(result.errors).toContain("The lesson author cannot make a reviewer decision on their own lesson.");
+  });
+
+  it("rejects a transition timestamp that differs from the review evidence timestamp", () => {
+    expect(() => transitionWithAuthorisedReviewer(
+      pendingLesson, "approved", "reviewer-02", "2026-12-03T10:01:00.000Z",
+      "Synthetic timestamp mismatch.", decision, membership,
+    )).toThrow(/reviewer timestamp must match the canonical transition timestamp/);
   });
 
   it("rejects a decision whose declared outcome does not match the requested transition", () => {
