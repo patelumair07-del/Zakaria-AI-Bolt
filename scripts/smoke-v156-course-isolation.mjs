@@ -10,7 +10,7 @@ const tests=[];
 const check=(name,run)=>tests.push({name,run});
 check("study hub still renders on its own route",()=>assert.match(app,/className="v155-study-preserved" hidden=\{activeSection !== "learning-goals"\}/));
 check("account identity resets private study and manual Salah settings",()=>{assert.match(app,/<StudentStudyHub key=\{authSession\?\.user\.id \?\? "guest"\}/);assert.match(app,/<ManualSalahReminders key=\{authSession\?\.user\.id \?\? "guest"\}/);});
-check("four independent memory-only course records",()=>assert.match(student,/hifz:emptyCourse\(\),alim:emptyCourse\(\),sanatayn:emptyCourse\(\),foundations:emptyCourse\(\)/));
+check("four independent memory-only course records",()=>assert.match(student,/hifz:emptyCourse\("hifz"\),alim:emptyCourse\("alim"\),sanatayn:emptyCourse\("sanatayn"\),foundations:emptyCourse\("foundations"\)/));
 check("active course selects its own state",()=>assert.match(student,/cardDecisions,reviewFinished\}=courses\[track\]/));
 check("checkbox update targets only selected course",()=>assert.match(student,/setCourses\(previous=>\{/));
 check("track switch has no clearing side effect",()=>{const s=student.slice(student.indexOf("const changeTrack="),student.indexOf("const markCard ="));assert.match(s,/setTrack\(next\)/);assert.doesNotMatch(s,/setCourses|setCompleted|setReference|setCardDecisions|setReviewFinished/);});
