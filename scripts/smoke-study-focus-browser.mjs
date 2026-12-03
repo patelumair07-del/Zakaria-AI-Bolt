@@ -23,7 +23,7 @@ const harness=String.raw\`<script>
   const buttons=()=>[...box.querySelectorAll("button")],find=t=>buttons().find(b=>b.textContent.trim()===t);
   const choose=n=>find(n+" minutes"),storage=()=>JSON.stringify([localStorage,sessionStorage].map(s=>Object.keys(s).sort().map(k=>[k,s.getItem(k)])));
   const before=storage();
-  if(clock.textContent.trim()!=="05:00"||!box.textContent.includes("OPTIONAL")||!box.textContent.includes("NO STREAKS")){end("fail","initial-state");return}
+  if(clock.textContent.trim()!=="10:00"||!box.textContent.includes("OPTIONAL")||!box.textContent.includes("NO STREAKS")){end("fail","initial-state");return}
   if(!choose(10)||!choose(15)||!choose(25)){end("fail","duration-options");return}
   choose(10).click();
   if(!await wait(()=>clock.textContent.trim()==="10:00"&&choose(10).getAttribute("aria-pressed")==="true")){end("fail","duration-selection");return}
