@@ -23,6 +23,7 @@ function makeDoc(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument 
     approvedAt: "2026-12-03T10:00:00.000Z",
     editorialReview: {
       lessonId: "doc-1",
+      createdBy: "synthetic-author",
       version: 1,
       status: "approved",
       source: {
