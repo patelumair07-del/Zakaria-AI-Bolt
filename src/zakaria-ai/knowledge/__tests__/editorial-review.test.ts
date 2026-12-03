@@ -228,6 +228,33 @@ describe("lesson editorial review eligibility", () => {
     expect(result.history[result.history.length - 1]?.to).toBe("changes-requested");
   });
 
+  it("binds every reviewer decision to the acting reviewer and canonical timestamp", () => {
+    const pending = { ...approvedRecord, status: "pending-review" as const, reviewer: undefined };
+    expect(() => transitionEditorialStatus(
+      pending, "approved", "different-actor", reviewer.reviewedAt, "Review complete", reviewer,
+    )).toThrow(/actor must match the reviewer identity/);
+    expect(() => transitionEditorialStatus(
+      pending, "approved", reviewer.reviewerId, "2026-12-03T10:01:00.000Z", "Review complete", reviewer,
+    )).toThrow(/timestamp must match/);
+    expect(() => transitionEditorialStatus(
+      pending, "approved", reviewer.reviewerId, "2026-12-03T10:00:00Z", "Review complete",
+      { ...reviewer, reviewedAt: "2026-12-03T10:00:00Z" },
+    )).toThrow(/canonical transition timestamp/);
+  });
+
+  it("prevents authors from making any reviewer decision, not only approval", () => {
+    const pending = { ...approvedRecord, status: "pending-review" as const, reviewer: undefined };
+    for (const [status, decision] of [
+      ["changes-requested", "request-changes"],
+      ["rejected", "reject"],
+    ] as const) {
+      expect(() => transitionEditorialStatus(
+        pending, status, pending.createdBy, reviewer.reviewedAt, "Author cannot review",
+        { ...reviewer, reviewerId: pending.createdBy, decision },
+      )).toThrow(/author cannot make a reviewer decision/);
+    }
+  });
+
   it("increments version and invalidates prior approval after an edit", () => {
     const revised = createRevisedLessonVersion(
       approvedRecord, "editor-2", "2026-12-03T13:00:00Z", "Updated wording", undefined, "Revised lesson wording",
