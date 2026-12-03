@@ -36,8 +36,7 @@ describe("non-sending mosque and Rida enquiry builder", () => {
     expect(x.message).not.toContain("available SEND support");
   });
   it("adds only bounded, sanitised optional context to the draft", () => {
-    const result=prepareCommunityEnquiry("zakaria-masjid","volunteer","  I can help on weekends.
-\u0000  ");
+    const result=prepareCommunityEnquiry("zakaria-masjid","volunteer","  I can help on weekends.\n\u0000  ");
     expect(result.message).toContain("A little more context: I can help on weekends.");
     expect(result.message).not.toContain("\u0000");
     expect(result.message).not.toContain("\n  ");
