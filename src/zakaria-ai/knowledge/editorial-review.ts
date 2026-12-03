@@ -63,7 +63,7 @@ export interface EditorialValidation {
   errors: string[];
 }
 
-const REVIEWED_CONTENT = new Set(["islamic", "quran", "hadith", "worship", "tabligh"]);
+const REVIEWED_CONTENT = new Set(["islamic", "quran", "hadith", "worship"]);
 
 export function requiresQualifiedEditorialReview(category: string): boolean {
   return REVIEWED_CONTENT.has(category);
