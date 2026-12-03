@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt, nextPracticeTaskIndex, getSelfReviewCards, getLearningJourney, nextLearningJourneyStage } from "../src/features/student/study-hub.ts";
+import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt, nextPracticeTaskIndex, getSelfReviewCards, getLearningJourney, nextLearningJourneyStage, getStudyResources } from "../src/features/student/study-hub.ts";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const view=read("src/components/StudentStudyHub.tsx");
 const app=read("src/App.tsx");
@@ -76,6 +76,14 @@ check("journey data is not represented as a formal syllabus or timetable",()=>{a
 check("journey UI exposes stage progress, personal checkboxes and reset",()=>{assert.match(view,/v167-learning-journey/);assert.match(view,/aria-valuemax=\{journey\.length\}/);assert.match(view,/I've worked through this stage/);assert.match(view,/Reset learning route/);});
 check("journey state is session-only and excluded from opt-in saved checkmarks",()=>{assert.match(view,/journeyCompleted:getLearningJourney\(track\)\.map\(\(\)=>false\)/);assert.match(view,/not included in the optional saved course checkmarks/);assert.doesNotMatch(view,/journeyCompleted.*localStorage|savePracticeProgress\([^)]*journeyCompleted/);});
 check("journey stylesheet is loaded by the application",()=>assert.match(main,/v167-learning-journeys\.css/));
+
+
+check("every study track links only to existing internal learning routes",()=>{const allowed=new Set(["surah","quran-references","hadith-guide","scholar"]);for(const t of STUDENT_TRACKS){const items=getStudyResources(t);assert.ok(items.length>=2);assert.ok(items.every(item=>allowed.has(item.route)&&item.title.length>4&&item.description.length>30));}});
+check("Hifz links Surah Practice and Qur'an References without implying recitation assessment",()=>{const items=getStudyResources("hifz");assert.deepEqual(items.map(item=>item.route),["surah","quran-references"]);assert.match(JSON.stringify(items),/does not assess memorisation or recitation/);});
+check("Alimiyyah and Sanatayn link to source study and qualified scholar question preparation",()=>{for(const track of ["alim","sanatayn"]){const routes=getStudyResources(track).map(item=>item.route);assert.ok(routes.includes("hadith-guide"));assert.ok(routes.includes("quran-references"));assert.ok(routes.includes("scholar"));}});
+check("beginner route offers Surah Practice and Qur'an reference checking",()=>assert.deepEqual(getStudyResources("foundations").map(item=>item.route),["surah","quran-references"]));
+check("study resource buttons navigate through the existing App route handler",()=>{assert.match(view,/onNavigate\(resource\.route\)/);assert.match(app,/onNavigate=\{handleNavigate\}/);assert.match(view,/Open \{resource\.title\}/);});
+check("linked study resource styling is loaded",()=>assert.match(main,/v167-study-resources\.css/));
 
 let passed=0;
 for(const t of checks){t.action(); console.log("PASS v150 "+(++passed)+": "+t.title)}
