@@ -1,3 +1,16 @@
+import { useState } from "react";
+
+const visitorChecklist = [
+  "Check the latest official visitor arrangements and opening information.",
+  "Check a current official source for prayer and Jumu’ah times if relevant.",
+  "Confirm which entrance to use and whether a visit needs arranging.",
+  "Ask whether visitor prayer and wudu facilities are available.",
+  "Confirm family or women’s prayer arrangements if relevant to your visit.",
+  "Confirm step-free access, seating or other accessibility arrangements you need.",
+  "Check current travel, parking and road restrictions independently.",
+  "Plan to keep entrances, dropped kerbs and emergency routes clear.",
+] as const;
+
 const visitorTopics = [
   {
     title: "Your first visit",
@@ -45,6 +58,23 @@ export function VisitorGuide() {
         <p className="visitor-guide-eyebrow">A calm first step</p>
         <h2 id="visitor-guide-heading">Planning a visit to the masjid?</h2>
         <p className="visitor-guide-intro">A practical guide for first-time visitors and families. The etiquette below is general guidance—not confirmation of Zakaria Masjid’s current facilities, opening hours or arrangements.</p>
+        <section className="visitor-prep" aria-labelledby="visitor-prep-heading">
+          <div className="visitor-prep-heading">
+            <div><p className="visitor-guide-eyebrow">Before you set off</p><h3 id="visitor-prep-heading">Your visit checklist</h3></div>
+            <button type="button" className="visitor-prep-reset" onClick={() => setCompleted(visitorChecklist.map(() => false))} disabled={count === 0}>Reset</button>
+          </div>
+          <p>Tick off the checks that apply to your visit. This checklist does not confirm that any facility or arrangement is available.</p>
+          <div className="visitor-prep-progress">
+            <progress max={visitorChecklist.length} value={count} aria-label="Visit preparation checklist progress" />
+            <span role="status" aria-live="polite">{count} of {visitorChecklist.length} checks completed</span>
+          </div>
+          <ul className="visitor-prep-list">
+            {visitorChecklist.map((item, index) => <li key={item}>
+              <label><input type="checkbox" checked={completed[index]} onChange={() => toggle(index)} /><span>{item}</span></label>
+            </li>)}
+          </ul>
+          <p className="visitor-prep-note">Your checklist is temporary and stays in this page only. It is not saved or sent anywhere, and clears when you leave.</p>
+        </section>
         <div className="visitor-guide-grid">
           {visitorTopics.map((topic) => (
             <details className="visitor-guide-card" key={topic.title}>
