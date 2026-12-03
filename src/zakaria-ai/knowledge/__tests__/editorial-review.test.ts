@@ -90,6 +90,13 @@ describe("lesson editorial review eligibility", () => {
     expect(validateLessonEditorialRecord(undefined).eligible).toBe(false);
   });
 
+  it("requires a lesson author identity", () => {
+    const { createdBy: _createdBy, ...missingAuthor } = approvedRecord;
+    const result = validateLessonEditorialRecord(missingAuthor as LessonEditorialRecord);
+    expect(result.eligible).toBe(false);
+    expect(result.errors).toContain("Lesson author identifier is required.");
+  });
+
   it("rejects incomplete source metadata", () => {
     const result = validateLessonEditorialRecord({ ...approvedRecord, source: { ...source, publisher: " " } });
     expect(result.eligible).toBe(false);
@@ -209,6 +216,7 @@ describe("lesson editorial review eligibility", () => {
       approvedRecord, "editor-2", "2026-12-03T13:00:00Z", "Updated wording",
     );
     expect(revised.version).toBe(2);
+    expect(revised.createdBy).toBe("editor-2");
     expect(revised.status).toBe("draft");
     expect(revised.reviewer).toBeUndefined();
     expect(validateLessonEditorialRecord(revised).eligible).toBe(false);
