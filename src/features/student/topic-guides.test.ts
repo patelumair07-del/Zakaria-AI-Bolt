@@ -31,7 +31,7 @@ describe("student topic guides", () => {
     for (const track of STUDENT_TRACKS) {
       for (const guide of getStudyTopicGuides(track.id)) {
         expect(guide.chatPrompt).not.toMatch(/https?:\/\//i);
-        expect(guide.sourceBoundary).toMatch(/teacher|source|assigned|qualified/i);
+        expect(guide.sourceBoundary).toMatch(/teacher|source|assigned|qualified|planning worksheet/i);
       }
     }
   });
@@ -55,10 +55,10 @@ describe("student topic guides", () => {
       "hifz-sabaq","hifz-sabqi","hifz-manzil","hifz-routine"
     ]);
     expect(getStudyTopicGuides("alim").map(guide => guide.id)).toEqual([
-      "alim-arabic","alim-hadith","alim-fiqh","alim-tafsir"
+      "alim-arabic","alim-hadith","alim-fiqh","alim-tafsir","alim-revision"
     ]);
     expect(getStudyTopicGuides("sanatayn").map(guide => guide.id)).toEqual([
-      "sanatayn-seerah","sanatayn-aqeedah","sanatayn-fiqh","sanatayn-tafsir"
+      "sanatayn-seerah","sanatayn-aqeedah","sanatayn-fiqh","sanatayn-tafsir","sanatayn-review"
     ]);
     expect(getStudyTopicGuides("foundations").map(guide => guide.id)).toEqual([
       "beginner-arabic","beginner-reading","beginner-tajweed","beginner-lesson"
