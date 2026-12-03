@@ -50,7 +50,7 @@ check("Tabligh overview remains discoverable through the existing sources",()=>{
 });
 
 const editorial = {
- lessonId:"synthetic-lesson", createdBy:"synthetic-author", version:1, status:"approved",
+ lessonId:"synthetic-lesson", createdBy:"synthetic-author", reviewedContent:"Synthetic lesson body", version:1, status:"approved",
  source:{title:"Synthetic source",authorOrEditor:"Synthetic editor",publisher:"Synthetic publisher",
  edition:"Test edition",publicationYear:2020,locator:"Chapter 1",identifier:"TEST-001",reference:"https://example.test/lesson-source",
  originalLanguage:"Arabic",representation:"translation",translator:"Synthetic translator"},
@@ -90,7 +90,7 @@ check("server chat selector fails closed on Islamic lesson candidates without ed
 });
 
 check("server gate binds reviewer approval to exact lesson and source metadata",()=>{
- const expected={lessonId:"synthetic-lesson",sourceTitle:"Synthetic source",sourceReference:"https://example.test/lesson-source"};
+ const expected={lessonId:"synthetic-lesson",sourceTitle:"Synthetic source",sourceReference:"https://example.test/lesson-source",content:"Synthetic lesson body"};
  assert.equal(hasRequiredEditorialApproval("quran",editorial,expected),true);
  assert.equal(hasRequiredEditorialApproval("quran",editorial,{...expected,lessonId:"different-lesson"}),false);
  assert.equal(hasRequiredEditorialApproval("quran",editorial,{...expected,sourceReference:"https://example.test/other-source"}),false);
@@ -106,5 +106,8 @@ check("server gate rejects author self-approval",()=>{
  const selfReview={...editorial,reviewer:{...editorial.reviewer,reviewerId:"synthetic-author"},
  history:[{...editorial.history[0],actorId:"synthetic-author"}]};
  assert.equal(hasQualifiedEditorialApproval(selfReview),false);
+});
+check("server gate rejects content changed after approval",()=>{
+ assert.equal(hasQualifiedEditorialApproval({...editorial,reviewedContent:"Tampered lesson text"},{lessonId:"synthetic-lesson",sourceTitle:"Synthetic source",sourceReference:"https://example.test/lesson-source",content:"Synthetic lesson body"}),false);
 });
 console.log("Reviewed knowledge selection: "+passed+"/"+passed+" passed.");
