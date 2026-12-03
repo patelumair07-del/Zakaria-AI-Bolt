@@ -916,7 +916,7 @@ Deno.serve(async (req: Request) => {
   }
   const groqModel = Deno.env.get("ZAKARIA_AI_MODEL") || GROQ_DEFAULT_MODEL;
 
-  const zakariaContext = buildZakariaKnowledgeContext(message);
+  const zakariaContext = buildZakariaKnowledgeContext(message, history ?? []);
   const audienceContext = audienceCategory ? `\n\n=== AGE-APPROPRIATE PRESENTATION (USER-PROVIDED PREFERENCE) ===\nAdapt vocabulary, examples and practical suggestions for the selected group: ${audienceCategory}. For kids, use simple, gentle, non-frightening explanations and encourage trusted adult support for difficult matters. For teens and youth, use respectful, non-patronising language and relevant life-stage examples. For adults, middle-aged users and elderly users, be respectful and avoid assumptions about health, family, ability, finances or life circumstances. Never change Islamic evidence or rulings based on age, never infer sensitive traits, and refer complex rulings to qualified scholars. This category is a presentation preference, not verified identity or a basis for consequential decisions.` : "";
   const answerModeContext = answerMode === "study"
     ? "\n\n=== DEEN LEARNING MODE: STUDY TOGETHER ===\nTeach patiently in small steps. Define Arabic terms in plain English, separate established points from disputed interpretation, give one practical example where useful, and end with a brief recap or one reflection question. Do not invent or force citations. Keep the Islamic adab of humility and mercy; do not shame the learner."
