@@ -55,7 +55,7 @@ describe("source-linked Tabligh learning frameworks", () => {
   it("does not invent current Zakaria Masjid schedules or arrangements", () => {
     const amaals = getTablighLearningFramework("five-amaals");
     for (const topic of amaals.topics) {
-      expect(topic.content).toMatch(/Do not claim Zakaria|Do not invent Zakaria|does not confirm that Zakaria/i);
+      expect(topic.content).toMatch(/Do not claim Zakaria|Do not invent Zakaria|Do not state.*Zakaria|does not confirm that Zakaria/i);
     }
   });
 
