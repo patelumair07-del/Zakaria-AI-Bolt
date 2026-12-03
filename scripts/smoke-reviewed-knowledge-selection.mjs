@@ -8,6 +8,7 @@ const boys="rida-boys-high-school-profile", girls="rida-girls-high-school-profil
 const ids=(q,docs=records)=>rankReviewedChatKnowledge(q,docs).map(x=>x.doc.id);
 const boy=records.find(x=>x.id===boys);
 const edgeSource = await readFile(new URL("../supabase/functions/zakaria-ai-chat/index.ts", import.meta.url), "utf8");
+const clientInstructionSource = await readFile(new URL("../src/zakaria-ai/instructions.ts", import.meta.url), "utf8");
 let passed=0;
 function check(name,test){test();console.log("PASS "+name);passed++;}
 check("all existing curated records retain provenance eligibility",()=>assert.ok(records.every(hasReviewedChatProvenance)));
@@ -69,6 +70,14 @@ check("retrieval query resolution is bounded and ignores blank history entries",
 });
 
 
+
+check("Study together teaching contract stays aligned between client guidance and server prompt",()=>{
+ const rule="Use a small-step learning sequence when the user is learning: answer first, explain 2–4 key steps when useful, define important terms, label examples as illustrative rather than evidence, and finish with a concise recap plus one optional self-check question. Do not force this structure onto simple questions or when the user asks for a different format.";
+ assert.ok(clientInstructionSource.includes(rule));
+ assert.ok(edgeSource.includes(rule));
+ assert.ok(edgeSource.includes("state when the curated knowledge base did not return a source"));
+ assert.ok(edgeSource.includes("Keep examples clearly illustrative, not religious evidence."));
+});
 
 check("edge retrieval uses prior user turns but does not inherit a private latest turn",()=>{
  assert.ok(edgeSource.includes("buildZakariaKnowledgeContext(message, history ?? [])"));
