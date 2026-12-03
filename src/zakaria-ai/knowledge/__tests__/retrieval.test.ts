@@ -27,7 +27,7 @@ function makeDoc(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument 
       status: "approved",
       source: {
         title: "Synthetic source", authorOrEditor: "Synthetic editor", publisher: "Synthetic publisher",
-        edition: "Test edition", publicationYear: 2020, locator: "Chapter 1", identifier: "TEST-001",
+        edition: "Test edition", publicationYear: 2020, locator: "Chapter 1", identifier: "TEST-001", reference: "https://example.test/source",
         originalLanguage: "Arabic", representation: "translation", translator: "Synthetic translator",
       },
       reviewer: {
