@@ -412,6 +412,13 @@ describe("getModuleStatus", () => {
     expect(status.rida).toBeGreaterThanOrEqual(4);
     expect(status.tabligh).toBeGreaterThanOrEqual(3);
     expect(status.islamic).toBe(0);
+    expect(status.quran).toBe(0);
     expect(status.hadith).toBe(0);
+    expect(status.worship).toBe(0);
+    for (const category of ["islamic", "quran", "hadith", "worship"] as const) {
+      const result = retrieveKnowledge("test", category);
+      expect(result.status, category).toBe("unavailable");
+      expect(result.documents, category).toEqual([]);
+    }
   });
 });
