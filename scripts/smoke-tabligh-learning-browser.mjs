@@ -43,7 +43,8 @@ const harness = `<script>
   prepare.click();
   if(!await wait(()=>location.hash==="#/tab/chat"&&document.querySelector("#chat-input")?.value.includes("weekly Umumi Gasht"))){finish("fail","study-prompt-not-prepared");return}
   const studyMode=document.querySelector(".deen-mode-option[aria-pressed='true']");
-  if(!studyMode?.textContent.includes("Study together")||document.querySelectorAll(".chat-messages .msg").length!==0){finish("fail","study-mode-or-no-auto-send");return}
+  const historyOptIn=document.querySelector("#chat-history-opt-in");
+  if(!studyMode?.textContent.includes("Study together")||historyOptIn?.checked||document.querySelectorAll(".chat-messages .msg").length!==0){finish("fail","study-mode-history-or-no-auto-send");return}
   if(!previous()||previous().disabled||!next()){finish("fail","navigation-controls");return}
   if(!path.querySelector(".v169-tabligh-boundary")?.textContent.includes("not qualified scholarly review")){finish("fail","scholarly-review-boundary");return}
   const endButtons=[...path.querySelectorAll(".v169-tabligh-tabs button")];
