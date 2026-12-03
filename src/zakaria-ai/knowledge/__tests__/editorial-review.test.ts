@@ -33,7 +33,7 @@ const source = {
   translator: "Synthetic translator",
 };
 const approvedRecord: LessonEditorialRecord = {
-  lessonId: "synthetic-lesson",
+  lessonId: "synthetic-doc",
   version: 1,
   status: "approved",
   source,
