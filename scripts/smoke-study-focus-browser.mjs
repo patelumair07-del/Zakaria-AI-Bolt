@@ -22,7 +22,10 @@ const harness=String.raw`<script>
   const box=document.querySelector(".zd-focus"),clock=box.querySelector("[role=timer]"),status=box.querySelector("[role=status]");
   const buttons=()=>[...box.querySelectorAll("button")],find=t=>buttons().find(b=>b.textContent.trim()===t);
   const choose=n=>find(n+" minutes"),storageState=()=>Object.fromEntries(["localStorage","sessionStorage"].map(name=>[name,Object.fromEntries(Object.keys(window[name]).sort().map(k=>[k,window[name].getItem(k)]))]));
-  // Wait for the app shell to initialise its own default preferences before measuring feature-side storage mutations.\n  const storageReady=await wait(()=>window.localStorage.getItem("zakaria-a11y-preferences-v1")!==null&&window.localStorage.getItem("zakaria-ai-theme")!==null);\n  if(!storageReady){end("fail","app-storage-not-initialized");return}\n  const before=JSON.stringify(storageState());
+  // Wait for the app shell to initialise its own default preferences before measuring feature-side storage mutations.
+  const storageReady=await wait(()=>window.localStorage.getItem("zakaria-a11y-preferences-v1")!==null&&window.localStorage.getItem("zakaria-ai-theme")!==null);
+  if(!storageReady){end("fail","app-storage-not-initialized");return}
+  const before=JSON.stringify(storageState());
   if(clock.textContent.trim()!=="10:00"||!box.textContent.includes("OPTIONAL")||!box.textContent.includes("NO STREAKS")){end("fail","initial-state");return}
   if(!choose(10)||!choose(15)||!choose(25)){end("fail","duration-options");return}
   choose(10).click();
