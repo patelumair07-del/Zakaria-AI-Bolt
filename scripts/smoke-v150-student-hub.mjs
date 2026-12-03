@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt, nextPracticeTaskIndex } from "../src/features/student/study-hub.ts";
+import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt, nextPracticeTaskIndex, getSelfReviewCards } from "../src/features/student/study-hub.ts";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const view=read("src/components/StudentStudyHub.tsx");
 const app=read("src/App.tsx");
@@ -29,6 +29,10 @@ check("Sanatayn covers foundation subjects",()=>{for(const subject of ["Tafsir",
 check("Naazirah / Tajweed / Arabic beginners have an accessible course",()=>assert.match(getStudentTrack("foundations").description,/Naazirah, Tajweed, Arabic/));
 check("exactly three fixed practice tasks per track",()=>assert.ok(STUDENT_TRACKS.every(t=>t.tasks.length===3&&new Set(t.tasks).size===3)));
 check("all flashcards have visible question and guided answer",()=>assert.ok(STUDENT_TRACKS.every(t=>t.flashcard.front.length>25&&t.flashcard.back.length>65)));
+check("each course now has five distinct self-review cards",()=>{for(const t of STUDENT_TRACKS){const cards=getSelfReviewCards(t);assert.equal(cards.length,5);assert.equal(new Set(cards.map(card=>card.front)).size,5);assert.ok(cards.every(card=>card.front.length>25&&card.back.length>65));}});
+check("expanded review cards remain course-specific",()=>{assert.match(getSelfReviewCards("hifz").map(card=>card.front).join(" "),/revision session|memorisation passage/);assert.match(getSelfReviewCards("alim").map(card=>card.front).join(" "),/Arabic grammar|fiqh question/);assert.match(getSelfReviewCards("sanatayn").map(card=>card.front).join(" "),/Seerah|translation from tafsir/);assert.match(getSelfReviewCards("foundations").map(card=>card.front).join(" "),/Arabic vocabulary|tajweed pronunciation/);});
+check("expanded self-review guidance avoids grades and unsupported certification",()=>{for(const t of STUDENT_TRACKS)for(const card of getSelfReviewCards(t)){assert.doesNotMatch(card.back,/grade|certif(y|ication)|guarantee|fatwa/i);assert.match(card.back,/teacher|source|revision|practise|practice/i);}});
+check("review decision state is sized from the actual course deck",()=>{assert.match(view,/cardDecisions:getSelfReviewCards\(track\)\.map\(\(\)=>null\)/);assert.match(view,/setCardDecisions\(reviewDeck\.map\(\(\)=>null\)\)/);});
 check("every track has three prewritten safe study prompts",()=>assert.ok(STUDENT_TRACKS.every(t=>t.prompts.length===3&&t.prompts.every(p=>p.length>75))));
 check("study prompts never ask AI to claim recitation certification",()=>{for(const t of STUDENT_TRACKS)for(const q of t.prompts)assert.doesNotMatch(q,/certify my recitation|issue a fatwa|grade me automatically/i)});
 check("all 12 prompt variants map deterministically to fixed text",()=>{for(const t of STUDENT_TRACKS){assert.equal(buildStudentStudyPrompt(t.id,"explain"),t.prompts[0]);assert.equal(buildStudentStudyPrompt(t.id,"quiz"),t.prompts[1]);assert.equal(buildStudentStudyPrompt(t.id,"plan"),t.prompts[2]);}});
