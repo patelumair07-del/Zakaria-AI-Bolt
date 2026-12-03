@@ -32,6 +32,10 @@ const harness = `<script>
     const summary = details.querySelector("summary");
     const visible = document.querySelectorAll(".chat-examples:not(.chat-examples-expanded) > .chat-example-chip");
     const hidden = details.querySelectorAll(".chat-example-chip");
+    const storageSnapshot = () => JSON.stringify(Object.fromEntries(["localStorage", "sessionStorage"].map(name =>
+      [name, Object.fromEntries(Object.keys(window[name]).sort().map(key => [key, window[name].getItem(key)]))]
+    )));
+    const beforeStorage = storageSnapshot();
     const startsClosed = !details.open;
     const countsCorrect = visible.length === 4 && hidden.length === 8;
     if (summary) summary.click();
@@ -51,6 +55,7 @@ const harness = `<script>
       Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(audience, "general");
       audience.dispatchEvent(new Event("change", { bubbles: true }));
     }
+    const storageUnchanged = storageSnapshot() === beforeStorage;
     const noPromptSent = document.querySelectorAll(".chat-messages .msg").length === 0;
     document.documentElement.dataset.chatPromptDisclosureDetails =
       "summary=" + Boolean(summary) +
@@ -61,9 +66,10 @@ const harness = `<script>
       ";closes=" + closes +
       ";audienceReady=" + audienceReady +
       ";audienceSelectable=" + audienceSelectable +
+      ";storageUnchanged=" + storageUnchanged +
       ";noPromptSent=" + noPromptSent;
     document.documentElement.dataset.chatPromptDisclosure =
-      startsClosed && countsCorrect && opens && closes && audienceReady && audienceSelectable && noPromptSent ? "pass" : "fail";
+      startsClosed && countsCorrect && opens && closes && audienceReady && audienceSelectable && storageUnchanged && noPromptSent ? "pass" : "fail";
   }, 100);
 })();
 </script>`;
