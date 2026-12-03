@@ -92,10 +92,16 @@ assert.match(edgeSource, /practical community participation guidance/);
 assert.match(instructionsSource, /never send it or claim contact was made/);
 assert.match(edgeSource, /never send it or claim contact was made/);
 assert.ok(pathways.find(pathway => pathway.id === 'community')?.promptExamples.includes('Help me draft a polite enquiry to the Education Centre about a course.'), 'community pathway exposes a draft-only enquiry example');
+assert.ok([
+  'How can I prepare an enquiry about volunteering or community outreach?',
+  'Help me draft a polite message to ask Zakaria Masjid about volunteering.',
+  'Can you help me write an email to the Education Centre about a course?',
+  'Help me prepare a question for Rida Girls about admissions.',
+].every(prompt => classifyTopicScope(prompt).reason === 'islamic-topic'), 'community enquiry prompts pass as product scope, not safeguarding fallback');
 assert.match(chatSectionSource, /study support or volunteering/);
 assert.match(howItWorksSource, /Assessed work and unrelated general-purpose tasks remain out of scope/);
 assert.match(homeQuickStartSource, /Ask Zakaria AI/);
 assert.match(navigationSource, /Ask about Islam, community information, study support and volunteering/);
 assert.ok(examplePrompts.every(prompt => classifyTopicScope(prompt).allowed), 'every suggested chat prompt must pass the shared topic gate');
-const total = cases.length + 20;
+const total = cases.length + 21;
 console.log(`Islamic topic-scope smoke test passed: ${total}/${total} assertions.`);
