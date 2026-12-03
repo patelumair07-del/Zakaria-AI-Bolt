@@ -213,7 +213,7 @@ export function ChatSection({
               </option>
             ))}
           </select>
-          {audienceOverrideActive && <button type="button" className="v169-audience-reset" onClick={onResetAudienceCategory} disabled={isLoading}>Use account setting</button>}
+          {audienceOverrideActive && <button type="button" className="v169-audience-reset" onClick={onResetAudienceCategory} disabled={isLoading}>Reset preference</button>}
           <p>Choose the intended audience for vocabulary and examples. This is a presentation preference, not age verification. Only a broad category is sent with your question; exact age is never sent. The children option is for adults preparing an age-appropriate explanation. Under-13 accounts are unavailable, and children should use the service with a responsible adult.</p>
         </div>
 
