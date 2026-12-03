@@ -1,0 +1,12 @@
+.zd-community-paths{margin-block:2rem;padding:clamp(1.1rem,3vw,2rem);border:1px solid var(--border-subtle,rgba(90,110,100,.22));border-radius:1.25rem;background:var(--surface-raised,rgba(255,255,255,.55))}
+.zd-community-paths>p:not(.full-page-kicker){max-width:64ch;color:var(--text-muted)}
+.zd-community-path-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.25rem}
+.zd-community-path-card{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;min-width:0;padding:1.1rem;border:1px solid var(--border-subtle,rgba(90,110,100,.2));border-radius:1rem;background:var(--surface,rgba(255,255,255,.72))}
+.zd-community-path-card h3{margin:0;font-size:1.05rem;line-height:1.35}
+.zd-community-path-card p{flex:1;margin:0;color:var(--text-muted);line-height:1.55}
+.zd-community-path-card button{min-height:44px;margin-top:.25rem;padding:.65rem .85rem;border:1px solid var(--border-strong,rgba(70,100,85,.35));border-radius:.7rem;background:transparent;color:var(--text-primary);font:inherit;font-weight:650;text-align:left;cursor:pointer}
+.zd-community-path-card button:hover{background:var(--surface-hover,rgba(70,100,85,.08))}
+.zd-community-path-card button:focus-visible{outline:3px solid var(--focus-ring,#b18a43);outline-offset:3px}
+.zd-community-path-note{margin-top:1rem;font-size:.88rem;color:var(--text-muted)}
+@media(max-width:900px){.zd-community-path-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.zd-community-path-grid{grid-template-columns:minmax(0,1fr)}.zd-community-path-card{padding:1rem}}
