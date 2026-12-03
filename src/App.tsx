@@ -46,6 +46,7 @@ import { VisitorGuide } from "./components/VisitorGuide";
 import { SevenPageDepth } from "./components/SevenPageDepth";
 import { PageMasthead } from "./components/PageMasthead";
 import { useZakariaChat } from "./features/chat/use-zakaria-chat";
+import { resolveChatAudienceCategory, type ChatAudienceOverride } from "./features/chat/audience-preference";
 import type { DeenAnswerMode } from "./features/chat/answer-mode";
 import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
@@ -76,6 +77,8 @@ export default function App() {
   const [includeChatHistory, setIncludeChatHistory] = useState(false);
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
   const [ageCategory, setAgeCategory] = useState<AgeCategory | null>(null);
+  const [chatAudienceOverride, setChatAudienceOverride] = useState<ChatAudienceOverride>(null);
+  const chatAudienceCategory = resolveChatAudienceCategory(ageCategory, chatAudienceOverride);
   const [bookmarks, setBookmarks] = useState<StudyBookmark[]>(() => {
     try { return parseStudyBookmarks(window.localStorage.getItem(STUDY_NOTEBOOK_KEY)); } catch { return []; }
   });
@@ -90,8 +93,10 @@ export default function App() {
   const activeNotebookKeyRef = useRef(STUDY_NOTEBOOK_KEY);
   const activeAccountIdRef = useRef<string | null>(null);
 
-  const { messages, isLoading, sendMessage, stopResponse, clearChat, retryLastMessage, replaceConversation } = useZakariaChat(ageCategory, answerMode, includeChatHistory);
+  const { messages, isLoading, sendMessage, stopResponse, clearChat, retryLastMessage, replaceConversation } = useZakariaChat(chatAudienceCategory, answerMode, includeChatHistory);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { setChatAudienceOverride(null); }, [authSession?.user.id]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -359,6 +364,10 @@ export default function App() {
                   messages={messages}
                   language={interfaceLanguage}
                   answerMode={answerMode}
+                  audienceCategory={chatAudienceCategory}
+                  audienceOverrideActive={chatAudienceOverride !== null}
+                  onAudienceCategoryChange={setChatAudienceOverride}
+                  onResetAudienceCategory={() => setChatAudienceOverride(null)}
                   onAnswerModeChange={setAnswerMode}
                   includeChatHistory={includeChatHistory}
                   onIncludeChatHistoryChange={setIncludeChatHistory}
