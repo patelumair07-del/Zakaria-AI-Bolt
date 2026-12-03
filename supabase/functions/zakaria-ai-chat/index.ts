@@ -492,9 +492,15 @@ interface GroqChatMessage {
 
 /** Retrieve only source-reviewed summaries from the appropriate institution. */
 function buildZakariaKnowledgeContext(question: string, history: readonly IncomingMessage[] = []): string {
-  const safePreviousQuestions = history
-    .filter((item) => item.role === "user" && typeof item.content === "string" && findChatPrivacyFlags(item.content).length === 0)
-    .map((item) => item.content);
+  const previousUserMessages = history.filter((item) => item.role === "user" && typeof item.content === "string");
+  const latestPreviousUserMessage = previousUserMessages.at(-1);
+  // If the most recent prior user turn is private, do not reach further back
+  // and accidentally attach an older topic to this follow-up.
+  const safePreviousQuestions = latestPreviousUserMessage && findChatPrivacyFlags(latestPreviousUserMessage.content).length === 0
+    ? previousUserMessages
+        .filter((item) => findChatPrivacyFlags(item.content).length === 0)
+        .map((item) => item.content)
+    : [];
   const retrievalQuestion = resolveKnowledgeSearchQuestion(question, safePreviousQuestions);
   const ranked = rankReviewedChatKnowledge(retrievalQuestion, VERIFIED_ZAKARIA_KNOWLEDGE);
 
