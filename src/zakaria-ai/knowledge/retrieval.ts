@@ -13,6 +13,7 @@ import { tablighModule } from "./tabligh";
 import { zakariaModule } from "./zakaria";
 import { ridaModule } from "./rida";
 import { communityModule } from "./community";
+import { requiresQualifiedEditorialReview, validateLessonEditorialRecord } from "./editorial-review";
 
 /**
  * Knowledge-base retrieval layer.
@@ -60,7 +61,8 @@ export function isVerified(doc: KnowledgeDocument): boolean {
     !!doc.approvedBy?.trim() &&
     !!doc.sourceTitle.trim() &&
     !!doc.title.trim() &&
-    !!doc.content.trim()
+    !!doc.content.trim() &&
+    (!requiresQualifiedEditorialReview(doc.category) || validateLessonEditorialRecord(doc.editorialReview).eligible)
   );
 }
 
