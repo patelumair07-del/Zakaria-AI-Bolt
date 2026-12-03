@@ -1,7 +1,7 @@
 /** Actual shared knowledge records and server selection; no network. */
 import assert from "node:assert/strict";
 import { VERIFIED_ZAKARIA_KNOWLEDGE as records } from "../supabase/functions/_shared/zakaria-knowledge.ts";
-import { hasReviewedChatProvenance, rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer } from "../supabase/functions/_shared/knowledge-selection.ts";
+import { hasReviewedChatProvenance, rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, resolveKnowledgeSearchQuestion } from "../supabase/functions/_shared/knowledge-selection.ts";
 import { hasQualifiedEditorialApproval, hasRequiredEditorialApproval } from "../supabase/functions/_shared/editorial-review.ts";
 const boys="rida-boys-high-school-profile", girls="rida-girls-high-school-profile", nursery="rida-early-years-nursery-profile", directory="zakaria-rida-education-listing";
 const ids=(q,docs=records)=>rankReviewedChatKnowledge(q,docs).map(x=>x.doc.id);
@@ -51,6 +51,21 @@ check("Tabligh overview remains discoverable through the existing sources",()=>{
 check("apostrophe and transliteration variants resolve to Da'wah and Tabligh",()=>{
  for(const question of ["What is Da'wat-e-Illallah?","Explain Da’wat e Illallah","What is Da'wah?"]) assert.ok(ids(question).includes("tabligh-six-point-dawah-tabligh"),question);
 });
+check("short follow-ups reuse the latest substantive user topic for retrieval",()=>{
+ const previous=["What are the Six Points of Tabligh?","Why?"];
+ assert.equal(resolveKnowledgeSearchQuestion("Explain more",previous),"What are the Six Points of Tabligh?");
+ assert.ok(ids(resolveKnowledgeSearchQuestion("Why?",previous)).includes("tabligh-six-points-overview"));
+});
+check("standalone questions are never replaced by earlier conversation topics",()=>{
+ assert.equal(resolveKnowledgeSearchQuestion("What is Salah?",["What are the Six Points of Tabligh?"]),"What is Salah?");
+});
+check("ambiguous follow-ups without safe prior context remain unchanged",()=>{
+ assert.equal(resolveKnowledgeSearchQuestion("Why?",[]),"Why?");
+});
+check("retrieval query resolution is bounded and ignores blank history entries",()=>{
+ assert.equal(resolveKnowledgeSearchQuestion("Tell me more",["  ","What are the Five Masjid A'maals?".repeat(100)]).length,2000);
+});
+
 
 const editorial = {
  lessonId:"synthetic-lesson", createdBy:"synthetic-author", reviewedContent:"Synthetic lesson body", version:1, status:"approved",
