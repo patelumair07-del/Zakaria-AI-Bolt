@@ -48,6 +48,9 @@ check("a missing approved school record cannot be replaced with another one",()=
 check("Tabligh overview remains discoverable through the existing sources",()=>{
  assert.ok(ids("What are the Six Points of Tabligh?").includes("tabligh-six-points-overview"));
 });
+check("apostrophe and transliteration variants resolve to Da'wah and Tabligh",()=>{
+ for(const question of ["What is Da'wat-e-Illallah?","Explain Da’wat e Illallah","What is Da'wah?"]) assert.ok(ids(question).includes("tabligh-six-point-dawah-tabligh"),question);
+});
 
 const editorial = {
  lessonId:"synthetic-lesson", createdBy:"synthetic-author", reviewedContent:"Synthetic lesson body", version:1, status:"approved",
