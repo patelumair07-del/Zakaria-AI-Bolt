@@ -1,0 +1,56 @@
+# Ask Zakaria AI — End-to-End Source Audit (3 December 2026)
+
+## Scope
+
+Read-only source review of the existing browser chat hook, server Edge Function, shared knowledge selector, source retrieval and citation-safety modules. This is not a live-service test, religious review, penetration test or launch approval.
+
+## Request path
+
+1. Browser validates message length and applies the shared topic/safeguarding gate.
+2. The browser chat hook prevents overlapping sends, binds requests to a generation token, supports cancellation, and ignores stale responses after clear/load.
+3. The Edge Function checks origin, request method, hashed client identity, database-backed rate limiting, bounded JSON input and message/history limits.
+4. Server-side topic and safeguarding gates run before model use. Sensitive private identifiers are blocked before forwarding content to Groq or live-source retrieval.
+5. Exact numbered Hadith requests use a source-specific lookup and return retrieved text directly. Explicit Qur'an references are range-checked and retrieved from the configured English translation endpoint; direct translation requests bypass generation.
+6. Current Zakaria local facts use the official-live-data parser. Failed verification produces a fixed unavailable response; validated prayer timetable output is rendered deterministically rather than rephrased by the model.
+7. Static community, Zakaria and Tabligh summaries are ranked only after source/provenance checks. Rida school records are resolved by named institution, and changeable admissions, fees, dates and availability questions are blocked from generated guesses.
+8. If the provider is configured, server-owned policy, source data and browser-supplied history are placed in separate messages. Client history is JSON user context, never trusted assistant-role evidence.
+9. Provider use is reserved against a database-backed daily quota before the Groq call. Response bytes are bounded and parsed; citation-shaped unsupported Qur'an/Hadith claims trigger a conservative replacement response.
+
+## Positive findings
+
+- The browser and server both enforce the product's bounded Islamic/community/student-support scope.
+- User-controlled history cannot become trusted assistant turns or system instructions.
+- Qur'an/Hadith exact-reference paths are separate from general model generation.
+- Source retrieval and source review are explicitly described as retrieval/provenance checks, not proof of interpretation or scholarly authority.
+- Live local information has deterministic failure behaviour and a direct-answer path for validated prayer timetable data.
+- Provider calls have request limits, a global daily reservation guard, timeout and response-size limits.
+- The app supports distinct answer modes (clear, study, scholar-prep) and age-appropriate presentation preferences without treating them as verified identity.
+
+## Gaps that remain open
+
+1. **Live deployment is unverified.** Source code does not prove the Edge Function is deployed, that the browser points to the intended project, or that the provider secrets and allowed-origin settings are present.
+2. **Zero-spend guarantee needs deployment evidence.** The code has a quota reservation mechanism, but the configured database RPC, provider account limits, model availability and any external usage billing must be independently checked. No provider key or live call was inspected.
+3. **Islamic content review is incomplete.** The four dedicated lesson libraries remain empty. Existing curated Tabligh summaries and public-source summaries must not be represented as qualified scholarly approval or mosque endorsement.
+4. **Citation scanner scope is mechanical.** It can detect defined citation patterns; it cannot judge whether a source supports a claim, whether a translation is sound, or whether an interpretation is correct.
+5. **Topic classification needs adversarial coverage.** Deterministic patterns are a guardrail, not a perfect semantic classifier. Test mixed-intent questions, negation, quoted text, transliteration, Urdu/Arabic script, misspellings and long adversarial history.
+6. **Live source freshness needs operational monitoring.** A source parser can validate shape and date columns; it cannot guarantee the source page itself is current or that every public page is authoritative for the user's question.
+7. **Human accessibility and device acceptance remain open.** Automated Chromium checks do not replace keyboard-only, screen-reader, low-bandwidth, mobile-device and user testing.
+
+## Additional integrity fix in this checkpoint
+
+Both client and server editorial approval gates now validate the *entire* review-history timestamp sequence, not only the final approval event. A record with a later final approval but an earlier history event timestamped after it is rejected. Regression coverage was added to the client Vitest suite and the server knowledge-selection smoke test.
+
+## Required acceptance before public launch
+
+- Run the full current-head CI and locked Node 22/24 build proof successfully.
+- Execute server Edge Function integration tests against a disposable local Supabase environment, including rate limit, daily quota, origin, private-data, provider timeout, malformed provider response and no-provider paths.
+- Prove the intended development project's migration chain and schema match before any migration is applied.
+- Verify the live browser endpoint, Edge Function deployment and provider configuration without exposing secrets; confirm the global quota and provider-side hard caps are active and billing remains disabled/zero spend.
+- Run adversarial prompt-injection and mixed-intent test sets through the actual Edge Function.
+- Complete qualified human review of every religious source and lesson before marking it approved or making it retrievable.
+- Complete human keyboard/screen-reader and real-device acceptance.
+- Obtain explicit approval before production migration, deployment, merge or public launch.
+
+## Current conclusion
+
+The Ask Zakaria AI architecture has meaningful safety and provenance controls in source. Its live operation, current provider configuration, religious correctness and real-world user experience remain unverified. It is not launch-ready.
