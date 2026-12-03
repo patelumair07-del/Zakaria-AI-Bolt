@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {STUDENT_TRACKS, getSelfReviewCards, nextSelfReviewIndex} from "../src/features/student/study-hub.ts";
+import { isChatAudienceOverride, resolveChatAudienceCategory } from "../src/features/chat/audience-preference.ts";
 import {verifySimplerChatDom, verifyStudentStudyDom} from "./smoke-built-browser.mjs";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
@@ -61,6 +62,12 @@ test("chat has a working, loading-only stop button",()=>{assert.match(chat,/\{is
 test("chat composer comes after the visible conversation",()=>assert.ok(chat.indexOf('className="v151-conversation"')<chat.indexOf('id="chat-input"')));
 test("chat advanced controls are collapsible by default",()=>assert.match(chat,/<details className="v151-chat-settings">/));
 test("chat still has default-off optional conversation history",()=>{assert.match(chat,/checked=\{includeChatHistory\}/);assert.match(chat,/Off by default/);});
+test("chat audience defaults to the account category unless explicitly overridden",()=>{assert.equal(resolveChatAudienceCategory("teens",null),"teens");assert.equal(resolveChatAudienceCategory("teens","adults"),"adults");});
+test("general chat audience explicitly disables profile age tailoring",()=>assert.equal(resolveChatAudienceCategory("elderly","general"),null));
+test("chat audience selector accepts broad categories but never exact ages",()=>{for(const value of ["kids","teens","youth","adults","middle-aged","elderly","general",null])assert.equal(isChatAudienceOverride(value),true);for(const value of ["12","12 years old","unknown",13,undefined])assert.equal(isChatAudienceOverride(value),false);});
+test("chat UI labels child audience as adult-supported and explains age privacy",()=>{assert.match(chat,/Children 5–12 — adult-supported explanation/);assert.match(chat,/presentation preference, not age verification/);assert.match(chat,/exact age is never sent/);});
+test("chat audience choice is session-only and resets on account identity change",()=>{assert.match(app,/chatAudienceOverride/);assert.match(app,/resolveChatAudienceCategory\(ageCategory, chatAudienceOverride\)/);assert.match(app,/useEffect\(\(\) => \{ setChatAudienceOverride\(null\); \}, \[authSession\?\.user\.id\]\)/);});
+test("chat request carries only the broad audience category",()=>{assert.match(hook,/audienceCategory: ageCategory/);assert.match(app,/useZakariaChat\(chatAudienceCategory/);});
 test("chat keeps all three answer presentation styles",()=>assert.match(chat,/DEEN_ANSWER_MODES\.map/));
 test("chat keeps privacy gate before every send",()=>assert.match(chat,/checkChatPrivacy\(input\)/));
 test("chat keeps source checks, notes and review reports",()=>{assert.match(chat,/parseChatSourceMeta/);assert.match(chat,/onSaveAnswer\(message\)/);assert.match(chat,/handleSubmitReviewProposal/);});
