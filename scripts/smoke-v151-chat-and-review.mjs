@@ -75,7 +75,7 @@ const htmlChat='<html><main id="main-content"><section id="chat"><div class="v15
 test("valid simplified chat fixture accepted",()=>assert.equal(verifySimplerChatDom(htmlChat),true));
 test("fixture with no conversation before composer rejected",()=>assert.equal(verifySimplerChatDom(htmlChat.replace('class="v151-conversation"','class="missing"')),false));
 test("fixture missing chat settings rejected",()=>assert.equal(verifySimplerChatDom(htmlChat.replace('class="v151-chat-settings"','class="old-settings"')),false));
-const htmlStudent='<html><main><section id="tab-panel-learning-goals"><h2 id="student-study-heading">Study with Zakaria AI</h2><div>Hifz Alim / Alimiyyah Sanatayn Qur\'an</div><p>Card 1 of 3</p><button>Reveal guidance</button><button>Explain step by step</button><button>Quiz me, one question at a time</button></section></main></html>';
+const htmlStudent='<html><main><section id="tab-panel-learning-goals"><h2 id="student-study-heading">Study with Zakaria AI</h2><div>Hifz Alim / Alimiyyah Sanatayn Qur\'an</div><p>Card 1 of 5</p><button>Reveal guidance</button><button>Explain step by step</button><button>Quiz me, one question at a time</button></section></main></html>';
 test("valid student hub fixture accepted",()=>assert.equal(verifyStudentStudyDom(htmlStudent),true));
 test("missing study route rejected",()=>assert.equal(verifyStudentStudyDom(htmlStudent.replace('tab-panel-learning-goals','tab-panel-other')),false));
 let passed=0;for(const x of tests){x.fn();console.log("PASS v151 "+(++passed)+": "+x.title)}
