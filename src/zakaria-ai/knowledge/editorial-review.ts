@@ -53,6 +53,7 @@ export interface EditorialEvent {
 export interface LessonEditorialRecord {
   lessonId: string;
   createdBy: string;
+  reviewedContent: string;
   version: number;
   status: EditorialStatus;
   source: LessonSourceMetadata;
@@ -82,13 +83,15 @@ function validTimestamp(value: unknown): value is string {
 
 export function validateLessonEditorialRecord(
   record: LessonEditorialRecord | undefined,
-  expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string },
+  expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string; content?: string },
 ): EditorialValidation {
   const errors: string[] = [];
   if (!record) return { eligible: false, errors: ["Editorial record is missing."] };
 
   if (!nonBlank(record.lessonId)) errors.push("Lesson identifier is required.");
   if (!nonBlank(record.createdBy)) errors.push("Lesson author identifier is required.");
+  if (!nonBlank(record.reviewedContent)) errors.push("The exact reviewed lesson content is required.");
+  if (expected?.content !== undefined && record.reviewedContent !== expected.content) errors.push("Editorial approval belongs to different lesson content.");
   if (!Number.isInteger(record.version) || record.version < 1) errors.push("A positive integer version is required.");
   if (expected?.lessonId && record.lessonId !== expected.lessonId) errors.push("Editorial approval belongs to a different lesson.");
   if (expected?.sourceTitle && record.source?.title !== expected.sourceTitle) errors.push("Editorial approval references a different source title.");
@@ -210,6 +213,7 @@ export function createRevisedLessonVersion(
   occurredAt: string,
   note: string,
   source: LessonSourceMetadata = record.source,
+  reviewedContent: string = record.reviewedContent,
 ): LessonEditorialRecord {
   if (record.status === "archived") throw new Error("Archived lessons cannot be revised.");
   if (!nonBlank(actorId) || !nonBlank(note) || !Number.isFinite(Date.parse(occurredAt))) {
@@ -219,6 +223,7 @@ export function createRevisedLessonVersion(
   return {
     ...record,
     createdBy: actorId,
+    reviewedContent,
     version,
     status: "draft",
     source,
