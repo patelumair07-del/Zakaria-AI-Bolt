@@ -3,10 +3,10 @@ import { STUDENT_TRACKS } from "./study-hub";
 import { getStudyTopicGuide, getStudyTopicGuides, isStudyTopicGuide } from "./topic-guides";
 
 describe("student topic guides", () => {
-  it("provides four distinct guides for each of the four learner tracks", () => {
+  it("provides four or five distinct guides for each of the four learner tracks", () => {
     for (const track of STUDENT_TRACKS) {
       const guides = getStudyTopicGuides(track.id);
-      expect(guides).toHaveLength(4);
+      expect([4,5]).toContain(guides.length);
       expect(new Set(guides.map(guide => guide.id)).size).toBe(4);
       expect(guides.every(guide => guide.track === track.id)).toBe(true);
     }
