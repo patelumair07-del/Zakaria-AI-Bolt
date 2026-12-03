@@ -164,7 +164,8 @@
     "smoke:guided-start-browser": "node --experimental-strip-types scripts/smoke-guided-start-browser.mjs",
     "smoke:reflection-browser": "node --experimental-strip-types scripts/smoke-reflection-browser.mjs",
     "smoke:quran-reference-browser": "node scripts/smoke-quran-reference-browser.mjs",
-    "smoke:daily-dua": "node --experimental-strip-types scripts/smoke-daily-dua.mjs"
+    "smoke:daily-dua": "node --experimental-strip-types scripts/smoke-daily-dua.mjs",
+    "smoke:study-focus-browser": "node scripts/smoke-study-focus-browser.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
