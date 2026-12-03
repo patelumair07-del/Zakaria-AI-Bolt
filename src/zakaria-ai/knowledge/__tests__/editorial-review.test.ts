@@ -114,7 +114,7 @@ describe("lesson editorial review eligibility", () => {
       ...approvedRecord,
       reviewer: { ...reviewer, reviewedAt: "not-a-date" },
     });
-    expect(result.errors).toContain("A valid reviewer decision date is required.");
+    expect(result.errors).toContain("A valid ISO reviewer decision date is required.");
   });
 
   it("rejects changes-requested, rejected and archived records", () => {
