@@ -439,7 +439,7 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
             <p className="answer-evidence-disclaimer">Zakaria AI is independent, not a scholar, and has no implied official mosque endorsement.</p>
           </details>
         )}
-        {!isUser && !isError && isLatestAssistant && message.status === "live" && answerMode === "study" && includeChatHistory && (
+        {!isUser && !isError && isLatestAssistant && message.status === "live" && !isLoading && answerMode === "study" && includeChatHistory && (
           <div className="study-followups" role="group" aria-label="Study follow-up prompts">
             <p>Continue studying this answer. Choose a prompt to add it to the composer; it will not send until you press Send.</p>
             <div className="study-followups-actions">
