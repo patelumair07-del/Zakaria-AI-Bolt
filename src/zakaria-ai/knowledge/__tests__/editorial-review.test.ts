@@ -168,7 +168,7 @@ describe("lesson editorial review eligibility", () => {
     expect(() => transitionEditorialStatus(
       { ...approvedRecord, status: "pending-review", reviewer: undefined },
       "approved", "editor-test-01", reviewer.reviewedAt, "Self approval", selfReview,
-    )).toThrow(/cannot approve their own lesson/);
+    )).toThrow(/author cannot make a reviewer decision/);
   });
   it("requires an explicit approval decision", () => {
     expect(validateLessonEditorialRecord({
@@ -208,7 +208,7 @@ describe("lesson editorial review eligibility", () => {
       "editor-1",
       "2026-12-03T12:00:00Z",
       "Review complete",
-    )).toThrow(/explicit reviewer approval/);
+    )).toThrow(/explicit reviewer decision matching the transition/);
   });
 
   it("rejects invalid status transitions", () => {
