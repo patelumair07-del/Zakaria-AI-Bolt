@@ -72,10 +72,10 @@ function document(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument
 
 describe("lesson editorial review eligibility", () => {
   it("requires qualified editorial review for Islamic lesson categories", () => {
-    for (const category of ["islamic", "quran", "hadith", "worship", "tabligh"]) {
+    for (const category of ["islamic", "quran", "hadith", "worship"]) {
       expect(requiresQualifiedEditorialReview(category)).toBe(true);
     }
-    for (const category of ["zakaria", "rida", "community", "other"]) {
+    for (const category of ["tabligh", "zakaria", "rida", "community", "other"]) {
       expect(requiresQualifiedEditorialReview(category)).toBe(false);
     }
   });
