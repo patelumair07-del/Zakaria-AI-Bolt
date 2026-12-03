@@ -1,4 +1,5 @@
 import type { InterfaceLanguage } from "../features/interface-language";
+import { AGE_CATEGORIES, AGE_CATEGORY_LABELS, type AgeCategory } from "../features/daily-deen/age-groups";
 import { getChatInterfaceCopy, getLocalizedAnswerMode } from "../features/interface-copy";
 import { useEffect, useState } from "react";
 import { SendIcon } from "./icons";
@@ -17,6 +18,10 @@ interface ChatSectionProps {
   messages: ChatMessage[];
   language: InterfaceLanguage;
   answerMode: DeenAnswerMode;
+  audienceCategory: AgeCategory | null;
+  audienceOverrideActive: boolean;
+  onAudienceCategoryChange: (category: AgeCategory | "general") => void;
+  onResetAudienceCategory: () => void;
   onAnswerModeChange: (mode: DeenAnswerMode) => void;
   includeChatHistory: boolean;
   onIncludeChatHistoryChange: (enabled: boolean) => void;
@@ -39,6 +44,10 @@ export function ChatSection({
   messages,
   language,
   answerMode,
+  audienceCategory,
+  audienceOverrideActive,
+  onAudienceCategoryChange,
+  onResetAudienceCategory,
   onAnswerModeChange,
   includeChatHistory,
   onIncludeChatHistoryChange,
@@ -191,6 +200,21 @@ export function ChatSection({
           <div className="v151-settings-inside">
         <div className="chat-guidance" role="note">
           <strong>A quick note on privacy:</strong> When live AI is configured, your current question is sent to the app server and may reach the configured AI provider. Earlier messages are shared only when you actively enable the option below. Messages are not saved to your account unless you explicitly save a conversation. Specific Qur’an or hadith reference lookups may contact their named source. Avoid sharing passwords or sensitive personal information. Recognised private messages are blocked on your device before submission, and sensitive older chat turns are omitted before provider requests; these checks are incomplete; read the account section’s privacy disclosure before creating an account. For an exact verse, try “Show me Qur'an 2:255”; the app returns the retrieved English translation directly, without AI rewriting it. Retrieval does not prove the accuracy of tafsir or interpretation.
+        </div>
+
+        <div className="v169-audience-choice">
+          <label htmlFor="v169-chat-audience">Optional audience preference</label>
+          <select id="v169-chat-audience" value={audienceCategory ?? "general"} disabled={isLoading}
+            onChange={event => onAudienceCategoryChange(event.target.value === "general" ? "general" : event.target.value as AgeCategory)}>
+            <option value="general">General explanation — no age tailoring</option>
+            {AGE_CATEGORIES.map(category => (
+              <option key={category} value={category}>
+                {category === "kids" ? "Children 5–12 — adult-supported explanation" : AGE_CATEGORY_LABELS[category]}
+              </option>
+            ))}
+          </select>
+          {audienceOverrideActive && <button type="button" className="v169-audience-reset" onClick={onResetAudienceCategory} disabled={isLoading}>Use account setting</button>}
+          <p>Choose the intended audience for vocabulary and examples. This is a presentation preference, not age verification. Only a broad category is sent with your question; exact age is never sent. The children option is for adults preparing an age-appropriate explanation. Under-13 accounts are unavailable, and children should use the service with a responsible adult.</p>
         </div>
 
         <div className="deen-mode" aria-labelledby="deen-mode-heading">
