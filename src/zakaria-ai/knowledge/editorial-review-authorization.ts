@@ -66,9 +66,8 @@ export function authoriseEditorialReviewer(input: {
       decision.institutionOrAuthority !== membership.institutionOrAuthority) {
     errors.push("Decision reviewer details do not match the provisioned reviewer record.");
   }
-  if (!nonBlank(decision.evidenceReference) ||
-      decision.evidenceReference !== membership.credentialEvidenceReference) {
-    errors.push("Decision evidence reference does not match the provisioned reviewer record.");
+  if (!nonBlank(decision.evidenceReference)) {
+    errors.push("A review-specific evidence reference is required for the decision.");
   }
   if (!canonicalTimestamp(decision.reviewedAt) || !canonicalTimestamp(membership.grantedAt) ||
       Date.parse(decision.reviewedAt) < Date.parse(membership.grantedAt)) {
