@@ -45,13 +45,16 @@ const harness = String.raw`<script>
     if (surah.getAttribute("aria-invalid") !== "false" || ayah.getAttribute("aria-invalid") !== "false") {
       return finish("fail", "initial-reference-state-incorrect");
     }
+    const setReactInput = (input, value) => {
+      // Bypass React's value tracker exactly as a real user edit would.
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, value);
+      input.dispatchEvent(new Event("input", {bubbles:true}));
+    };
     const enter = async (s, a) => {
-      surah.value = s; surah.dispatchEvent(new Event("input", {bubbles:true}));
-      surah.dispatchEvent(new Event("change", {bubbles:true}));
-      ayah.value = a; ayah.dispatchEvent(new Event("input", {bubbles:true}));
-      ayah.dispatchEvent(new Event("change", {bubbles:true}));
+      setReactInput(surah, s);
+      setReactInput(ayah, a);
       submit.click();
-      await new Promise(resolve => setTimeout(resolve, 150));
+      await new Promise(resolve => setTimeout(resolve, 180));
     };
     await enter("2", "255");
     const validLink = result.querySelector('a[href="https://quran.com/2/255"]');
@@ -80,8 +83,7 @@ const harness = String.raw`<script>
     if (surah.getAttribute("aria-invalid") !== "true" || ayah.getAttribute("aria-invalid") !== "true") {
       return finish("fail", "non-numeric-input-invalid-state-not-exposed");
     }
-    surah.value = "2"; surah.dispatchEvent(new Event("input", {bubbles:true}));
-    surah.dispatchEvent(new Event("change", {bubbles:true}));
+    setReactInput(surah, "2");
     if (surah.getAttribute("aria-invalid") !== "false" || ayah.getAttribute("aria-invalid") !== "false") {
       return finish("fail", "editing-input-did-not-clear-stale-invalid-state");
     }
