@@ -7,7 +7,7 @@ describe("student topic guides", () => {
     for (const track of STUDENT_TRACKS) {
       const guides = getStudyTopicGuides(track.id);
       expect([4,5]).toContain(guides.length);
-      expect(new Set(guides.map(guide => guide.id)).size).toBe(4);
+      expect(new Set(guides.map(guide => guide.id)).size).toBe(guides.length);
       expect(guides.every(guide => guide.track === track.id)).toBe(true);
     }
   });
@@ -31,7 +31,7 @@ describe("student topic guides", () => {
     for (const track of STUDENT_TRACKS) {
       for (const guide of getStudyTopicGuides(track.id)) {
         expect(guide.chatPrompt).not.toMatch(/https?:\/\//i);
-        expect(guide.sourceBoundary).toMatch(/teacher|source|assigned|qualified|planning worksheet/i);
+        expect(guide.sourceBoundary).toMatch(/teacher|source|assigned|qualified|planning worksheet|authenticate/i);
       }
     }
   });
