@@ -1,0 +1,198 @@
+import { describe, expect, it } from "vitest";
+import {
+  createRevisedLessonVersion,
+  requiresQualifiedEditorialReview,
+  transitionEditorialStatus,
+  validateLessonEditorialRecord,
+  type LessonEditorialRecord,
+  type QualifiedReviewerEvidence,
+} from "../editorial-review";
+import { isVerified } from "../retrieval";
+import type { KnowledgeDocument } from "../types";
+
+const reviewer: QualifiedReviewerEvidence = {
+  reviewerId: "reviewer-test-01",
+  displayName: "Synthetic Reviewer",
+  qualification: "Synthetic qualification for tests only",
+  institutionOrAuthority: "Test fixture — not a real institution",
+  reviewedAt: "2026-12-03T10:00:00.000Z",
+  decision: "approve",
+  rationale: "Synthetic approval evidence used only by automated tests.",
+  evidenceReference: "test://editorial-review/1",
+};
+const source = {
+  title: "Synthetic source title",
+  authorOrEditor: "Synthetic editor",
+  publisher: "Synthetic publisher",
+  edition: "Test edition 1",
+  publicationYear: 2020,
+  locator: "Chapter 1, section 1",
+  identifier: "TEST-ISBN-0001",
+  originalLanguage: "Arabic",
+  representation: "translation" as const,
+  translator: "Synthetic translator",
+};
+const approvedRecord: LessonEditorialRecord = {
+  lessonId: "synthetic-lesson",
+  version: 1,
+  status: "approved",
+  source,
+  reviewer,
+  history: [{
+    version: 1,
+    from: "pending-review",
+    to: "approved",
+    actorId: "reviewer-test-01",
+    occurredAt: reviewer.reviewedAt,
+    note: "Synthetic approval event.",
+  }],
+};
+
+function document(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument {
+  return {
+    id: "synthetic-doc",
+    title: "Synthetic lesson title",
+    content: "Synthetic lesson content used only in automated tests.",
+    category: "islamic",
+    provenance: "general-islamic",
+    sourceTitle: "Synthetic source",
+    sourceReference: { kind: "url", url: "https://example.test/source" },
+    lastCheckedAt: "2026-12-03",
+    verificationStatus: "verified",
+    approved: true,
+    approvedBy: "Synthetic Reviewer",
+    approvedAt: reviewer.reviewedAt,
+    editorialReview: approvedRecord,
+    language: "en",
+    createdAt: "2026-12-03",
+    updatedAt: "2026-12-03",
+    ...overrides,
+  } as KnowledgeDocument;
+}
+
+describe("lesson editorial review eligibility", () => {
+  it("requires qualified editorial review for Islamic lesson categories", () => {
+    for (const category of ["islamic", "quran", "hadith", "worship", "tabligh"]) {
+      expect(requiresQualifiedEditorialReview(category)).toBe(true);
+    }
+    for (const category of ["zakaria", "rida", "community", "other"]) {
+      expect(requiresQualifiedEditorialReview(category)).toBe(false);
+    }
+  });
+
+  it("accepts a complete approved record with explicit reviewer evidence", () => {
+    expect(validateLessonEditorialRecord(approvedRecord)).toEqual({ eligible: true, errors: [] });
+  });
+
+  it("rejects a missing record", () => {
+    expect(validateLessonEditorialRecord(undefined).eligible).toBe(false);
+  });
+
+  it("rejects incomplete source metadata", () => {
+    const result = validateLessonEditorialRecord({ ...approvedRecord, source: { ...source, publisher: " " } });
+    expect(result.eligible).toBe(false);
+    expect(result.errors).toContain("A non-empty publisher is required.");
+  });
+
+  it("requires translator identity for translated material", () => {
+    const { translator: _translator, ...missingTranslator } = source;
+    const result = validateLessonEditorialRecord({ ...approvedRecord, source: missingTranslator });
+    expect(result.errors).toContain("Translator identity is required for translated content.");
+  });
+
+  it("rejects missing reviewer identity and qualifications", () => {
+    const result = validateLessonEditorialRecord({
+      ...approvedRecord,
+      reviewer: { ...reviewer, reviewerId: "", qualification: "" },
+    });
+    expect(result.errors).toContain("A non-empty reviewer identifier is required.");
+    expect(result.errors).toContain("A non-empty reviewer qualification is required.");
+  });
+
+  it("rejects absent reviewer decision date", () => {
+    const result = validateLessonEditorialRecord({
+      ...approvedRecord,
+      reviewer: { ...reviewer, reviewedAt: "not-a-date" },
+    });
+    expect(result.errors).toContain("A valid reviewer decision date is required.");
+  });
+
+  it("rejects changes-requested, rejected and archived records", () => {
+    for (const status of ["changes-requested", "rejected", "archived", "pending-review", "draft"] as const) {
+      expect(validateLessonEditorialRecord({ ...approvedRecord, status }).eligible).toBe(false);
+    }
+  });
+
+  it("rejects a history that does not approve the current version", () => {
+    expect(validateLessonEditorialRecord({
+      ...approvedRecord,
+      history: [{ ...approvedRecord.history[0], to: "pending-review" }],
+    }).eligible).toBe(false);
+  });
+
+  it("requires an explicit approval decision", () => {
+    expect(validateLessonEditorialRecord({
+      ...approvedRecord,
+      reviewer: { ...reviewer, decision: "request-changes" },
+    }).eligible).toBe(false);
+  });
+
+  it("does not allow approval without explicit reviewer evidence", () => {
+    expect(() => transitionEditorialStatus(
+      { ...approvedRecord, status: "pending-review", reviewer: undefined },
+      "approved",
+      "editor-1",
+      "2026-12-03T12:00:00Z",
+      "Review complete",
+    )).toThrow(/explicit reviewer approval/);
+  });
+
+  it("rejects invalid status transitions", () => {
+    expect(() => transitionEditorialStatus(approvedRecord, "pending-review", "editor-1",
+      "2026-12-03T12:00:00Z", "Reopen")).toThrow(/Invalid editorial transition/);
+    expect(() => transitionEditorialStatus({ ...approvedRecord, status: "archived" }, "draft",
+      "editor-1", "2026-12-03T12:00:00Z", "Reopen")).toThrow(/Invalid editorial transition/);
+  });
+
+  it("records changes-requested with an explicit reviewer decision", () => {
+    const request = { ...reviewer, decision: "request-changes" as const };
+    const result = transitionEditorialStatus(
+      { ...approvedRecord, status: "pending-review", reviewer: undefined },
+      "changes-requested", "reviewer-test-01", reviewer.reviewedAt, "Clarify translation", request,
+    );
+    expect(result.status).toBe("changes-requested");
+    expect(result.history.at(-1)?.to).toBe("changes-requested");
+  });
+
+  it("increments version and invalidates prior approval after an edit", () => {
+    const revised = createRevisedLessonVersion(
+      approvedRecord, "editor-2", "2026-12-03T13:00:00Z", "Updated wording",
+    );
+    expect(revised.version).toBe(2);
+    expect(revised.status).toBe("draft");
+    expect(revised.reviewer).toBeUndefined();
+    expect(validateLessonEditorialRecord(revised).eligible).toBe(false);
+    expect(revised.history.at(-1)?.version).toBe(2);
+  });
+
+  it("does not permit revisions to archived lessons", () => {
+    expect(() => createRevisedLessonVersion(
+      { ...approvedRecord, status: "archived" }, "editor-2", "2026-12-03T13:00:00Z", "Edit",
+    )).toThrow(/Archived lessons/);
+  });
+
+  it("requires explicit review metadata for Islamic knowledge retrieval", () => {
+    expect(isVerified(document())).toBe(true);
+    expect(isVerified(document({ editorialReview: undefined }))).toBe(false);
+    expect(isVerified(document({ editorialReview: { ...approvedRecord, status: "pending-review" } }))).toBe(false);
+    expect(isVerified(document({ editorialReview: { ...approvedRecord, reviewer: undefined } }))).toBe(false);
+  });
+
+  it("does not impose Islamic scholarly review metadata on official directory records", () => {
+    expect(isVerified(document({
+      category: "zakaria",
+      provenance: "official-zakaria",
+      editorialReview: undefined,
+    }))).toBe(true);
+  });
+});
