@@ -50,7 +50,7 @@ test("changing courses preserves independently stored review decisions",()=>{
   assert.match(ui,/cardDecisions:\[null,null,null\]/);
   assert.match(ui,/const \{completed,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished\}=courses\[track\]/);
 });
-test("clear this session resets Hifz reminders and the review",()=>{assert.match(ui,/setReference\(" "\)/);assert.match(ui,/updateCourse\("hifzPortions",\{sabaq:"",sabqi:"",manzil:""\}\)/);assert.match(ui,/restartReview\(\)/);});
+test("clear this session resets Hifz reminders and the review",()=>{assert.match(ui,/setReference\(""\)/);assert.match(ui,/updateCourse\("hifzPortions",\{sabaq:"",sabqi:"",manzil:""\}\)/);assert.match(ui,/restartReview\(\)/);});
 test("student questions are still prepared, never auto-submitted",()=>{assert.match(ui,/onPrepareChat\(question\)/);assert.doesNotMatch(ui,/sendMessage\(/)});
 test("chat Stop action connected through App",()=>{assert.match(app,/stopResponse, clearChat/);assert.match(app,/onStop=\{stopResponse\}/)});
 test("stop invalidates async request before response append",()=>{const p=hook.slice(hook.indexOf("const stopResponse ="),hook.indexOf("const clearChat ="));assert.match(p,/requestGenerationRef\.current \+= 1/);assert.match(p,/activeAbortRef\.current\?\.abort\(\)/);assert.match(p,/setIsLoading\(false\)/)});
