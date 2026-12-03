@@ -70,21 +70,21 @@ try{
   const runWithConsent=(history,consent,message='How can I study wudu?')=>generateLiveWithConfig({message,history:selectSharedChatHistory(history,false,consent)},'https://testing.supabase.co','sb_publishable_synthetic123',false);
   const history=[turn('system','bad'),turn('user','Q'),turn('assistant','A'),turn('user','my password: secret123'),turn('user','x'.repeat(3000)),turn('user','Latest valid')];
   const result=await run(history);
-  await runWithConsent([turn('user','Earlier private-context fixture'),turn('assistant','Earlier answer')],false);
-  check('mocked HTTP payload sends an empty history when consent is OFF',()=>assert.deepEqual(wire[0].history,[]));
-  check('mocked HTTP payload excludes the visible earlier transcript when consent is OFF',()=>assert.ok(!JSON.stringify(wire[0]).includes('Earlier private-context fixture')));
   check('mocked live request gets an answer',()=>assert.equal(result.mode,'live'));
   check('mocked wire sends exactly valid old turns',()=>assert.deepEqual(wire[0].history,[{role:'user',content:'Q'},{role:'assistant',content:'A'},{role:'user',content:'Latest valid'}]));
   check('mocked wire does not include invalid role',()=>assert.ok(!JSON.stringify(wire[0]).includes('"system"')));
   check('mocked wire excludes oversize original text',()=>assert.ok(!JSON.stringify(wire[0]).includes('x'.repeat(3000))));
   check('mocked wire excludes recognised secret',()=>assert.ok(!JSON.stringify(wire[0]).includes('secret123')));
   check('new question still reaches server intact',()=>assert.equal(wire[0].message,'How can I study wudu?'));
+  await runWithConsent([turn('user','Earlier private-context fixture'),turn('assistant','Earlier answer')],false);
+  check('mocked HTTP payload sends an empty history when consent is OFF',()=>assert.deepEqual(wire[1].history,[]));
+  check('mocked HTTP payload excludes the visible earlier transcript when consent is OFF',()=>assert.ok(!JSON.stringify(wire[1]).includes('Earlier private-context fixture')));
   await run(Array.from({length:30},(_,i)=>turn('user',`Question ${i}`)));
-  check('mocked wire caps 30 prior turns at 20',()=>assert.equal(wire[1].history.length,20));
-  check('mocked wire uses newest 20 turns',()=>assert.equal(wire[1].history[0].content,'Question 10'));
+  check('mocked wire caps 30 prior turns at 20',()=>assert.equal(wire[2].history.length,20));
+  check('mocked wire uses newest 20 turns',()=>assert.equal(wire[2].history[0].content,'Question 10'));
   const blocked=await run([turn('user','harmless')],'my password: secret123');
   check('private current question is blocked locally',()=>assert.equal(blocked.mode,'demo'));
-  check('private current question never starts fetch',()=>assert.equal(wire.length,2));
+  check('private current question never starts fetch',()=>assert.equal(wire.length,3));
 }finally{globalThis.fetch=beforeFetch;}
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 check('actual React hook calls bounded import',()=>assert.match(read('src/features/chat/use-zakaria-chat.ts'),/setMessages\(prepareLoadedChatMessages\(nextMessages\)\)/));
