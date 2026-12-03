@@ -1,0 +1,19 @@
+.v168-topic-workbench{margin:1rem 0 1.5rem;padding:clamp(1rem,3vw,1.4rem);border:1px solid var(--border-subtle,rgba(80,105,90,.22));border-radius:1rem;background:var(--surface-raised,rgba(255,255,255,.42))}
+.v168-topic-heading{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.7fr);align-items:end;gap:1rem}
+.v168-topic-heading h3{margin:.2rem 0 .45rem;color:var(--text-primary);font-size:1.2rem}
+.v168-topic-heading p:not(.full-page-kicker){max-width:68ch;color:var(--text-muted);line-height:1.55}
+.v168-topic-heading label{display:grid;gap:.4rem;color:var(--text-primary);font-weight:700}
+.v168-topic-heading select{width:100%;min-height:46px;padding:.65rem .75rem;border:1px solid var(--border-strong,rgba(80,105,90,.35));border-radius:.65rem;background:var(--surface,white);color:var(--text-primary);font:inherit}
+.v168-topic-card{margin-top:1rem;padding:clamp(1rem,2.5vw,1.25rem);border:1px solid var(--border-subtle,rgba(80,105,90,.2));border-radius:.85rem;background:var(--surface,rgba(255,255,255,.55))}
+.v168-topic-card h4{margin:0 0 .45rem;color:var(--text-primary);font-size:1.08rem}
+.v168-topic-outcome{color:var(--text-muted);line-height:1.55}
+.v168-topic-card h5{margin:1rem 0 .5rem;color:var(--text-primary);font-size:.95rem}
+.v168-topic-card ol{padding-left:1.35rem;color:var(--text-primary);line-height:1.65}
+.v168-topic-card li{padding-left:.2rem;margin:.35rem 0}
+.v168-topic-teacher{margin:.9rem 0;padding:.85rem 1rem;border-left:3px solid var(--accent,var(--border-strong));border-radius:.4rem;background:var(--surface-raised,rgba(120,140,120,.08))}
+.v168-topic-teacher p{margin:.35rem 0 0;color:var(--text-primary);line-height:1.5}
+.v168-topic-boundary{color:var(--text-muted);font-size:.9rem;line-height:1.55}
+.v168-topic-card>button{width:100%;min-height:46px;margin-top:.5rem;padding:.7rem 1rem;border:1px solid var(--border-strong,rgba(80,105,90,.35));border-radius:.65rem;background:var(--surface-raised,rgba(255,255,255,.7));color:var(--text-primary);font:inherit;font-weight:700;cursor:pointer}
+.v168-topic-card button:focus-visible,.v168-topic-heading select:focus-visible{outline:3px solid var(--focus-ring,#b18a43);outline-offset:3px}
+.v168-topic-privacy{margin:.65rem 0 0;color:var(--text-muted);font-size:.82rem;line-height:1.5}
+@media(max-width:620px){.v168-topic-heading{grid-template-columns:minmax(0,1fr)}}
