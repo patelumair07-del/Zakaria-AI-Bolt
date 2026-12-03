@@ -78,7 +78,7 @@ check("journey state is session-only and excluded from opt-in saved checkmarks",
 check("journey stylesheet is loaded by the application",()=>assert.match(main,/v167-learning-journeys\.css/));
 
 
-check("every study track links only to existing internal learning routes",()=>{const allowed=new Set(["surah","quran-references","hadith-guide","scholar"]);for(const t of STUDENT_TRACKS){const items=getStudyResources(t);assert.ok(items.length>=2);assert.ok(items.every(item=>allowed.has(item.route)&&item.title.length>4&&item.description.length>30));}});
+check("every study track links only to existing internal learning routes",()=>{const allowed=new Set(["surah","quran-references","hadith-guide","scholar"]);for(const t of STUDENT_TRACKS){const items=getStudyResources(t.id);assert.ok(items.length>=2);assert.ok(items.every(item=>allowed.has(item.route)&&item.title.length>4&&item.description.length>30));}});
 check("Hifz links Surah Practice and Qur'an References without implying recitation assessment",()=>{const items=getStudyResources("hifz");assert.deepEqual(items.map(item=>item.route),["surah","quran-references"]);assert.match(JSON.stringify(items),/does not assess memorisation or recitation/);});
 check("Alimiyyah and Sanatayn link to source study and qualified scholar question preparation",()=>{for(const track of ["alim","sanatayn"]){const routes=getStudyResources(track).map(item=>item.route);assert.ok(routes.includes("hadith-guide"));assert.ok(routes.includes("quran-references"));assert.ok(routes.includes("scholar"));}});
 check("beginner route offers Surah Practice and Qur'an reference checking",()=>assert.deepEqual(getStudyResources("foundations").map(item=>item.route),["surah","quran-references"]));
