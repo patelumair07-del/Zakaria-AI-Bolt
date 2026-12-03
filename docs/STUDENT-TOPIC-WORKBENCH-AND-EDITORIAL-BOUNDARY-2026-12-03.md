@@ -62,3 +62,12 @@ A source URL or valid Qur'an reference is not proof that a quotation, translatio
 ## Operational status
 
 No mosque, school, scholar, teacher or learner was contacted. No user study was run. No provider, billing, production deployment, merge or public launch was performed. PR #42 remains draft and unmerged.
+
+
+## Latest verification
+
+- Student Study Hub source checks: 75/75.
+- Full offline/mocked runner: 105,007,685 / 105,007,685 assertions across 340 suites.
+- Compiled React Chromium test: guided learning journey, topic selection, fixed prompt preparation, and browser-storage invariance passed.
+- Full CI run 47101793602 passed all application, PostgreSQL/RLS and static PWA jobs.
+- Locked React build proof run 47101792986 passed on Node 22 and Node 24.
