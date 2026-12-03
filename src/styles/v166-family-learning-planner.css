@@ -1,0 +1,19 @@
+.zd-family-planner{margin-block:2rem;padding:clamp(1rem,3vw,2rem);border:1px solid var(--border-subtle,rgba(90,110,100,.22));border-radius:1.2rem;background:var(--surface-raised,rgba(255,255,255,.55))}
+.zd-family-planner>p:not(.full-page-kicker){max-width:70ch;color:var(--text-muted);line-height:1.6}
+.zd-family-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.25rem 0}
+.zd-family-pair label,.zd-family-row label,.zd-family-date{display:grid;gap:.45rem;font-weight:650;min-width:0}
+.zd-family-planner select,.zd-family-planner input,.zd-family-planner textarea{width:100%;min-width:0;border:1px solid var(--border-strong,rgba(70,100,85,.35));border-radius:.65rem;padding:.7rem;background:var(--surface,rgba(255,255,255,.8));color:var(--text-primary);font:inherit}
+.zd-family-table{display:grid;gap:.8rem}
+.zd-family-row{min-width:0;margin:0;padding:1rem;border:1px solid var(--border-subtle,rgba(90,110,100,.2));border-radius:.85rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.zd-family-row legend{padding:0 .35rem;font-weight:750;color:var(--text-primary)}
+.zd-family-row textarea{resize:vertical;line-height:1.5}
+.zd-family-warning{padding:.75rem;border-radius:.6rem;background:var(--surface-hover,rgba(160,110,20,.1));color:var(--text-primary)}
+.zd-family-date{max-width:24rem;margin:1rem 0}
+.zd-family-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin:1rem 0}
+.zd-family-actions button{min-height:44px;padding:.7rem 1rem;border:1px solid var(--border-strong,rgba(70,100,85,.35));border-radius:.7rem;background:var(--surface,rgba(255,255,255,.8));color:var(--text-primary);font:inherit;font-weight:700;cursor:pointer}
+.zd-family-actions button:first-child{background:var(--text-primary);color:var(--surface-raised,#fff)}
+.zd-family-actions button:disabled{opacity:.5;cursor:not-allowed}
+.zd-family-actions button:focus-visible,.zd-family-planner select:focus-visible,.zd-family-planner input:focus-visible,.zd-family-planner textarea:focus-visible{outline:3px solid var(--focus-ring,#b18a43);outline-offset:3px}
+.zd-family-status{min-height:1.5em;color:var(--text-muted)}
+.zd-family-privacy{font-size:.88rem}
+@media(max-width:680px){.zd-family-pair,.zd-family-row{grid-template-columns:minmax(0,1fr)}.zd-family-row{gap:.8rem}.zd-family-actions{display:grid;grid-template-columns:1fr 1fr}.zd-family-actions button{width:100%}}
