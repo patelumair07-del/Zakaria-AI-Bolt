@@ -50,7 +50,7 @@ Groq AI provider. It:
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { getClientIdentifier, hashClientIdentifier } from "../_shared/client-identifier.ts";
 import { VERIFIED_ZAKARIA_KNOWLEDGE } from "../_shared/zakaria-knowledge.ts";
-import { rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, isExplicitRidaQuery } from "../_shared/knowledge-selection.ts";
+import { rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, isExplicitRidaQuery, resolveKnowledgeSearchQuestion } from "../_shared/knowledge-selection.ts";
 import { fetchLiveZakariaContext, directPrayerAnswerFromContext } from "../_shared/official-live-data.ts";
 import { fixedUnverifiedLocalAnswer } from "../_shared/local-source-gate.ts";
 import { readBoundedJsonResponse } from "../_shared/bounded-json-response.ts";
