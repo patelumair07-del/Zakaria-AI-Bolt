@@ -131,7 +131,7 @@ const STOP_WORDS = new Set([
 ]);
 
 function tokenize(value: string): string[] {
-  return value.toLowerCase().replace(/[^\p{L}\p{N}']/gu, " ").split(/\s+/)
+  return value.toLowerCase().replace(/['’‘]/g, "").replace(/[^\p{L}\p{N}]/gu, " ").split(/\s+/)
     .filter((word) => word.length > 2 && !STOP_WORDS.has(word));
 }
 
