@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { selectBrowserExecutable } from "./select-browser-executable.mjs";
 
 const root=resolve(fileURLToPath(new URL("..",import.meta.url))),dist=join(root,"dist");
-const harness=String.raw\`<script>
+const harness=String.raw`<script>
 (()=> {
  const wait=(fn,n=180)=>new Promise(ok=>{let i=0;const t=setInterval(()=>{let v=false;try{v=!!fn()}catch{}if(v||++i>=n){clearInterval(t);ok(v)}},50)});
  const end=(s,d)=>{document.documentElement.dataset.focusTimerBrowser=s;document.documentElement.dataset.focusTimerDetails=d};
@@ -47,7 +47,7 @@ const harness=String.raw\`<script>
  }
  run().catch(e=>end("fail","harness:"+e.message));
 })();
-</script>\`;
+</script>`;
 async function main(){
  if(!existsSync(join(dist,"index.html"))||!existsSync(join(dist,"assets")))throw Error("BLOCKED: compiled React dist/ required");
  const browser=selectBrowserExecutable();if(!browser)throw Error("BLOCKED: Chrome/Chromium unavailable");
