@@ -33,8 +33,8 @@ const harness=String.raw`<script>
   if(!ids.every((id,i)=>document.getElementById(id).value===values[i])){end("fail","portion-input");return}
   if(!ids.every(id=>document.getElementById(id).maxLength===90&&document.getElementById(id).autocomplete==="off")){end("fail","input-bounds");return}
   const trackButtons=[...hub.querySelectorAll(".v150-study-tracks button")];
-  const alim=trackButtons.find(b=>b.textContent.includes("Alim / Alimiyyah"));
-  const hifz=trackButtons.find(b=>b.textContent.trim()==="Hifz");
+  const alim=trackButtons.find(b=>b.querySelector("strong")?.textContent.trim()==="Alim / Alimiyyah");
+  const hifz=trackButtons.find(b=>b.querySelector("strong")?.textContent.trim()==="Hifz");
   if(!alim||!hifz){end("fail","track-controls");return}
   alim.click();
   if(!await wait(()=>document.querySelector("#v150-study-reference")&&!document.querySelector("#v158-hifz-sabaq"))){end("fail","track-switch");return}
