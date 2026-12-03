@@ -10,11 +10,11 @@ export function QuranReferenceExplorer({ onNavigate }: { onNavigate: (page: NavS
   return <section className="page-content" aria-labelledby="quran-tool-heading">
     <div className="feature-banner"><span className="feature-banner-icon" aria-hidden="true">▣</span><div><h2 id="quran-tool-heading">Find a Qur’an reference</h2><p>Check whether a surah:ayah number is in range, then open its text at Quran.com. This page does not generate verses, translations or tafsir.</p></div></div>
     <form className="reference-form" onSubmit={event => { event.preventDefault(); setRequested(true); }}>
-      <div className="reference-form-row"><label>Surah number <input inputMode="numeric" autoComplete="off" maxLength={3} value={surah} onChange={e => {setSurah(e.target.value); setRequested(false);}} /></label>
-        <label>Ayah number <input inputMode="numeric" autoComplete="off" maxLength={3} value={ayah} onChange={e => {setAyah(e.target.value); setRequested(false);}} /></label></div>
+      <div className="reference-form-row"><label>Surah number <input inputMode="numeric" autoComplete="off" maxLength={3} value={surah} aria-invalid={requested && !ref.ok} aria-describedby="quran-reference-result" onChange={e => {setSurah(e.target.value); setRequested(false);}} /></label>
+        <label>Ayah number <input inputMode="numeric" autoComplete="off" maxLength={3} value={ayah} aria-invalid={requested && !ref.ok} aria-describedby="quran-reference-result" onChange={e => {setAyah(e.target.value); setRequested(false);}} /></label></div>
       <button type="submit" className="page-primary-btn">Check reference</button>
     </form>
-    <div className="reference-result" role="status" aria-live="polite">
+    <div id="quran-reference-result" className="reference-result" role="status" aria-live="polite" aria-atomic="true">
       {requested && (ref.ok ? <><strong>Reference {ref.surah}:{ref.ayah} is within the recorded bounds.</strong><p>This checks the numbers only — not the interpretation or authenticity of anything quoted about the verse.</p><a className="page-primary-link" href={ref.url} target="_blank" rel="noopener noreferrer">Read Qur’an {ref.surah}:{ref.ayah} at Quran.com ↗</a></> : <p>{ref.message}</p>)}
       {!requested && <p>Enter the reference and choose “Check reference” to see a source link.</p>}
     </div>
