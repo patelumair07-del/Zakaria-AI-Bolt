@@ -69,6 +69,7 @@ export const pathways: Pathway[] = [
     icon: "heart",
     promptExamples: [
       "How can I prepare an enquiry about volunteering or community outreach?",
+      "Help me draft a polite enquiry to the Education Centre about a course.",
       "Where can I find the official Zakaria Education Centre contact route?",
       "What information should I have ready when asking about Nikah, funeral or Shahada services?",
       "How can I check whether a local Tabligh activity has been officially confirmed?",
