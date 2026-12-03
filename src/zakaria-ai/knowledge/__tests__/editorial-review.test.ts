@@ -161,7 +161,7 @@ describe("lesson editorial review eligibility", () => {
       "changes-requested", "reviewer-test-01", reviewer.reviewedAt, "Clarify translation", request,
     );
     expect(result.status).toBe("changes-requested");
-    expect(result.history.at(-1)?.to).toBe("changes-requested");
+    expect(result.history[result.history.length - 1]?.to).toBe("changes-requested");
   });
 
   it("increments version and invalidates prior approval after an edit", () => {
@@ -172,7 +172,7 @@ describe("lesson editorial review eligibility", () => {
     expect(revised.status).toBe("draft");
     expect(revised.reviewer).toBeUndefined();
     expect(validateLessonEditorialRecord(revised).eligible).toBe(false);
-    expect(revised.history.at(-1)?.version).toBe(2);
+    expect(revised.history[revised.history.length - 1]?.version).toBe(2);
   });
 
   it("does not permit revisions to archived lessons", () => {
