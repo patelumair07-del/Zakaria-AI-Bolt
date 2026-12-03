@@ -22,12 +22,12 @@ function makeDoc(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument 
     approvedBy: "Synthetic Reviewer",
     approvedAt: "2026-12-03T10:00:00.000Z",
     editorialReview: {
-      lessonId: "synthetic-test-record",
+      lessonId: "doc-1",
       version: 1,
       status: "approved",
       source: {
-        title: "Synthetic source", authorOrEditor: "Synthetic editor", publisher: "Synthetic publisher",
-        edition: "Test edition", publicationYear: 2020, locator: "Chapter 1", identifier: "TEST-001", reference: "https://example.test/source",
+        title: "Verified Islamic Reference", authorOrEditor: "Synthetic editor", publisher: "Synthetic publisher",
+        edition: "Test edition", publicationYear: 2020, locator: "Chapter 1", identifier: "TEST-001", reference: "https://example.com/source",
         originalLanguage: "Arabic", representation: "translation", translator: "Synthetic translator",
       },
       reviewer: {
