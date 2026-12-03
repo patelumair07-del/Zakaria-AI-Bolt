@@ -64,6 +64,10 @@ const harness=String.raw`<script>
   if(!await wait(()=>find("Resume")&&status.textContent.includes("Paused"))){end("fail","hidden-tab-pause");return}
   Object.defineProperty(document,"hidden",{configurable:true,value:false});find("Reset").click();
   if(!await wait(()=>clock.textContent.trim()==="05:00"&&status.textContent.includes("Ready when you are"))){end("fail","reset");return}
+  const resourceButton=[...document.querySelectorAll(".v167-study-resources button")].find(b=>b.textContent.includes("Open Surah Practice"));
+  if(!resourceButton){end("fail","linked-study-resource-missing");return}
+  resourceButton.click();
+  if(!await wait(()=>window.location.hash==="#/tab/surah")){end("fail","linked-study-resource-navigation");return}
   const bar=box.querySelector("[role=progressbar]");
   const after=JSON.stringify(storageState());
   if(after!==before){const b=JSON.parse(before),a=JSON.parse(after),changed=[];for(const area of ["localStorage","sessionStorage"]){for(const key of new Set([...Object.keys(b[area]),...Object.keys(a[area])]))if(b[area][key]!==a[area][key])changed.push(area+":"+key)}end("fail","storage-mutated:"+changed.join(","));return}
@@ -93,7 +97,7 @@ async function main(){
    child.stdout.on("data",c=>{if(out.length<2000000)out+=c});child.stderr.on("data",c=>{if(err.length<20000)err+=c});child.on("close",code=>{clearTimeout(timeout);done({code:timed?124:code,out,err})});
   });
   if(result.code!==0||!/data-focus-timer-browser="pass"/.test(result.out)){const state=/data-focus-timer-browser="([^"]+)"/.exec(result.out)?.[1]||"missing",detail=/data-focus-timer-details="([^"]+)"/.exec(result.out)?.[1]||"missing";throw Error("Focus timer Chromium failed: exit="+result.code+" state="+state+" detail="+detail+" htmlBytes="+result.out.length)}
-  console.log("PASS: compiled React guided learning journeys: stage progression and independent course state.");
+  console.log("PASS: compiled React guided learning journeys: stage progression, independent course state and in-app study-tool navigation.");
   console.log("PASS: compiled React focus timer duration selection, countdown, pause, resume and reset.");
   console.log("PASS: hidden-tab pause, unchanged browser storage and accessibility semantics.");
   console.log("LIMITS: guest-mode local browser test; no backend/provider/account/notifications.");
