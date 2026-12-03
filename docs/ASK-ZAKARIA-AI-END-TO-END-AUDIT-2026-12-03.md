@@ -86,3 +86,17 @@ Regression coverage added to `scripts/smoke-reviewed-knowledge-selection.mjs`:
 - edge-function source contract confirms validated history is passed and private latest turns do not inherit stale context.
 
 Verification status: source changes and regression assertions are committed. GitHub Actions continues to fail before executing steps (runner ID 0, zero steps); no passing test/build result is claimed. This work remains unverified by CI until runner allocation is restored.
+
+
+## Structured Study Together teaching contract — 3 December 2026
+
+The Study together response mode now has a more explicit teaching contract, mirrored in the client-side instruction catalogue and the server-owned Edge Function prompt:
+- answer the learner's actual question first;
+- break a complex explanation into a small number of useful steps rather than forcing a template onto simple questions;
+- define important terms in accessible language;
+- distinguish established points from disputed interpretation;
+- label examples as illustrative rather than evidence;
+- finish with a concise recap and one optional self-check question, unless the user requests another format;
+- state when curated knowledge retrieval did not return a source instead of filling the gap with invented references.
+
+A source-contract regression check now asserts that the client and server contain the same teaching rule and that the server retains the explicit no-invented-source boundary. This is prompt guidance, not a guarantee that model output will always comply; the current-head CI runner problem still prevents a test-pass claim.
