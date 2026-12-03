@@ -64,6 +64,18 @@ const harness=String.raw`<script>
   if(!await wait(()=>find("Resume")&&status.textContent.includes("Paused"))){end("fail","hidden-tab-pause");return}
   Object.defineProperty(document,"hidden",{configurable:true,value:false});find("Reset").click();
   if(!await wait(()=>clock.textContent.trim()==="05:00"&&status.textContent.includes("Ready when you are"))){end("fail","reset");return}
+  const topicSelect=document.querySelector("#v168-topic-select");
+  if(!topicSelect||topicSelect.value!=="hifz-sabaq"){end("fail","topic-workbench-default");return}
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(topicSelect,"hifz-manzil");
+  topicSelect.dispatchEvent(new Event("change",{bubbles:true}));
+  if(!await wait(()=>document.querySelector(".v168-topic-card h4")?.textContent.trim()==="Manzil: plan older revision")){end("fail","topic-selection");return}
+  const topicPromptButton=[...document.querySelectorAll(".v168-topic-card button")].find(b=>b.textContent.includes("Prepare this topic in Ask Zakaria AI"));
+  if(!topicPromptButton){end("fail","topic-prompt-action-missing");return}
+  topicPromptButton.click();
+  if(!await wait(()=>window.location.hash==="#/tab/chat"&&document.querySelector("#chat-input")?.value.includes("manzil revision session"))){end("fail","topic-prompt-not-prepared");return}
+  if(document.querySelector("#chat-input").value.includes("https://")){end("fail","topic-prompt-unexpected-link");return}
+  window.location.hash="#/tab/learning-goals";
+  if(!await wait(()=>document.querySelector("#v168-topic-select"))){end("fail","return-to-topic-workbench");return}
   const resourceButton=[...document.querySelectorAll(".v167-study-resources button")].find(b=>b.textContent.includes("Open Surah Practice"));
   if(!resourceButton){end("fail","linked-study-resource-missing");return}
   resourceButton.click();
@@ -97,7 +109,7 @@ async function main(){
    child.stdout.on("data",c=>{if(out.length<2000000)out+=c});child.stderr.on("data",c=>{if(err.length<20000)err+=c});child.on("close",code=>{clearTimeout(timeout);done({code:timed?124:code,out,err})});
   });
   if(result.code!==0||!/data-focus-timer-browser="pass"/.test(result.out)){const state=/data-focus-timer-browser="([^"]+)"/.exec(result.out)?.[1]||"missing",detail=/data-focus-timer-details="([^"]+)"/.exec(result.out)?.[1]||"missing";throw Error("Focus timer Chromium failed: exit="+result.code+" state="+state+" detail="+detail+" htmlBytes="+result.out.length)}
-  console.log("PASS: compiled React guided learning journeys: stage progression, independent course state and in-app study-tool navigation.");
+  console.log("PASS: compiled React guided learning journeys: stage progression, independent course state, topic selection and fixed study prompt preparation.");
   console.log("PASS: compiled React focus timer duration selection, countdown, pause, resume and reset.");
   console.log("PASS: hidden-tab pause, unchanged browser storage and accessibility semantics.");
   console.log("LIMITS: guest-mode local browser test; no backend/provider/account/notifications.");
