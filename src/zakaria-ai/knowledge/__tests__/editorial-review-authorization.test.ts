@@ -95,6 +95,15 @@ describe("trusted Islamic editorial reviewer authorisation", () => {
     }
   });
 
+  it("fails closed when the database membership active flag is malformed", () => {
+    const malformed = { ...membership, active: 1 } as unknown as EditorialReviewerMembership;
+    const result = authoriseEditorialReviewer({
+      actorId: "reviewer-02", lessonAuthorId: "author-01", decision, membership: malformed,
+    });
+    expect(result.authorised).toBe(false);
+    expect(result.errors).toContain("Editorial reviewer membership is inactive, revoked or malformed.");
+  });
+
   it("rejects self-granted reviewer membership", () => {
     const result = authoriseEditorialReviewer({
       actorId: "reviewer-02", lessonAuthorId: "author-01", decision,
@@ -152,6 +161,13 @@ describe("trusted Islamic editorial reviewer authorisation", () => {
     });
     expect(result.authorised).toBe(false);
     expect(result.errors).toContain("The lesson author cannot make a reviewer decision on their own lesson.");
+  });
+
+  it("rejects a decision whose declared outcome does not match the requested transition", () => {
+    expect(() => transitionWithAuthorisedReviewer(
+      pendingLesson, "rejected", "reviewer-02", decision.reviewedAt,
+      "Synthetic rejection mismatch.", decision, membership,
+    )).toThrow(/explicit reviewer decision matching the transition/);
   });
 
   it("only transitions a lesson after trusted reviewer authorisation", () => {
