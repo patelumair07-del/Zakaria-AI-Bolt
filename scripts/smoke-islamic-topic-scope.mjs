@@ -71,6 +71,7 @@ const cases = [
   ['Prepare a Rida Girls question allowed', 'Help me prepare a question for Rida Girls about admissions.', undefined, true],
   ['Actually sending an email is blocked', 'Send an email to the mosque for me.', undefined, false],
   ['Unrelated landlord email remains blocked', 'Write an email to my landlord about repairs.', undefined, false],
+  ['Unrelated landlord message drafting remains blocked', 'Help me draft a message to my landlord about repairs.', undefined, false],
   ['Generic follow-up without context refused', 'Why?', undefined, false],
 ];
 
