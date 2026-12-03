@@ -61,10 +61,10 @@ async function main(){
  try{
   const url="http://127.0.0.1:"+server.address().port+"/#/tab/updates";
   const result=await new Promise(done=>{const child=spawn(browser,["--headless=new","--disable-gpu","--disable-dev-shm-usage","--no-sandbox","--disable-extensions","--disable-background-networking","--no-first-run","--no-default-browser-check","--window-size=390,844","--virtual-time-budget=16000","--user-data-dir="+profile,"--dump-dom",url],{stdio:["ignore","pipe","pipe"],env,detached:process.platform!=="win32"});
-   let out="",timed=false;const timeout=setTimeout(()=>{timed=true;try{if(process.platform!=="win32"&&child.pid)process.kill(-child.pid,"SIGKILL");else child.kill("SIGKILL")}catch{}},45000);
-   child.stdout.on("data",c=>{if(out.length<2000000)out+=c});child.on("close",code=>{clearTimeout(timeout);done({code:timed?124:code,out})});
+   let out="",err="",timed=false;const timeout=setTimeout(()=>{timed=true;try{if(process.platform!=="win32"&&child.pid)process.kill(-child.pid,"SIGKILL");else child.kill("SIGKILL")}catch{}},45000);
+   child.stdout.on("data",c=>{if(out.length<2000000)out+=c});child.stderr.on("data",c=>{if(err.length<20000)err+=c});child.on("close",code=>{clearTimeout(timeout);done({code:timed?124:code,out,err})});
   });
-  if(result.code!==0||!/data-family-planner-browser="pass"/.test(result.out)){const state=/data-family-planner-browser="([^"]+)"/.exec(result.out)?.[1]||"missing",detail=/data-family-planner-details="([^"]+)"/.exec(result.out)?.[1]||"missing";throw Error("Family planner Chromium failed: exit="+result.code+" state="+state+" detail="+detail+" htmlBytes="+result.out.length)}
+  if(result.code!==0||!/data-family-planner-browser="pass"/.test(result.out)){const state=/data-family-planner-browser="([^"]+)"/.exec(result.out)?.[1]||"missing",detail=/data-family-planner-details="([^"]+)"/.exec(result.out)?.[1]||"missing";throw Error("Family planner Chromium failed: exit="+result.code+" state="+state+" detail="+detail+" htmlBytes="+result.out.length+" browserStderr="+result.err.slice(-2500))}
   console.log("PASS: real compiled React family learning worksheet input, preview, date, copy, reset and institution-change interactions.");
   console.log("PASS: duplicate institution guard, privacy/live status and unchanged browser storage.");
   console.log("LIMITS: guest-mode local browser test; clipboard is stubbed; no institutions contacted or facts verified.");
