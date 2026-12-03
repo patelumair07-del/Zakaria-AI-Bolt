@@ -23,7 +23,7 @@ const harness=String.raw`<script>
   const hub=document.querySelector(".v150-student-hub");
   if(!hub||!hub.getBoundingClientRect().height){end("fail","study-hub-not-visible");return}
   const storage=()=>Object.fromEntries(["localStorage","sessionStorage"].map(name=>[name,Object.fromEntries(Object.keys(window[name]).sort().map(k=>[k,window[name].getItem(k)]))]));
-  const before=JSON.stringify(storage());
+  // Wait for the app shell to initialise its own default preferences before measuring feature-side storage mutations.\n  const storageReady=await wait(()=>window.localStorage.getItem("zakaria-a11y-preferences-v1")!==null&&window.localStorage.getItem("zakaria-ai-theme")!==null);\n  if(!storageReady){end("fail","app-storage-not-initialized");return}\n  const before=JSON.stringify(storage());
   const ids=["v158-hifz-sabaq","v158-hifz-sabqi","v158-hifz-manzil"];
   const values=["Teacher-assigned new portion","Recent revision portion","Older revision portion"];
   ids.forEach((id,i)=>set(document.getElementById(id),values[i]));
