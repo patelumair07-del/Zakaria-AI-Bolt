@@ -9,6 +9,7 @@ const ids=(q,docs=records)=>rankReviewedChatKnowledge(q,docs).map(x=>x.doc.id);
 const boy=records.find(x=>x.id===boys);
 const edgeSource = await readFile(new URL("../supabase/functions/zakaria-ai-chat/index.ts", import.meta.url), "utf8");
 const clientInstructionSource = await readFile(new URL("../src/zakaria-ai/instructions.ts", import.meta.url), "utf8");
+const answerModeCopySource = await readFile(new URL("../src/features/interface-copy.ts", import.meta.url), "utf8");
 let passed=0;
 function check(name,test){test();console.log("PASS "+name);passed++;}
 check("all existing curated records retain provenance eligibility",()=>assert.ok(records.every(hasReviewedChatProvenance)));
@@ -70,6 +71,11 @@ check("retrieval query resolution is bounded and ignores blank history entries",
 });
 
 
+
+check("Study together UI explains the optional active-recall finish in English and Urdu",()=>{
+ assert.ok(answerModeCopySource.includes("recap and optional self-check"));
+ assert.ok(answerModeCopySource.includes("ایک اختیاری سوال سے خود کو آزمائیں"));
+});
 
 check("Study together teaching contract stays aligned between client guidance and server prompt",()=>{
  const rule="Use a small-step learning sequence when the user is learning: answer first, explain 2–4 key steps when useful, define important terms, label examples as illustrative rather than evidence, and finish with a concise recap plus one optional self-check question. Do not force this structure onto simple questions or when the user asks for a different format.";
