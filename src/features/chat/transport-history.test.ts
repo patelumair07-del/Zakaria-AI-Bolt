@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { prepareLoadedChatMessages } from "./transport-history";
+import { CHAT_HISTORY_TRANSPORT_LIMIT, prepareChatHistoryForTransport, prepareLoadedChatMessages } from "./transport-history";
 
 const time = 1_760_000_000_000;
 const user = { id: "q1", role: "user", status: "demo", content: "What is wudu?", timestamp: time };
@@ -13,6 +13,41 @@ const source = {
   retrievalProvider: "alquran.cloud",
   verificationScope: "retrieval-only",
 };
+
+describe("optional provider history transport boundary", () => {
+  it("serialises only the latest bounded set of user and assistant turns", () => {
+    const history = Array.from({ length: CHAT_HISTORY_TRANSPORT_LIMIT + 3 }, (_, index) => ({
+      role: index % 2 === 0 ? "user" : "assistant",
+      content: `turn-${index}`,
+    }));
+    const result = prepareChatHistoryForTransport(history);
+    expect(result).toHaveLength(CHAT_HISTORY_TRANSPORT_LIMIT);
+    expect(result[0].content).toBe("turn-3");
+    expect(result.at(-1)?.content).toBe(`turn-${CHAT_HISTORY_TRANSPORT_LIMIT + 2}`);
+  });
+
+  it("drops malformed roles, oversized turns, empty content and unknown fields", () => {
+    const result = prepareChatHistoryForTransport([
+      { role: "system", content: "not an allowed history role" },
+      { role: "user", content: "" },
+      { role: "assistant", content: "x".repeat(2001) },
+      { role: "user", content: "valid", accountId: "private", sourceUrl: "https://example.test" },
+    ]);
+    expect(result).toEqual([{ role: "user", content: "valid" }]);
+  });
+
+  it("does not mutate caller-owned history records", () => {
+    const history = [{ role: "user", content: "What is wudu?", extra: { secret: "x" } }];
+    const before = structuredClone(history);
+    expect(prepareChatHistoryForTransport(history)).toEqual([{ role: "user", content: "What is wudu?" }]);
+    expect(history).toEqual(before);
+  });
+
+  it("fails closed for non-array history input", () => {
+    expect(prepareChatHistoryForTransport(null)).toEqual([]);
+    expect(prepareChatHistoryForTransport({ history: [{ role: "user", content: "x" }] })).toEqual([]);
+  });
+});
 
 describe("restored chat trust boundary", () => {
   it("keeps the supported fields and order of normal user/assistant messages", () => {
