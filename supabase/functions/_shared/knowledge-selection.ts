@@ -41,7 +41,7 @@ function normalise(value: string): string {
 }
 
 function words(value: string): string[] {
-  return normalise(value).replace(/[^\p{L}\p{N}']/gu, " ").split(/\s+/)
+  return normalise(value).replace(/['’‘]/g, "").replace(/[^\p{L}\p{N}]/gu, " ").split(/\s+/)
     .filter(word => word.length > 2 && !STOP_WORDS.has(word));
 }
 
