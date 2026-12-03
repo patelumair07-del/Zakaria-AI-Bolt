@@ -51,9 +51,13 @@ export function authoriseEditorialReviewer(input: {
   if (!nonBlank(lessonAuthorId)) errors.push("Lesson author identity is required.");
   if (!membership) return { authorised: false, errors: [...errors, "Trusted editorial reviewer membership is missing."] };
 
-  if (!membership.active || membership.revokedAt !== null) errors.push("Editorial reviewer membership is inactive or revoked.");
+  if (membership.active !== true || membership.revokedAt !== null) {
+    errors.push("Editorial reviewer membership is inactive, revoked or malformed.");
+  }
   if (!nonBlank(membership.userId) || membership.userId !== actorId) errors.push("Authenticated actor does not match the provisioned reviewer membership.");
-  if (!nonBlank(membership.grantedBy) || membership.grantedBy === membership.userId) errors.push("Reviewer membership must be granted by a different trusted administrator.");
+  if (!nonBlank(membership.grantedBy) || membership.grantedBy === membership.userId) {
+    errors.push("Reviewer membership must be granted by a different trusted administrator.");
+  }
   if (!canonicalTimestamp(membership.grantedAt)) errors.push("Reviewer membership grant timestamp is invalid.");
   if (!nonBlank(membership.displayName) || !nonBlank(membership.qualification) ||
       !nonBlank(membership.institutionOrAuthority) || !nonBlank(membership.credentialEvidenceReference)) {
