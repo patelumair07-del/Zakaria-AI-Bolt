@@ -193,6 +193,8 @@ jobs:
         run: npm run smoke:study-focus-browser
       - name: Real Chromium acceptance for private Hifz portion reminders
         run: npm run smoke:hifz-portions-browser
+      - name: Real Chromium acceptance for family learning comparison worksheet
+        run: npm run smoke:family-learning-browser
       - name: Real Chromium mobile and desktop navigation focus interactions
         run: node scripts/smoke-navigation-focus-browser.mjs
       - name: Real Chromium acceptance for all 24 canonical destinations
