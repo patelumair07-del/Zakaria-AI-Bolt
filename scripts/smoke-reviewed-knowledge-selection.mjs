@@ -1,11 +1,13 @@
 /** Actual shared knowledge records and server selection; no network. */
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { VERIFIED_ZAKARIA_KNOWLEDGE as records } from "../supabase/functions/_shared/zakaria-knowledge.ts";
 import { hasReviewedChatProvenance, rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, resolveKnowledgeSearchQuestion } from "../supabase/functions/_shared/knowledge-selection.ts";
 import { hasQualifiedEditorialApproval, hasRequiredEditorialApproval } from "../supabase/functions/_shared/editorial-review.ts";
 const boys="rida-boys-high-school-profile", girls="rida-girls-high-school-profile", nursery="rida-early-years-nursery-profile", directory="zakaria-rida-education-listing";
 const ids=(q,docs=records)=>rankReviewedChatKnowledge(q,docs).map(x=>x.doc.id);
 const boy=records.find(x=>x.id===boys);
+const edgeSource = await readFile(new URL("../supabase/functions/zakaria-ai-chat/index.ts", import.meta.url), "utf8");
 let passed=0;
 function check(name,test){test();console.log("PASS "+name);passed++;}
 check("all existing curated records retain provenance eligibility",()=>assert.ok(records.every(hasReviewedChatProvenance)));
@@ -66,6 +68,13 @@ check("retrieval query resolution is bounded and ignores blank history entries",
  assert.equal(resolveKnowledgeSearchQuestion("Tell me more",["  ","What are the Five Masjid A'maals?".repeat(100)]).length,2000);
 });
 
+
+
+check("edge retrieval uses prior user turns but does not inherit a private latest turn",()=>{
+ assert.match(edgeSource,/buildZakariaKnowledgeContext\\(message, history \\?\\? \\[\\]\\)/);
+ assert.match(edgeSource,/findChatPrivacyFlags\\(latestPreviousUserMessage\\.content\\)\\.length === 0/);
+ assert.match(edgeSource,/rankReviewedChatKnowledge\\(retrievalQuestion, VERIFIED_ZAKARIA_KNOWLEDGE\\)/);
+});
 
 const editorial = {
  lessonId:"synthetic-lesson", createdBy:"synthetic-author", reviewedContent:"Synthetic lesson body", version:1, status:"approved",
