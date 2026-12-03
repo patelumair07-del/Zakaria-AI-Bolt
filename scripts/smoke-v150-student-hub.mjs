@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt, nextPracticeTaskIndex, getSelfReviewCards } from "../src/features/student/study-hub.ts";
+import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt, nextPracticeTaskIndex, getSelfReviewCards, getLearningJourney, nextLearningJourneyStage } from "../src/features/student/study-hub.ts";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const view=read("src/components/StudentStudyHub.tsx");
 const app=read("src/App.tsx");
@@ -63,6 +63,19 @@ check("mobile study tracks are easy one-column targets",()=>assert.match(css,/\.
 check("dark reading theme and clear keyboard focus are supported",()=>{assert.match(css,/data-zakaria-theme="forest"/);assert.match(css,/\.v150-study-tracks button:focus-visible/);});
 check("all user-facing support remains careful about teachers and fatwas",()=>{assert.match(view,/Teacher first, AI second/);assert.match(view,/does not hear recitation/);assert.match(view,/certify Hifz/);});
 check("none of the study hub is represented as official mosque data",()=>assert.doesNotMatch(view,/official programme schedule|official Zakaria course|guaranteed certification|automatic tajweed accuracy/));
+
+
+check("four guided learning journeys contain four distinct stages each",()=>{for(const t of STUDENT_TRACKS){const stages=getLearningJourney(t);assert.equal(stages.length,4);assert.equal(new Set(stages.map(s=>s.id)).size,4);assert.ok(stages.every(s=>s.title.length>8&&s.purpose.length>25&&s.activity.length>25&&s.checkpoint.length>25));}});
+check("journey stage progression returns the first unticked stage",()=>{assert.deepEqual([[false,false,false,false],[true,false,false,false],[true,true,false,false],[true,true,true,false],[true,true,true,true]].map(nextLearningJourneyStage),[0,1,2,3,-1]);});
+check("journey stage progression handles empty and already-complete lists",()=>{assert.equal(nextLearningJourneyStage([]),-1);assert.equal(nextLearningJourneyStage([true,true]),-1);});
+check("Hifz route covers teacher-set portions, sabaq, sabqi and manzil",()=>{const text=JSON.stringify(getLearningJourney("hifz"));for(const term of ["teacher-assigned","sabaq","sabqi","manzil","listen and correct"])assert.match(text,new RegExp(term,"i"));});
+check("Alimiyyah route keeps source checking and scholarly questions with teachers",()=>{const text=JSON.stringify(getLearningJourney("alim"));assert.match(text,/assigned text/);assert.match(text,/qualified teacher/);assert.match(text,/ruling/);});
+check("Sanatayn route distinguishes source, translation and commentary",()=>{const text=JSON.stringify(getLearningJourney("sanatayn"));assert.match(text,/source text distinct from translation or commentary/);assert.match(text,/assigned material/);});
+check("beginner route requires qualified listening for recitation feedback",()=>{const text=JSON.stringify(getLearningJourney("foundations"));assert.match(text,/qualified teacher listen to recitation/);assert.match(text,/cannot certify tajweed/);});
+check("journey data is not represented as a formal syllabus or timetable",()=>{assert.match(read("src/features/student/study-hub.ts"),/not a formal syllabus or timetable/);assert.match(view,/not an official syllabus, fixed timetable or qualification/);});
+check("journey UI exposes stage progress, personal checkboxes and reset",()=>{assert.match(view,/v167-learning-journey/);assert.match(view,/aria-valuemax=\{journey\.length\}/);assert.match(view,/I've worked through this stage/);assert.match(view,/Reset learning route/);});
+check("journey state is session-only and excluded from opt-in saved checkmarks",()=>{assert.match(view,/journeyCompleted:getLearningJourney\(track\)\.map\(\(\)=>false\)/);assert.match(view,/not included in the optional saved course checkmarks/);assert.doesNotMatch(view,/journeyCompleted.*localStorage|savePracticeProgress\([^)]*journeyCompleted/);});
+check("journey stylesheet is loaded by the application",()=>assert.match(main,/v167-learning-journeys\.css/));
 
 let passed=0;
 for(const t of checks){t.action(); console.log("PASS v150 "+(++passed)+": "+t.title)}
