@@ -16,8 +16,8 @@ const harness = `<script>
  const wait=(fn,n=180)=>new Promise(resolve=>{let i=0;const t=setInterval(()=>{let v=false;try{v=!!fn()}catch{}if(v||++i>=n){clearInterval(t);resolve(v)}},50)});
  const finish=(state,details)=>{document.documentElement.dataset.tablighBrowser=state;document.documentElement.dataset.tablighDetails=details};
  async function run(){
+  if(!await wait(()=>document.querySelector(".v169-tabligh-path")?.querySelectorAll(".v169-tabligh-tabs button").length===2)){finish("fail","path-or-tabs-not-mounted");return}
   const path=document.querySelector(".v169-tabligh-path");
-  if(!await wait(()=>path&&path.querySelectorAll(".v169-tabligh-tabs button").length===2)){finish("fail","path-or-tabs-not-mounted");return}
   const tabs=[...path.querySelectorAll(".v169-tabligh-tabs button")];
   const article=()=>path.querySelector(".v169-tabligh-topic");
   const heading=()=>article()?.querySelector("h3")?.textContent.trim()||"";
