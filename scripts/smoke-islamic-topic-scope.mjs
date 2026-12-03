@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY, getSafetyResponse } from '../supabase/functions/_shared/topic-scope.ts';
 import { readFile } from 'node:fs/promises';
-import { examplePrompts } from '../src/data/pathways.ts';
+import { examplePrompts, pathways } from '../src/data/pathways.ts';
 
 const edgeSource = await readFile(new URL('../supabase/functions/zakaria-ai-chat/index.ts', import.meta.url), 'utf8');
 const hookSource = await readFile(new URL('../src/features/chat/use-zakaria-chat.ts', import.meta.url), 'utf8');
@@ -65,6 +65,12 @@ const cases = [
   ['Community volunteering guidance allowed', 'How can I volunteer in my local community?', undefined, true],
   ['Mosque visitor preparation allowed', 'What should I know before visiting a mosque?', undefined, true],
   ['Community enquiry preparation allowed', 'How can I make a community enquiry?', undefined, true],
+  ['Community volunteering enquiry preparation allowed', 'How can I prepare an enquiry about volunteering or community outreach?', undefined, true],
+  ['Draft a polite Zakaria Masjid message allowed', 'Help me draft a polite message to ask Zakaria Masjid about volunteering.', undefined, true],
+  ['Draft an Education Centre email allowed', 'Can you help me write an email to the Education Centre about a course?', undefined, true],
+  ['Prepare a Rida Girls question allowed', 'Help me prepare a question for Rida Girls about admissions.', undefined, true],
+  ['Actually sending an email is blocked', 'Send an email to the mosque for me.', undefined, false],
+  ['Unrelated landlord email remains blocked', 'Write an email to my landlord about repairs.', undefined, false],
   ['Generic follow-up without context refused', 'Why?', undefined, false],
 ];
 
@@ -83,10 +89,13 @@ assert.match(instructionsSource, /bounded student learning support/);
 assert.match(instructionsSource, /practical community participation guidance/);
 assert.match(edgeSource, /bounded student learning support/);
 assert.match(edgeSource, /practical community participation guidance/);
+assert.match(instructionsSource, /never send it or claim contact was made/);
+assert.match(edgeSource, /never send it or claim contact was made/);
+assert.ok(pathways.find(pathway => pathway.id === 'community')?.promptExamples.includes('Help me draft a polite enquiry to the Education Centre about a course.'), 'community pathway exposes a draft-only enquiry example');
 assert.match(chatSectionSource, /study support or volunteering/);
 assert.match(howItWorksSource, /Assessed work and unrelated general-purpose tasks remain out of scope/);
 assert.match(homeQuickStartSource, /Ask Zakaria AI/);
 assert.match(navigationSource, /Ask about Islam, community information, study support and volunteering/);
 assert.ok(examplePrompts.every(prompt => classifyTopicScope(prompt).allowed), 'every suggested chat prompt must pass the shared topic gate');
-const total = cases.length + 17;
+const total = cases.length + 20;
 console.log(`Islamic topic-scope smoke test passed: ${total}/${total} assertions.`);
