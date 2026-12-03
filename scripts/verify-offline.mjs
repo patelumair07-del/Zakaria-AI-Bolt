@@ -18,7 +18,7 @@ const suites = [
   { file: "scripts/smoke-v169-explore-pathways.mjs", expected: 12 },
   { file: "scripts/smoke-all-destination-mounts.mjs", expected: 4 },
   { file: "scripts/smoke-v164-focus-and-visual.mjs", expected: 25 },
-  { file: "scripts/smoke-v163-guided-and-visual.mjs", expected: 29 },
+  { file: "scripts/smoke-v163-guided-and-visual.mjs", expected: 37 },
   { file: "scripts/smoke-v162-performance.mjs", expected: 34 },
   { file: "scripts/smoke-v161-public-demo-share.mjs", expected: 27 },
   { file: "scripts/smoke-v160-stats-dashboard.mjs", expected: 43 },
