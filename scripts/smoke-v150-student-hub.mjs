@@ -87,11 +87,11 @@ check("study resource buttons navigate through the existing App route handler",(
 check("linked study resource styling is loaded",()=>assert.match(main,/v167-study-resources\.css/));
 
 
-check("topic workbench provides four structured guides for every learner track",()=>{for(const t of STUDENT_TRACKS)assert.equal(getStudyTopicGuides(t.id).length,4);});
-check("topic guides have unique stable IDs and exactly three practical steps",()=>{for(const t of STUDENT_TRACKS){const guides=getStudyTopicGuides(t.id);assert.equal(new Set(guides.map(g=>g.id)).size,4);assert.ok(guides.every(g=>g.steps.length===3&&g.steps.every(step=>step.length>20)));}});
+check("topic workbench provides four or five structured guides for every learner track",()=>{for(const t of STUDENT_TRACKS)assert.ok([4,5].includes(getStudyTopicGuides(t.id).length));});
+check("topic guides have unique stable IDs and exactly three practical steps",()=>{for(const t of STUDENT_TRACKS){const guides=getStudyTopicGuides(t.id);assert.equal(new Set(guides.map(g=>g.id)).size,guides.length);assert.ok(guides.every(g=>g.steps.length===3&&g.steps.every(step=>step.length>20)));}});
 check("Hifz topic workbench covers sabaq, sabqi, manzil and routine planning",()=>assert.deepEqual(getStudyTopicGuides("hifz").map(g=>g.id),["hifz-sabaq","hifz-sabqi","hifz-manzil","hifz-routine"]));
-check("Alimiyyah topic workbench covers Arabic, Hadith, Fiqh and Tafsir study methods",()=>assert.deepEqual(getStudyTopicGuides("alim").map(g=>g.id),["alim-arabic","alim-hadith","alim-fiqh","alim-tafsir"]));
-check("Sanatayn topic workbench covers Seerah, Aqeedah, Fiqh and Tafsir study methods",()=>assert.deepEqual(getStudyTopicGuides("sanatayn").map(g=>g.id),["sanatayn-seerah","sanatayn-aqeedah","sanatayn-fiqh","sanatayn-tafsir"]));
+check("Alimiyyah topic workbench covers Arabic, Hadith, Fiqh and Tafsir study methods",()=>assert.deepEqual(getStudyTopicGuides("alim").map(g=>g.id),["alim-arabic","alim-hadith","alim-fiqh","alim-tafsir","alim-revision"]));
+check("Sanatayn topic workbench covers Seerah, Aqeedah, Fiqh and Tafsir study methods",()=>assert.deepEqual(getStudyTopicGuides("sanatayn").map(g=>g.id),["sanatayn-seerah","sanatayn-aqeedah","sanatayn-fiqh","sanatayn-tafsir","sanatayn-review"]));
 check("beginner topic workbench covers Arabic, Naazirah, Tajweed feedback and lesson review",()=>assert.deepEqual(getStudyTopicGuides("foundations").map(g=>g.id),["beginner-arabic","beginner-reading","beginner-tajweed","beginner-lesson"]));
 check("topic prompts are fixed, bounded and do not invent citations or send user notes",()=>{for(const t of STUDENT_TRACKS)for(const g of getStudyTopicGuides(t.id)){assert.ok(g.chatPrompt.length<=500);assert.doesNotMatch(g.chatPrompt,/https?:\/\//);assert.match(g.chatPrompt,/Do not|Do not generate|Do not authenticate/);}});
 check("topic guide resolver cannot return another track's guide",()=>{assert.equal(getStudyTopicGuide("hifz","hifz-sabaq")?.track,"hifz");assert.equal(getStudyTopicGuide("alim","hifz-sabaq"),undefined);});
