@@ -65,7 +65,7 @@ check("all user-facing support remains careful about teachers and fatwas",()=>{a
 check("none of the study hub is represented as official mosque data",()=>assert.doesNotMatch(view,/official programme schedule|official Zakaria course|guaranteed certification|automatic tajweed accuracy/));
 
 
-check("four guided learning journeys contain four distinct stages each",()=>{for(const t of STUDENT_TRACKS){const stages=getLearningJourney(t);assert.equal(stages.length,4);assert.equal(new Set(stages.map(s=>s.id)).size,4);assert.ok(stages.every(s=>s.title.length>8&&s.purpose.length>25&&s.activity.length>25&&s.checkpoint.length>25));}});
+check("four guided learning journeys contain four distinct stages each",()=>{for(const t of STUDENT_TRACKS){const stages=getLearningJourney(t.id);assert.equal(stages.length,4);assert.equal(new Set(stages.map(s=>s.id)).size,4);assert.ok(stages.every(s=>s.title.length>8&&s.purpose.length>25&&s.activity.length>25&&s.checkpoint.length>25));}});
 check("journey stage progression returns the first unticked stage",()=>{assert.deepEqual([[false,false,false,false],[true,false,false,false],[true,true,false,false],[true,true,true,false],[true,true,true,true]].map(nextLearningJourneyStage),[0,1,2,3,-1]);});
 check("journey stage progression handles empty and already-complete lists",()=>{assert.equal(nextLearningJourneyStage([]),-1);assert.equal(nextLearningJourneyStage([true,true]),-1);});
 check("Hifz route covers teacher-set portions, sabaq, sabqi and manzil",()=>{const text=JSON.stringify(getLearningJourney("hifz"));for(const term of ["teacher-assigned","sabaq","sabqi","manzil","listen and correct"])assert.match(text,new RegExp(term,"i"));});
