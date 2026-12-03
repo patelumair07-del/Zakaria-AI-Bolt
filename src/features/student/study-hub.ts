@@ -59,6 +59,11 @@ export function getStudentTrack(id: StudentTrack) {
   return STUDENT_TRACKS.find(track => track.id === id)!;
 }
 
+/** First unticked task in the learner's own session checklist; -1 means all are ticked. */
+export function nextPracticeTaskIndex(completed: readonly boolean[]): number {
+  return completed.findIndex(done => !done);
+}
+
 /** Only prewritten, bounded prompts can be copied to the chat composer. */
 export function buildStudentStudyPrompt(trackId: StudentTrack, action: StudyAction): string {
   const track = getStudentTrack(trackId);
