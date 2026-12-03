@@ -70,6 +70,7 @@ describe("Zakaria AI Islamic-only topic boundary", () => {
 
   it("allows user-reviewed community enquiry drafts but never sends them", () => {
     expect(classifyTopicScope("Help me draft a polite message to ask Zakaria Masjid about volunteering.").allowed).toBe(true);
+    expect(classifyTopicScope("Help me draft a polite message to ask Zakaria Masjid about volunteering.").reason).toBe("islamic-topic");
     expect(classifyTopicScope("Can you help me write an email to the Education Centre about a course?").allowed).toBe(true);
     expect(classifyTopicScope("Help me prepare a question for Rida Girls about admissions.").allowed).toBe(true);
     expect(classifyTopicScope("Send an email to the mosque for me.").allowed).toBe(false);
