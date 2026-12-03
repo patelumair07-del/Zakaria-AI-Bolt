@@ -76,22 +76,30 @@ export function buildStudentStudyPrompt(trackId: StudentTrack, action: StudyActi
  */
 export type SelfReviewCard = { front: string; back: string };
 export type ReviewDecision = "again" | "comfortable";
-const EXTRA_REVIEW_CARDS: Record<StudentTrack, readonly [SelfReviewCard, SelfReviewCard]> = {
+const EXTRA_REVIEW_CARDS: Record<StudentTrack, readonly [SelfReviewCard, SelfReviewCard, SelfReviewCard, SelfReviewCard]> = {
   hifz: [
     { front: "Why revisit portions you learnt last week?", back: "Previously learned material can fade without revision. Put it in your teacher-approved sabqi/manzil routine and ask them to listen when possible." },
     { front: "What should you do after finding a difficult memorisation passage?", back: "Note the portion for another practice session. Do not assume a text chatbot can hear mistakes in pronunciation or memorisation." },
+    { front: "What is useful to note after a revision session?", back: "Write down the portion you practised and what you want to revisit. Ask your teacher how to prioritise corrections; this note is not a measure of memorisation accuracy." },
+    { front: "How should you respond when a portion feels secure today?", back: "Keep following the revision schedule agreed with your teacher. One comfortable session does not prove long-term retention or replace listening and correction." },
   ],
   alim: [
     { front: "How could you approach a difficult Arabic grammar lesson?", back: "Find the exact rule in your course materials, work through a small example, and ask your teacher where your reasoning differs." },
     { front: "What is a safe way to prepare a fiqh question for class?", back: "Record the relevant context, your course text, and the point you do not understand. Ask a qualified scholar or teacher rather than guessing a ruling." },
+    { front: "What should you do when two class notes seem to disagree?", back: "Check the exact wording and context in your assigned text, note both explanations, and ask your teacher to clarify. Do not resolve a scholarly disagreement from a chatbot guess." },
+    { front: "How can you make a useful revision question from a lesson?", back: "Turn one definition, rule or example from your assigned material into a short question. Keep the source or page reference beside it so you can verify the answer." },
   ],
   sanatayn: [
     { front: "How can you prepare for a Seerah lesson?", back: "Read the assigned material, note where and when the account comes from, and bring uncertain details to your teacher." },
     { front: "Why separate Qur'an translation from tafsir in revision notes?", back: "Translation conveys an interpretation of wording; tafsir provides wider explanation and scholarly context. Verify the edition and commentary you use." },
+    { front: "What makes a useful Seerah revision note?", back: "Keep the key point brief and record which assigned source it came from. Mark uncertain dates or details as questions for your teacher instead of filling gaps by guessing." },
+    { front: "How can you check whether a revision summary is reliable?", back: "Compare it with the assigned text or trusted commentary, preserve the context, and ask your teacher about anything that does not match." },
   ],
   foundations: [
     { front: "What should you practise after an Arabic vocabulary lesson?", back: "Revisit a small teacher-assigned set of words, check meanings from the lesson material, then practise using them in context." },
     { front: "Who can assess your tajweed pronunciation?", back: "A qualified teacher who listens to your recitation and corrects it. A text-only chatbot cannot certify pronunciation." },
+    { front: "What can you do when an Arabic word is difficult to remember?", back: "Review the word in the lesson context, practise it in a short example, and check its meaning with your teacher or assigned dictionary." },
+    { front: "What should you do when you are unsure about a Qur'an reading?", back: "Pause and ask a qualified Qur'an teacher to listen and guide you. Do not rely on text chat to check pronunciation, makharij or tajweed." },
   ],
 };
 
