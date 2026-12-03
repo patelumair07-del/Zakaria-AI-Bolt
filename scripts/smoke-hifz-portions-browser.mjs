@@ -47,7 +47,31 @@ const harness=String.raw`<script>
   if(JSON.stringify(storage())!==before){end("fail","browser-storage-mutated");return}
   const live=hub.querySelector(".v150-study-progress[role=status]");
   if(!live||!hub.querySelector(".v158-hifz-portions legend")){end("fail","semantics");return}
-  end("pass","portion-fields;bounded-inputs;course-switch-memory;clear-session;storage-unchanged;visible-guest-page");
+  // Exercise the real compiled self-review deck, including the "again" queue.
+  const review=hub.querySelector('[aria-labelledby="v150-card-title"]');
+  const reviewCount=review?.querySelector(".v151-review-count");
+  if(!reviewCount||!reviewCount.textContent.includes("Card 1 of 5")){end("fail","five-card-review-deck");return}
+  const revealAndChoose=async(decision)=>{
+   const reveal=review.querySelector(".v150-card-reveal");
+   if(!reveal){return false}
+   reveal.click();
+   if(!await wait(()=>review.querySelector('.v151-review-decisions button'))){return false}
+   const choice=[...review.querySelectorAll(".v151-review-decisions button")].find(b=>b.textContent.trim()===decision);
+   if(!choice)return false;
+   choice.click();
+   return true;
+  };
+  if(!await revealAndChoose("Needs more practice")){end("fail","review-first-card-again");return}
+  if(!await wait(()=>review.querySelector(".v151-review-count")?.textContent.includes("Card 2 of 5"))){end("fail","review-unseen-card-priority");return}
+  for(let i=0;i<4;i++){
+   if(!await revealAndChoose("Comfortable for now")){end("fail","review-comfortable-card-"+(i+2));return}
+   const expected=i===3?"Card 1 of 5":"Card "+(i+3)+" of 5";
+   if(!await wait(()=>review.querySelector(".v151-review-count")?.textContent.includes(expected))){end("fail","review-next-"+(i+2));return}
+  }
+  if(!await revealAndChoose("Comfortable for now")){end("fail","review-retry-card");return}
+  if(!await wait(()=>review.textContent.includes("Review complete for now.")&&review.textContent.includes("all 5 cards comfortable"))){end("fail","review-completion");return}
+  if(JSON.stringify(storage())!==before){end("fail","review-mutated-browser-storage");return}
+  end("pass","portion-fields;bounded-inputs;course-switch-memory;clear-session;five-card-review;again-queue;unseen-first;review-completion;storage-unchanged;visible-guest-page");
  }
  run().catch(e=>end("fail","harness:"+e.message));
 })();
