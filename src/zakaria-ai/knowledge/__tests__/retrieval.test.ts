@@ -331,6 +331,9 @@ describe("retrieveKnowledge — source-reviewed records", () => {
       ["What is Ikram-ul-Muslimeen?", "tabligh-six-point-ikram-muslimeen"],
       ["What is Ikhlas-e-Niyyat?", "tabligh-six-point-ikhlas-niyyah"],
       ["Explain Da'wah and Tabligh", "tabligh-six-point-dawah-tabligh"],
+      ["What is Da'wat-e-Illallah?", "tabligh-six-point-dawah-tabligh"],
+      ["Explain Da’wat e Illallah", "tabligh-six-point-dawah-tabligh"],
+      ["What is Da'wah?", "tabligh-six-point-dawah-tabligh"],
     ] as const;
     for (const [question, expectedId] of cases) {
       const result = retrieveKnowledge(question, "tabligh");
