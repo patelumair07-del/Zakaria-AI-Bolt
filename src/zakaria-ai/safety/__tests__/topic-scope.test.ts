@@ -68,6 +68,14 @@ describe("Zakaria AI Islamic-only topic boundary", () => {
     expect(classifyTopicScope("How can I make a community enquiry?").allowed).toBe(true);
   });
 
+  it("allows user-reviewed community enquiry drafts but never sends them", () => {
+    expect(classifyTopicScope("Help me draft a polite message to ask Zakaria Masjid about volunteering.").allowed).toBe(true);
+    expect(classifyTopicScope("Can you help me write an email to the Education Centre about a course?").allowed).toBe(true);
+    expect(classifyTopicScope("Help me prepare a question for Rida Girls about admissions.").allowed).toBe(true);
+    expect(classifyTopicScope("Send an email to the mosque for me.").allowed).toBe(false);
+    expect(classifyTopicScope("Write an email to my landlord about repairs.").allowed).toBe(false);
+  });
+
   it("provides a clear out-of-scope explanation", () => {
     expect(OUT_OF_SCOPE_REPLY).toMatch(/Islam and the Deen/i);
     expect(OUT_OF_SCOPE_REPLY).toMatch(/Islamic perspective/i);
