@@ -2,11 +2,30 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {prepareChatHistoryForTransport as outgoing, prepareLoadedChatMessages as imported, CHAT_HISTORY_TURN_LIMIT} from '../src/features/chat/transport-history.ts';
+import {selectSharedChatHistory} from '../src/features/chat/chat-helpers.ts';
 import {generateLiveWithConfig} from '../src/zakaria-ai/provider/live.ts';
 
 let passes=0;
 const check=(name, fn)=>{fn();passes++;console.log('PASS '+name)};
 const turn=(role,content,status='live')=>({id:'synthetic',role,content,status,timestamp:1730000000000});
+
+const transcript=[
+  turn('user','What is wudu?'),
+  turn('assistant','Wudu is a form of purification.'),
+  turn('user','How do I learn the steps?'),
+  turn('assistant','Loading','loading'),
+  turn('assistant','A failed response','error'),
+];
+check('history consent OFF returns no prior turns from a populated transcript',()=>assert.deepEqual(selectSharedChatHistory(transcript,false,false),[]));
+check('history consent ON selects completed turns only',()=>assert.deepEqual(selectSharedChatHistory(transcript,false,true).map(({role,content})=>({role,content})),[
+  {role:'user',content:'What is wudu?'},
+  {role:'assistant',content:'Wudu is a form of purification.'},
+  {role:'user',content:'How do I learn the steps?'},
+]));
+check('history consent OFF also applies to retry requests',()=>assert.deepEqual(selectSharedChatHistory(transcript,true,false),[]));
+check('retry with consent ON does not duplicate the current question',()=>assert.deepEqual(selectSharedChatHistory(transcript.slice(0,3),true,true).map(({content})=>content),[
+  'What is wudu?','Wudu is a form of purification.'
+]));
 check('no history produces no turns',()=>assert.deepEqual(outgoing([]),[]));
 check('undefined produces no turns',()=>assert.deepEqual(outgoing(undefined),[]));
 check('non-array history produces no turns',()=>assert.deepEqual(outgoing({}),[]));
@@ -48,8 +67,12 @@ try{
     return Response.json({mode:'live',content:'Test fixture: learn from trustworthy sources.'});
   };
   const run=(history,message='How can I study wudu?')=>generateLiveWithConfig({message,history},'https://testing.supabase.co','sb_publishable_synthetic123',false);
+  const runWithConsent=(history,consent,message='How can I study wudu?')=>generateLiveWithConfig({message,history:selectSharedChatHistory(history,false,consent)},'https://testing.supabase.co','sb_publishable_synthetic123',false);
   const history=[turn('system','bad'),turn('user','Q'),turn('assistant','A'),turn('user','my password: secret123'),turn('user','x'.repeat(3000)),turn('user','Latest valid')];
   const result=await run(history);
+  await runWithConsent([turn('user','Earlier private-context fixture'),turn('assistant','Earlier answer')],false);
+  check('mocked HTTP payload sends an empty history when consent is OFF',()=>assert.deepEqual(wire[0].history,[]));
+  check('mocked HTTP payload excludes the visible earlier transcript when consent is OFF',()=>assert.ok(!JSON.stringify(wire[0]).includes('Earlier private-context fixture')));
   check('mocked live request gets an answer',()=>assert.equal(result.mode,'live'));
   check('mocked wire sends exactly valid old turns',()=>assert.deepEqual(wire[0].history,[{role:'user',content:'Q'},{role:'assistant',content:'A'},{role:'user',content:'Latest valid'}]));
   check('mocked wire does not include invalid role',()=>assert.ok(!JSON.stringify(wire[0]).includes('"system"')));
