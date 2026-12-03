@@ -32,10 +32,29 @@ const FRAMEWORKS: Record<TablighFramework, { overviewId: string; topicIds: reado
 
 const documents = new Map(tablighModule.map((document) => [document.id, document]));
 
+function hasSafeSourceReference(reference: KnowledgeDocument["sourceReference"]): boolean {
+  if (!reference || reference.kind !== "url" || typeof reference.url !== "string") return false;
+  try {
+    const url = new URL(reference.url);
+    return url.protocol === "https:" && !url.username && !url.password && !url.port &&
+      !url.search && !url.hash && url.toString() === reference.url &&
+      (url.hostname === "tablighi-jamaat.com" || url.hostname === "cdn.tablighi-jamaat.com");
+  } catch {
+    return false;
+  }
+}
+
+function hasCanonicalCheckedDate(value: string | undefined): value is string {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function getSourceLinkedDocument(id: string): TablighLearningTopic | undefined {
   const document = documents.get(id);
   if (!document || document.category !== "tabligh" || document.provenance !== "tabligh" ||
-      document.verificationStatus !== "verified" || !document.sourceReference) return undefined;
+      document.verificationStatus !== "verified" || !hasSafeSourceReference(document.sourceReference) ||
+      !hasCanonicalCheckedDate(document.lastCheckedAt)) return undefined;
   return {
     id: document.id,
     title: document.title,
