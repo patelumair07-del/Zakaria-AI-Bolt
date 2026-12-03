@@ -61,12 +61,12 @@ export function FamilyLearningPlanner() {
     <p>Use this private worksheet to organise information you obtain directly from schools and learning institutions. Zakaria AI does not fill in or verify these details for you.</p>
     <div className="zd-family-pair">
       <label>First institution
-        <select value={first} onChange={event => { setFirst(event.target.value as typeof first); setStatus(""); }}>
+        <select value={first} onChange={event => { setFirst(event.target.value as typeof first); setLeft(emptyNotes()); setStatus(""); }}>
           {OPTIONS.map(([id, label]) => <option value={id} key={id}>{label}</option>)}
         </select>
       </label>
       <label>Second institution
-        <select value={second} onChange={event => { setSecond(event.target.value as typeof second); setStatus(""); }}>
+        <select value={second} onChange={event => { setSecond(event.target.value as typeof second); setRight(emptyNotes()); setStatus(""); }}>
           {OPTIONS.map(([id, label]) => <option value={id} key={id}>{label}</option>)}
         </select>
       </label>
