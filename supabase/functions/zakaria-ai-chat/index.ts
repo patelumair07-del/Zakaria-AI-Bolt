@@ -491,8 +491,12 @@ interface GroqChatMessage {
 }
 
 /** Retrieve only source-reviewed summaries from the appropriate institution. */
-function buildZakariaKnowledgeContext(question: string): string {
-  const ranked = rankReviewedChatKnowledge(question, VERIFIED_ZAKARIA_KNOWLEDGE);
+function buildZakariaKnowledgeContext(question: string, history: readonly IncomingMessage[] = []): string {
+  const safePreviousQuestions = history
+    .filter((item) => item.role === "user" && typeof item.content === "string" && findChatPrivacyFlags(item.content).length === 0)
+    .map((item) => item.content);
+  const retrievalQuestion = resolveKnowledgeSearchQuestion(question, safePreviousQuestions);
+  const ranked = rankReviewedChatKnowledge(retrievalQuestion, VERIFIED_ZAKARIA_KNOWLEDGE);
 
   if (ranked.length === 0) return "";
   const records = ranked.map(({ doc }) => {
