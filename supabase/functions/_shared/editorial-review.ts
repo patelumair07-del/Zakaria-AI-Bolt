@@ -12,6 +12,7 @@ export type EditorialRepresentation = "direct-quotation" | "translation" | "para
 export interface ServerEditorialReview {
   lessonId: string;
   createdBy: string;
+  reviewedContent: string;
   version: number;
   status: string;
   source: {
@@ -64,12 +65,13 @@ export function requiresServerEditorialApproval(category: string): boolean {
 
 export function hasQualifiedEditorialApproval(
   record: ServerEditorialReview | undefined,
-  expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string },
+  expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string; content?: string },
 ): boolean {
   if (!record || !nonBlank(record.lessonId) || !nonBlank(record.createdBy) ||
       !Number.isInteger(record.version) || record.version < 1 || record.status !== "approved") return false;
   const source = record.source;
-  if (!source) return false;
+  if (!source || !nonBlank(record.reviewedContent)) return false;
+  if (expected?.content !== undefined && record.reviewedContent !== expected.content) return false;
   if (expected?.lessonId && record.lessonId !== expected.lessonId) return false;
   if (expected?.sourceTitle && source.title !== expected.sourceTitle) return false;
   if (expected?.sourceReference && source.reference !== expected.sourceReference) return false;
@@ -107,7 +109,7 @@ export function hasQualifiedEditorialApproval(
 export function hasRequiredEditorialApproval(
   category: string,
   record: ServerEditorialReview | undefined,
-  expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string },
+  expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string; content?: string },
 ): boolean {
   return !requiresServerEditorialApproval(category) || hasQualifiedEditorialApproval(record, expected);
 }
