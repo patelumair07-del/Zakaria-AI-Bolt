@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { selectBrowserExecutable } from "./select-browser-executable.mjs";
 
 const root=resolve(fileURLToPath(new URL("..",import.meta.url))),dist=join(root,"dist");
-const harness=String.raw`<script>
+const harness=`<script>
 (()=> {
  const wait=(fn,n=160)=>new Promise(ok=>{let i=0;const t=setInterval(()=>{let v=false;try{v=!!fn()}catch{}if(v||++i>=n){clearInterval(t);ok(v)}},50)});
  const end=(s,d)=>{document.documentElement.dataset.familyPlannerBrowser=s;document.documentElement.dataset.familyPlannerDetails=d};
