@@ -11,6 +11,7 @@ export type EditorialRepresentation = "direct-quotation" | "translation" | "para
 
 export interface ServerEditorialReview {
   lessonId: string;
+  createdBy: string;
   version: number;
   status: string;
   source: {
@@ -65,8 +66,8 @@ export function hasQualifiedEditorialApproval(
   record: ServerEditorialReview | undefined,
   expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string },
 ): boolean {
-  if (!record || !nonBlank(record.lessonId) || !Number.isInteger(record.version) || record.version < 1 ||
-      record.status !== "approved") return false;
+  if (!record || !nonBlank(record.lessonId) || !nonBlank(record.createdBy) ||
+      !Number.isInteger(record.version) || record.version < 1 || record.status !== "approved") return false;
   const source = record.source;
   if (!source) return false;
   if (expected?.lessonId && record.lessonId !== expected.lessonId) return false;
@@ -87,7 +88,8 @@ export function hasQualifiedEditorialApproval(
   if (!reviewer || !nonBlank(reviewer.reviewerId) || !nonBlank(reviewer.displayName) ||
       !nonBlank(reviewer.qualification) || !nonBlank(reviewer.institutionOrAuthority) ||
       !nonBlank(reviewer.rationale) || !nonBlank(reviewer.evidenceReference) ||
-      reviewer.decision !== "approve" || !validTimestamp(reviewer.reviewedAt)) return false;
+      reviewer.decision !== "approve" || reviewer.reviewerId === record.createdBy ||
+      !validTimestamp(reviewer.reviewedAt)) return false;
 
   if (!Array.isArray(record.history) || record.history.length === 0) return false;
   const finalEvent = record.history[record.history.length - 1];
