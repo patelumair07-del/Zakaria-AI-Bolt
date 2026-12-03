@@ -131,7 +131,7 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
     else setCardIndex(next);
   };
   const restartReview = () => {
-    setCardDecisions([null, null, null]);
+    setCardDecisions(reviewDeck.map(()=>null));
     setCardIndex(0);
     setFlashcardVisible(false);
     setReviewFinished(false);
