@@ -6,6 +6,8 @@
 
 The current `answer_reviewers`, `answer_review_proposals`, `answer_review_actions` and `answer_review_edit_drafts` tables are exclusively for reviewing user-reported AI answers. Their decisions mean editorial follow-up, not approval of Islamic lesson content. They must not be reused as Islamic editorial authority.
 
+The repository migration confirms the mismatch at schema level: `answer_reviewers` contains only `user_id`, `active`, `granted_at` and `granted_by`. It has no qualification, institution/authority, credential evidence, revocation metadata or lesson-specific scope. Its decision enum is `approved_for_editorial_follow_up`, `rejected` and `changes_requested`; none of these means that a Qur'an, Hadith, worship or general Islamic lesson has been religiously approved. The answer-review UI explicitly tells users that decisions do not publish or change assistant answers.
+
 The connected production project has those answer-review tables. The separate development project currently has only `rate_limit_windows` and a migration history that does not match the repository. No schema writes were made to either project.
 
 ## Domain authorisation contract
