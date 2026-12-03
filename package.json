@@ -163,6 +163,7 @@
     "perf:bundle": "node scripts/report-v162-bundle.mjs --write",
     "smoke:guided-start-browser": "node --experimental-strip-types scripts/smoke-guided-start-browser.mjs",
     "smoke:reflection-browser": "node --experimental-strip-types scripts/smoke-reflection-browser.mjs",
+    "smoke:quran-reference-browser": "node scripts/smoke-quran-reference-browser.mjs",
     "smoke:daily-dua": "node --experimental-strip-types scripts/smoke-daily-dua.mjs"
   },
   "dependencies": {
