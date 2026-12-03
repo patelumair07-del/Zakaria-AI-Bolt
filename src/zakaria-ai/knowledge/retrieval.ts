@@ -85,7 +85,7 @@ export function hasValidProvenance(doc: KnowledgeDocument): boolean {
 
   // Fail closed: every retrievable record needs a non-empty source and an
   // explicit review date. Approval metadata alone is not evidence provenance.
-  if (!doc.lastCheckedAt || !/^\\d{4}-\\d{2}-\\d{2}$/.test(doc.lastCheckedAt) || !doc.sourceReference) return false;
+  if (!doc.lastCheckedAt || !/^\d{4}-\d{2}-\d{2}$/.test(doc.lastCheckedAt) || !doc.sourceReference) return false;
   const checkedDate = new Date(doc.lastCheckedAt + "T00:00:00Z");
   if (!Number.isFinite(checkedDate.getTime()) || checkedDate.toISOString().slice(0, 10) !== doc.lastCheckedAt) return false;
 
