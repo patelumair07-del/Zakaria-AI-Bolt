@@ -13,7 +13,7 @@ const harness=String.raw`<script>
 (()=> {
  const wait=(fn,n=160)=>new Promise(ok=>{let i=0;const t=setInterval(()=>{let v=false;try{v=!!fn()}catch{}if(v||++i>=n){clearInterval(t);ok(v)}},50)});
  const end=(s,d)=>{document.documentElement.dataset.familyPlannerBrowser=s;document.documentElement.dataset.familyPlannerDetails=d};
- const set=(el,value)=>{const proto=el instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLTextAreaElement.prototype;Object.getOwnPropertyDescriptor(proto,"value").set.call(el,value);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))};
+ const set=(el,value)=>{const proto=el instanceof HTMLSelectElement?HTMLSelectElement.prototype:el instanceof HTMLInputElement?HTMLInputElement.prototype:HTMLTextAreaElement.prototype;Object.getOwnPropertyDescriptor(proto,"value").set.call(el,value);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))};
  async function run(){
   const ready=await wait(()=>document.querySelector(".zd-family-planner"));
   if(!ready){end("fail","planner-not-mounted");return}
@@ -59,7 +59,7 @@ async function main(){
  await new Promise((ok,bad)=>{server.once("error",bad);server.listen(0,"127.0.0.1",ok)});
  const profile=await mkdtemp(join(tmpdir(),"zakaria-family-")),env={...process.env};delete env.DBUS_SESSION_BUS_ADDRESS;
  try{
-  const url="http://127.0.0.1:"+server.address().port+"/#/tab/community";
+  const url="http://127.0.0.1:"+server.address().port+"/#/tab/updates";
   const result=await new Promise(done=>{const child=spawn(browser,["--headless=new","--disable-gpu","--disable-dev-shm-usage","--no-sandbox","--disable-extensions","--disable-background-networking","--no-first-run","--no-default-browser-check","--window-size=390,844","--virtual-time-budget=16000","--user-data-dir="+profile,"--dump-dom",url],{stdio:["ignore","pipe","pipe"],env,detached:process.platform!=="win32"});
    let out="",timed=false;const timeout=setTimeout(()=>{timed=true;try{if(process.platform!=="win32"&&child.pid)process.kill(-child.pid,"SIGKILL");else child.kill("SIGKILL")}catch{}},45000);
    child.stdout.on("data",c=>{if(out.length<2000000)out+=c});child.on("close",code=>{clearTimeout(timeout);done({code:timed?124:code,out})});
