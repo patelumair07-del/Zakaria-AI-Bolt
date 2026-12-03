@@ -22,7 +22,7 @@ const membership: EditorialReviewerMembership = {
   displayName: decision.displayName,
   qualification: decision.qualification,
   institutionOrAuthority: decision.institutionOrAuthority,
-  credentialEvidenceReference: decision.evidenceReference,
+  credentialEvidenceReference: "test://credential-records/reviewer-02",
   grantedAt: "2026-12-03T09:00:00.000Z",
   grantedBy: "trusted-admin-01",
   active: true,
@@ -111,6 +111,18 @@ describe("trusted Islamic editorial reviewer authorisation", () => {
     });
     expect(result.authorised).toBe(false);
     expect(result.errors).toContain("Provisioned reviewer qualification and authority evidence is incomplete.");
+  });
+
+  it("keeps credential evidence separate from evidence for an individual lesson decision", () => {
+    expect(authoriseEditorialReviewer({
+      actorId: "reviewer-02", lessonAuthorId: "author-01", decision, membership,
+    }).authorised).toBe(true);
+    const result = authoriseEditorialReviewer({
+      actorId: "reviewer-02", lessonAuthorId: "author-01",
+      decision: { ...decision, evidenceReference: " " }, membership,
+    });
+    expect(result.authorised).toBe(false);
+    expect(result.errors).toContain("A review-specific evidence reference is required for the decision.");
   });
 
   it("rejects decision metadata that differs from provisioned membership", () => {
