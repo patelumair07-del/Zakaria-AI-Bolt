@@ -253,6 +253,11 @@ export function ChatSection({
               </button>
             ))}
           </div>
+          {answerMode === "study" && !includeChatHistory && (
+            <p className="study-context-hint" role="note">
+              Optional follow-up study prompts need conversation context. Expand the privacy settings and enable context sharing if you want them; earlier turns are not shared by default.
+            </p>
+          )}
         </div>
 
         <div className="chat-history-choice">
