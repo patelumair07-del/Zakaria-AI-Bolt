@@ -21,6 +21,7 @@ export interface ServerEditorialReview {
     publicationYear: number;
     locator: string;
     identifier: string;
+    reference: string;
     originalLanguage: string;
     representation: EditorialRepresentation;
     translator?: string;
@@ -60,14 +61,20 @@ export function requiresServerEditorialApproval(category: string): boolean {
   return REQUIRED_CATEGORIES.has(category);
 }
 
-export function hasQualifiedEditorialApproval(record: ServerEditorialReview | undefined): boolean {
+export function hasQualifiedEditorialApproval(
+  record: ServerEditorialReview | undefined,
+  expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string },
+): boolean {
   if (!record || !nonBlank(record.lessonId) || !Number.isInteger(record.version) || record.version < 1 ||
       record.status !== "approved") return false;
+  if (expected?.lessonId && record.lessonId !== expected.lessonId) return false;
+  if (expected?.sourceTitle && record.source.title !== expected.sourceTitle) return false;
+  if (expected?.sourceReference && record.source.reference !== expected.sourceReference) return false;
 
   const source = record.source;
   if (!source || !nonBlank(source.title) || !nonBlank(source.authorOrEditor) ||
       !nonBlank(source.publisher) || !nonBlank(source.edition) || !nonBlank(source.locator) ||
-      !nonBlank(source.identifier) || !nonBlank(source.originalLanguage) ||
+      !nonBlank(source.identifier) || !nonBlank(source.reference) || !nonBlank(source.originalLanguage) ||
       !Number.isInteger(source.publicationYear) || source.publicationYear < 1 ||
       source.publicationYear > 9999 ||
       !["direct-quotation", "translation", "paraphrase", "summary"].includes(source.representation)) {
@@ -96,6 +103,7 @@ export function hasQualifiedEditorialApproval(record: ServerEditorialReview | un
 export function hasRequiredEditorialApproval(
   category: string,
   record: ServerEditorialReview | undefined,
+  expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string },
 ): boolean {
-  return !requiresServerEditorialApproval(category) || hasQualifiedEditorialApproval(record);
+  return !requiresServerEditorialApproval(category) || hasQualifiedEditorialApproval(record, expected);
 }
