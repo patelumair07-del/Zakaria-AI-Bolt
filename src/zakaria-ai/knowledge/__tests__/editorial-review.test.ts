@@ -21,13 +21,14 @@ const reviewer: QualifiedReviewerEvidence = {
   evidenceReference: "test://editorial-review/1",
 };
 const source = {
-  title: "Synthetic source title",
+  title: "Synthetic source",
   authorOrEditor: "Synthetic editor",
   publisher: "Synthetic publisher",
   edition: "Test edition 1",
   publicationYear: 2020,
   locator: "Chapter 1, section 1",
   identifier: "TEST-ISBN-0001",
+  reference: "https://example.test/source",
   originalLanguage: "Arabic",
   representation: "translation" as const,
   translator: "Synthetic translator",
@@ -130,6 +131,20 @@ describe("lesson editorial review eligibility", () => {
     }).eligible).toBe(false);
   });
 
+  it("binds approval to the exact lesson identifier", () => {
+    expect(validateLessonEditorialRecord(approvedRecord, { lessonId: "another-lesson" }).eligible).toBe(false);
+  });
+
+  it("binds approval to the exact source title and location", () => {
+    expect(validateLessonEditorialRecord(approvedRecord, { sourceTitle: "Different source" }).eligible).toBe(false);
+    expect(validateLessonEditorialRecord(approvedRecord, { sourceReference: "https://example.test/other" }).eligible).toBe(false);
+  });
+
+  it("requires a non-empty source reference in editorial metadata", () => {
+    const result = validateLessonEditorialRecord({ ...approvedRecord, source: { ...source, reference: " " } });
+    expect(result.eligible).toBe(false);
+    expect(result.errors).toContain("A non-empty source reference is required.");
+  });
   it("requires an explicit approval decision", () => {
     expect(validateLessonEditorialRecord({
       ...approvedRecord,
