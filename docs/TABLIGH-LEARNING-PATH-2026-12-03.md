@@ -7,7 +7,7 @@ Explore now contains an interactive source-linked learning view with two deliber
 1. The Six Points of Tabligh — six topics in the existing source-record order: Imaan/Kalimah, Salah, Ilm and Dhikr, Ikram-ul-Muslimeen, Ikhlas-e-Niyyat, and Da'wah and Tabligh.
 2. The Five Masjid A'maals — five topics in the existing source-record order: monthly jamaat, weekly Umumi Gasht, daily Ta'leem, daily Da'wah effort, and daily Mashwara.
 
-The UI reuses the existing shared knowledge records rather than duplicating lesson text. It shows the source title, source link and source-check date when present. The learner can switch framework and move through topics without sending anything to the AI or saving progress.
+The UI reuses the existing shared knowledge records rather than duplicating lesson text. It shows the source title, source link and source-check date when present. The learner can switch framework and move through topics without sending anything automatically or saving progress. A fixed topic-specific study prompt can be prepared in Ask Zakaria AI; it opens the existing chat in Study together mode with history sharing OFF, and the user must review and press Send themselves. The retrieval layer recognises the common Dawat-e-Illallah / Daawat e Illallah transliterations for the sixth-point source record.
 
 ## Important boundaries
 
