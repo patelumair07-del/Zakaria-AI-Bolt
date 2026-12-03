@@ -67,12 +67,13 @@ export function hasQualifiedEditorialApproval(
 ): boolean {
   if (!record || !nonBlank(record.lessonId) || !Number.isInteger(record.version) || record.version < 1 ||
       record.status !== "approved") return false;
-  if (expected?.lessonId && record.lessonId !== expected.lessonId) return false;
-  if (expected?.sourceTitle && record.source.title !== expected.sourceTitle) return false;
-  if (expected?.sourceReference && record.source.reference !== expected.sourceReference) return false;
-
   const source = record.source;
-  if (!source || !nonBlank(source.title) || !nonBlank(source.authorOrEditor) ||
+  if (!source) return false;
+  if (expected?.lessonId && record.lessonId !== expected.lessonId) return false;
+  if (expected?.sourceTitle && source.title !== expected.sourceTitle) return false;
+  if (expected?.sourceReference && source.reference !== expected.sourceReference) return false;
+
+  if (!nonBlank(source.title) || !nonBlank(source.authorOrEditor) ||
       !nonBlank(source.publisher) || !nonBlank(source.edition) || !nonBlank(source.locator) ||
       !nonBlank(source.identifier) || !nonBlank(source.reference) || !nonBlank(source.originalLanguage) ||
       !Number.isInteger(source.publicationYear) || source.publicationYear < 1 ||
@@ -90,6 +91,7 @@ export function hasQualifiedEditorialApproval(
 
   if (!Array.isArray(record.history) || record.history.length === 0) return false;
   const finalEvent = record.history[record.history.length - 1];
+  if (!finalEvent || typeof finalEvent !== "object") return false;
   return finalEvent.version === record.version &&
     finalEvent.from === "pending-review" &&
     finalEvent.to === "approved" &&
