@@ -38,11 +38,17 @@ const harness = `<script>
   if(!await wait(()=>heading().includes("weekly Umumi Gasht"))){finish("fail","five-amaals-next");return}
   const content=article().textContent;
   if(!content.includes("not a universal legal obligation")||!article().querySelector("a[href^='https://']")){finish("fail","amaal-guardrail-or-source");return}
+  const prepare=[...path.querySelectorAll("button")].find(button=>button.textContent.includes("Prepare a study question in Ask Zakaria AI"));
+  if(!prepare){finish("fail","prepare-study-action-missing");return}
+  prepare.click();
+  if(!await wait(()=>location.hash==="#/tab/chat"&&document.querySelector("#chat-input")?.value.includes("weekly Umumi Gasht"))){finish("fail","study-prompt-not-prepared");return}
+  const studyMode=document.querySelector(".deen-mode-option[aria-pressed='true']");
+  if(!studyMode?.textContent.includes("Study together")||document.querySelectorAll(".chat-messages .msg").length!==0){finish("fail","study-mode-or-no-auto-send");return}
   if(!previous()||previous().disabled||!next()){finish("fail","navigation-controls");return}
   if(!path.querySelector(".v169-tabligh-boundary")?.textContent.includes("not qualified scholarly review")){finish("fail","scholarly-review-boundary");return}
   const endButtons=[...path.querySelectorAll(".v169-tabligh-tabs button")];
   if(endButtons.some(b=>!b.getAttribute("aria-label")&&!b.textContent.trim())){finish("fail","tab-accessibility");return}
-  finish("pass","mount;six-points-order;overview-disclosure;source-link;next;previous;five-amaals-switch;amaal-scope;no-auto-send");
+  finish("pass","mount;six-points-order;overview-disclosure;source-link;next;previous;five-amaals-switch;amaal-scope;prepare-study-prompt;study-mode;no-auto-send");
  }
  run().catch(error=>finish("fail","harness:"+error.message));
 })();
