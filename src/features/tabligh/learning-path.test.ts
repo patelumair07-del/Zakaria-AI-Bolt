@@ -36,7 +36,7 @@ describe("source-linked Tabligh learning frameworks", () => {
         expect(topic.content.length).toBeGreaterThan(100);
         expect(topic.sourceTitle.length).toBeGreaterThan(10);
         expect(topic.sourceReference).toBeDefined();
-        expect(topic.lastCheckedAt).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);
+        expect(topic.lastCheckedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         if (topic.sourceReference?.kind === "url") {
           expect(topic.sourceReference.url).toMatch(/^https:\/\//);
         }
