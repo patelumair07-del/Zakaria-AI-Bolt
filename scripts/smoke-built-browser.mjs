@@ -70,7 +70,7 @@ export function verifyStudentStudyDom(html) {
     html.includes('id="student-study-heading"') &&
     html.includes('Hifz') && html.includes('Alim / Alimiyyah') &&
     html.includes('Sanatayn') && html.includes('Qur') &&
-    html.includes('Card 1 of 3') &&
+    html.includes('Card 1 of 5') &&
     html.includes('Reveal guidance') &&
     html.includes('Explain step by step') &&
     html.includes('Quiz me, one question at a time');
