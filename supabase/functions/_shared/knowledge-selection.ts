@@ -50,6 +50,7 @@ export function hasReviewedChatProvenance(doc: Candidate): boolean {
     lessonId: doc.id,
     sourceTitle: doc.sourceTitle,
     sourceReference: doc.sourceReference?.kind === "url" ? doc.sourceReference.url : doc.sourceReference?.reference,
+    content: doc.content,
   })) return false;
   if (doc.approved !== true || doc.verificationStatus !== "verified" ||
       !doc.approvedBy?.trim() || !doc.sourceTitle?.trim() ||
