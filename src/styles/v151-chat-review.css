@@ -47,3 +47,6 @@
 :root[data-zakaria-theme="forest"] .study-followups-actions button{background:#294c39;color:#f4f5e9;border-color:#85a18c}
 @media(max-width:650px){.study-followups-actions{flex-direction:column}.study-followups-actions button{width:100%;text-align:left}}
 @media(prefers-reduced-motion:reduce){.study-followups-actions button{transition:none}}
+
+.study-context-hint{margin:10px 0 0;padding:10px 12px;border-left:3px solid #b08a43;background:#f8f3e7;color:#5b513d;font-size:.84rem;line-height:1.55}
+:root[data-zakaria-theme="forest"] .study-context-hint{background:#263f31;color:#f1e8cf;border-left-color:#d1b36d}
