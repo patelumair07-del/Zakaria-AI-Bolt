@@ -187,6 +187,8 @@ jobs:
         run: npm run smoke:reflection-browser
       - name: Real Chromium acceptance for Daily Dua controls, copy and local preferences
         run: node scripts/smoke-daily-dua-browser.mjs
+      - name: Real Chromium acceptance for Qur'an reference validation and accessibility
+        run: npm run smoke:quran-reference-browser
       - name: Real Chromium mobile and desktop navigation focus interactions
         run: node scripts/smoke-navigation-focus-browser.mjs
       - name: Real Chromium acceptance for all 24 canonical destinations
