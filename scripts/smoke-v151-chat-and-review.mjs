@@ -47,7 +47,7 @@ test("reselecting active study course preserves session data",()=>{
 });
 test("changing courses preserves independently stored review decisions",()=>{
   assert.match(ui,/const \[courses,setCourses\]=useState/);
-  assert.match(ui,/cardDecisions:\[null,null,null\]/);
+  assert.match(ui,/cardDecisions:getSelfReviewCards\(track\)\.map\(\(\)=>null\)/);
   assert.match(ui,/const \{completed,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished\}=courses\[track\]/);
 });
 test("clear this session resets Hifz reminders and the review",()=>{assert.match(ui,/setReference\(""\)/);assert.match(ui,/updateCourse\("hifzPortions",\{sabaq:"",sabqi:"",manzil:""\}\)/);assert.match(ui,/restartReview\(\)/);});
