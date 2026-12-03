@@ -56,7 +56,7 @@ const harness = `<script>
       audience.dispatchEvent(new Event("change", { bubbles: true }));
     }
     const storageUnchanged = storageSnapshot() === beforeStorage;
-    const noPromptSent = document.querySelectorAll(".chat-messages .msg").length === 0;
+    const noPromptSent = document.querySelector(".chat-messages") === null;
     document.documentElement.dataset.chatPromptDisclosureDetails =
       "summary=" + Boolean(summary) +
       ";startsClosed=" + startsClosed +
