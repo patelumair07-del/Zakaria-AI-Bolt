@@ -97,7 +97,7 @@ check("topic prompts are fixed, bounded and do not invent citations or send user
 check("topic guide resolver cannot return another track's guide",()=>{assert.equal(getStudyTopicGuide("hifz","hifz-sabaq")?.track,"hifz");assert.equal(getStudyTopicGuide("alim","hifz-sabaq"),undefined);});
 check("topic guide validator rejects malformed or oversized prompts",()=>{const g=getStudyTopicGuides("hifz")[0];assert.ok(isStudyTopicGuide(g));assert.equal(isStudyTopicGuide({...g,steps:["bad"]}),false);assert.equal(isStudyTopicGuide({...g,chatPrompt:"x".repeat(501)}),false);});
 check("topic workbench selector, source boundary and prepared-chat action are rendered",()=>{assert.match(view,/v168-topic-select/);assert.match(view,/selectedTopicGuide\.sourceBoundary/);assert.match(view,/onPrepareChat\(selectedTopicGuide\.chatPrompt\)/);assert.match(view,/Review the prompt in chat before deciding whether to send it/);});
-check("topic selection stays in session state and resets on course change",()=>{assert.match(view,/useState\("hifz-sabaq"\)/);assert.match(view,/setTopicGuideId\(getStudyTopicGuides\(next\)\)\.id/);assert.doesNotMatch(view,/topicGuideId.*localStorage|savePracticeProgress\([^)]*topicGuideId/);});
+check("topic selection stays in session state and resets on course change",()=>{assert.match(view,/useState\("hifz-sabaq"\)/);assert.match(view,/setTopicGuideId\(getStudyTopicGuides\(next\)\[0\]\.id\)/);assert.doesNotMatch(view,/topicGuideId.*localStorage|savePracticeProgress\([^)]*topicGuideId/);});
 check("topic workbench styles are loaded by the React entry point",()=>assert.match(main,/v168-topic-workbench\.css/));
 
 let passed=0;
