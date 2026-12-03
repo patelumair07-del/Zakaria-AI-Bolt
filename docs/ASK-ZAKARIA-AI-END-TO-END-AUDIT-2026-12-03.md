@@ -119,3 +119,5 @@ The latest live assistant answer can now offer three optional study actions when
 The controls are shown only on the latest live answer, and are hidden while a new response is loading. They populate the existing composer; they do not send automatically. The privacy gate is intentional: these prompts depend on earlier conversation context, so they are not shown while history sharing is off. The existing send-time privacy preflight still applies to the prepared prompt.
 
 Four source-level regressions cover visibility conditions, draft-only behaviour, explicit send disclosure, accessible grouping/focus and loading-state suppression. The v151 offline smoke suite now expects 58 checks. These are source-contract checks only; the CI runner issue means no runtime or browser pass is claimed.
+
+The Study together settings now explain why contextual follow-up controls are hidden when history sharing is off. This avoids making the absence of buttons look like a broken feature and explicitly reminds users that earlier turns are not shared by default. The disclosure is covered by an additional source-level regression; the v151 smoke manifest now expects 59 checks.
