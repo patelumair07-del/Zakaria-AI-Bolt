@@ -18,7 +18,7 @@ For the four lesson categories above, knowledge retrieval now requires an explic
 - An explicit approve decision.
 - An editorial history whose latest event approves the same current version.
 
-Missing or incomplete editorial evidence fails closed. Existing non-Islamic directory records are not forced into the religious review schema. The Tabligh pathway remains under its existing source/provenance handling and is not reclassified as one of the four currently empty lesson modules.
+Missing or incomplete editorial evidence fails closed in both the client knowledge retrieval layer and the Supabase Edge Function's shared server-side source selector. The server-side gate independently checks that the latest approval event matches the reviewer identity, version and exact ISO timestamp. Existing non-Islamic directory records are not forced into the religious review schema. The Tabligh pathway remains under its existing source/provenance handling and is not reclassified as one of the four currently empty lesson modules.
 
 ## Workflow states
 
@@ -41,7 +41,7 @@ An edit creates a new version, clears the previous reviewer approval and returns
 
 ## Verification to run
 
-The new Vitest suite is src/zakaria-ai/knowledge/__tests__/editorial-review.test.ts. It covers required fields, translator metadata, reviewer identity/qualification, date, approval state, history, legal transitions, version invalidation and retrieval eligibility.
+The new Vitest suite is src/zakaria-ai/knowledge/__tests__/editorial-review.test.ts. It covers required fields, translator metadata, reviewer identity/qualification, date, approval state, history, legal transitions, version invalidation and client retrieval eligibility. The server-side regression suite is scripts/smoke-reviewed-knowledge-selection.mjs; it verifies the shared Supabase selector fails closed for all four lesson categories without explicit approval and preserves existing community/Tabligh selection.
 
 The existing knowledge retrieval suite also needs to pass because the new gate is intentionally fail-closed for the four religious lesson categories. Full CI is the acceptance authority for the branch head; a commit alone is not a test result.
 
