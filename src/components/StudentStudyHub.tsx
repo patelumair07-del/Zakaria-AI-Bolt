@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progressKeyForAccount, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { StudyFocusTimer } from "./StudyFocusTimer";
-import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
+import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
 
 type CourseSession = {
  completed:boolean[]; reference:string; flashcardVisible:boolean; cardIndex:number;
@@ -107,6 +107,7 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
   };
   const savedCount=Object.values(courses).reduce((total,course)=>total+course.completed.filter(Boolean).length,0);
   const selected = getStudentTrack(track);
+  const nextTaskIndex = nextPracticeTaskIndex(completed);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
   const morePracticeCount = cardDecisions.filter(item => item === "again").length;
@@ -200,6 +201,23 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
                 <span>{task}</span>
               </label>
             ))}
+          </div>
+          <div className="v158-next-step" aria-live="polite">
+            {nextTaskIndex >= 0 ? (
+              <>
+                <p className="full-page-kicker">NEXT STEP</p>
+                <p>{selected.tasks[nextTaskIndex]}</p>
+                <button type="button" onClick={() => {
+                  setCompleted(previous => previous.map((done, index) => index === nextTaskIndex ? true : done));
+                  setNotice("");
+                }}>Mark next step complete</button>
+              </>
+            ) : (
+              <>
+                <p className="full-page-kicker">SESSION CHECKLIST COMPLETE</p>
+                <p>All three suggested practice steps are ticked. This is your personal checklist, not an assessment.</p>
+              </>
+            )}
           </div>
           <p className="v150-study-progress" role="status">{completed.filter(Boolean).length} of {selected.tasks.length} practice steps ticked — no streaks or ranking.</p>
           <label className="v150-study-label" htmlFor="v150-study-reference">Optional portion or lesson reminder</label>
