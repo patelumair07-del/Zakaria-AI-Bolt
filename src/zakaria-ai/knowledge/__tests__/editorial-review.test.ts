@@ -36,6 +36,7 @@ const source = {
 const approvedRecord: LessonEditorialRecord = {
   lessonId: "synthetic-doc",
   createdBy: "editor-test-01",
+  reviewedContent: "Synthetic lesson content used only in automated tests.",
   version: 1,
   status: "approved",
   source,
@@ -139,6 +140,10 @@ describe("lesson editorial review eligibility", () => {
     }).eligible).toBe(false);
   });
 
+  it("binds approval to the exact reviewed lesson text", () => {
+    expect(validateLessonEditorialRecord(approvedRecord, { content: "Changed lesson wording" }).eligible).toBe(false);
+    expect(validateLessonEditorialRecord({ ...approvedRecord, reviewedContent: "" }).eligible).toBe(false);
+  });
   it("binds approval to the exact lesson identifier", () => {
     expect(validateLessonEditorialRecord(approvedRecord, { lessonId: "another-lesson" }).eligible).toBe(false);
   });
@@ -225,10 +230,11 @@ describe("lesson editorial review eligibility", () => {
 
   it("increments version and invalidates prior approval after an edit", () => {
     const revised = createRevisedLessonVersion(
-      approvedRecord, "editor-2", "2026-12-03T13:00:00Z", "Updated wording",
+      approvedRecord, "editor-2", "2026-12-03T13:00:00Z", "Updated wording", undefined, "Revised lesson wording",
     );
     expect(revised.version).toBe(2);
     expect(revised.createdBy).toBe("editor-2");
+    expect(revised.reviewedContent).toBe("Revised lesson wording");
     expect(revised.status).toBe("draft");
     expect(revised.reviewer).toBeUndefined();
     expect(validateLessonEditorialRecord(revised).eligible).toBe(false);
