@@ -85,6 +85,9 @@ export function ChatSection({
   };
   const questionCount = messages.filter((message) => message.role === "user").length;
   const copy = getChatInterfaceCopy(language);
+  const latestAssistantMessageId = [...messages].reverse().find(
+    (message) => message.role === "assistant" && message.status === "live",
+  )?.id;
 
   return (
     <section className="chat-section" id="chat" aria-label={copy.regionLabel}>
@@ -106,7 +109,20 @@ export function ChatSection({
         {messages.length > 0 && (
           <div className="chat-messages" role="log" aria-live="polite" aria-label={copy.chatLog}>
             {messages.map((msg) => (
-              <MessageBubble key={msg.id} message={msg} onRetry={onRetry} isLoading={isLoading} isSignedIn={isSignedIn} onSubmitReviewProposal={onSubmitReviewProposal} onSaveAnswer={onSaveAnswer} alreadySaved={savedAnswerIds.includes(msg.id)} />
+              <MessageBubble
+                key={msg.id}
+                message={msg}
+                onRetry={onRetry}
+                isLoading={isLoading}
+                isSignedIn={isSignedIn}
+                onSubmitReviewProposal={onSubmitReviewProposal}
+                onSaveAnswer={onSaveAnswer}
+                alreadySaved={savedAnswerIds.includes(msg.id)}
+                answerMode={answerMode}
+                includeChatHistory={includeChatHistory}
+                isLatestAssistant={msg.id === latestAssistantMessageId}
+                onPrepareFollowUp={onInputChange}
+              />
             ))}
             <div ref={messagesEndRef} />
           </div>
@@ -265,7 +281,7 @@ export function ChatSection({
   );
 }
 
-function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReviewProposal, onSaveAnswer, alreadySaved }: { message: ChatMessage; onRetry: () => void; isLoading: boolean; isSignedIn: boolean; onSubmitReviewProposal: (draft: ReviewProposalDraft) => Promise<void>; onSaveAnswer: (message: ChatMessage) => void; alreadySaved: boolean }) {
+function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReviewProposal, onSaveAnswer, alreadySaved, answerMode, includeChatHistory, isLatestAssistant, onPrepareFollowUp }: { message: ChatMessage; onRetry: () => void; isLoading: boolean; isSignedIn: boolean; onSubmitReviewProposal: (draft: ReviewProposalDraft) => Promise<void>; onSaveAnswer: (message: ChatMessage) => void; alreadySaved: boolean; answerMode: DeenAnswerMode; includeChatHistory: boolean; isLatestAssistant: boolean; onPrepareFollowUp: (prompt: string) => void }) {
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "unavailable">("idle");
   const [answerFeedback, setAnswerFeedback] = useState<"helpful" | "review" | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -422,6 +438,16 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
             {evidence.sourceUrl && <a href={evidence.sourceUrl} target="_blank" rel="noopener noreferrer">Open the attached source record</a>}
             <p className="answer-evidence-disclaimer">Zakaria AI is independent, not a scholar, and has no implied official mosque endorsement.</p>
           </details>
+        )}
+        {!isUser && !isError && isLatestAssistant && message.status === "live" && answerMode === "study" && includeChatHistory && (
+          <div className="study-followups" role="group" aria-label="Study follow-up prompts">
+            <p>Continue studying this answer. Choose a prompt to add it to the composer; it will not send until you press Send.</p>
+            <div className="study-followups-actions">
+              <button type="button" onClick={() => onPrepareFollowUp("Explain the previous answer in simpler steps, defining any important terms.")}>Explain more simply</button>
+              <button type="button" onClick={() => onPrepareFollowUp("Give one simple, clearly illustrative example of the idea in your previous answer. Do not present it as religious evidence.")}>Give a simple example</button>
+              <button type="button" onClick={() => onPrepareFollowUp("Ask me one question to check my understanding of the previous answer. Wait for my response before revealing the answer.")}>Test my understanding</button>
+            </div>
+          </div>
         )}
         {!isUser && !isError && (
           <>
