@@ -59,6 +59,18 @@ function validTimestamp(value: unknown): value is string {
     new Date(value).toISOString() === value;
 }
 
+function hasChronologicalHistory(history: ServerEditorialReview["history"]): boolean {
+  if (!Array.isArray(history)) return false;
+  let previous = Number.NEGATIVE_INFINITY;
+  for (const event of history) {
+    if (!event || !validTimestamp(event.occurredAt)) return false;
+    const current = Date.parse(event.occurredAt);
+    if (current < previous) return false;
+    previous = current;
+  }
+  return true;
+}
+
 export function requiresServerEditorialApproval(category: string): boolean {
   return REQUIRED_CATEGORIES.has(category);
 }
@@ -93,7 +105,8 @@ export function hasQualifiedEditorialApproval(
       reviewer.decision !== "approve" || reviewer.reviewerId === record.createdBy ||
       !validTimestamp(reviewer.reviewedAt)) return false;
 
-  if (!Array.isArray(record.history) || record.history.length === 0) return false;
+  if (!Array.isArray(record.history) || record.history.length === 0 ||
+      !hasChronologicalHistory(record.history)) return false;
   const finalEvent = record.history[record.history.length - 1];
   if (!finalEvent || typeof finalEvent !== "object") return false;
   return finalEvent.version === record.version &&
