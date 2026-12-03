@@ -52,7 +52,7 @@ check("Tabligh overview remains discoverable through the existing sources",()=>{
 const editorial = {
  lessonId:"synthetic-lesson", version:1, status:"approved",
  source:{title:"Synthetic source",authorOrEditor:"Synthetic editor",publisher:"Synthetic publisher",
- edition:"Test edition",publicationYear:2020,locator:"Chapter 1",identifier:"TEST-001",
+ edition:"Test edition",publicationYear:2020,locator:"Chapter 1",identifier:"TEST-001",reference:"https://example.test/lesson-source",
  originalLanguage:"Arabic",representation:"translation",translator:"Synthetic translator"},
  reviewer:{reviewerId:"synthetic-reviewer",displayName:"Synthetic Reviewer",
  qualification:"Test-only qualification",institutionOrAuthority:"Test fixture",
@@ -89,4 +89,13 @@ check("server chat selector fails closed on Islamic lesson candidates without ed
  assert.equal(hasReviewedChatProvenance({...boy,category:"quran",provenance:"general-islamic"}),false);
 });
 
+check("server gate binds reviewer approval to exact lesson and source metadata",()=>{
+ const expected={lessonId:"synthetic-lesson",sourceTitle:"Synthetic source",sourceReference:"https://example.test/lesson-source"};
+ assert.equal(hasRequiredEditorialApproval("quran",editorial,expected),true);
+ assert.equal(hasRequiredEditorialApproval("quran",editorial,{...expected,lessonId:"different-lesson"}),false);
+ assert.equal(hasRequiredEditorialApproval("quran",editorial,{...expected,sourceReference:"https://example.test/other-source"}),false);
+});
+check("server gate rejects source-title substitution after approval",()=>{
+ assert.equal(hasQualifiedEditorialApproval({...editorial,source:{...editorial.source,title:"Different source"}},{lessonId:"synthetic-lesson",sourceTitle:"Synthetic source",sourceReference:"https://example.test/lesson-source"}),false);
+});
 console.log("Reviewed knowledge selection: "+passed+"/"+passed+" passed.");
