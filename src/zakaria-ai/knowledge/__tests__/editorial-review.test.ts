@@ -242,6 +242,14 @@ describe("lesson editorial review eligibility", () => {
     )).toThrow(/canonical transition timestamp/);
   });
 
+  it("rejects incomplete reviewer evidence before recording a decision", () => {
+    const pending = { ...approvedRecord, status: "pending-review" as const, reviewer: undefined };
+    expect(() => transitionEditorialStatus(
+      pending, "approved", reviewer.reviewerId, reviewer.reviewedAt, "Review complete",
+      { ...reviewer, qualification: " " },
+    )).toThrow(/Complete reviewer identity, qualification and decision evidence/);
+  });
+
   it("prevents authors from making any reviewer decision, not only approval", () => {
     const pending = { ...approvedRecord, status: "pending-review" as const, reviewer: undefined };
     for (const [status, decision] of [
