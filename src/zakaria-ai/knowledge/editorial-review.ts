@@ -81,6 +81,13 @@ function validTimestamp(value: unknown): value is string {
     new Date(value).toISOString() === value;
 }
 
+function followsHistory(history: EditorialEvent[], occurredAt: string): boolean {
+  if (!Array.isArray(history)) return false;
+  const previous = history[history.length - 1];
+  return !previous || (validTimestamp(previous.occurredAt) &&
+    Date.parse(occurredAt) >= Date.parse(previous.occurredAt));
+}
+
 export function validateLessonEditorialRecord(
   record: LessonEditorialRecord | undefined,
   expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string; content?: string },
@@ -180,8 +187,11 @@ export function transitionEditorialStatus(
   if (!TRANSITIONS[record.status].includes(next)) {
     throw new Error(`Invalid editorial transition: ${record.status} -> ${next}`);
   }
-  if (!nonBlank(actorId) || !nonBlank(note) || !Number.isFinite(Date.parse(occurredAt))) {
-    throw new Error("A valid actor, timestamp and transition note are required.");
+  if (!nonBlank(actorId) || !nonBlank(note) || !validTimestamp(occurredAt)) {
+    throw new Error("A valid actor, canonical ISO timestamp and transition note are required.");
+  }
+  if (!followsHistory(record.history, occurredAt)) {
+    throw new Error("Editorial events cannot predate the previous history event.");
   }
   const reviewerDecision = next === "approved" || next === "changes-requested" || next === "rejected";
   if (reviewerDecision) {
@@ -225,8 +235,11 @@ export function createRevisedLessonVersion(
   reviewedContent: string = record.reviewedContent,
 ): LessonEditorialRecord {
   if (record.status === "archived") throw new Error("Archived lessons cannot be revised.");
-  if (!nonBlank(actorId) || !nonBlank(note) || !Number.isFinite(Date.parse(occurredAt))) {
-    throw new Error("A valid actor, timestamp and revision note are required.");
+  if (!nonBlank(actorId) || !nonBlank(note) || !validTimestamp(occurredAt)) {
+    throw new Error("A valid actor, canonical ISO timestamp and revision note are required.");
+  }
+  if (!followsHistory(record.history, occurredAt)) {
+    throw new Error("Editorial events cannot predate the previous history event.");
   }
   const version = record.version + 1;
   return {
