@@ -50,8 +50,8 @@ export function TablighLearningPath() {
       )}
 
       {active ? (
-        <article className="v169-tabligh-topic" aria-live="polite">
-          <div className="v169-tabligh-topic-meta">
+        <article className="v169-tabligh-topic">
+          <div className="v169-tabligh-topic-meta" aria-live="polite">
             <span>{FRAMEWORK_OPTIONS.find(option => option.id === framework)?.label}</span>
             <span>Topic {activeIndex + 1} of {current.topics.length}</span>
           </div>
