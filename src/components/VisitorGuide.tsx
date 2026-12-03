@@ -52,6 +52,9 @@ const visitorTopics = [
 
 /** General visitor etiquette only; all building-specific details remain explicitly unverified. */
 export function VisitorGuide() {
+  const [completed, setCompleted] = useState<boolean[]>(() => visitorChecklist.map(() => false));
+  const count = completed.filter(Boolean).length;
+  const toggle = (index: number) => setCompleted((current) => current.map((value, i) => i === index ? !value : value));
   return (
     <section className="visitor-guide-section" id="visitor-guide" aria-labelledby="visitor-guide-heading">
       <div className="visitor-guide-inner">
