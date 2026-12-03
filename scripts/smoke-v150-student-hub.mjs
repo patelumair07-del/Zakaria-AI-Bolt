@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt } from "../src/features/student/study-hub.ts";
+import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt, nextPracticeTaskIndex } from "../src/features/student/study-hub.ts";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const view=read("src/components/StudentStudyHub.tsx");
 const app=read("src/App.tsx");
@@ -22,6 +22,7 @@ check("each track has descriptive text and subject",()=>assert.ok(STUDENT_TRACKS
 check("all track names are unique",()=>assert.equal(new Set(STUDENT_TRACKS.map(t=>t.title)).size,4));
 check("only known course IDs are valid",()=>{for(const t of STUDENT_TRACKS)assert.ok(isStudentTrack(t.id));assert.equal(isStudentTrack("biology"),false);assert.equal(isStudentTrack("__proto__"),false);});
 check("student track lookup matches fixed registry",()=>{for(const t of STUDENT_TRACKS)assert.equal(getStudentTrack(t.id),t);});
+check("next practice step advances in order and stops when all tasks are ticked",()=>{assert.deepEqual([[false,false,false],[true,false,false],[true,true,false],[true,true,true]].map(nextPracticeTaskIndex),[0,1,2,-1]);});
 check("Hifz includes sabaq/sabqi/manzil as planning, not grades",()=>assert.deepEqual(getStudentTrack("hifz").tasks.map(t=>t.split(":")[0]),["Sabaq","Sabqi","Manzil"]));
 check("Alim includes Arabic and teacher/source checks",()=>assert.match(JSON.stringify(getStudentTrack("alim")),/Arabic.*Hadith|Arabic grammar/));
 check("Sanatayn covers foundation subjects",()=>{for(const subject of ["Tafsir","Seerah","Aqeedah","Fiqh"])assert.match(JSON.stringify(getStudentTrack("sanatayn")),new RegExp(subject));});
@@ -36,6 +37,7 @@ check("course interface includes four real selectable buttons",()=>assert.match(
 check("selected course is exposed by pressed accessibility state",()=>assert.match(view,/aria-pressed=\{track === item\.id\}/));
 check("course switch preserves per-course checklist and reminder",()=>{assert.match(view,/setCourses\(previous=>/);assert.match(view,/const changeTrack=\(next:StudentTrack\)=>/);assert.match(view,/setTrack\(next\)/);});
 check("revision checklist is interactive and self-marked only",()=>assert.match(view,/onChange=\{event => \{\s*setCompleted/));
+check("study plan offers one clear next action and a non-assessment completion state",()=>{assert.match(view,/nextPracticeTaskIndex\(completed\)/);assert.match(view,/Mark next step complete/);assert.match(view,/This is your personal checklist, not an assessment/);assert.match(css,/\.v158-next-step button:focus-visible/);});
 check("device saving is opt-in and study prompts remain private",()=>{assert.doesNotMatch(view,/fetch\(|localStorage|indexedDB|MediaRecorder|speechRecognition|getUserMedia|audioContext/i);assert.match(view,/not grades, attendance records or a teacher/);assert.match(view,/toggleDeviceSave/);});
 check("reminder length limited and autocompletion disabled",()=>assert.match(view,/maxLength=\{90\} autoComplete="off"/));
 check("the optional lesson reminder is never part of AI prompts",()=>assert.match(view,/const question = buildStudentStudyPrompt\(track, action\);/));
