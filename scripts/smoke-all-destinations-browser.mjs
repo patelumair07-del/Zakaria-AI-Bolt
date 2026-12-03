@@ -184,12 +184,14 @@ const harness = `<script>
       };
       try {
         await openRoute("updates");
+        if (!await waitFor(() => document.querySelector(".zd-community-path-card button"), 120)) throw new Error("Community quick paths did not mount");
         const visitorAction = [...document.querySelectorAll(".zd-community-path-card button")].find(b => b.textContent.includes("Open visitor guide"));
         if (!visitorAction) throw new Error("visitor quick path missing");
         visitorAction.click();
         if (!await waitFor(() => location.hash === "#/tab/visitor", 120)) throw new Error("visitor quick path did not navigate");
         communityPathChecks++;
         await openRoute("updates");
+        if (!await waitFor(() => document.querySelector(".zd-community-path-card button"), 120)) throw new Error("Community quick paths did not remount");
         const familyAction = [...document.querySelectorAll(".zd-community-path-card button")].find(b => b.textContent.includes("Find education sources"));
         if (!familyAction || !document.getElementById("v154-network-heading")) throw new Error("education source quick path missing");
         familyAction.click();
@@ -199,6 +201,7 @@ const harness = `<script>
         }
         communityPathChecks++;
         await openRoute("updates");
+        if (!await waitFor(() => document.querySelector(".zd-community-path-card button"), 120)) throw new Error("Community quick paths did not remount for enquiry");
         const enquiryAction = [...document.querySelectorAll(".zd-community-path-card button")].find(b => b.textContent.includes("Prepare an enquiry"));
         if (!enquiryAction || !document.getElementById("zd-enquiry-title")) throw new Error("enquiry quick path missing");
         enquiryAction.click();
