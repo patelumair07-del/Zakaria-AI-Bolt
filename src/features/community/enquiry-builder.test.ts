@@ -35,6 +35,17 @@ describe("non-sending mosque and Rida enquiry builder", () => {
     expect(x.questions[0]).toMatch(/Who can explain/);
     expect(x.message).not.toContain("available SEND support");
   });
+  it("adds only bounded, sanitised optional context to the draft", () => {
+    const result=prepareCommunityEnquiry("zakaria-masjid","volunteer","  I can help on weekends.\\n\\u0000  ");
+    expect(result.message).toContain("A little more context: I can help on weekends.");
+    expect(result.message).not.toContain("\\u0000");
+    expect(result.message).not.toContain("\\n  ");
+  });
+  it("caps optional context at 240 characters", () => {
+    const result=prepareCommunityEnquiry("rida-girls","application","x".repeat(300));
+    expect(result.message).toContain("x".repeat(240));
+    expect(result.message).not.toContain("x".repeat(241));
+  });
   it("throws on unsupported institution or enquiry topic", () => {
     expect(()=>prepareCommunityEnquiry("unknown" as never,"application")).toThrow("Choose a listed institution and topic");
     expect(()=>prepareCommunityEnquiry("rida-boys","invalid" as never)).toThrow();
