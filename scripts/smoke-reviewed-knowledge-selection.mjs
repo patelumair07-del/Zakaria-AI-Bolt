@@ -50,7 +50,7 @@ check("Tabligh overview remains discoverable through the existing sources",()=>{
 });
 
 const editorial = {
- lessonId:"synthetic-lesson", version:1, status:"approved",
+ lessonId:"synthetic-lesson", createdBy:"synthetic-author", version:1, status:"approved",
  source:{title:"Synthetic source",authorOrEditor:"Synthetic editor",publisher:"Synthetic publisher",
  edition:"Test edition",publicationYear:2020,locator:"Chapter 1",identifier:"TEST-001",reference:"https://example.test/lesson-source",
  originalLanguage:"Arabic",representation:"translation",translator:"Synthetic translator"},
@@ -101,5 +101,10 @@ check("server gate rejects source-title substitution after approval",()=>{
 check("server gate fails closed on malformed or missing source metadata",()=>{
  assert.equal(hasQualifiedEditorialApproval({...editorial,source:undefined}),false);
  assert.equal(hasQualifiedEditorialApproval({...editorial,history:[null]}),false);
+});
+check("server gate rejects author self-approval",()=>{
+ const selfReview={...editorial,reviewer:{...editorial.reviewer,reviewerId:"synthetic-author"},
+ history:[{...editorial.history[0],actorId:"synthetic-author"}]};
+ assert.equal(hasQualifiedEditorialApproval(selfReview),false);
 });
 console.log("Reviewed knowledge selection: "+passed+"/"+passed+" passed.");
