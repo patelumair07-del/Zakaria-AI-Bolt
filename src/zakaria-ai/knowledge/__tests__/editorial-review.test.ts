@@ -153,7 +153,19 @@ describe("lesson editorial review eligibility", () => {
     expect(result.eligible).toBe(false);
     expect(result.errors).toContain("A non-empty source reference is required.");
   });
-  it("rejects approval when the reviewer is also the lesson author", () => {\n    const selfReview = { ...reviewer, reviewerId: "editor-test-01" };\n    const result = validateLessonEditorialRecord({ ...approvedRecord, reviewer: selfReview, history: [{\n      ...approvedRecord.history[0], actorId: "editor-test-01",\n    }] });\n    expect(result.eligible).toBe(false);\n    expect(result.errors).toContain("The lesson author cannot approve their own lesson.");\n    expect(() => transitionEditorialStatus(\n      { ...approvedRecord, status: "pending-review", reviewer: undefined },\n      "approved", "editor-test-01", reviewer.reviewedAt, "Self approval", selfReview,\n    )).toThrow(/cannot approve their own lesson/);\n  });\n  it("requires an explicit approval decision", () => {
+  it("rejects approval when the reviewer is also the lesson author", () => {
+    const selfReview = { ...reviewer, reviewerId: "editor-test-01" };
+    const result = validateLessonEditorialRecord({ ...approvedRecord, reviewer: selfReview, history: [{
+      ...approvedRecord.history[0], actorId: "editor-test-01",
+    }] });
+    expect(result.eligible).toBe(false);
+    expect(result.errors).toContain("The lesson author cannot approve their own lesson.");
+    expect(() => transitionEditorialStatus(
+      { ...approvedRecord, status: "pending-review", reviewer: undefined },
+      "approved", "editor-test-01", reviewer.reviewedAt, "Self approval", selfReview,
+    )).toThrow(/cannot approve their own lesson/);
+  });
+  it("requires an explicit approval decision", () => {
     expect(validateLessonEditorialRecord({
       ...approvedRecord,
       reviewer: { ...reviewer, decision: "request-changes" },
