@@ -29,7 +29,7 @@ export function prepareCommunityEnquiry(institution: CommunityInstitution, topic
   const org=COMMUNITY_INSTITUTIONS.find(x=>x.id===institution);
   const focus=COMMUNITY_TOPICS.find(x=>x.id===topic);
   if(!org||!focus)throw new Error("Choose a listed institution and topic");
-  const safeContext = context.replace(/[\\u0000-\\u001f\\u007f]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 240);
+  const safeContext = context.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 240);
   const questions=[
     focus.question,
     "Which official website or dated notice should I use to check the most current information?",
