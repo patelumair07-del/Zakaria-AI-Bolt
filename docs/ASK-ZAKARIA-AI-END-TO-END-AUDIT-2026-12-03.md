@@ -100,3 +100,5 @@ The Study together response mode now has a more explicit teaching contract, mirr
 - state when curated knowledge retrieval did not return a source instead of filling the gap with invented references.
 
 A source-contract regression check now asserts that the client and server contain the same teaching rule and that the server retains the explicit no-invented-source boundary. This is prompt guidance, not a guarantee that model output will always comply; the current-head CI runner problem still prevents a test-pass claim.
+
+The Study together option's visible description was also updated in English and Urdu to set the expectation that the answer may finish with an optional self-check question. The source-contract suite checks both language strings so the visible control does not promise a different learning experience from the server prompt.
