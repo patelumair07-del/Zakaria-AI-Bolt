@@ -111,7 +111,9 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
   };
   const savedCount=Object.values(courses).reduce((total,course)=>total+course.completed.filter(Boolean).length,0);
   const selected = getStudentTrack(track);
-  const nextTaskIndex = nextPracticeTaskIndex(completed);\n  const journey = getLearningJourney(track);\n  const nextJourneyIndex = nextLearningJourneyStage(journeyCompleted);
+  const nextTaskIndex = nextPracticeTaskIndex(completed);
+  const journey = getLearningJourney(track);
+  const nextJourneyIndex = nextLearningJourneyStage(journeyCompleted);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
   const morePracticeCount = cardDecisions.filter(item => item === "again").length;
