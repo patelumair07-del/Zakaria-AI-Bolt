@@ -23,7 +23,7 @@ describe("optional provider history transport boundary", () => {
     const result = prepareChatHistoryForTransport(history);
     expect(result).toHaveLength(CHAT_HISTORY_TRANSPORT_LIMIT);
     expect(result[0].content).toBe("turn-3");
-    expect(result.at(-1)?.content).toBe(`turn-${CHAT_HISTORY_TRANSPORT_LIMIT + 2}`);
+    expect(result[result.length - 1]?.content).toBe(`turn-${CHAT_HISTORY_TRANSPORT_LIMIT + 2}`);
   });
 
   it("drops malformed roles, oversized turns, empty content and unknown fields", () => {
