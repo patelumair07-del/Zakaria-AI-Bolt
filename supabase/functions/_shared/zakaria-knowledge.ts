@@ -368,7 +368,7 @@ export const VERIFIED_ZAKARIA_KNOWLEDGE = [
     title: "Six Points 6 — Da'wah and Tabligh",
     content: "Da'wah and Tabligh means inviting towards Allah and conveying Islamic teaching responsibly. Good practice includes learning before speaking, explaining clearly, listening, showing patience, using wisdom and good counsel, representing other beliefs fairly, and accepting that people may decline a conversation. It is not coercion, harassment, public shaming, manipulation or arguing to win. Do not spread unsourced stories, promise spiritual outcomes, or speak beyond one's knowledge. In a local mosque context, organise visits only through appropriate local arrangements, respect privacy and safeguarding, and never assume a jamaat, gasht or bayan is scheduled unless a current reliable source confirms it. Complex religious questions should go to a qualified scholar.",
     category: "tabligh", subcategory: "six-point-dawah-tabligh",
-    keywords: ["dawah", "da'wah", "tabligh", "tableegh", "sixth point", "inviting to Islam", "conveying Islam", "gasht", "jamaat", "bayan", "respectful dawah"],
+    keywords: ["dawah", "da'wah", "tabligh", "tableegh", "dawat", "dawat-e-illallah", "dawat e illallah", "daawat-e-illallah", "sixth point", "inviting to Islam", "conveying Islam", "gasht", "jamaat", "bayan", "respectful dawah"],
     provenance: "tabligh", sourceTitle: "Tablighi Jamaat educational resource — The Six Points of Tabligh",
     sourceReference: { kind: "url", url: "https://tablighi-jamaat.com/en/the-6-points-tabligh/" },
     verificationStatus: "verified", lastCheckedAt: latestCheckedAt, approved: true,
