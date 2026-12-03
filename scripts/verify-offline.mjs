@@ -174,7 +174,7 @@ const suites = [
   { file: "scripts/smoke-islamic-citation-safety.mjs", expected: 23 },
   { file: "scripts/smoke-islamic-topic-scope.mjs", expected: 82 },
   { file: "scripts/smoke-knowledge-provenance.mjs", expected: 14 },
-  { file: "scripts/smoke-reviewed-knowledge-selection.mjs", expected: 31 },
+  { file: "scripts/smoke-reviewed-knowledge-selection.mjs", expected: 38 },
   { file: "scripts/smoke-provider-response-validation.mjs", expected: 21 },
   { file: "scripts/smoke-source-validation-matrix.mjs", expected: 525 },
   { file: "scripts/smoke-source-validation-property-matrix.mjs", expected: 1500 },
