@@ -15,6 +15,7 @@ import "./styles/v164-focus-and-onboarding.css";
 import "./styles/v165-community-pathways.css";
 import "./styles/v166-family-learning-planner.css";
 import "./styles/v167-visitor-preparation.css";
+import "./styles/v167-learning-journeys.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
