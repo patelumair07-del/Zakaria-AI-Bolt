@@ -28,7 +28,7 @@ const suites = [
   { file: "scripts/smoke-v155-preserve-study.mjs", expected: 7 },
   { file: "scripts/smoke-v154-consolidation.mjs", expected: 24 },
   { file: "scripts/smoke-v153-original-vision.mjs", expected: 19 },
-  { file: "scripts/smoke-v151-chat-and-review.mjs", expected: 58 },
+  { file: "scripts/smoke-v151-chat-and-review.mjs", expected: 59 },
   { file: "scripts/smoke-v150-student-hub.mjs", expected: 75 },
   { file: "scripts/smoke-v149-simpler-website.mjs", expected: 33 },
   { file: "scripts/smoke-v148-staging-scope-readiness.mjs", expected: 21 },
