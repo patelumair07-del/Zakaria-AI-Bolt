@@ -137,6 +137,30 @@ describe("lesson editorial review eligibility", () => {
     }).eligible).toBe(false);
   });
 
+  it("binds approval history to the reviewer identity and exact decision timestamp", () => {
+    const mismatch = validateLessonEditorialRecord({
+      ...approvedRecord,
+      history: [{ ...approvedRecord.history[0], actorId: "different-reviewer" }],
+    });
+    expect(mismatch.eligible).toBe(false);
+    expect(mismatch.errors).toContain("The latest history event must match the explicit reviewer approval for the current version.");
+  });
+
+  it("requires the approval event to transition from pending review", () => {
+    const mismatch = validateLessonEditorialRecord({
+      ...approvedRecord,
+      history: [{ ...approvedRecord.history[0], from: "draft" }],
+    });
+    expect(mismatch.eligible).toBe(false);
+  });
+
+  it("requires a canonical ISO reviewer timestamp", () => {
+    const mismatch = validateLessonEditorialRecord({
+      ...approvedRecord,
+      reviewer: { ...reviewer, reviewedAt: "2026-12-03" },
+    });
+    expect(mismatch.eligible).toBe(false);
+  });
   it("does not allow approval without explicit reviewer evidence", () => {
     expect(() => transitionEditorialStatus(
       { ...approvedRecord, status: "pending-review", reviewer: undefined },
