@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt, nextPracticeTaskIndex, getSelfReviewCards, getLearningJourney, nextLearningJourneyStage, getStudyResources } from "../src/features/student/study-hub.ts";
+import { getStudyTopicGuides, getStudyTopicGuide, isStudyTopicGuide } from "../src/features/student/topic-guides.ts";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const view=read("src/components/StudentStudyHub.tsx");
 const app=read("src/App.tsx");
@@ -84,6 +85,20 @@ check("Alimiyyah and Sanatayn link to source study and qualified scholar questio
 check("beginner route offers Surah Practice and Qur'an reference checking",()=>assert.deepEqual(getStudyResources("foundations").map(item=>item.route),["surah","quran-references"]));
 check("study resource buttons navigate through the existing App route handler",()=>{assert.match(view,/onNavigate\(resource\.route\)/);assert.match(app,/onNavigate=\{handleNavigate\}/);assert.match(view,/Open \{resource\.title\}/);});
 check("linked study resource styling is loaded",()=>assert.match(main,/v167-study-resources\.css/));
+
+
+check("topic workbench provides four structured guides for every learner track",()=>{for(const t of STUDENT_TRACKS)assert.equal(getStudyTopicGuides(t.id).length,4);});
+check("topic guides have unique stable IDs and exactly three practical steps",()=>{for(const t of STUDENT_TRACKS){const guides=getStudyTopicGuides(t.id);assert.equal(new Set(guides.map(g=>g.id)).size,4);assert.ok(guides.every(g=>g.steps.length===3&&g.steps.every(step=>step.length>20)));}});
+check("Hifz topic workbench covers sabaq, sabqi, manzil and routine planning",()=>assert.deepEqual(getStudyTopicGuides("hifz").map(g=>g.id),["hifz-sabaq","hifz-sabqi","hifz-manzil","hifz-routine"]));
+check("Alimiyyah topic workbench covers Arabic, Hadith, Fiqh and Tafsir study methods",()=>assert.deepEqual(getStudyTopicGuides("alim").map(g=>g.id),["alim-arabic","alim-hadith","alim-fiqh","alim-tafsir"]));
+check("Sanatayn topic workbench covers Seerah, Aqeedah, Fiqh and Tafsir study methods",()=>assert.deepEqual(getStudyTopicGuides("sanatayn").map(g=>g.id),["sanatayn-seerah","sanatayn-aqeedah","sanatayn-fiqh","sanatayn-tafsir"]));
+check("beginner topic workbench covers Arabic, Naazirah, Tajweed feedback and lesson review",()=>assert.deepEqual(getStudyTopicGuides("foundations").map(g=>g.id),["beginner-arabic","beginner-reading","beginner-tajweed","beginner-lesson"]));
+check("topic prompts are fixed, bounded and do not invent citations or send user notes",()=>{for(const t of STUDENT_TRACKS)for(const g of getStudyTopicGuides(t.id)){assert.ok(g.chatPrompt.length<=500);assert.doesNotMatch(g.chatPrompt,/https?:\/\//);assert.match(g.chatPrompt,/Do not|Do not generate|Do not authenticate/);}});
+check("topic guide resolver cannot return another track's guide",()=>{assert.equal(getStudyTopicGuide("hifz","hifz-sabaq")?.track,"hifz");assert.equal(getStudyTopicGuide("alim","hifz-sabaq"),undefined);});
+check("topic guide validator rejects malformed or oversized prompts",()=>{const g=getStudyTopicGuides("hifz")[0];assert.ok(isStudyTopicGuide(g));assert.equal(isStudyTopicGuide({...g,steps:["bad"]}),false);assert.equal(isStudyTopicGuide({...g,chatPrompt:"x".repeat(501)}),false);});
+check("topic workbench selector, source boundary and prepared-chat action are rendered",()=>{assert.match(view,/v168-topic-select/);assert.match(view,/selectedTopicGuide\.sourceBoundary/);assert.match(view,/onPrepareChat\(selectedTopicGuide\.chatPrompt\)/);assert.match(view,/Review the prompt in chat before deciding whether to send it/);});
+check("topic selection stays in session state and resets on course change",()=>{assert.match(view,/useState\("hifz-sabaq"\)/);assert.match(view,/setTopicGuideId\(getStudyTopicGuides\(next\)\)\.id/);assert.doesNotMatch(view,/topicGuideId.*localStorage|savePracticeProgress\([^)]*topicGuideId/);});
+check("topic workbench styles are loaded by the React entry point",()=>assert.match(main,/v168-topic-workbench\.css/));
 
 let passed=0;
 for(const t of checks){t.action(); console.log("PASS v150 "+(++passed)+": "+t.title)}
