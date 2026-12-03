@@ -149,7 +149,7 @@ describe("trusted Islamic editorial reviewer authorisation", () => {
     );
     expect(approved.status).toBe("approved");
     expect(approved.reviewer?.reviewerId).toBe("reviewer-02");
-    expect(approved.history.at(-1)?.actorId).toBe("reviewer-02");
+    expect(approved.history[approved.history.length - 1]?.actorId).toBe("reviewer-02");
     expect(() => transitionWithAuthorisedReviewer(
       pendingLesson, "approved", "ordinary-user", decision.reviewedAt,
       "Should fail.", decision, membership,
