@@ -5,11 +5,11 @@ import { StudyFocusTimer } from "./StudyFocusTimer";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
 
 type CourseSession = {
- completed:boolean[]; reference:string; flashcardVisible:boolean; cardIndex:number;
- cardDecisions:(ReviewDecision|null)[]; reviewFinished:boolean;
+ completed:boolean[]; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
+ flashcardVisible:boolean; cardIndex:number; cardDecisions:(ReviewDecision|null)[]; reviewFinished:boolean;
 };
 function emptyCourse():CourseSession{
- return {completed:[false,false,false],reference:"",flashcardVisible:false,cardIndex:0,cardDecisions:[null,null,null],reviewFinished:false};
+ return {completed:[false,false,false],reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:[null,null,null],reviewFinished:false};
 }
 function initialCourses():Record<StudentTrack,CourseSession>{
  return {hifz:emptyCourse(),alim:emptyCourse(),sanatayn:emptyCourse(),foundations:emptyCourse()};
@@ -37,7 +37,7 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
   const leavingRef=useRef(false);
   const crossTabPausedRef=useRef(false);
   const [notice,setNotice]=useState("");
-  const {completed,reference,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
+  const {completed,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
   const updateCourse=<K extends keyof CourseSession,>(field:K,action:SetStateAction<CourseSession[K]>)=>{
     setCourses(previous=>{
       const course=previous[track];
@@ -47,6 +47,10 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
   };
   const setCompleted=(value:SetStateAction<boolean[]>)=>updateCourse("completed",value);
   const setReference=(value:SetStateAction<string>)=>updateCourse("reference",value);
+  const setHifzPortion=(portion:keyof CourseSession["hifzPortions"],value:string)=>{
+    updateCourse("hifzPortions",previous=>({...previous,[portion]:value.slice(0,90)}));
+    setNotice("");
+  };
   const setFlashcardVisible=(value:SetStateAction<boolean>)=>updateCourse("flashcardVisible",value);
   const setCardIndex=(value:SetStateAction<number>)=>updateCourse("cardIndex",value);
   const setCardDecisions=(value:SetStateAction<(ReviewDecision|null)[]>)=>updateCourse("cardDecisions",value);
@@ -224,14 +228,34 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
             }}>{nextTaskIndex >= 0 ? "Mark next step complete" : "Reset practice steps"}</button>
           </div>
           <p className="v150-study-progress" role="status">{completed.filter(Boolean).length} of {selected.tasks.length} practice steps ticked — no streaks or ranking.</p>
-          <label className="v150-study-label" htmlFor="v150-study-reference">Optional portion or lesson reminder</label>
-          <input id="v150-study-reference" type="text" value={reference}
-            onChange={event => { setReference(event.target.value); setNotice(""); }}
-            maxLength={90} autoComplete="off" placeholder="e.g. teacher-assigned lesson or surah reference" />
-          <p className="v150-study-hint">Your reminder stays on this open page only. It isn't added to an AI question or uploaded.</p>
+          {track === "hifz" ? (
+            <fieldset className="v158-hifz-portions">
+              <legend className="v150-study-label">Optional Hifz portion reminders</legend>
+              <p className="v150-study-hint">Keep track of the portions your teacher assigned. These are private to this open page.</p>
+              <label className="v150-study-label" htmlFor="v158-hifz-sabaq">Sabaq · new portion</label>
+              <input id="v158-hifz-sabaq" type="text" value={hifzPortions.sabaq} maxLength={90} autoComplete="off"
+                onChange={event=>setHifzPortion("sabaq",event.target.value)} placeholder="Teacher-assigned new portion" />
+              <label className="v150-study-label" htmlFor="v158-hifz-sabqi">Sabqi · recent revision</label>
+              <input id="v158-hifz-sabqi" type="text" value={hifzPortions.sabqi} maxLength={90} autoComplete="off"
+                onChange={event=>setHifzPortion("sabqi",event.target.value)} placeholder="Recent portions to revisit" />
+              <label className="v150-study-label" htmlFor="v158-hifz-manzil">Manzil · older revision</label>
+              <input id="v158-hifz-manzil" type="text" value={hifzPortions.manzil} maxLength={90} autoComplete="off"
+                onChange={event=>setHifzPortion("manzil",event.target.value)} placeholder="Older portions to revise" />
+            </fieldset>
+          ) : (
+            <>
+              <label className="v150-study-label" htmlFor="v150-study-reference">Optional lesson reminder</label>
+              <input id="v150-study-reference" type="text" value={reference}
+                onChange={event => { setReference(event.target.value); setNotice(""); }}
+                maxLength={90} autoComplete="off" placeholder="e.g. teacher-assigned lesson or topic" />
+            </>
+          )}
+          <p className="v150-study-hint">Reminders stay in this open page only. They are not added to AI questions, saved to browser storage or uploaded.</p>
           <button type="button" className="v150-reset-btn" onClick={() => {
-            setCompleted([false, false, false]); setReference(""); restartReview();
-            setNotice("Session checklist, reminder and self-review cleared.");
+            setCompleted([false, false, false]); setReference("");
+            updateCourse("hifzPortions",{sabaq:"",sabqi:"",manzil:""});
+            restartReview();
+            setNotice("Session checklist, portion reminders and self-review cleared.");
           }}>Clear this session</button>
           </section>
 
