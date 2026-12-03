@@ -127,3 +127,51 @@ export function nextSelfReviewIndex(
   }
   return -1;
 }
+
+
+/**
+ * A flexible self-study route, not a formal syllabus or timetable.
+ * Stage completion is a learner's own planning signal, never a grade.
+ */
+export type LearningJourneyStage = {
+  id: string;
+  title: string;
+  purpose: string;
+  activity: string;
+  checkpoint: string;
+};
+const LEARNING_JOURNEYS: Record<StudentTrack, readonly LearningJourneyStage[]> = {
+  hifz: [
+    {id:"prepare",title:"Agree your revision focus",purpose:"Choose a teacher-assigned portion and a realistic amount of time.",activity:"Write down the surah or portion your teacher asked you to prepare.",checkpoint:"Confirm the portion and target with your Qur'an teacher."},
+    {id:"new-learning",title:"Work on the new portion",purpose:"Keep new memorisation focused and manageable.",activity:"Practise the assigned sabaq in short sections using your teacher's method.",checkpoint:"Ask your teacher to listen and correct the new portion."},
+    {id:"recent-review",title:"Reconnect recent portions",purpose:"Keep recently learned material active alongside new work.",activity:"Review the sabqi portions on the schedule agreed with your teacher.",checkpoint:"Ask which recent portions need more attention."},
+    {id:"older-review",title:"Maintain older memorisation",purpose:"Give older portions a deliberate place in your routine.",activity:"Revise the manzil portion selected with your teacher and note what needs another session.",checkpoint:"Review the balance of sabaq, sabqi and manzil with your teacher."},
+  ],
+  alim: [
+    {id:"orient",title:"Orient to your assigned text",purpose:"Know the lesson, edition and learning outcome your teacher set.",activity:"Record the exact book, chapter or lesson reference from your class.",checkpoint:"Check the scope and terminology with your teacher."},
+    {id:"understand",title:"Build understanding",purpose:"Work through one concept before moving to the next.",activity:"Summarise one rule or argument in your own words and keep its source reference.",checkpoint:"Ask your teacher to clarify any step you cannot justify from the text."},
+    {id:"connect",title:"Connect evidence and context",purpose:"Notice how wording, context and scholarly explanation relate.",activity:"Prepare one question about a source, definition or difference in explanation.",checkpoint:"Discuss the question with a qualified teacher; do not rely on an AI guess for a ruling."},
+    {id:"consolidate",title:"Consolidate and revisit",purpose:"Turn the lesson into useful revision material.",activity:"Create a short set of questions from your assigned material and revisit them later.",checkpoint:"Check your summary against the class text and teacher's explanation."},
+  ],
+  sanatayn: [
+    {id:"orient",title:"Set the lesson context",purpose:"Start from the actual lesson and source selected by your teacher.",activity:"Note the topic, assigned reading and one question you want answered.",checkpoint:"Confirm the lesson scope with your teacher."},
+    {id:"understand",title:"Understand the main ideas",purpose:"Separate key terms, explanations and examples.",activity:"Write a short summary of one idea from the assigned material.",checkpoint:"Check the summary and terminology with your teacher."},
+    {id:"source",title:"Check sources and context",purpose:"Keep source text distinct from translation or commentary.",activity:"Record the source or edition used and mark uncertain details as questions.",checkpoint:"Ask your teacher to resolve uncertainty rather than filling gaps by guessing."},
+    {id:"revise",title:"Revisit and explain",purpose:"Strengthen recall without treating a checklist as an assessment.",activity:"Explain the lesson's main idea aloud or in notes, then revisit the assigned text.",checkpoint:"Ask for feedback on your understanding at the next lesson."},
+  ],
+  foundations: [
+    {id:"start",title:"Choose one small learning goal",purpose:"Keep beginner practice focused and teacher-guided.",activity:"Choose one assigned reading, tajweed point or Arabic concept.",checkpoint:"Ask your teacher what to prioritise first."},
+    {id:"practise",title:"Practise in short sessions",purpose:"Build consistency without rushing through unfamiliar material.",activity:"Repeat the teacher-assigned exercise and note where you hesitate.",checkpoint:"Have a qualified teacher listen to recitation and correct pronunciation."},
+    {id:"understand",title:"Connect words and meaning",purpose:"Develop understanding alongside reading practice.",activity:"Review a small vocabulary set or grammar point from your lesson.",checkpoint:"Check meanings and examples against your teacher's material."},
+    {id:"review",title:"Review and ask for feedback",purpose:"Use mistakes as questions for the next lesson.",activity:"Bring one specific question or difficult example to your next session.",checkpoint:"Ask your teacher to confirm what to practise next; text AI cannot certify tajweed."},
+  ],
+};
+
+export function getLearningJourney(track: StudentTrack): readonly LearningJourneyStage[] {
+  return LEARNING_JOURNEYS[track];
+}
+
+/** Return the first stage not yet ticked, or -1 when the learner has ticked all stages. */
+export function nextLearningJourneyStage(completed: readonly boolean[]): number {
+  return completed.findIndex(done => !done);
+}
