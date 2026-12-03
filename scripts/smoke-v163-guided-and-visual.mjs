@@ -44,7 +44,10 @@ test("Community enquiries offer six institutions and six safe topics",()=>{
 test("Community enquiry UI uses real local forms without sending data",()=>{
   const src=read("src/components/CommunityEnquiryPrep.tsx");
   assert.match(src,/id="zd-enquiry-institution"/);assert.match(src,/id="zd-enquiry-topic"/);
-  assert.match(src,/await navigator.clipboard.writeText\(prepared.message\)/);
+  assert.match(src,/await navigator.clipboard.writeText\(draft\)/);
+  assert.match(src,/id="zd-enquiry-context"/);assert.match(src,/id="zd-enquiry-draft"/);
+  assert.match(src,/setDraft\(event.target.value\)/);assert.match(src,/Reset draft/);
+  assert.match(src,/cleared when you leave/);
   assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|sendBeacon|submitReviewProposal/);
 });
 test("Community enquiry provides manual-copy fallback and verified-source caveat",()=>{
