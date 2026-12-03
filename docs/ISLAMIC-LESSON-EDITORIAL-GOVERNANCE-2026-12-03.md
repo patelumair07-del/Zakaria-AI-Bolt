@@ -18,7 +18,7 @@ For the four lesson categories above, knowledge retrieval now requires an explic
 - An explicit approve decision.
 - An editorial history whose latest event approves the same current version.
 
-Missing or incomplete editorial evidence fails closed in both the client knowledge retrieval layer and the Supabase Edge Function's shared server-side source selector. Both gates bind the approval to the lesson ID and exact source title/reference. The server-side gate independently checks that the latest approval event matches the reviewer identity, version and exact ISO timestamp. Existing non-Islamic directory records are not forced into the religious review schema. The Tabligh pathway remains under its existing source/provenance handling and is not reclassified as one of the four currently empty lesson modules.
+Missing or incomplete editorial evidence fails closed in both the client knowledge retrieval layer and the Supabase Edge Function's shared server-side source selector. Both gates bind the approval to the lesson ID and exact source title/reference, and reject author self-approval. The server-side gate independently checks that the latest approval event matches the reviewer identity, version and exact ISO timestamp. Existing non-Islamic directory records are not forced into the religious review schema. The Tabligh pathway remains under its existing source/provenance handling and is not reclassified as one of the four currently empty lesson modules.
 
 ## Workflow states
 
