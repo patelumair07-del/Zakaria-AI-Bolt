@@ -21,8 +21,8 @@ const harness=String.raw`<script>
   if(!ready){end("fail","timer-not-mounted");return}
   const box=document.querySelector(".zd-focus"),clock=box.querySelector("[role=timer]"),status=box.querySelector("[role=status]");
   const buttons=()=>[...box.querySelectorAll("button")],find=t=>buttons().find(b=>b.textContent.trim()===t);
-  const choose=n=>find(n+" minutes"),storage=()=>JSON.stringify([localStorage,sessionStorage].map(s=>Object.keys(s).sort().map(k=>[k,s.getItem(k)])));
-  const before=storage();
+  const choose=n=>find(n+" minutes"),storageState=()=>Object.fromEntries(["localStorage","sessionStorage"].map(name=>[name,Object.fromEntries(Object.keys(window[name]).sort().map(k=>[k,window[name].getItem(k)]))]));
+  const before=JSON.stringify(storageState());
   if(clock.textContent.trim()!=="10:00"||!box.textContent.includes("OPTIONAL")||!box.textContent.includes("NO STREAKS")){end("fail","initial-state");return}
   if(!choose(10)||!choose(15)||!choose(25)){end("fail","duration-options");return}
   choose(10).click();
@@ -41,7 +41,8 @@ const harness=String.raw`<script>
   Object.defineProperty(document,"hidden",{configurable:true,value:false});find("Reset").click();
   if(!await wait(()=>clock.textContent.trim()==="05:00"&&status.textContent.includes("Ready when you are"))){end("fail","reset");return}
   const bar=box.querySelector("[role=progressbar]");
-  if(storage()!==before){end("fail","storage-mutated");return}
+  const after=JSON.stringify(storageState());
+  if(after!==before){const b=JSON.parse(before),a=JSON.parse(after),changed=[];for(const area of ["localStorage","sessionStorage"]){for(const key of new Set([...Object.keys(b[area]),...Object.keys(a[area])]))if(b[area][key]!==a[area][key])changed.push(area+":"+key)}end("fail","storage-mutated:"+changed.join(","));return}
   if(!bar||bar.getAttribute("aria-valuemin")!=="0"||bar.getAttribute("aria-valuemax")!=="100"||clock.getAttribute("aria-live")!=="off"||!status){end("fail","accessibility-semantics");return}
   end("pass","duration;countdown;pause;resume;hidden-tab-pause;reset;storage-unchanged;accessibility");
  }
