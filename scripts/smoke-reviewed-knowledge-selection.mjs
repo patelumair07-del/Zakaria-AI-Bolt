@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { VERIFIED_ZAKARIA_KNOWLEDGE as records } from "../supabase/functions/_shared/zakaria-knowledge.ts";
 import { hasReviewedChatProvenance, rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, resolveKnowledgeSearchQuestion } from "../supabase/functions/_shared/knowledge-selection.ts";
 import { hasQualifiedEditorialApproval, hasRequiredEditorialApproval } from "../supabase/functions/_shared/editorial-review.ts";
+import { parseChatKnowledgeSources } from "../src/features/chat/source-validation.ts";
 const boys="rida-boys-high-school-profile", girls="rida-girls-high-school-profile", nursery="rida-early-years-nursery-profile", directory="zakaria-rida-education-listing";
 const ids=(q,docs=records)=>rankReviewedChatKnowledge(q,docs).map(x=>x.doc.id);
 const boy=records.find(x=>x.id===boys);
@@ -71,6 +72,35 @@ check("retrieval query resolution is bounded and ignores blank history entries",
 });
 
 
+
+check("reviewed knowledge context is returned as explicit display metadata",()=>{
+ const sources=[{title:"Official contact details",sourceUrl:"https://www.zakariamasjid.org.uk/contact",checkedAt:"2026-10-22"}];
+ assert.deepEqual(parseChatKnowledgeSources(sources),sources);
+});
+check("reviewed context links reject unapproved hosts",()=>{
+ assert.deepEqual(parseChatKnowledgeSources([{title:"Fake",sourceUrl:"https://example.com/fake",checkedAt:"2026-10-22"}]),[]);
+});
+check("reviewed context links reject URL credentials, ports, queries and fragments",()=>{
+ for(const sourceUrl of ["https://user@www.zakariamasjid.org.uk/contact","https://www.zakariamasjid.org.uk:444/contact","https://www.zakariamasjid.org.uk/contact?next=https://example.com","https://www.zakariamasjid.org.uk/contact#section"])
+  assert.deepEqual(parseChatKnowledgeSources([{title:"Official",sourceUrl,checkedAt:"2026-10-22"}]),[]);
+});
+check("reviewed context metadata rejects invalid dates and oversized titles",()=>{
+ assert.deepEqual(parseChatKnowledgeSources([{title:"Official",sourceUrl:"https://www.zakariamasjid.org.uk/contact",checkedAt:"2026-02-31"},{title:"x".repeat(161),sourceUrl:"https://www.zakariamasjid.org.uk/contact",checkedAt:"2026-10-22"}]),[]);
+});
+check("reviewed context metadata is capped and deduplicated",()=>{
+ const source={title:"Official",sourceUrl:"https://www.zakariamasjid.org.uk/contact",checkedAt:"2026-10-22"};
+ assert.equal(parseChatKnowledgeSources([source,source,{...source,sourceUrl:"https://rbhs.org.uk/"},{...source,sourceUrl:"https://rghs.org.uk/"},{...source,sourceUrl:"https://ridanursery.org.uk/"}]).length,3);
+});
+check("edge response carries source metadata only when reviewed context was supplied",()=>{
+ assert.ok(edgeSource.includes("sources: knowledgeSources"));
+ assert.ok(edgeSource.includes("!citationFallback && knowledgeSources.length > 0"));
+ assert.ok(edgeSource.includes("const sources = ranked.flatMap"));
+});
+check("chat UI labels supplied context without claiming answer-level verification",async()=>{
+ const chatSource=await readFile(new URL("../src/components/ChatSection.tsx",import.meta.url),"utf8");
+ assert.ok(chatSource.includes("Reviewed context supplied to the AI"));
+ assert.ok(chatSource.includes("does not identify which individual claims came from each record"));
+});
 
 check("Study together UI explains the optional active-recall finish in English and Urdu",()=>{
  assert.ok(answerModeCopySource.includes("recap and optional self-check"));
