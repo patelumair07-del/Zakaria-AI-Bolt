@@ -17,6 +17,7 @@ import "./styles/v166-family-learning-planner.css";
 import "./styles/v167-visitor-preparation.css";
 import "./styles/v167-learning-journeys.css";
 import "./styles/v167-study-resources.css";
+import "./styles/v168-topic-workbench.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
