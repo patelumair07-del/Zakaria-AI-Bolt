@@ -82,6 +82,11 @@ check("server gate rejects a backdated or mismatched approval timestamp",()=>{
  assert.equal(hasQualifiedEditorialApproval({...editorial,history:[{...editorial.history[0],occurredAt:"2026-12-02T10:00:00.000Z"}]}),false);
  assert.equal(hasQualifiedEditorialApproval({...editorial,reviewer:{...editorial.reviewer,reviewedAt:"2026-12-03"}}),false);
 });
+check("server gate rejects out-of-order earlier editorial history events",()=>{
+ const earlier={version:1,from:"draft",to:"pending-review",actorId:"synthetic-author",
+  occurredAt:"2026-12-03T10:01:00.000Z",note:"Synthetic submission event"};
+ assert.equal(hasQualifiedEditorialApproval({...editorial,history:[earlier,editorial.history[0]]}),false);
+});
 check("server gate rejects a history event that does not transition from pending review",()=>{
  assert.equal(hasQualifiedEditorialApproval({...editorial,history:[{...editorial.history[0],from:"draft"}]}),false);
 });
