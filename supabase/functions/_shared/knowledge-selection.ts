@@ -46,7 +46,11 @@ function words(value: string): string[] {
 }
 
 export function hasReviewedChatProvenance(doc: Candidate): boolean {
-  if (!hasRequiredEditorialApproval(doc.category, doc.editorialReview)) return false;
+  if (!hasRequiredEditorialApproval(doc.category, doc.editorialReview, {
+    lessonId: doc.id,
+    sourceTitle: doc.sourceTitle,
+    sourceReference: doc.sourceReference?.kind === "url" ? doc.sourceReference.url : doc.sourceReference?.reference,
+  })) return false;
   if (doc.approved !== true || doc.verificationStatus !== "verified" ||
       !doc.approvedBy?.trim() || !doc.sourceTitle?.trim() ||
       !doc.title?.trim() || !doc.content?.trim() ||
