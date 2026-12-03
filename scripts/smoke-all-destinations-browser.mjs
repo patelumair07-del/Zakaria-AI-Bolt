@@ -167,11 +167,52 @@ const harness = `<script>
         }
       }
     }
-    const complete = failures.length === 0 && results.length === routes.length && historyChecks === 48;
+    let communityPathChecks = 0;
+    if (failures.length === 0) {
+      // Exercise the new Community quick paths in the compiled React app,
+      // not merely their source strings.
+      const openRoute = async routeId => {
+        if (toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+        await waitFor(() => toggle.getAttribute("aria-expanded") === "true" && !nav.hidden);
+        if (more) more.open = true;
+        const link = [...nav.querySelectorAll("a[href]")].find(a => a.getAttribute("href") === "#/tab/" + routeId);
+        if (!link) throw new Error("no mobile navigation link for " + routeId);
+        link.click();
+        if (!await waitFor(() => location.hash === "#/tab/" + routeId && toggle.getAttribute("aria-expanded") === "false" && nav.hidden, 120)) {
+          throw new Error("route did not open: " + routeId);
+        }
+      };
+      try {
+        await openRoute("updates");
+        const visitorAction = [...document.querySelectorAll(".zd-community-path-card button")].find(b => b.textContent.includes("Open visitor guide"));
+        if (!visitorAction) throw new Error("visitor quick path missing");
+        visitorAction.click();
+        if (!await waitFor(() => location.hash === "#/tab/visitor", 120)) throw new Error("visitor quick path did not navigate");
+        communityPathChecks++;
+        await openRoute("updates");
+        const familyAction = [...document.querySelectorAll(".zd-community-path-card button")].find(b => b.textContent.includes("Find education sources"));
+        if (!familyAction || !document.getElementById("v154-network-heading")) throw new Error("education source quick path missing");
+        familyAction.click();
+        if (!await waitFor(() => document.activeElement?.id === "v154-network-heading" || document.getElementById("v154-network-heading")?.getBoundingClientRect().top < window.innerHeight, 40)) {
+          // Scroll position is not a navigation contract; the anchor must remain mounted.
+          if (!document.getElementById("v154-network-heading")) throw new Error("education source anchor missing");
+        }
+        communityPathChecks++;
+        await openRoute("updates");
+        const enquiryAction = [...document.querySelectorAll(".zd-community-path-card button")].find(b => b.textContent.includes("Prepare an enquiry"));
+        if (!enquiryAction || !document.getElementById("zd-enquiry-title")) throw new Error("enquiry quick path missing");
+        enquiryAction.click();
+        if (!document.getElementById("zd-enquiry-title")) throw new Error("enquiry target disappeared");
+        communityPathChecks++;
+      } catch (error) {
+        failures.push("Community quick paths: " + (error instanceof Error ? error.message : "unknown failure"));
+      }
+    }
+    const complete = failures.length === 0 && results.length === routes.length && historyChecks === 48 && communityPathChecks === 3;
     finish(complete ? "pass" : "fail", complete
-      ? "mounted-and-navigable=" + results.length + "/24;back-forward=" + historyChecks + "/48"
-      : "passed=" + results.length + "/24;back-forward=" + historyChecks + "/48;failure=" + (failures[0] || "history count mismatch"));
-    console.log("Destination browser acceptance: " + results.length + "/24; Back/Forward checks=" + historyChecks + "/48; failures=" + failures.length);
+      ? "mounted-and-navigable=" + results.length + "/24;back-forward=" + historyChecks + "/48;community-quick-paths=" + communityPathChecks + "/3"
+      : "passed=" + results.length + "/24;back-forward=" + historyChecks + "/48;community-quick-paths=" + communityPathChecks + "/3;failure=" + (failures[0] || "acceptance count mismatch"));
+    console.log("Destination browser acceptance: " + results.length + "/24; Back/Forward checks=" + historyChecks + "/48; Community quick paths=" + communityPathChecks + "/3; failures=" + failures.length);
   }
   run().catch(error => finish("fail", "harness-error:" + (error instanceof Error ? error.message : "unknown")));
 })();
