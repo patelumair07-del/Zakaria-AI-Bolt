@@ -36,6 +36,8 @@ const cases = [
   ['Prophet Yusuf story allowed', 'Tell me about Prophet Yusuf and his brothers', undefined, true],
   ['Masjid services enquiry allowed', 'What services does Zakaria Masjid offer?', undefined, true],
   ["Da'wah education allowed", "How can I give da'wah with wisdom?", undefined, true],
+  ["Dawat-e-Illallah transliteration allowed", "What is Dawat-e-Illallah?", undefined, true],
+  ["Daawat e Illallah transliteration allowed", "Explain daawat e illallah", undefined, true],
   ['Deen question allowed', 'How can I strengthen my Deen?', undefined, true],
   ['Bare supported collection-number lookup allowed', 'Bukhari 1', undefined, true],
   ['Bare Sunan collection-number lookup allowed', 'Abu Dawud 3', undefined, true],
