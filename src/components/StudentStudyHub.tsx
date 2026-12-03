@@ -3,6 +3,7 @@ import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progress
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { StudyFocusTimer } from "./StudyFocusTimer";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, getLearningJourney, nextLearningJourneyStage, getStudyResources, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction, type StudyResourceRoute } from "../features/student/study-hub";
+import { getStudyTopicGuides } from "../features/student/topic-guides";
 
 type CourseSession = {
  completed:boolean[]; journeyCompleted:boolean[]; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
@@ -32,6 +33,7 @@ function restoredCourses(accountId: string | null): Record<StudentTrack, CourseS
 }
 export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, isPageActive = false }: { onPrepareChat: (prompt: string) => void; onNavigate: (section: StudyResourceRoute) => void; accountId?: string | null; isPageActive?: boolean }) {
   const [track,setTrack]=useState<StudentTrack>("hifz");
+  const [topicGuideId,setTopicGuideId]=useState("hifz-sabaq");
   const [courses,setCourses]=useState<Record<StudentTrack,CourseSession>>(() => restoredCourses(accountId));
   const [saveCheckmarks,setSaveCheckmarks]=useState(() => readPracticeProgress(getPracticeStorage(),accountId) !== null);
   const leavingRef=useRef(false);
@@ -114,6 +116,8 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const nextTaskIndex = nextPracticeTaskIndex(completed);
   const journey = getLearningJourney(track);
   const resources = getStudyResources(track);
+  const topicGuides = getStudyTopicGuides(track);
+  const selectedTopicGuide = topicGuides.find(guide=>guide.id===topicGuideId) ?? topicGuides[0];
   const nextJourneyIndex = nextLearningJourneyStage(journeyCompleted);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
@@ -121,7 +125,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
 
   const changeTrack=(next:StudentTrack)=>{
     // Preserve each course's checklist, reminder and self-review independently.
-    if(next===track)return;setTrack(next);setNotice("");
+    if(next===track)return;setTrack(next);setTopicGuideId(getStudyTopicGuides(next)[0].id);setNotice("");
   };
   const markCard = (decision: ReviewDecision) => {
     // Personal confidence labels only; no answers are graded or submitted.
@@ -229,6 +233,33 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
           </button>
         </div>
         <p className="v167-journey-privacy">This route is temporary page-session progress. It is not included in the optional saved course checkmarks, sent to AI or uploaded.</p>
+      </section>
+      <section className="v168-topic-workbench" aria-labelledby="v168-topic-workbench-title">
+        <div className="v168-topic-heading">
+          <div>
+            <p className="full-page-kicker">TOPIC WORKBENCH</p>
+            <h3 id="v168-topic-workbench-title">Study one topic properly</h3>
+            <p>Choose a study guide for this learning route. These guides help you work with assigned material; they are not lessons, rulings or an official syllabus.</p>
+          </div>
+          <label htmlFor="v168-topic-select">Study topic
+            <select id="v168-topic-select" value={selectedTopicGuide.id} onChange={event=>setTopicGuideId(event.target.value)}>
+              {topicGuides.map(guide=><option key={guide.id} value={guide.id}>{guide.title}</option>)}
+            </select>
+          </label>
+        </div>
+        <article className="v168-topic-card" aria-live="polite">
+          <h4>{selectedTopicGuide.title}</h4>
+          <p className="v168-topic-outcome">{selectedTopicGuide.outcome}</p>
+          <h5>Work through it</h5>
+          <ol>{selectedTopicGuide.steps.map((step,index)=><li key={index}>{step}</li>)}</ol>
+          <div className="v168-topic-teacher">
+            <strong>Question for your teacher</strong>
+            <p>{selectedTopicGuide.teacherQuestion}</p>
+          </div>
+          <p className="v168-topic-boundary"><strong>Source boundary:</strong> {selectedTopicGuide.sourceBoundary}</p>
+          <button type="button" onClick={()=>onPrepareChat(selectedTopicGuide.chatPrompt)}>Prepare this topic in Ask Zakaria AI <span aria-hidden="true">→</span></button>
+          <p className="v168-topic-privacy">Only the fixed study prompt is prepared. Your notes, selected source and private reminders are not sent. Review the prompt in chat before deciding whether to send it.</p>
+        </article>
       </section>
       <section className="v167-study-resources" aria-labelledby="v167-study-resources-title">
         <p className="full-page-kicker">CONNECTED STUDY TOOLS</p>
