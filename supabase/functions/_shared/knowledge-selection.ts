@@ -1,3 +1,5 @@
+import { hasRequiredEditorialApproval, type ServerEditorialReview } from "./editorial-review.ts";
+
 /**
  * Shared server-side source selection for the existing community knowledge.
  * Review metadata is a gate, not evidence of scholarly or institutional approval.
@@ -15,6 +17,7 @@ interface Candidate {
   sourceTitle: string;
   lastCheckedAt: string;
   sourceReference: { kind: string; url?: string; reference?: string };
+  editorialReview?: ServerEditorialReview;
 }
 
 const RIDA_DIRECTORY = "zakaria-rida-education-listing";
@@ -43,6 +46,7 @@ function words(value: string): string[] {
 }
 
 export function hasReviewedChatProvenance(doc: Candidate): boolean {
+  if (!hasRequiredEditorialApproval(doc.category, doc.editorialReview)) return false;
   if (doc.approved !== true || doc.verificationStatus !== "verified" ||
       !doc.approvedBy?.trim() || !doc.sourceTitle?.trim() ||
       !doc.title?.trim() || !doc.content?.trim() ||
