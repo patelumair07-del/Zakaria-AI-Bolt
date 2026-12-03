@@ -73,6 +73,11 @@ function nonBlank(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function validTimestamp(value: unknown): value is string {
+  return typeof value === "string" && Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString() === value;
+}
+
 export function validateLessonEditorialRecord(record: LessonEditorialRecord | undefined): EditorialValidation {
   const errors: string[] = [];
   if (!record) return { eligible: false, errors: ["Editorial record is missing."] };
@@ -121,7 +126,7 @@ export function validateLessonEditorialRecord(record: LessonEditorialRecord | un
     ] as const) {
       if (!nonBlank(value)) errors.push(`A non-empty ${field} is required.`);
     }
-    if (!Number.isFinite(Date.parse(reviewer.reviewedAt))) errors.push("A valid reviewer decision date is required.");
+    if (!validTimestamp(reviewer.reviewedAt)) errors.push("A valid ISO reviewer decision date is required.");
     if (reviewer.decision !== "approve") errors.push("Reviewer decision must explicitly be approve.");
   }
 
@@ -129,8 +134,12 @@ export function validateLessonEditorialRecord(record: LessonEditorialRecord | un
     errors.push("An immutable editorial history entry is required.");
   } else {
     const finalEvent = record.history[record.history.length - 1];
-    if (finalEvent.to !== "approved" || finalEvent.version !== record.version) {
-      errors.push("The latest history event must approve the current version.");
+    if (finalEvent.to !== "approved" || finalEvent.from !== "pending-review" ||
+        finalEvent.version !== record.version || !nonBlank(finalEvent.actorId) ||
+        finalEvent.actorId !== reviewer?.reviewerId ||
+        finalEvent.occurredAt !== reviewer?.reviewedAt ||
+        !validTimestamp(finalEvent.occurredAt) || !nonBlank(finalEvent.note)) {
+      errors.push("The latest history event must match the explicit reviewer approval for the current version.");
     }
   }
 
