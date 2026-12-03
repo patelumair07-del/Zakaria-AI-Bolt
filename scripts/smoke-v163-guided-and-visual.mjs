@@ -116,5 +116,5 @@ test("Visitor checklist covers official arrangements, access and safe arrival wi
 test("Visitor checklist progress is accessible and reset is disabled when empty",()=>{const src=read("src/components/VisitorGuide.tsx");assert.match(src,/role="status" aria-live="polite"/);assert.match(src,/disabled=\{count === 0\}/);assert.match(src,/<progress max=\{visitorChecklist\.length\} value=\{count\}/);});
 test("Visitor checklist is temporary and does not use storage or network",()=>{const src=read("src/components/VisitorGuide.tsx");assert.match(src,/clears when you leave/);assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|sendBeacon/);});
 test("Visitor checklist stylesheet is loaded by the application",()=>{assert.match(main,/v167-visitor-preparation.css/);});
-\nlet n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
+let n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
 console.log("v163 guided onboarding, community directory and screenshot QA: "+n+"/"+tests.length+" passed.");
