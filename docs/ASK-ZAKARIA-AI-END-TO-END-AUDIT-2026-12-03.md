@@ -107,3 +107,15 @@ The Study together option's visible description was also updated in English and 
 ## Reviewed knowledge context visibility — 3 December 2026
 
 The Ask Zakaria AI response now carries a bounded list of reviewed public-source records that were supplied to the model as context for that response. The chat UI displays these under “Reviewed context supplied to the AI”, with a source title, canonical HTTPS link and last-checked date. The wording deliberately does not claim that each answer statement came from a particular source or that a generated answer received human or scholarly approval. The metadata parser allowlists the source hosts already used by the reviewed knowledge catalogue, rejects non-canonical or unsafe URLs and invalid dates, deduplicates links, and caps the display at three records. The source list is omitted when citation safety replaces the model answer. Copy-answer and user-prepared review reports include the same validated context links. Seven additional regression checks cover the parser, edge response contract and UI disclosure; the offline manifest is aligned to 45 checks for this suite. CI runner allocation remains blocked, so these checks are committed but not claimed as executed.
+
+## Contextual Study together follow-ups — 3 December 2026
+
+The latest live assistant answer can now offer three optional study actions when the user has selected **Study together** and explicitly enabled conversation-history sharing:
+
+- Explain more simply, with key terms defined.
+- Give a simple illustrative example, explicitly not religious evidence.
+- Test understanding with one question and wait for the learner's response.
+
+The controls are shown only on the latest live answer, and are hidden while a new response is loading. They populate the existing composer; they do not send automatically. The privacy gate is intentional: these prompts depend on earlier conversation context, so they are not shown while history sharing is off. The existing send-time privacy preflight still applies to the prepared prompt.
+
+Four source-level regressions cover visibility conditions, draft-only behaviour, explicit send disclosure, accessible grouping/focus and loading-state suppression. The v151 offline smoke suite now expects 58 checks. These are source-contract checks only; the CI runner issue means no runtime or browser pass is claimed.
