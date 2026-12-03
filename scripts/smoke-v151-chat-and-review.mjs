@@ -20,10 +20,10 @@ const tests=[];
 const test=(title,fn)=>tests.push({title,fn});
 
 test("all four original study courses remain",()=>assert.deepEqual(STUDENT_TRACKS.map(t=>t.id),["hifz","alim","sanatayn","foundations"]));
-test("each track now has three deterministic review cards",()=>{for(const t of STUDENT_TRACKS)assert.equal(getSelfReviewCards(t.id).length,3)});
+test("each track now has five deterministic review cards",()=>{for(const t of STUDENT_TRACKS)assert.equal(getSelfReviewCards(t.id).length,5)});
 test("each original learning flashcard is still the first card",()=>{for(const t of STUDENT_TRACKS)assert.equal(getSelfReviewCards(t.id)[0],t.flashcard)});
 test("all review cards have useful readable study guidance",()=>{for(const t of STUDENT_TRACKS)for(const c of getSelfReviewCards(t.id)){assert.ok(c.front.length>30);assert.ok(c.back.length>80)}});
-test("each course deck has unique questions",()=>{for(const t of STUDENT_TRACKS){const items=getSelfReviewCards(t.id);assert.equal(new Set(items.map(c=>c.front)).size,3)}});
+test("each course deck has unique questions",()=>{for(const t of STUDENT_TRACKS){const items=getSelfReviewCards(t.id);assert.equal(new Set(items.map(c=>c.front)).size,5)}});
 test("first unseen card advances one after current",()=>assert.equal(nextSelfReviewIndex([null,null,null],0),1));
 test("unseen card wraps around after last",()=>assert.equal(nextSelfReviewIndex([null,null,null],2),0));
 test("unseen card is selected before flagged revision",()=>assert.equal(nextSelfReviewIndex(["again",null,"comfortable"],2),1));
