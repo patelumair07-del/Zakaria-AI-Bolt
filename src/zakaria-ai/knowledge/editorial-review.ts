@@ -52,6 +52,7 @@ export interface EditorialEvent {
 
 export interface LessonEditorialRecord {
   lessonId: string;
+  createdBy: string;
   version: number;
   status: EditorialStatus;
   source: LessonSourceMetadata;
@@ -87,6 +88,7 @@ export function validateLessonEditorialRecord(
   if (!record) return { eligible: false, errors: ["Editorial record is missing."] };
 
   if (!nonBlank(record.lessonId)) errors.push("Lesson identifier is required.");
+  if (!nonBlank(record.createdBy)) errors.push("Lesson author identifier is required.");
   if (!Number.isInteger(record.version) || record.version < 1) errors.push("A positive integer version is required.");
   if (expected?.lessonId && record.lessonId !== expected.lessonId) errors.push("Editorial approval belongs to a different lesson.");
   if (expected?.sourceTitle && record.source?.title !== expected.sourceTitle) errors.push("Editorial approval references a different source title.");
@@ -136,6 +138,7 @@ export function validateLessonEditorialRecord(
     }
     if (!validTimestamp(reviewer.reviewedAt)) errors.push("A valid ISO reviewer decision date is required.");
     if (reviewer.decision !== "approve") errors.push("Reviewer decision must explicitly be approve.");
+    if (reviewer.reviewerId === record.createdBy) errors.push("The lesson author cannot approve their own lesson.");
   }
 
   if (!Array.isArray(record.history) || record.history.length === 0) {
@@ -180,6 +183,9 @@ export function transitionEditorialStatus(
   if (next === "approved" && (!reviewer || reviewer.decision !== "approve")) {
     throw new Error("An explicit reviewer approval decision is required.");
   }
+  if (next === "approved" && reviewer?.reviewerId === record.createdBy) {
+    throw new Error("The lesson author cannot approve their own lesson.");
+  }
   if (next === "changes-requested" && (!reviewer || reviewer.decision !== "request-changes")) {
     throw new Error("A reviewer change request is required.");
   }
@@ -212,6 +218,7 @@ export function createRevisedLessonVersion(
   const version = record.version + 1;
   return {
     ...record,
+    createdBy: actorId,
     version,
     status: "draft",
     source,
