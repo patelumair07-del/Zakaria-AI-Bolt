@@ -165,7 +165,8 @@
     "smoke:reflection-browser": "node --experimental-strip-types scripts/smoke-reflection-browser.mjs",
     "smoke:quran-reference-browser": "node scripts/smoke-quran-reference-browser.mjs",
     "smoke:daily-dua": "node --experimental-strip-types scripts/smoke-daily-dua.mjs",
-    "smoke:study-focus-browser": "node scripts/smoke-study-focus-browser.mjs"
+    "smoke:study-focus-browser": "node scripts/smoke-study-focus-browser.mjs",
+    "smoke:hifz-portions-browser": "node scripts/smoke-hifz-portions-browser.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
