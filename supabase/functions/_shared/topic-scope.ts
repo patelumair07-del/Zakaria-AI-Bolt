@@ -270,7 +270,7 @@ export function classifyTopicScope(message: string, history?: unknown): TopicSco
   }
   // Default for anything first-person that is not an ordinary worldly request:
   // a warm redirect with support options rather than a cold refusal.
-  const ordinaryTask = /\b(write|essay|joke|fix|laptop|computer|phone|app|website|code|coding|recipe|cook|buy|price|cost|recommend|translate|summari[sz]e|calculate|learn|capital of|who won|score|game|music|song|movie|holiday|flight|hotel|cv|resume|job)\b/i.test(text);
+  const ordinaryTask = /\b(write|draft|essay|joke|fix|laptop|computer|phone|app|website|code|coding|recipe|cook|buy|price|cost|recommend|translate|summari[sz]e|calculate|learn|capital of|who won|score|game|music|song|movie|holiday|flight|hotel|cv|resume|job)\b/i.test(text);
   if (FIRST_PERSON.test(text.normalize("NFKC").toLocaleLowerCase("en-GB")) && !explicitWorldly && !ordinaryTask) {
     return { allowed: true, reason: "safety", safetyCategory: "supportiveRedirect" };
   }
