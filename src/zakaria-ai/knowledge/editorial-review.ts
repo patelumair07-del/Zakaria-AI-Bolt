@@ -190,6 +190,10 @@ export function transitionEditorialStatus(
     if (!reviewer || reviewer.decision !== expectedDecision) {
       throw new Error("An explicit reviewer decision matching the transition is required.");
     }
+    if (![reviewer.reviewerId, reviewer.displayName, reviewer.qualification,
+      reviewer.institutionOrAuthority, reviewer.rationale, reviewer.evidenceReference].every(nonBlank)) {
+      throw new Error("Complete reviewer identity, qualification and decision evidence are required.");
+    }
     if (!nonBlank(reviewer.reviewerId) || reviewer.reviewerId !== actorId) {
       throw new Error("The authenticated transition actor must match the reviewer identity.");
     }
