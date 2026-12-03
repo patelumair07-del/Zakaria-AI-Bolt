@@ -186,6 +186,23 @@ describe("lesson editorial review eligibility", () => {
     expect(mismatch.errors).toContain("The latest history event must match the explicit reviewer approval for the current version.");
   });
 
+  it("rejects an approval history whose earlier events are out of chronological order", () => {
+    const earlier = {
+      version: 1,
+      from: "draft" as const,
+      to: "pending-review" as const,
+      actorId: "editor-test-01",
+      occurredAt: "2026-12-03T10:01:00.000Z",
+      note: "Synthetic submission event.",
+    };
+    const result = validateLessonEditorialRecord({
+      ...approvedRecord,
+      history: [earlier, approvedRecord.history[0]],
+    });
+    expect(result.eligible).toBe(false);
+    expect(result.errors).toContain("Editorial history timestamps must be canonical and chronological.");
+  });
+
   it("requires the approval event to transition from pending review", () => {
     const mismatch = validateLessonEditorialRecord({
       ...approvedRecord,
