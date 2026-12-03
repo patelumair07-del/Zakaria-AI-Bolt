@@ -207,10 +207,6 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
               <>
                 <p className="full-page-kicker">NEXT STEP</p>
                 <p>{selected.tasks[nextTaskIndex]}</p>
-                <button type="button" onClick={() => {
-                  setCompleted(previous => previous.map((done, index) => index === nextTaskIndex ? true : done));
-                  setNotice("");
-                }}>Mark next step complete</button>
               </>
             ) : (
               <>
@@ -218,6 +214,14 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
                 <p>All three suggested practice steps are ticked. This is your personal checklist, not an assessment.</p>
               </>
             )}
+            <button type="button" onClick={() => {
+              if (nextTaskIndex >= 0) {
+                setCompleted(previous => previous.map((done, index) => index === nextTaskIndex ? true : done));
+              } else {
+                setCompleted([false, false, false]);
+              }
+              setNotice("");
+            }}>{nextTaskIndex >= 0 ? "Mark next step complete" : "Reset practice steps"}</button>
           </div>
           <p className="v150-study-progress" role="status">{completed.filter(Boolean).length} of {selected.tasks.length} practice steps ticked — no streaks or ranking.</p>
           <label className="v150-study-label" htmlFor="v150-study-reference">Optional portion or lesson reminder</label>
