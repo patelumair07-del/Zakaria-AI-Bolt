@@ -8,11 +8,11 @@ type CourseSession = {
  completed:boolean[]; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
  flashcardVisible:boolean; cardIndex:number; cardDecisions:(ReviewDecision|null)[]; reviewFinished:boolean;
 };
-function emptyCourse():CourseSession{
- return {completed:[false,false,false],reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:[null,null,null],reviewFinished:false};
+function emptyCourse(track:StudentTrack):CourseSession{
+ return {completed:[false,false,false],reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:getSelfReviewCards(track).map(()=>null),reviewFinished:false};
 }
 function initialCourses():Record<StudentTrack,CourseSession>{
- return {hifz:emptyCourse(),alim:emptyCourse(),sanatayn:emptyCourse(),foundations:emptyCourse()};
+ return {hifz:emptyCourse("hifz"),alim:emptyCourse("alim"),sanatayn:emptyCourse("sanatayn"),foundations:emptyCourse("foundations")};
 }
 
 /**
