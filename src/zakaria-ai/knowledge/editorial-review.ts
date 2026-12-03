@@ -1,0 +1,211 @@
+/**
+ * Editorial governance for religious lesson content.
+ *
+ * This is a domain-level workflow, not an admin interface or a claim that any
+ * existing content has been reviewed. Reviewer qualifications are recorded
+ * as evidence supplied by an authorised human process; this module does not
+ * authenticate credentials or decide who is qualified.
+ */
+export type EditorialStatus =
+  | "draft"
+  | "pending-review"
+  | "changes-requested"
+  | "approved"
+  | "rejected"
+  | "archived";
+
+export type ContentRepresentation = "direct-quotation" | "translation" | "paraphrase" | "summary";
+
+export interface LessonSourceMetadata {
+  title: string;
+  authorOrEditor: string;
+  publisher: string;
+  edition: string;
+  publicationYear: number;
+  locator: string;
+  identifier: string;
+  originalLanguage: string;
+  representation: ContentRepresentation;
+  translator?: string;
+}
+
+export interface QualifiedReviewerEvidence {
+  reviewerId: string;
+  displayName: string;
+  qualification: string;
+  institutionOrAuthority: string;
+  reviewedAt: string;
+  decision: "approve" | "request-changes" | "reject";
+  rationale: string;
+  evidenceReference: string;
+}
+
+export interface EditorialEvent {
+  version: number;
+  from: EditorialStatus | null;
+  to: EditorialStatus;
+  actorId: string;
+  occurredAt: string;
+  note: string;
+}
+
+export interface LessonEditorialRecord {
+  lessonId: string;
+  version: number;
+  status: EditorialStatus;
+  source: LessonSourceMetadata;
+  reviewer?: QualifiedReviewerEvidence;
+  history: EditorialEvent[];
+}
+
+export interface EditorialValidation {
+  eligible: boolean;
+  errors: string[];
+}
+
+const REVIEWED_CONTENT = new Set(["islamic", "quran", "hadith", "worship", "tabligh"]);
+
+export function requiresQualifiedEditorialReview(category: string): boolean {
+  return REVIEWED_CONTENT.has(category);
+}
+
+function nonBlank(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+export function validateLessonEditorialRecord(record: LessonEditorialRecord | undefined): EditorialValidation {
+  const errors: string[] = [];
+  if (!record) return { eligible: false, errors: ["Editorial record is missing."] };
+
+  if (!nonBlank(record.lessonId)) errors.push("Lesson identifier is required.");
+  if (!Number.isInteger(record.version) || record.version < 1) errors.push("A positive integer version is required.");
+
+  const source = record.source;
+  if (!source) {
+    errors.push("Source metadata is missing.");
+  } else {
+    for (const [field, value] of [
+      ["source title", source.title],
+      ["author or editor", source.authorOrEditor],
+      ["publisher", source.publisher],
+      ["edition", source.edition],
+      ["source locator", source.locator],
+      ["source identifier", source.identifier],
+      ["original language", source.originalLanguage],
+    ] as const) {
+      if (!nonBlank(value)) errors.push(`A non-empty ${field} is required.`);
+    }
+    if (!Number.isInteger(source.publicationYear) || source.publicationYear < 1 || source.publicationYear > 9999) {
+      errors.push("A valid source publication year is required.");
+    }
+    if (!["direct-quotation", "translation", "paraphrase", "summary"].includes(source.representation)) {
+      errors.push("The content representation must be classified.");
+    }
+    if (source.representation === "translation" && !nonBlank(source.translator)) {
+      errors.push("Translator identity is required for translated content.");
+    }
+  }
+
+  if (record.status !== "approved") errors.push("Lesson is not in the approved state.");
+  const reviewer = record.reviewer;
+  if (!reviewer) {
+    errors.push("Qualified reviewer evidence is missing.");
+  } else {
+    for (const [field, value] of [
+      ["reviewer identifier", reviewer.reviewerId],
+      ["reviewer name", reviewer.displayName],
+      ["reviewer qualification", reviewer.qualification],
+      ["reviewing institution or authority", reviewer.institutionOrAuthority],
+      ["review rationale", reviewer.rationale],
+      ["review evidence reference", reviewer.evidenceReference],
+    ] as const) {
+      if (!nonBlank(value)) errors.push(`A non-empty ${field} is required.`);
+    }
+    if (!Number.isFinite(Date.parse(reviewer.reviewedAt))) errors.push("A valid reviewer decision date is required.");
+    if (reviewer.decision !== "approve") errors.push("Reviewer decision must explicitly be approve.");
+  }
+
+  if (!Array.isArray(record.history) || record.history.length === 0) {
+    errors.push("An immutable editorial history entry is required.");
+  } else {
+    const finalEvent = record.history[record.history.length - 1];
+    if (finalEvent.to !== "approved" || finalEvent.version !== record.version) {
+      errors.push("The latest history event must approve the current version.");
+    }
+  }
+
+  return { eligible: errors.length === 0, errors };
+}
+
+const TRANSITIONS: Record<EditorialStatus, readonly EditorialStatus[]> = {
+  draft: ["pending-review", "archived"],
+  "pending-review": ["changes-requested", "approved", "rejected", "archived"],
+  "changes-requested": ["pending-review", "archived"],
+  approved: ["archived"],
+  rejected: ["draft", "archived"],
+  archived: [],
+};
+
+export function transitionEditorialStatus(
+  record: LessonEditorialRecord,
+  next: EditorialStatus,
+  actorId: string,
+  occurredAt: string,
+  note: string,
+  reviewer?: QualifiedReviewerEvidence,
+): LessonEditorialRecord {
+  if (!TRANSITIONS[record.status].includes(next)) {
+    throw new Error(`Invalid editorial transition: ${record.status} -> ${next}`);
+  }
+  if (!nonBlank(actorId) || !nonBlank(note) || !Number.isFinite(Date.parse(occurredAt))) {
+    throw new Error("A valid actor, timestamp and transition note are required.");
+  }
+  if (next === "approved" && (!reviewer || reviewer.decision !== "approve")) {
+    throw new Error("An explicit reviewer approval decision is required.");
+  }
+  if (next === "changes-requested" && (!reviewer || reviewer.decision !== "request-changes")) {
+    throw new Error("A reviewer change request is required.");
+  }
+  if (next === "rejected" && (!reviewer || reviewer.decision !== "reject")) {
+    throw new Error("A reviewer rejection decision is required.");
+  }
+
+  const version = record.version;
+  const event: EditorialEvent = { version, from: record.status, to: next, actorId, occurredAt, note };
+  return {
+    ...record,
+    status: next,
+    reviewer: next === "approved" || next === "changes-requested" || next === "rejected" ? reviewer : undefined,
+    history: [...record.history, event],
+  };
+}
+
+/** Any edit creates a new draft version and removes the previous approval. */
+export function createRevisedLessonVersion(
+  record: LessonEditorialRecord,
+  actorId: string,
+  occurredAt: string,
+  note: string,
+  source: LessonSourceMetadata = record.source,
+): LessonEditorialRecord {
+  if (record.status === "archived") throw new Error("Archived lessons cannot be revised.");
+  if (!nonBlank(actorId) || !nonBlank(note) || !Number.isFinite(Date.parse(occurredAt))) {
+    throw new Error("A valid actor, timestamp and revision note are required.");
+  }
+  const version = record.version + 1;
+  return {
+    ...record,
+    version,
+    status: "draft",
+    source,
+    reviewer: undefined,
+    history: [...record.history, {
+      version,
+      from: record.status,
+      to: "draft",
+      actorId,
+      occurredAt,
+      note,
+    }],
+  };
+}
