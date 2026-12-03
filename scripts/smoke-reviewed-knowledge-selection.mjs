@@ -98,4 +98,8 @@ check("server gate binds reviewer approval to exact lesson and source metadata",
 check("server gate rejects source-title substitution after approval",()=>{
  assert.equal(hasQualifiedEditorialApproval({...editorial,source:{...editorial.source,title:"Different source"}},{lessonId:"synthetic-lesson",sourceTitle:"Synthetic source",sourceReference:"https://example.test/lesson-source"}),false);
 });
+check("server gate fails closed on malformed or missing source metadata",()=>{
+ assert.equal(hasQualifiedEditorialApproval({...editorial,source:undefined}),false);
+ assert.equal(hasQualifiedEditorialApproval({...editorial,history:[null]}),false);
+});
 console.log("Reviewed knowledge selection: "+passed+"/"+passed+" passed.");
