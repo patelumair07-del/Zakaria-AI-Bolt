@@ -183,17 +183,22 @@ export function transitionEditorialStatus(
   if (!nonBlank(actorId) || !nonBlank(note) || !Number.isFinite(Date.parse(occurredAt))) {
     throw new Error("A valid actor, timestamp and transition note are required.");
   }
-  if (next === "approved" && (!reviewer || reviewer.decision !== "approve")) {
-    throw new Error("An explicit reviewer approval decision is required.");
-  }
-  if (next === "approved" && reviewer?.reviewerId === record.createdBy) {
-    throw new Error("The lesson author cannot approve their own lesson.");
-  }
-  if (next === "changes-requested" && (!reviewer || reviewer.decision !== "request-changes")) {
-    throw new Error("A reviewer change request is required.");
-  }
-  if (next === "rejected" && (!reviewer || reviewer.decision !== "reject")) {
-    throw new Error("A reviewer rejection decision is required.");
+  const reviewerDecision = next === "approved" || next === "changes-requested" || next === "rejected";
+  if (reviewerDecision) {
+    const expectedDecision = next === "approved" ? "approve"
+      : next === "changes-requested" ? "request-changes" : "reject";
+    if (!reviewer || reviewer.decision !== expectedDecision) {
+      throw new Error("An explicit reviewer decision matching the transition is required.");
+    }
+    if (!nonBlank(reviewer.reviewerId) || reviewer.reviewerId !== actorId) {
+      throw new Error("The authenticated transition actor must match the reviewer identity.");
+    }
+    if (reviewer.reviewerId === record.createdBy) {
+      throw new Error("The lesson author cannot make a reviewer decision on their own lesson.");
+    }
+    if (!validTimestamp(occurredAt) || reviewer.reviewedAt !== occurredAt) {
+      throw new Error("The reviewer timestamp must match the canonical transition timestamp.");
+    }
   }
 
   const version = record.version;
