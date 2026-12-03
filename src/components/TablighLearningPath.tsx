@@ -6,7 +6,7 @@ const FRAMEWORK_OPTIONS: ReadonlyArray<{ id: TablighFramework; label: string; de
   { id: "five-amaals", label: "Five Masjid A'maals", description: "A commonly published organisational framework for mosque-based effort." },
 ];
 
-export function TablighLearningPath() {
+export function TablighLearningPath({ onPrepareChat }: { onPrepareChat: (prompt: string) => void }) {
   const [framework, setFramework] = useState<TablighFramework>("six-points");
   const [activeIndex, setActiveIndex] = useState(0);
   const current = getTablighLearningFramework(framework);
@@ -67,6 +67,9 @@ export function TablighLearningPath() {
             ) : null}
             {active.lastCheckedAt && <small>Source checked: {active.lastCheckedAt}</small>}
           </div>
+          <button type="button" className="v169-tabligh-prepare" onClick={() => onPrepareChat(
+            `Help me study "${active.title}" as a Tablighi learning topic. Use source-linked material where available, distinguish this movement framework from universal Islamic obligations, cite religious references accurately, and say clearly when you cannot verify something. Do not invent current Zakaria Masjid programmes or schedules.`
+          )}>Prepare a study question in Ask Zakaria AI</button>
           <div className="v169-tabligh-controls">
             <button type="button" className="secondary" disabled={activeIndex === 0}
               onClick={() => setActiveIndex(index => Math.max(0, index - 1))}>Previous topic</button>
