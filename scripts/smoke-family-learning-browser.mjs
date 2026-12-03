@@ -19,7 +19,7 @@ const harness=String.raw`<script>
   if(!ready){end("fail","planner-not-mounted");return}
   const box=document.querySelector(".zd-family-planner"),selects=[...box.querySelectorAll("select")],areas=[...box.querySelectorAll(".zd-family-row textarea")],preview=box.querySelector("#zd-family-preview");
   if(selects.length!==2||areas.length!==12||!preview){end("fail","initial-controls");return}
-  const before=JSON.stringify(Object.fromEntries(["localStorage","sessionStorage"].map(k=>[k,Object.fromEntries(Object.keys(window[k]).sort().map(x=>[x,window[k].getItem(x)]))])));
+  const storageReady=await wait(()=>window.localStorage.getItem("zakaria-a11y-preferences-v1")!==null&&window.localStorage.getItem("zakaria-ai-theme")!==null);\n  if(!storageReady){end("fail","app-storage-not-initialized");return}\n  const before=JSON.stringify(Object.fromEntries(["localStorage","sessionStorage"].map(k=>[k,Object.fromEntries(Object.keys(window[k]).sort().map(x=>[x,window[k].getItem(x)]))])));
   const left=areas[0],right=areas[1];
   set(left,"Confirmed entry age: 11–16");set(right,"Confirmed entry age: 5–11");
   if(!await wait(()=>preview.value.includes("Confirmed entry age: 11–16")&&preview.value.includes("Confirmed entry age: 5–11"))){end("fail","live-comparison-preview");return}
