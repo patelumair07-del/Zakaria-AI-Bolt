@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progressKeyForAccount, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { StudyFocusTimer } from "./StudyFocusTimer";
-import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, getLearningJourney, nextLearningJourneyStage, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
+import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, getLearningJourney, nextLearningJourneyStage, getStudyResources, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction, type StudyResourceRoute } from "../features/student/study-hub";
 
 type CourseSession = {
  completed:boolean[]; journeyCompleted:boolean[]; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
@@ -30,7 +30,7 @@ function restoredCourses(accountId: string | null): Record<StudentTrack, CourseS
   }
   return courses;
 }
-export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive = false }: { onPrepareChat: (prompt: string) => void; accountId?: string | null; isPageActive?: boolean }) {
+export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, isPageActive = false }: { onPrepareChat: (prompt: string) => void; onNavigate: (section: StudyResourceRoute) => void; accountId?: string | null; isPageActive?: boolean }) {
   const [track,setTrack]=useState<StudentTrack>("hifz");
   const [courses,setCourses]=useState<Record<StudentTrack,CourseSession>>(() => restoredCourses(accountId));
   const [saveCheckmarks,setSaveCheckmarks]=useState(() => readPracticeProgress(getPracticeStorage(),accountId) !== null);
@@ -112,7 +112,7 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
   const savedCount=Object.values(courses).reduce((total,course)=>total+course.completed.filter(Boolean).length,0);
   const selected = getStudentTrack(track);
   const nextTaskIndex = nextPracticeTaskIndex(completed);
-  const journey = getLearningJourney(track);
+  const journey = getLearningJourney(track);\n  const resources = getStudyResources(track);
   const nextJourneyIndex = nextLearningJourneyStage(journeyCompleted);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
@@ -228,6 +228,20 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
           </button>
         </div>
         <p className="v167-journey-privacy">This route is temporary page-session progress. It is not included in the optional saved course checkmarks, sent to AI or uploaded.</p>
+      </section>
+      <section className="v167-study-resources" aria-labelledby="v167-study-resources-title">
+        <p className="full-page-kicker">CONNECTED STUDY TOOLS</p>
+        <h3 id="v167-study-resources-title">Continue with a relevant tool</h3>
+        <p>These are existing pages inside Zakaria AI. Use them alongside your teacher's assigned material; they do not replace lessons or scholarly guidance.</p>
+        <div className="v167-study-resource-grid">
+          {resources.map(resource=>(
+            <article key={resource.route}>
+              <h4>{resource.title}</h4>
+              <p>{resource.description}</p>
+              <button type="button" onClick={()=>onNavigate(resource.route)}>Open {resource.title}<span aria-hidden="true"> →</span></button>
+            </article>
+          ))}
+        </div>
       </section>
       <div className="v150-study-grid">
         <section className="v150-study-panel" aria-labelledby="v150-plan-title">
