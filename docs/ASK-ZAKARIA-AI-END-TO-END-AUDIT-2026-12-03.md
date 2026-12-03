@@ -64,3 +64,25 @@ The Ask Zakaria AI architecture has meaningful safety and provenance controls in
 - Chat settings now expose a broad audience-presentation preference for children (adult-supported), teens, youth, adults, middle-aged and elderly users. It sends only a broad category, does not store exact age, and is session-only. Existing account age category remains the default; chat-only override resets on account identity change.
 - Added Vitest, source-contract and compiled Chromium acceptance coverage for these changes. These checks are **not yet verified** because GitHub Actions jobs continue to fail before executing any steps (runner ID 0, zero steps). Do not infer a code failure or a code pass from those runs.
 
+
+
+## Follow-up-aware reviewed knowledge retrieval — 2026-12-03
+
+The server-side curated-source retrieval path now resolves short follow-up questions against the latest substantive prior user question. This addresses cases such as asking about the Six Points and then asking "Why?", "Explain more", or "Give an example", where lexical retrieval against the short current turn alone could return no relevant source.
+
+Implementation:
+- `resolveKnowledgeSearchQuestion` is a bounded helper in `supabase/functions/_shared/knowledge-selection.ts`.
+- It recognises a deliberately narrow set of short follow-up phrasings and otherwise leaves the current question unchanged.
+- It searches backwards through prior user turns, skipping earlier follow-up-only turns, and returns the most recent substantive question.
+- `buildZakariaKnowledgeContext` receives validated conversation history and uses the resolved query only for source selection. The actual current user message remains the message sent to the model.
+- Previous user turns are screened with the existing privacy guard. If the latest prior user turn contains recognised private data, retrieval does not fall back to an older topic.
+- Source provenance, editorial approval, Rida institution targeting, live-data gates and provider quota controls remain unchanged.
+
+Regression coverage added to `scripts/smoke-reviewed-knowledge-selection.mjs`:
+- follow-up reuses the prior Six Points question and retrieves its overview;
+- standalone questions are not replaced by prior topics;
+- ambiguous follow-ups without usable history remain unchanged;
+- resolved retrieval text is bounded and blank history entries are ignored;
+- edge-function source contract confirms validated history is passed and private latest turns do not inherit stale context.
+
+Verification status: source changes and regression assertions are committed. GitHub Actions continues to fail before executing steps (runner ID 0, zero steps); no passing test/build result is claimed. This work remains unverified by CI until runner allocation is restored.
