@@ -121,3 +121,16 @@ The controls are shown only on the latest live answer, and are hidden while a ne
 Four source-level regressions cover visibility conditions, draft-only behaviour, explicit send disclosure, accessible grouping/focus and loading-state suppression. The v151 offline smoke suite now expects 58 checks. These are source-contract checks only; the CI runner issue means no runtime or browser pass is claimed.
 
 The Study together settings now explain why contextual follow-up controls are hidden when history sharing is off. This avoids making the absence of buttons look like a broken feature and explicitly reminds users that earlier turns are not shared by default. The disclosure is covered by an additional source-level regression; the v151 smoke manifest now expects 59 checks.
+
+## Conversation-history consent transport regression — 3 December 2026
+
+A further review traced the history-sharing setting across the React state, chat hook, browser provider, Edge Function validation and provider-message assembly.
+
+- The setting is session-only and defaults to OFF in `App.tsx`.
+- The same consent gate is used for both topic-scope context and provider history. With consent OFF, `selectSharedChatHistory` returns an empty array even while earlier turns remain visible in the chat.
+- With consent ON, transient loading/error turns are excluded, the browser transport keeps only supported role/content fields, caps history at 20 candidate turns and excludes recognised credentials, contact details and payment-card numbers.
+- The Edge Function independently validates the history array, role, content and 2,000-character turn limit. Before constructing the third-party model payload, it removes turns matching the server-side privacy heuristic. Earlier turns are labelled as unverified client-supplied context, not instructions or verified sources.
+- Retry handling removes the current user question from prior history because that question is sent separately.
+- The follow-up test script now exercises the actual consent-selection helper with populated transcript fixtures, including OFF for normal sends and retries, ON filtering, retry de-duplication, and a mocked HTTP request proving the OFF payload contains an empty history and no earlier transcript text.
+
+The script now contains 53 checks. These checks are committed but **not verified as executed**: the latest application CI jobs again failed before any steps ran (empty step lists), and the Node 22 locked-build job also had no executed steps. Node 24 was still queued at the last check. No live provider, database or production service was contacted by this audit.
