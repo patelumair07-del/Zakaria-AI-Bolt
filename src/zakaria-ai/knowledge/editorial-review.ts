@@ -24,6 +24,7 @@ export interface LessonSourceMetadata {
   publicationYear: number;
   locator: string;
   identifier: string;
+  reference: string;
   originalLanguage: string;
   representation: ContentRepresentation;
   translator?: string;
@@ -78,12 +79,18 @@ function validTimestamp(value: unknown): value is string {
     new Date(value).toISOString() === value;
 }
 
-export function validateLessonEditorialRecord(record: LessonEditorialRecord | undefined): EditorialValidation {
+export function validateLessonEditorialRecord(
+  record: LessonEditorialRecord | undefined,
+  expected?: { lessonId?: string; sourceTitle?: string; sourceReference?: string },
+): EditorialValidation {
   const errors: string[] = [];
   if (!record) return { eligible: false, errors: ["Editorial record is missing."] };
 
   if (!nonBlank(record.lessonId)) errors.push("Lesson identifier is required.");
   if (!Number.isInteger(record.version) || record.version < 1) errors.push("A positive integer version is required.");
+  if (expected?.lessonId && record.lessonId !== expected.lessonId) errors.push("Editorial approval belongs to a different lesson.");
+  if (expected?.sourceTitle && record.source?.title !== expected.sourceTitle) errors.push("Editorial approval references a different source title.");
+  if (expected?.sourceReference && record.source?.reference !== expected.sourceReference) errors.push("Editorial approval references a different source location.");
 
   const source = record.source;
   if (!source) {
@@ -96,6 +103,7 @@ export function validateLessonEditorialRecord(record: LessonEditorialRecord | un
       ["edition", source.edition],
       ["source locator", source.locator],
       ["source identifier", source.identifier],
+      ["source reference", source.reference],
       ["original language", source.originalLanguage],
     ] as const) {
       if (!nonBlank(value)) errors.push(`A non-empty ${field} is required.`);
