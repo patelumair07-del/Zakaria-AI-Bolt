@@ -39,6 +39,7 @@ const harness = `<script>
   const content=article().textContent;
   if(!content.includes("not a universal legal obligation")||!article().querySelector("a[href^='https://']")){finish("fail","amaal-guardrail-or-source");return}
   if(!previous()||previous().disabled||!next()){finish("fail","navigation-controls");return}
+  if(!path.querySelector(".v169-tabligh-boundary")?.textContent.includes("not qualified scholarly review")){finish("fail","scholarly-review-boundary");return}
   const endButtons=[...path.querySelectorAll(".v169-tabligh-tabs button")];
   if(endButtons.some(b=>!b.getAttribute("aria-label")&&!b.textContent.trim())){finish("fail","tab-accessibility");return}
   finish("pass","mount;six-points-order;overview-disclosure;source-link;next;previous;five-amaals-switch;amaal-scope;no-auto-send");
