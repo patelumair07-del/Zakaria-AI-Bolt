@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { VERIFIED_ZAKARIA_KNOWLEDGE as records } from "../supabase/functions/_shared/zakaria-knowledge.ts";
 import { hasReviewedChatProvenance, rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer } from "../supabase/functions/_shared/knowledge-selection.ts";
+import { hasQualifiedEditorialApproval, hasRequiredEditorialApproval } from "../supabase/functions/_shared/editorial-review.ts";
 const boys="rida-boys-high-school-profile", girls="rida-girls-high-school-profile", nursery="rida-early-years-nursery-profile", directory="zakaria-rida-education-listing";
 const ids=(q,docs=records)=>rankReviewedChatKnowledge(q,docs).map(x=>x.doc.id);
 const boy=records.find(x=>x.id===boys);
@@ -47,4 +48,45 @@ check("a missing approved school record cannot be replaced with another one",()=
 check("Tabligh overview remains discoverable through the existing sources",()=>{
  assert.ok(ids("What are the Six Points of Tabligh?").includes("tabligh-six-points-overview"));
 });
+
+const editorial = {
+ lessonId:"synthetic-lesson", version:1, status:"approved",
+ source:{title:"Synthetic source",authorOrEditor:"Synthetic editor",publisher:"Synthetic publisher",
+ edition:"Test edition",publicationYear:2020,locator:"Chapter 1",identifier:"TEST-001",
+ originalLanguage:"Arabic",representation:"translation",translator:"Synthetic translator"},
+ reviewer:{reviewerId:"synthetic-reviewer",displayName:"Synthetic Reviewer",
+ qualification:"Test-only qualification",institutionOrAuthority:"Test fixture",
+ reviewedAt:"2026-12-03T10:00:00.000Z",decision:"approve",
+ rationale:"Synthetic test evidence only",evidenceReference:"test://editorial/1"},
+ history:[{version:1,from:"pending-review",to:"approved",actorId:"synthetic-reviewer",
+ occurredAt:"2026-12-03T10:00:00.000Z",note:"Synthetic approval event"}],
+};
+check("server-side Islamic lesson categories require explicit editorial approval",()=>{
+ for(const category of ["islamic","quran","hadith","worship"]) assert.equal(hasRequiredEditorialApproval(category,undefined),false);
+});
+check("non-lesson community records retain existing eligibility policy",()=>{
+ for(const category of ["zakaria","rida","community","tabligh"]) assert.equal(hasRequiredEditorialApproval(category,undefined),true);
+});
+check("complete synthetic editorial evidence passes server gate",()=>{
+ assert.equal(hasQualifiedEditorialApproval(editorial),true);
+ assert.equal(hasRequiredEditorialApproval("quran",editorial),true);
+});
+check("server gate rejects missing translator for translated lesson",()=>{
+ const {translator,...source}=editorial.source;
+ assert.equal(hasQualifiedEditorialApproval({...editorial,source}),false);
+});
+check("server gate rejects mismatched reviewer and approval event identities",()=>{
+ assert.equal(hasQualifiedEditorialApproval({...editorial,history:[{...editorial.history[0],actorId:"different-reviewer"}]}),false);
+});
+check("server gate rejects a backdated or mismatched approval timestamp",()=>{
+ assert.equal(hasQualifiedEditorialApproval({...editorial,history:[{...editorial.history[0],occurredAt:"2026-12-02T10:00:00.000Z"}]}),false);
+ assert.equal(hasQualifiedEditorialApproval({...editorial,reviewer:{...editorial.reviewer,reviewedAt:"2026-12-03"}}),false);
+});
+check("server gate rejects a history event that does not transition from pending review",()=>{
+ assert.equal(hasQualifiedEditorialApproval({...editorial,history:[{...editorial.history[0],from:"draft"}]}),false);
+});
+check("server chat selector fails closed on Islamic lesson candidates without editorial evidence",()=>{
+ assert.equal(hasReviewedChatProvenance({...boy,category:"quran",provenance:"general-islamic"}),false);
+});
+
 console.log("Reviewed knowledge selection: "+passed+"/"+passed+" passed.");
