@@ -23,12 +23,13 @@ export const COMMUNITY_TOPICS = [
 export type CommunityInstitution = (typeof COMMUNITY_INSTITUTIONS)[number]["id"];
 export type CommunityTopic = (typeof COMMUNITY_TOPICS)[number]["id"];
 
-export function prepareCommunityEnquiry(institution: CommunityInstitution, topic: CommunityTopic): {
+export function prepareCommunityEnquiry(institution: CommunityInstitution, topic: CommunityTopic, context = ""): {
   heading: string; questions: string[]; message: string; caveat: string;
 } {
   const org=COMMUNITY_INSTITUTIONS.find(x=>x.id===institution);
   const focus=COMMUNITY_TOPICS.find(x=>x.id===topic);
   if(!org||!focus)throw new Error("Choose a listed institution and topic");
+  const safeContext = context.replace(/[\\u0000-\\u001f\\u007f]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 240);
   const questions=[
     focus.question,
     "Which official website or dated notice should I use to check the most current information?",
@@ -38,6 +39,7 @@ export function prepareCommunityEnquiry(institution: CommunityInstitution, topic
     "Assalamu Alaikum,",
     "",
     "I'm preparing an enquiry for "+org.label+" about "+focus.label.toLowerCase()+".",
+    ...(safeContext ? ["", "A little more context: " + safeContext] : []),
     "",
     ...questions.map((q,i)=>(i+1)+". "+q),
     "",
@@ -47,6 +49,6 @@ export function prepareCommunityEnquiry(institution: CommunityInstitution, topic
     heading: "Enquiry questions for "+org.label,
     questions,
     message,
-    caveat:"This is an independently prepared question template, not a message from the institution or proof of available classes, admission arrangements or support. Check the institution's own contact details before sending.",
+    caveat:"This is an independently prepared draft, not a message from the institution or proof of available classes, admission arrangements or support. Keep sensitive or identifying information out of this draft. Check the institution's own contact details before sending.",
   };
 }
