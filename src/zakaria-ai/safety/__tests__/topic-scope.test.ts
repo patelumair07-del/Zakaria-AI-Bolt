@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY } from "../../../../supabase/functions/_shared/topic-scope";
+import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY, requiresScholarEscalation } from "../../../../supabase/functions/_shared/topic-scope";
 
 describe("Zakaria AI Islamic-only topic boundary", () => {
   it.each([
@@ -76,6 +76,23 @@ describe("Zakaria AI Islamic-only topic boundary", () => {
     expect(classifyTopicScope("Help me prepare a question for Rida Girls about admissions.").allowed).toBe(true);
     expect(classifyTopicScope("Send an email to the mosque for me.").allowed).toBe(false);
     expect(classifyTopicScope("Write an email to my landlord about repairs.").allowed).toBe(false);
+  });
+
+  it("preserves scholar escalation for high-stakes personal-case follow-ups", () => {
+    const history = [
+      { role: "user", content: "My husband said talaq three times. What does this mean?" },
+    ];
+    expect(requiresScholarEscalation("What should I do now?", history)).toBe(true);
+    expect(requiresScholarEscalation("Why?", history)).toBe(true);
+  });
+
+  it("does not inherit scholar escalation from unrelated or educational history", () => {
+    expect(requiresScholarEscalation("What should I do now?", [
+      { role: "user", content: "What is the meaning of talaq in Islamic history?" },
+    ])).toBe(false);
+    expect(requiresScholarEscalation("What should I do now?", [
+      { role: "user", content: "What does Islam teach about patience?" },
+    ])).toBe(false);
   });
 
   it("provides a clear out-of-scope explanation", () => {
