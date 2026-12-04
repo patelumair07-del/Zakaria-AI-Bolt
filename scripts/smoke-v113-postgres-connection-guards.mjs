@@ -69,6 +69,8 @@ try {
     [{ FAKE_DB_IDENTITY: 'zakaria_test|172.32.0.2' }, /does not match/],
     [{ FAKE_DB_IDENTITY: 'zakaria_test|172.15.0.2' }, /does not match/],
     [{ FAKE_DB_IDENTITY: 'zakaria_test|172.17.999.2' }, /does not match/],
+    [{ FAKE_DB_IDENTITY: 'zakaria_test|172.17.0.2' }, /does not match/],
+    [{ FAKE_DB_IDENTITY: 'zakaria_test|172.31.12.3' }, /does not match/],
     [{ FAKE_DB_IDENTITY: '' , FAKE_DB_FAIL: '1' }, /unable to verify/],
   ]) {
     const result = guard(overrides);
@@ -76,7 +78,7 @@ try {
     assert.match(result.stderr, expected);
     count++;
   }
-  for (const identity of ['zakaria_test|127.0.0.1', 'zakaria_test|::1', 'zakaria_test|local-socket', 'zakaria_test|172.17.0.2', 'zakaria_test|172.31.12.3']) {
+  for (const identity of ['zakaria_test|127.0.0.1', 'zakaria_test|::1', 'zakaria_test|local-socket']) {
     const result = guard({ FAKE_DB_IDENTITY: identity });
     assert.equal(result.status, 0, result.stderr);
     count++;
