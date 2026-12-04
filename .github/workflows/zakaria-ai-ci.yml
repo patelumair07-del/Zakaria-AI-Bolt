@@ -368,6 +368,40 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  candidate_core_baseline:
+    name: Reconstructed core database baseline (disposable PostgreSQL only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: zakaria_core_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zakaria_core_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply candidate, verify catalog and run rollback-only behavioural tests
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: zakaria_core_test
+          ZAKARIA_ALLOW_DISPOSABLE_DB_TEST: "1"
+        run: bash scripts/test-core-baseline-candidate.sh
+
+
   staging:
     name: Live staging website preflight (opt-in only; requires app and DB jobs)
     needs: [app, migrations]

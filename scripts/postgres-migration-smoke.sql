@@ -416,15 +416,17 @@ END;
 $$;
 RESET ROLE;
 
--- The server-only rate-limit RPC must reject raw IPs and increment valid keys.
+-- The server-only rate-limit RPC accepts both HMAC namespaces, rejects raw
+-- identifiers, and retains bounded stale-row cleanup.
 SET LOCAL ROLE service_role;
 -- SET ROLE does not update custom Supabase JWT claims in this disposable SQL session.
 SELECT set_config('request.jwt.claim.role', 'service_role', true);
-DO $$
+DO $
 DECLARE
   rejected boolean := false;
   first_count integer;
   second_count integer;
+  account_count integer;
   bucket bigint := (floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint / 60000) * 60000;
 BEGIN
   BEGIN
@@ -432,13 +434,40 @@ BEGIN
   EXCEPTION WHEN check_violation THEN rejected := true;
   END;
   IF NOT rejected THEN RAISE EXCEPTION 'rate-limit RPC accepted a raw IP identifier'; END IF;
+
+  rejected := false;
+  BEGIN
+    PERFORM public.increment_rate_limit('account-hmac-v1:bad', bucket);
+  EXCEPTION WHEN check_violation THEN rejected := true;
+  END;
+  IF NOT rejected THEN RAISE EXCEPTION 'rate-limit RPC accepted a malformed account-HMAC identifier'; END IF;
+
   first_count := public.increment_rate_limit('ip-hmac-v1:' || repeat('a', 64), bucket);
   second_count := public.increment_rate_limit('ip-hmac-v1:' || repeat('a', 64), bucket);
   IF first_count <> 1 OR second_count <> 2 THEN
-    RAISE EXCEPTION 'rate-limit counter failed: got % then %', first_count, second_count;
+    RAISE EXCEPTION 'IP-HMAC counter failed: got % then %', first_count, second_count;
+  END IF;
+
+  account_count := public.increment_rate_limit('account-hmac-v1:' || repeat('b', 64), bucket);
+  IF account_count <> 1 THEN
+    RAISE EXCEPTION 'account-HMAC counter failed: got %', account_count;
+  END IF;
+
+  IF has_function_privilege('anon', 'public.increment_rate_limit(text, bigint)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.increment_rate_limit(text, bigint)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.increment_rate_limit(text, bigint)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'rate-limit RPC execute grants are not service-role only';
+  END IF;
+
+  INSERT INTO public.rate_limit_windows (identifier, window_start, request_count)
+  SELECT 'ip-hmac-v1:' || lpad(to_hex(g), 64, '0'), bucket - 180000, 1
+  FROM generate_series(1, 501) AS g;
+  PERFORM public.increment_rate_limit('ip-hmac-v1:' || repeat('c', 64), bucket);
+  IF (SELECT count(*) FROM public.rate_limit_windows WHERE window_start < bucket - 120000) <> 1 THEN
+    RAISE EXCEPTION 'rate-limit stale cleanup did not remove exactly 500 of 501 rows';
   END IF;
 END;
-$$;
+$;
 RESET ROLE;
 
 
