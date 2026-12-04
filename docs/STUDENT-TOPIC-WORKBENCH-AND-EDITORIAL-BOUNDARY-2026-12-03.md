@@ -71,3 +71,13 @@ No mosque, school, scholar, teacher or learner was contacted. No user study was 
 - Compiled React Chromium test: guided learning journey, topic selection, fixed prompt preparation, and browser-storage invariance passed.
 - Full CI run 47101793602 passed all application, PostgreSQL/RLS and static PWA jobs.
 - Locked React build proof run 47101792986 passed on Node 22 and Node 24.
+
+## Guided topic browsing — 4 December 2026
+
+The Topic Workbench now provides Previous and Next controls for the currently selected learner track. The authored order is explicitly described as suggested browsing order only; it is not a formal syllabus, prerequisite chain or assessment sequence. Navigation cannot cross into another track, and both controls disable at the beginning/end.
+
+The runtime guide validator now checks that the track belongs to the supported registry and applies bounded, non-empty limits to IDs, titles, outcomes, all three steps, teacher questions, source boundaries and prepared prompts. This is defensive validation for guide-shaped values; the guides remain authored local content.
+
+Added focused Vitest cases and four source-contract checks for track isolation, both boundaries, unknown IDs, malformed guide data and accessible UI wiring. scripts/smoke-v150-student-hub.mjs now contains 79 checks and scripts/verify-offline.mjs expects 79.
+
+Verification status: the source files and manifest were checked against each other in GitHub. The latest GitHub Actions jobs continue to fail before executing any steps (zero step records); no passing test, typecheck, build or Chromium result is claimed for this revision.
