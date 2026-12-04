@@ -66,6 +66,15 @@ const harness=String.raw`<script>
   if(!await wait(()=>clock.textContent.trim()==="05:00"&&status.textContent.includes("Ready when you are"))){end("fail","reset");return}
   const topicSelect=document.querySelector("#v168-topic-select");
   if(!topicSelect||topicSelect.value!=="hifz-sabaq"){end("fail","topic-workbench-default");return}
+  const guideNext=[...document.querySelectorAll(".v168-topic-navigation button")].find(button=>button.textContent.trim()==="Next");
+  if(!guideNext||guideNext.disabled){end("fail","topic-next-control");return}
+  guideNext.click();
+  if(!await wait(()=>topicSelect.value==="hifz-sabqi"&&document.querySelector(".v168-topic-card h4")?.textContent.trim()==="Sabqi: organise recent revision")){end("fail","topic-next-navigation");return}
+  const guidePrevious=[...document.querySelectorAll(".v168-topic-navigation button")].find(button=>button.textContent.trim()==="Previous");
+  if(!guidePrevious||guidePrevious.disabled){end("fail","topic-previous-control");return}
+  guidePrevious.click();
+  if(!await wait(()=>topicSelect.value==="hifz-sabaq"&&document.querySelector(".v168-topic-card h4")?.textContent.trim()==="Sabaq: prepare a new portion")){end("fail","topic-previous-navigation");return}
+  if(![...document.querySelectorAll(".v168-topic-navigation button")].find(button=>button.textContent.trim()==="Previous")?.disabled){end("fail","topic-first-boundary");return}
   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(topicSelect,"hifz-manzil");
   topicSelect.dispatchEvent(new Event("change",{bubbles:true}));
   if(!await wait(()=>document.querySelector(".v168-topic-card h4")?.textContent.trim()==="Manzil: plan older revision")){end("fail","topic-selection");return}
@@ -84,7 +93,7 @@ const harness=String.raw`<script>
   const after=JSON.stringify(storageState());
   if(after!==before){const b=JSON.parse(before),a=JSON.parse(after),changed=[];for(const area of ["localStorage","sessionStorage"]){for(const key of new Set([...Object.keys(b[area]),...Object.keys(a[area])]))if(b[area][key]!==a[area][key])changed.push(area+":"+key)}end("fail","storage-mutated:"+changed.join(","));return}
   if(!bar||bar.getAttribute("aria-valuemin")!=="0"||bar.getAttribute("aria-valuemax")!=="100"||clock.getAttribute("aria-live")!=="off"||!status){end("fail","accessibility-semantics");return}
-  end("pass","journey-render;four-stages;first-stage;next-stage-action;course-isolation;per-course-progress-preserved;duration;countdown;pause;resume;hidden-tab-pause;reset;storage-unchanged;accessibility");
+  end("pass","journey-render;four-stages;first-stage;next-stage-action;course-isolation;per-course-progress-preserved;topic-next-navigation;topic-previous-navigation;topic-first-boundary;duration;countdown;pause;resume;hidden-tab-pause;reset;storage-unchanged;accessibility");
  }
  run().catch(e=>end("fail","harness:"+e.message));
 })();
