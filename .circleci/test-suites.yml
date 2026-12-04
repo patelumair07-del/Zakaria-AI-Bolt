@@ -1,5 +1,5 @@
 name: unit tests
-discover: npx vitest list --filesOnly
+discover: find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' \)
 run: npx vitest run --reporter=junit --outputFile="<< outputs.junit >>" --bail 0 << test.atoms >>
 outputs:
   junit: test-results/junit.xml
