@@ -50,16 +50,9 @@ zakaria_confirm_disposable_pg_target() {
   case "$identity" in
     "${PGDATABASE}|127.0.0.1"|"${PGDATABASE}|::1"|"${PGDATABASE}|local-socket") return 0 ;;
   esac
-  # GitHub Actions' local PostgreSQL Docker service can present a 172.16/12
-  # bridge-side address despite PGHOST=localhost on the runner. Permit ONLY
-  # that private bridge range, with validated IPv4 octets. The libpq target
-  # settings above remain restricted to loopback and no address overrides.
-  if [[ "${GITHUB_ACTIONS:-}" != 'true' && "$identity" =~ ^${PGDATABASE}\|172\.([0-9]{1,2})\.([0-9]{1,3})\.([0-9]{1,3})$ ]]; then
-    local second="${BASH_REMATCH[1]}" third="${BASH_REMATCH[2]}" fourth="${BASH_REMATCH[3]}"
-    if (( 10#$second >= 16 && 10#$second <= 31 && 10#$third <= 255 && 10#$fourth <= 255 )); then
-      return 0
-    fi
-  fi
+  # Never trust a private RFC1918 address by itself. GitHub Actions Docker
+  # service networks are accepted only by the container-identity proof below.
+  # On local runs, only loopback and local-socket identities are accepted.
   # Other Docker service networks can use 10/8 or 192.168/16.
   # Do not trust those ranges: prove the address matches the runner's own
   # published postgres:16 service container before running destructive SQL.
