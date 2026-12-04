@@ -20,7 +20,7 @@ jobs:
           name: Run Vitest suite
           command: circleci testsuite run "unit tests"
       - store_test_results:
-          path: test-results/vitest
+          path: test-results
 
 workflows:
   main:
