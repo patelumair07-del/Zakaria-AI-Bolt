@@ -453,9 +453,18 @@ BEGIN
     RAISE EXCEPTION 'account-HMAC counter failed: got %', account_count;
   END IF;
 
-  IF NOT has_function_privilege('anon', 'public.increment_rate_limit(text, bigint)', 'EXECUTE') = false
-     OR has_function_privilege('authenticated', 'public.increment_rate_limit(text, bigint)', 'EXECUTE') THEN
+  IF has_function_privilege('anon', 'public.increment_rate_limit(text, bigint)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.increment_rate_limit(text, bigint)', 'EXECUTE')
+     OR NOT has_function_privilege('service_role', 'public.increment_rate_limit(text, bigint)', 'EXECUTE') THEN
     RAISE EXCEPTION 'rate-limit RPC execute grants are not service-role only';
+  END IF;
+
+  INSERT INTO public.rate_limit_windows (identifier, window_start, request_count)
+  SELECT 'ip-hmac-v1:' || lpad(to_hex(g), 64, '0'), bucket - 180000, 1
+  FROM generate_series(1, 501) AS g;
+  PERFORM public.increment_rate_limit('ip-hmac-v1:' || repeat('c', 64), bucket);
+  IF (SELECT count(*) FROM public.rate_limit_windows WHERE window_start < bucket - 120000) <> 1 THEN
+    RAISE EXCEPTION 'rate-limit stale cleanup did not remove exactly 500 of 501 rows';
   END IF;
 END;
 $;
