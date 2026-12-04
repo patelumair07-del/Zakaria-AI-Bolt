@@ -58,6 +58,39 @@ VALUES (
   '[{"id":"m1","role":"user","content":"Test question","status":"demo","timestamp":1760000000000}]'::jsonb
 );
 
+-- Positive provenance fixtures: valid Quran-translation and hadith URLs must
+-- survive the database-side source allow-list, not merely reject bad sources.
+UPDATE public.saved_conversations
+SET messages = jsonb_build_array(
+  jsonb_build_object(
+    'id', 'q1', 'role', 'assistant', 'content', 'Synthetic Quran translation',
+    'status', 'demo', 'timestamp', 1760000000000,
+    'source', jsonb_build_object(
+      'sourceKind', 'quran-translation',
+      'reference', '1:1',
+      'translation', 'Sahih International',
+      'language', 'English',
+      'retrievalProvider', 'alquran.cloud',
+      'verificationScope', 'retrieval-only',
+      'sourceUrl', 'https://api.alquran.cloud/v1/ayah/1:1/en.sahih'
+    )
+  ),
+  jsonb_build_object(
+    'id', 'h1', 'role', 'assistant', 'content', 'Synthetic hadith retrieval',
+    'status', 'demo', 'timestamp', 1760000000000,
+    'source', jsonb_build_object(
+      'sourceKind', 'hadith',
+      'reference', 'Sahih al-Bukhari 1',
+      'retrievalProvider', 'sunnah.com',
+      'verificationScope', 'retrieval-only',
+      'sourceUrl', 'https://sunnah.com/bukhari:1',
+      'hadithGrade', 'Not assessed by this test'
+    )
+  )
+)
+WHERE user_id = '10000000-0000-4000-8000-000000000001'
+  AND title = 'Valid message fixture';
+
 DO $test$
 BEGIN
   BEGIN
