@@ -86,7 +86,7 @@ assert.match(SAFETY_REPLY, /999/);
 assert.match(hookSource, /getSafetyResponse\(trimmed, historyForScope\) \?\? SAFETY_REPLY/);
 assert.match(edgeSource, /classifyTopicScope\(message, history\)/);
 assert.match(edgeSource, /scope\.reason === \"safety\"[\s\S]{0,450}SAFETY_REPLY/);
-assert.match(edgeSource, /requiresScholarEscalation\\(message, history\\)/);
+assert.ok(edgeSource.includes('requiresScholarEscalation(message, history)'), 'server scholar escalation receives validated conversation history');
 assert.equal(requiresScholarEscalation('What should I do now?', [
   { role: 'user', content: 'My husband said talaq three times. What does this mean?' },
 ]), true, 'high-stakes personal ruling context is preserved across follow-ups');
