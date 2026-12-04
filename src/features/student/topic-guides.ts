@@ -1,4 +1,4 @@
-import type { StudentTrack } from "./study-hub";
+import { STUDENT_TRACKS, type StudentTrack } from "./study-hub";
 
 export type StudyTopicGuide = {
   id: string;
@@ -45,13 +45,43 @@ export function getStudyTopicGuide(track: StudentTrack, id: string): StudyTopicG
   return getStudyTopicGuides(track).find(guide => guide.id === id);
 }
 
+export type StudyTopicGuideNavigation = {
+  previous: StudyTopicGuide | undefined;
+  next: StudyTopicGuide | undefined;
+  position: number;
+  total: number;
+};
+
+/**
+ * The authored order is a suggested way to browse these study-method guides,
+ * not a formal syllabus, prerequisite chain or assessment sequence.
+ */
+export function getStudyTopicGuideNavigation(track: StudentTrack, id: string): StudyTopicGuideNavigation {
+  const trackGuides = getStudyTopicGuides(track);
+  const index = trackGuides.findIndex(guide => guide.id === id);
+  if (index < 0) return { previous: undefined, next: undefined, position: 0, total: trackGuides.length };
+  return {
+    previous: index > 0 ? trackGuides[index - 1] : undefined,
+    next: index < trackGuides.length - 1 ? trackGuides[index + 1] : undefined,
+    position: index + 1,
+    total: trackGuides.length,
+  };
+}
+
+function boundedText(value: unknown, minimum: number, maximum: number): value is string {
+  return typeof value === "string" && value.trim().length >= minimum && value.length <= maximum;
+}
+
+/** Runtime validation for imported or otherwise untrusted guide-shaped values. */
 export function isStudyTopicGuide(value: unknown): value is StudyTopicGuide {
-  if (!value || typeof value !== "object") return false;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const guide = value as Partial<StudyTopicGuide>;
-  return typeof guide.id === "string" && typeof guide.track === "string" &&
-    typeof guide.title === "string" && typeof guide.outcome === "string" &&
+  const validTrack = STUDENT_TRACKS.some(track => track.id === guide.track);
+  return boundedText(guide.id, 3, 80) && validTrack &&
+    boundedText(guide.title, 9, 120) && boundedText(guide.outcome, 21, 300) &&
     Array.isArray(guide.steps) && guide.steps.length === 3 &&
-    guide.steps.every(step => typeof step === "string" && step.length > 10) &&
-    typeof guide.teacherQuestion === "string" && typeof guide.sourceBoundary === "string" &&
-    typeof guide.chatPrompt === "string" && guide.chatPrompt.length <= 500;
+    guide.steps.every(step => boundedText(step, 11, 400)) &&
+    boundedText(guide.teacherQuestion, 21, 300) &&
+    boundedText(guide.sourceBoundary, 41, 500) &&
+    boundedText(guide.chatPrompt, 51, 500);
 }
