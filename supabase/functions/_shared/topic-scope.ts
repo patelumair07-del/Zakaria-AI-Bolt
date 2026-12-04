@@ -134,7 +134,7 @@ const HIGH_STAKES_ISLAMIC_PATTERN = /\b(fatwa|talaq|talaaq|طلاق|divorc(?:e|e
 export function requiresScholarEscalation(message: string, history?: unknown): boolean {
   const text = message.trim();
   if (!text) return false;
-  const asksForFatwa = /\\b(give|issue|need|want|request)\\s+(me\\s+)?(a\\s+)?fatwa\\b|\\b(can you|please)\\s+(rule on|decide|judge)\\s+my\\b/i.test(text);
+  const asksForFatwa = /\b(give|issue|need|want|request)\s+(me\s+)?(a\s+)?fatwa\b|\b(can you|please)\s+(rule on|decide|judge)\s+my\b/i.test(text);
   if (asksForFatwa || (PERSONAL_CASE_PATTERN.test(text) && HIGH_STAKES_ISLAMIC_PATTERN.test(text))) return true;
 
   // A short follow-up must retain the scholar boundary of the immediately
