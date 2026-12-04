@@ -13,6 +13,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/assert-disposable-local-postgres.sh"
 zakaria_assert_disposable_pg_env
 zakaria_confirm_disposable_pg_target
 
+# Check the deployed account-HMAC contract and bounded cleanup assumptions
+# before creating roles/schemas or applying any migration SQL.
+node scripts/check-database-migration-compatibility.mjs
+
 echo "Preparing minimal Supabase-compatible auth roles/schema in disposable PostgreSQL database: ${PGDATABASE}"
 psql -v ON_ERROR_STOP=1 -X <<'SQL'
 CREATE ROLE anon NOLOGIN;
