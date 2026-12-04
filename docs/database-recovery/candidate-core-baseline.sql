@@ -107,7 +107,7 @@ CREATE TABLE public.answer_review_proposals (
   CONSTRAINT answer_review_proposals_source_reference_check
     CHECK (source_reference IS NULL OR char_length(btrim(source_reference)) BETWEEN 1 AND 160),
   CONSTRAINT answer_review_proposals_source_url_check
-    CHECK (source_url IS NULL OR (char_length(source_url) <= 500 AND source_url = btrim(source_url) AND source_url !~ '[[:space:]]' AND (source_url ~ '^https://api\\.alquran\\.cloud/v1/ayah/[0-9]{1,3}:[0-9]{1,3}/en\\.sahih$' OR source_url ~ '^https://sunnah\\.com/(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah):[1-9][0-9]{0,5}$'))),
+    CHECK (source_url IS NULL OR (char_length(source_url) <= 500 AND source_url = btrim(source_url) AND source_url !~ '[[:space:]]' AND (source_url ~ '^https://api\.alquran\.cloud/v1/ayah/[0-9]{1,3}:[0-9]{1,3}/en\.sahih$' OR source_url ~ '^https://sunnah\.com/(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah):[1-9][0-9]{0,5}$'))),
   CONSTRAINT answer_review_proposals_answer_excerpt_check
     CHECK (char_length(btrim(answer_excerpt)) BETWEEN 1 AND 3000),
   CONSTRAINT answer_review_proposals_reviewer_note_check
@@ -263,7 +263,7 @@ BEGIN
             OR item -> 'source' ->> 'retrievalProvider' IS DISTINCT FROM 'alquran.cloud'
             OR item -> 'source' ->> 'verificationScope' IS DISTINCT FROM 'retrieval-only'
             OR jsonb_typeof(item -> 'source' -> 'sourceUrl') IS DISTINCT FROM 'string'
-            OR item -> 'source' ->> 'sourceUrl' !~ '^https://api\\.alquran\\.cloud/v1/ayah/[1-9][0-9]{0,2}:[1-9][0-9]{0,2}/en\\.sahih$'
+            OR item -> 'source' ->> 'sourceUrl' !~ '^https://api\.alquran\.cloud/v1/ayah/[1-9][0-9]{0,2}:[1-9][0-9]{0,2}/en\.sahih$'
           THEN
             RAISE EXCEPTION 'saved Qur’an source metadata is invalid' USING ERRCODE = 'check_violation';
           END IF;
@@ -276,7 +276,7 @@ BEGIN
             OR item -> 'source' ->> 'retrievalProvider' IS DISTINCT FROM 'sunnah.com'
             OR item -> 'source' ->> 'verificationScope' IS DISTINCT FROM 'retrieval-only'
             OR jsonb_typeof(item -> 'source' -> 'sourceUrl') IS DISTINCT FROM 'string'
-            OR item -> 'source' ->> 'sourceUrl' !~ '^https://sunnah\\.com/(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah):[1-9][0-9]{0,5}$'
+            OR item -> 'source' ->> 'sourceUrl' !~ '^https://sunnah\.com/(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah):[1-9][0-9]{0,5}$'
             OR (item -> 'source' ? 'hadithGrade' AND (
               jsonb_typeof(item -> 'source' -> 'hadithGrade') IS DISTINCT FROM 'string'
               OR char_length(btrim(item -> 'source' ->> 'hadithGrade')) NOT BETWEEN 1 AND 240
