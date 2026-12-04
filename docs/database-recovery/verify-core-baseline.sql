@@ -17,6 +17,7 @@ DECLARE
     'user_profiles'
   ];
   actual_tables text[];
+  sorted_expected_tables text[];
   actual_rls_count integer;
   actual_policy_count integer;
   actual_public_trigger_count integer;
@@ -29,7 +30,10 @@ BEGIN
     AND c.relkind = 'r'
     AND c.relname = ANY(expected_tables);
 
-  IF actual_tables IS DISTINCT FROM expected_tables THEN
+  SELECT array_agg(item ORDER BY item) INTO sorted_expected_tables
+  FROM unnest(expected_tables) AS item;
+
+  IF actual_tables IS DISTINCT FROM sorted_expected_tables THEN
     RAISE EXCEPTION 'Core table set mismatch. Expected %, got %', expected_tables, actual_tables;
   END IF;
 
@@ -103,6 +107,17 @@ BEGIN
     OR has_function_privilege('authenticated', 'public.reserve_account_deletion_attempt(uuid)', 'EXECUTE')
     OR NOT has_function_privilege('service_role', 'public.reserve_account_deletion_attempt(uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'reserve_account_deletion_attempt execution grants do not match service-only contract';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname IN ('increment_rate_limit','reserve_ai_provider_daily_call','reserve_account_deletion_attempt')
+      AND (NOT p.prosecdef OR NOT ('search_path=pg_catalog, public' = ANY(p.proconfig)))
+  ) THEN
+    RAISE EXCEPTION 'Privileged RPC SECURITY DEFINER/search_path settings do not match the expected contract';
   END IF;
 
   IF has_table_privilege('service_role', 'public.rate_limit_windows', 'INSERT')
