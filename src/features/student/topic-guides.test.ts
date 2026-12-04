@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STUDENT_TRACKS } from "./study-hub";
-import { getStudyTopicGuide, getStudyTopicGuides, isStudyTopicGuide } from "./topic-guides";
+import { getStudyTopicGuide, getStudyTopicGuides, getStudyTopicGuideNavigation, isStudyTopicGuide } from "./topic-guides";
 
 describe("student topic guides", () => {
   it("provides four or five distinct guides for each of the four learner tracks", () => {
@@ -48,6 +48,32 @@ describe("student topic guides", () => {
     expect(isStudyTopicGuide(null)).toBe(false);
     expect(isStudyTopicGuide({...guide, steps:["only one"]})).toBe(false);
     expect(isStudyTopicGuide({...guide, chatPrompt:"x".repeat(501)})).toBe(false);
+  });
+
+  it("provides bounded previous/next browsing without crossing learner tracks", () => {
+    const guides = getStudyTopicGuides("hifz");
+    expect(getStudyTopicGuideNavigation("hifz", guides[0].id)).toEqual({
+      previous: undefined, next: guides[1], position: 1, total: guides.length,
+    });
+    expect(getStudyTopicGuideNavigation("hifz", guides[1].id)).toEqual({
+      previous: guides[0], next: guides[2], position: 2, total: guides.length,
+    });
+    expect(getStudyTopicGuideNavigation("hifz", guides[guides.length - 1].id)).toEqual({
+      previous: guides[guides.length - 2], next: undefined, position: guides.length, total: guides.length,
+    });
+    expect(getStudyTopicGuideNavigation("alim", guides[0].id)).toEqual({
+      previous: undefined, next: undefined, position: 0, total: getStudyTopicGuides("alim").length,
+    });
+  });
+
+  it("rejects invalid learner tracks and malformed or oversized text fields", () => {
+    const guide = getStudyTopicGuides("hifz")[0];
+    expect(isStudyTopicGuide({ ...guide, track: "unknown" })).toBe(false);
+    expect(isStudyTopicGuide({ ...guide, id: " " })).toBe(false);
+    expect(isStudyTopicGuide({ ...guide, title: "x".repeat(121) })).toBe(false);
+    expect(isStudyTopicGuide({ ...guide, steps: [guide.steps[0], null, guide.steps[2]] })).toBe(false);
+    expect(isStudyTopicGuide({ ...guide, sourceBoundary: "short" })).toBe(false);
+    expect(isStudyTopicGuide({ ...guide, chatPrompt: "x".repeat(501) })).toBe(false);
   });
 
   it("keeps course topics distinct and does not invent a school syllabus", () => {
