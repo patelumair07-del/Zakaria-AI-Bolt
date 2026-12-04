@@ -131,11 +131,28 @@ export const SCHOLAR_ESCALATION_REPLY =
 const PERSONAL_CASE_PATTERN = /\b(my husband|my wife|my spouse|my child|my marriage|my loan|my mortgage|my inheritance|my will|my pregnancy|my medication|my situation|in my case|in our case|what should i do|what do i do|does this mean for me|did i|have i|am i|can i|i took out|i signed|i borrowed|i was told|my partner said|my husband said|my wife said|i am taking|i'm taking|we are facing|should i|shall i|for me to|am i allowed|do i have to)\b/i;
 const HIGH_STAKES_ISLAMIC_PATTERN = /\b(fatwa|talaq|talaaq|طلاق|divorc(?:e|ed|ing)|nikah|marriage validity|custody|inheritance|wirasat|wirاثت|wasiyyah|will|mortgage|interest[- ]bearing|interest on (?:my )?loan|loan with interest|took out a loan|sood|سود|riba|loan agreement|pregnan(?:t|cy)|abortion|contraception|medication|medical treatment|mental health crisis|abuse|domestic violence|conversion under pressure|oath|vow|vows|expiation|kaffarah|missed fasts|missed prayers|purification after|menstruation|postpartum bleeding)\b/i;
 
-export function requiresScholarEscalation(message: string): boolean {
+export function requiresScholarEscalation(message: string, history?: unknown): boolean {
   const text = message.trim();
   if (!text) return false;
-  const asksForFatwa = /\b(give|issue|need|want|request)\s+(me\s+)?(a\s+)?fatwa\b|\b(can you|please)\s+(rule on|decide|judge)\s+my\b/i.test(text);
-  return asksForFatwa || (PERSONAL_CASE_PATTERN.test(text) && HIGH_STAKES_ISLAMIC_PATTERN.test(text));
+  const asksForFatwa = /\\b(give|issue|need|want|request)\\s+(me\\s+)?(a\\s+)?fatwa\\b|\\b(can you|please)\\s+(rule on|decide|judge)\\s+my\\b/i.test(text);
+  if (asksForFatwa || (PERSONAL_CASE_PATTERN.test(text) && HIGH_STAKES_ISLAMIC_PATTERN.test(text))) return true;
+
+  // A short follow-up must retain the scholar boundary of the immediately
+  // preceding substantive user question. Do not inherit it across a new topic.
+  const contextualFollowUp = SAFETY_FOLLOW_UP.test(text) || SHORT_FOLLOW_UP_PATTERN.test(text);
+  if (!contextualFollowUp || !Array.isArray(history)) return false;
+  const recentUsers = history.filter((item): item is { role: string; content: string } =>
+    typeof item === "object" && item !== null &&
+    (item as { role?: unknown }).role === "user" &&
+    typeof (item as { content?: unknown }).content === "string"
+  ).slice(-6);
+  for (let index = recentUsers.length - 1; index >= 0; index -= 1) {
+    const previous = recentUsers[index].content.trim();
+    if (!previous) continue;
+    if (SAFETY_FOLLOW_UP.test(previous) || SHORT_FOLLOW_UP_PATTERN.test(previous)) continue;
+    return PERSONAL_CASE_PATTERN.test(previous) && HIGH_STAKES_ISLAMIC_PATTERN.test(previous);
+  }
+  return false;
 }
 
 export type TopicScopeResult = {
