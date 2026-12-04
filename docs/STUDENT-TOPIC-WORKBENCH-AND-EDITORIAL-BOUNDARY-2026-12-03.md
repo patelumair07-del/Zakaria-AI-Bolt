@@ -78,6 +78,6 @@ The Topic Workbench now provides Previous and Next controls for the currently se
 
 The runtime guide validator now checks that the track belongs to the supported registry and applies bounded, non-empty limits to IDs, titles, outcomes, all three steps, teacher questions, source boundaries and prepared prompts. This is defensive validation for guide-shaped values; the guides remain authored local content.
 
-Added focused Vitest cases and four source-contract checks for track isolation, both boundaries, unknown IDs, malformed guide data and accessible UI wiring. scripts/smoke-v150-student-hub.mjs now contains 79 checks and scripts/verify-offline.mjs expects 79.
+Added focused Vitest cases and four source-contract checks for track isolation, both boundaries, unknown IDs, malformed guide data and accessible UI wiring. The compiled Chromium harness now exercises Next and Previous in the Hifz route and checks the first-guide boundary before preparing the existing Manzil prompt. scripts/smoke-v150-student-hub.mjs now contains 79 checks and scripts/verify-offline.mjs expects 79.
 
 Verification status: the source files and manifest were checked against each other in GitHub. The latest GitHub Actions jobs continue to fail before executing any steps (zero step records); no passing test, typecheck, build or Chromium result is claimed for this revision.
