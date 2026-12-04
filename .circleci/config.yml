@@ -1,0 +1,57 @@
+version: 2.1
+
+# Initial CircleCI migration for Zakaria AI.
+# Deliberately limited to deterministic, non-deploying checks.
+# No provider credentials, staging calls, production actions, or database writes.
+
+jobs:
+  build-and-test:
+    docker:
+      - image: cimg/node:22.12
+    resource_class: small
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Confirm runtime
+          command: |
+            node --version
+            npm --version
+      - run:
+          name: Install exact locked dependencies
+          command: npm ci --no-audit --no-fund
+          no_output_timeout: 15m
+      - run:
+          name: Validate CI evidence contracts
+          command: npm run smoke:v135-ci-evidence
+      - run:
+          name: Offline safety and source verification
+          command: npm run verify:offline
+      - run:
+          name: PostgreSQL connection-guard source tests only
+          command: npm run smoke:v113-postgres-guards
+      - run:
+          name: Secret hygiene scan
+          command: npm run scan:secrets
+      - run:
+          name: TypeScript and source syntax scan
+          command: npm run syntax:scan
+      - run:
+          name: Vitest suite
+          command: npm test -- --reporter=dot
+          no_output_timeout: 15m
+      - run:
+          name: Typecheck
+          command: npm run typecheck
+      - run:
+          name: Production build
+          command: npm run build
+          no_output_timeout: 15m
+      - run:
+          name: Audit compiled output
+          command: npm run verify:dist
+
+workflows:
+  build-and-test:
+    jobs:
+      - build-and-test
