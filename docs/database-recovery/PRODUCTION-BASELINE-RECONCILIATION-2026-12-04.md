@@ -43,7 +43,7 @@ The development `increment_rate_limit` function:
 - Deletes at most 500 stale rows per invocation, retaining the two-minute horizon.
 - Atomically upserts the request counter.
 
-The deployed development Edge Function generates account-HMAC identifiers. Replacing this RPC with the repository's current `20261024170000_privacy_harden_rate_limit_identifiers.sql` would reject those identifiers because that migration accepts only `ip-hmac-v1:`. This is a confirmed compatibility break if applied unchanged.
+The deployed development Edge Function generates account-HMAC identifiers. The original repository version of `20261024170000_privacy_harden_rate_limit_identifiers.sql` accepted only `ip-hmac-v1:` and used unbounded stale-row cleanup, so replaying that version would break authenticated rate limiting and diverge from the deployed contract. On this recovery branch, that migration has now been revised to accept both `ip-hmac-v1:` and `account-hmac-v1:`, preserve valid HMAC rows, and delete at most 500 stale rows per invocation. This is a source-level correction only; it has not yet been executed against disposable PostgreSQL or any Supabase project.
 
 ### Production
 
@@ -178,7 +178,7 @@ These behaviours are database contracts and must be preserved by tests, not mere
 | Migration area | Decision |
 |---|---|
 | Initial rate-limit table/RPC/permissions | Reconstruct from repository migrations, then compare against live production and development definitions |
-| Privacy-hardening rate-limit RPC | Rewrite to preserve both IP-HMAC and account-HMAC contracts |
+| Privacy-hardening rate-limit RPC | Recovery-branch migration now preserves both HMAC namespaces and bounded cleanup; verify against disposable PostgreSQL before considering any database restoration |
 | Bounded rate-limit retention | Preserve the 500-row bounded cleanup behaviour; do not replace with an unbounded delete |
 | Saved conversation validation | Use the corrected live function as the behavioural reference; avoid applying overlapping repair migrations twice |
 | RLS auto-enable | Recover exact function and event-trigger definition; assert every target table's RLS state |
@@ -257,7 +257,7 @@ Stop if:
 - Repository inspection: 15 migration files.
 - Production history: 21 migration records.
 - Seven production-only migration definitions are not present in the current repository or its path-specific Git history.
-- Development rate-limit compatibility break is confirmed if the repository privacy migration is replayed unchanged.
+- Original repository rate-limit migration incompatibility is corrected in the recovery branch: both HMAC namespaces are accepted, valid account-HMAC rows are preserved, and stale cleanup is capped at 500 rows per invocation.
 - Canonical schema reconstruction: not yet implemented.
 - Disposable database migration test: not run.
 - Existing development database: unchanged.
