@@ -750,7 +750,7 @@ Deno.serve(async (req: Request) => {
   if (!scope.allowed) {
     return jsonResponse({ content: OUT_OF_SCOPE_REPLY, mode: "scope-blocked" }, 200);
   }
-  if (requiresScholarEscalation(message)) {
+  if (requiresScholarEscalation(message, history)) {
     // Personal/high-stakes religious cases must not be decided by the model.
     // This response does not create a ticket or claim to contact a scholar.
     return jsonResponse({ content: SCHOLAR_ESCALATION_REPLY, mode: "scholar-escalation" }, 200);
