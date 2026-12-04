@@ -31,7 +31,7 @@ BEGIN
     AND c.relname = ANY(expected_tables);
 
   SELECT array_agg(item ORDER BY item) INTO sorted_expected_tables
-  FROM unnest(expected_tables) AS item;
+  FROM unnest(expected_tables) AS expected(item);
 
   IF actual_tables IS DISTINCT FROM sorted_expected_tables THEN
     RAISE EXCEPTION 'Core table set mismatch. Expected %, got %', expected_tables, actual_tables;
