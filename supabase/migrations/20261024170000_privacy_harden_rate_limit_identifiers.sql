@@ -1,21 +1,21 @@
 /*
   Privacy hardening for public chat rate-limit records.
 
-  DEPLOYMENT ORDER: deploy the Edge Function code that sends `ip-hmac-v1:<hex>`
-  identifiers before applying this migration. The old function sends raw IP
-  identifiers and will fail closed after the RPC begins requiring HMAC IDs.
+  The Edge Function sends keyed, fixed-length HMAC identifiers. Both the
+  network-origin and authenticated-account namespaces are supported:
+  ip-hmac-v1:<64 lowercase hex>
+  account-hmac-v1:<64 lowercase hex>
 
-  Raw addresses are not needed for enforcement. The Edge Function computes a
-  keyed HMAC using the server-only service-role key; this table stores only the
-  pseudonymous identifier. Existing raw-address rows are ephemeral rate-limit
-  state, not product data, so remove them during this migration.
+  Raw addresses are not needed for enforcement. Invalid legacy identifiers are
+  ephemeral operational state and are removed; valid account-HMAC rows are
+  preserved. Runtime cleanup is bounded to 500 stale rows per invocation.
 */
 
 CREATE INDEX IF NOT EXISTS rate_limit_windows_window_start_idx
   ON public.rate_limit_windows (window_start);
 
 DELETE FROM public.rate_limit_windows
-WHERE identifier !~ '^ip-hmac-v1:[0-9a-f]{64}$';
+WHERE identifier !~ '^(ip|account)-hmac-v1:[0-9a-f]{64}$';
 
 CREATE OR REPLACE FUNCTION public.increment_rate_limit(
   p_identifier text,
@@ -28,7 +28,8 @@ AS $$
 DECLARE
   new_count integer;
 BEGIN
-  IF p_identifier IS NULL OR p_identifier !~ '^ip-hmac-v1:[0-9a-f]{64}$' THEN
+  IF p_identifier IS NULL
+     OR p_identifier !~ '^(ip|account)-hmac-v1:[0-9a-f]{64}$' THEN
     RAISE EXCEPTION 'invalid pseudonymous rate-limit identifier'
       USING ERRCODE = 'check_violation';
   END IF;
@@ -42,17 +43,23 @@ BEGIN
       USING ERRCODE = 'check_violation';
   END IF;
 
+  -- Keep the deployed two-minute retention horizon without an unbounded delete.
+  WITH stale_rows AS (
+    SELECT ctid
+    FROM public.rate_limit_windows
+    WHERE window_start < p_window_start - 120000
+    ORDER BY window_start
+    LIMIT 500
+  )
+  DELETE FROM public.rate_limit_windows AS target
+  USING stale_rows
+  WHERE target.ctid = stale_rows.ctid;
+
   INSERT INTO public.rate_limit_windows (identifier, window_start, request_count)
   VALUES (p_identifier, p_window_start, 1)
   ON CONFLICT (identifier, window_start)
   DO UPDATE SET request_count = public.rate_limit_windows.request_count + 1
   RETURNING request_count INTO new_count;
-
-  -- Rate-limit counters are operational state, not an activity history.
-  -- Retain only recent windows; indexed cleanup bounds personal-data exposure
-  -- and prevents this table from growing forever on an active deployment.
-  DELETE FROM public.rate_limit_windows
-  WHERE window_start < p_window_start - 120000;
 
   RETURN new_count;
 END;
