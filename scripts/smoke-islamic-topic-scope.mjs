@@ -86,6 +86,11 @@ assert.match(SAFETY_REPLY, /999/);
 assert.match(hookSource, /getSafetyResponse\(trimmed, historyForScope\) \?\? SAFETY_REPLY/);
 assert.match(edgeSource, /classifyTopicScope\(message, history\)/);
 assert.match(edgeSource, /scope\.reason === \"safety\"[\s\S]{0,450}SAFETY_REPLY/);
+assert.match(edgeSource, /requiresScholarEscalation\\(message, history\\)/);
+assert.equal(requiresScholarEscalation('What should I do now?', [
+  { role: 'user', content: 'My husband said talaq three times. What does this mean?' },
+]), true, 'high-stakes personal ruling context is preserved across follow-ups');
+
 assert.match(edgeSource, /mode: \"scope-blocked\"/);
 assert.match(hookSource, /classifyTopicScope\(trimmed, historyForScope/);
 assert.match(instructionsSource, /bounded student learning support/);
@@ -106,5 +111,5 @@ assert.match(howItWorksSource, /Assessed work and unrelated general-purpose task
 assert.match(homeQuickStartSource, /Ask Zakaria AI/);
 assert.match(navigationSource, /Ask about Islam, community information, study support and volunteering/);
 assert.ok(examplePrompts.every(prompt => classifyTopicScope(prompt).allowed), 'every suggested chat prompt must pass the shared topic gate');
-const total = cases.length + 21;
+const total = cases.length + 23;
 console.log(`Islamic topic-scope smoke test passed: ${total}/${total} assertions.`);
