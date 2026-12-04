@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY, getSafetyResponse } from '../supabase/functions/_shared/topic-scope.ts';
+import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY, getSafetyResponse, requiresScholarEscalation } from '../supabase/functions/_shared/topic-scope.ts';
 import { readFile } from 'node:fs/promises';
 import { examplePrompts, pathways } from '../src/data/pathways.ts';
 
