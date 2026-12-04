@@ -3,7 +3,7 @@ import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progress
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { StudyFocusTimer } from "./StudyFocusTimer";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, getLearningJourney, nextLearningJourneyStage, getStudyResources, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction, type StudyResourceRoute } from "../features/student/study-hub";
-import { getStudyTopicGuides } from "../features/student/topic-guides";
+import { getStudyTopicGuideNavigation, getStudyTopicGuides } from "../features/student/topic-guides";
 
 type CourseSession = {
  completed:boolean[]; journeyCompleted:boolean[]; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
@@ -118,6 +118,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const resources = getStudyResources(track);
   const topicGuides = getStudyTopicGuides(track);
   const selectedTopicGuide = topicGuides.find(guide=>guide.id===topicGuideId) ?? topicGuides[0];
+  const topicNavigation = getStudyTopicGuideNavigation(track, selectedTopicGuide.id);
   const nextJourneyIndex = nextLearningJourneyStage(journeyCompleted);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
@@ -248,7 +249,20 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
           </label>
         </div>
         <article className="v168-topic-card" aria-live="polite">
-          <h4>{selectedTopicGuide.title}</h4>
+          <div className="v168-topic-card-heading">
+            <div>
+              <p className="v168-topic-position">Guide {topicNavigation.position} of {topicNavigation.total} · suggested browsing order</p>
+              <h4>{selectedTopicGuide.title}</h4>
+            </div>
+            <div className="v168-topic-navigation" aria-label="Browse study guides">
+              <button type="button" disabled={!topicNavigation.previous}
+                onClick={()=>topicNavigation.previous && setTopicGuideId(topicNavigation.previous.id)}
+                aria-label="Previous study guide">Previous</button>
+              <button type="button" disabled={!topicNavigation.next}
+                onClick={()=>topicNavigation.next && setTopicGuideId(topicNavigation.next.id)}
+                aria-label="Next study guide">Next</button>
+            </div>
+          </div>
           <p className="v168-topic-outcome">{selectedTopicGuide.outcome}</p>
           <h5>Work through it</h5>
           <ol>{selectedTopicGuide.steps.map((step,index)=><li key={index}>{step}</li>)}</ol>
