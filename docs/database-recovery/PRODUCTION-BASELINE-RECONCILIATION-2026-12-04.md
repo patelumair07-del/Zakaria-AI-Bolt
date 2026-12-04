@@ -263,6 +263,7 @@ Stop if:
 - Existing development database: unchanged.
 - Production database: unchanged.
 - PR #42: remains draft/open/unmerged; no merge or deployment performed.
-- Latest CI attempts for source head `8ce9d3f` failed before workflow steps because GitHub assigned no runner (`runner_id: 0`, zero steps). These runs do not prove the source passed or failed its tests.
+- Latest CI attempts for recovery-branch head `47a6d5e` (run 717, CI `47319128433`; React build `47319128384`) failed with zero reported job steps and no retrievable job logs. The failures do not establish whether application or migration tests passed or failed; runner allocation remains unresolved.
+- The rate-limit migration candidate now accepts both HMAC namespaces, preserves valid HMAC rows, and uses the live 500-row cleanup pattern. The static compatibility assertions were manually checked against the committed source and all five conditions matched; the actual Node script and PostgreSQL integration suite remain unexecuted.
 
 **This document is a recovery specification only. It is not a launch-readiness certificate and must not be treated as permission to apply migrations.**
