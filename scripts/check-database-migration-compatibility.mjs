@@ -9,7 +9,7 @@ const runner = await readFile(runnerPath, "utf8");
 const checks = [
   {
     name: "IP-HMAC identifiers are accepted",
-    pass: /ip-hmac-v1:\[0-9a-f\]\{64\}/.test(migration),
+    pass: /\^\(ip\|account\)-hmac-v1:\[0-9a-f\]\{64\}\$/.test(migration),
     detail: "The migration must retain the network-origin HMAC namespace.",
   },
   {
