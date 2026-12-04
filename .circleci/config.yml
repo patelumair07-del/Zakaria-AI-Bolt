@@ -1,0 +1,28 @@
+version: 2.1
+
+functions:
+  node: github.com/circleci-functions/setup-node@v0.6.0
+
+jobs:
+  build-and-test:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - node:
+          with:
+            node-version: "22"
+      - node/install-packages
+      - run:
+          name: Build application
+          command: npm run build
+      - run:
+          name: Run Vitest suite
+          command: circleci testsuite run "unit tests"
+      - store_test_results:
+          path: test-results/vitest
+
+workflows:
+  main:
+    jobs:
+      - build-and-test
