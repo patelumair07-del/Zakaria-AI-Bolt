@@ -21,9 +21,11 @@ export function Pathways({ activePathway, onPathwayClick, onPromptClick, onClose
         {pathways.map((pathway) => (
           <button
             key={pathway.id}
+            type="button"
             className={`pathway-card ${activePathway === pathway.id ? "active" : ""}`}
             onClick={() => onPathwayClick(pathway)}
             aria-expanded={activePathway === pathway.id}
+            aria-controls={activePathway === pathway.id ? "pathway-details-panel" : undefined}
             aria-label={`${pathway.title} — ${pathway.description}`}
           >
             <div className="pathway-icon">
@@ -36,10 +38,11 @@ export function Pathways({ activePathway, onPathwayClick, onPromptClick, onClose
       </div>
 
       {activeData && (
-        <div className="pathway-panel" role="region" aria-label={`${activeData.title} details`}>
+        <div id="pathway-details-panel" className="pathway-panel" role="region" aria-label={`${activeData.title} details`}>
           <div className="pathway-panel-header">
             <h3 className="pathway-panel-title">{activeData.title}</h3>
             <button
+              type="button"
               className="pathway-panel-close"
               onClick={onClosePanel}
               aria-label="Close panel"
@@ -52,6 +55,7 @@ export function Pathways({ activePathway, onPathwayClick, onPromptClick, onClose
           {activeData.promptExamples.map((prompt) => (
             <button
               key={prompt}
+              type="button"
               className="pathway-prompt"
               onClick={() => onPromptClick(prompt)}
             >

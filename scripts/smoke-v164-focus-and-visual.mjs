@@ -9,7 +9,8 @@ const intro=read("src/components/StartHere.tsx");
 const css=read("src/styles/v164-focus-and-onboarding.css");
 const main=read("src/main.tsx");
 const checks=[
-["session durations bounded",()=>assert.deepEqual(FOCUS_MINUTES,[5,10,15])],
+["session durations include a 25-minute Pomodoro",()=>assert.deepEqual(FOCUS_MINUTES,[5,10,15,25])],
+["focus timer explains all four available durations",()=>assert.match(ui,/Choose 5, 10, 15 or 25 minutes/)],
 ["countdown clamps to zero",()=>assert.equal(remainingMs(3000,900,2500),0)],
 ["00:00 state is consistent",()=>assert.equal(clockLabel(0),"00:00")],
 ["focus timer mounted in genuine Student Study Hub",()=>assert.match(study,/<StudyFocusTimer active=\{isPageActive\} \/>/)],

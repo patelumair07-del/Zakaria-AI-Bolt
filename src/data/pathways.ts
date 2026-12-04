@@ -15,9 +15,9 @@ export const pathways: Pathway[] = [
     description: "Explore prayer guidance, education, Nikah, funeral and Shahada enquiry routes. Live times and current service availability must still be confirmed.",
     icon: "mosque",
     promptExamples: [
-      "What are the prayer times at Zakaria Masjid today?",
-      "How do I enquire about Nikah, funeral or Shahada services?",
-      "What is the contact number for Zakaria Masjid and the Education Centre?",
+      "Where can I check the current prayer and jamaat timetable?",
+      "How can I prepare an enquiry about Nikah, funeral or Shahada services?",
+      "What should I check before visiting Zakaria Masjid?",
     ],
   },
   {
@@ -27,10 +27,10 @@ export const pathways: Pathway[] = [
     icon: "book",
     promptExamples: [
       "What are the five pillars of Islam?",
-      "What does Zakaria Madrasah teach, and how do I enquire?",
-      "How can I ask about SEND Madrasah?",
-      "Does Zakaria offer adult Islamic classes such as Sanatain?",
-      "What learning is described on the ladies’ Islamic classes page?",
+      "What does Zakaria Madrasah teach, and where can I find its official enquiry route?",
+      "What should I ask about SEND Madrasah learning support?",
+      "What does Sanatain study generally involve?",
+      "What should I check on the official page for ladies’ Islamic classes?",
     ],
   },
   {
@@ -42,11 +42,12 @@ export const pathways: Pathway[] = [
       "What is da'wah in Islam?",
       "How can I share Islam respectfully with my neighbours?",
       "What are the Six Points of Tabligh, explained one by one?",
-      "What are the Five Masjid A'maals, and are they obligatory?",
+      "What are the Five Masjid A'maals?",
+      "Are the Five Masjid A'maals obligatory in Islam?",
       "What are Imaan, Salah, Ilm and Dhikr, Ikram, Ikhlas and Da'wah?",
       "What is gasht, Ta'leem and Mashwara?",
-      "What should I know before sharing an Islamic teaching?",
-      "How do I enquire about local Tabligh at Zakaria Masjid?",
+      "What should I verify before sharing an Islamic teaching?",
+      "How can I make an enquiry about local Tabligh arrangements without assuming a current schedule?",
     ],
   },
   {
@@ -55,10 +56,10 @@ export const pathways: Pathway[] = [
     description: "Find source-linked information about Rida Boys High School, Rida Girls High School and Rida Early Years Nursery. Admissions, vacancies and term details must be confirmed with each institution.",
     icon: "users",
     promptExamples: [
-      "What is Rida Boys High School and how do I contact it?",
-      "What is Rida Girls High School and how do I contact it?",
+      "What is Rida Boys High School?",
+      "What is Rida Girls High School?",
       "What does Rida Early Years Nursery offer?",
-      "What should I confirm before applying to a Rida school?",
+      "What should I confirm directly with a school before applying?",
     ],
   },
   {
@@ -67,25 +68,31 @@ export const pathways: Pathway[] = [
     description: "Explore published community aims, education and service enquiry routes. Current events, welfare support and programme availability must be confirmed through official channels.",
     icon: "heart",
     promptExamples: [
-      "How can I ask about volunteering or community outreach?",
-      "How do I contact Zakaria Education Centre about classes?",
-      "How can I ask about Nikah, funeral or Shahada services?",
-      "What local Tabligh arrangements are confirmed by Zakaria Masjid?",
+      "How can I prepare an enquiry about volunteering or community outreach?",
+      "Help me draft a polite enquiry to the Education Centre about a course.",
+      "Where can I find the official Zakaria Education Centre contact route?",
+      "What information should I have ready when asking about Nikah, funeral or Shahada services?",
+      "How can I check whether a local Tabligh activity has been officially confirmed?",
     ],
   },
 ];
 
+/**
+ * First-use suggestions deliberately avoid asking the assistant to invent
+ * live prayer times, current contact details, admissions status or event dates.
+ * Users are directed to verification/enquiry routes for changing local facts.
+ */
 export const examplePrompts: string[] = [
-  "What are the prayer times at Zakaria Masjid?",
-  "What does Zakaria Madrasah teach, and how do I enquire?",
-  "What is Rida Boys High School and how do I contact it?",
-  "What is Rida Girls High School and how do I contact it?",
-  "What are the Six Points of Tabligh?",
-  "What are the Five Masjid A'maals?",
-  "How can I learn about da'wah respectfully?",
-  "How can I ask about Nikah or funeral services?",
-  "How can I volunteer or support the community?",
-  "What should a new Muslim know about visiting a masjid?",
   "Can you explain the five pillars of Islam?",
   "Show me Qur'an 2:255",
+  "What are the Six Points of Tabligh?",
+  "How can I learn about da'wah respectfully?",
+  "Where can I check the current prayer and jamaat timetable?",
+  "What does Zakaria Madrasah teach?",
+  "What is Rida Boys High School?",
+  "What is Rida Girls High School?",
+  "What are the Five Masjid A'maals, and are they obligatory?",
+  "How can I prepare an enquiry about Nikah or funeral services?",
+  "How can I volunteer in my local community?",
+  "What should a new Muslim know about visiting a masjid?",
 ];

@@ -1,3 +1,5 @@
+import { hasRequiredEditorialApproval, type ServerEditorialReview } from "./editorial-review.ts";
+
 /**
  * Shared server-side source selection for the existing community knowledge.
  * Review metadata is a gate, not evidence of scholarly or institutional approval.
@@ -15,6 +17,7 @@ interface Candidate {
   sourceTitle: string;
   lastCheckedAt: string;
   sourceReference: { kind: string; url?: string; reference?: string };
+  editorialReview?: ServerEditorialReview;
 }
 
 const RIDA_DIRECTORY = "zakaria-rida-education-listing";
@@ -38,11 +41,17 @@ function normalise(value: string): string {
 }
 
 function words(value: string): string[] {
-  return normalise(value).replace(/[^\p{L}\p{N}']/gu, " ").split(/\s+/)
+  return normalise(value).replace(/['’‘]/g, "").replace(/[^\p{L}\p{N}]/gu, " ").split(/\s+/)
     .filter(word => word.length > 2 && !STOP_WORDS.has(word));
 }
 
 export function hasReviewedChatProvenance(doc: Candidate): boolean {
+  if (!hasRequiredEditorialApproval(doc.category, doc.editorialReview, {
+    lessonId: doc.id,
+    sourceTitle: doc.sourceTitle,
+    sourceReference: doc.sourceReference?.kind === "url" ? doc.sourceReference.url : doc.sourceReference?.reference,
+    content: doc.content,
+  })) return false;
   if (doc.approved !== true || doc.verificationStatus !== "verified" ||
       !doc.approvedBy?.trim() || !doc.sourceTitle?.trim() ||
       !doc.title?.trim() || !doc.content?.trim() ||
@@ -143,4 +152,28 @@ export function fixedUnverifiedRidaAnswer<T extends Candidate>(
     ...(links.length ? ["Reviewed enquiry source(s):", ...links] : ["Please identify the relevant Rida school or nursery and contact its office directly."]),
     "A missing verified detail does not mean that a place, event or service is unavailable.",
   ].join("\n\n");
+}
+
+/**
+ * Resolve short conversational follow-ups against the most recent safe user
+ * question. The current wording remains the actual user message; this helper
+ * only supplies a retrieval query so source selection does not lose its topic.
+ */
+export function resolveKnowledgeSearchQuestion(
+  question: string,
+  previousUserMessages: readonly string[] = [],
+): string {
+  const current = typeof question === "string" ? question.trim().slice(0, 2000) : "";
+  const followUp = current.length <= 120 && /^(?:why(?:\s+is\s+that)?|how\s+so|what\s+does\s+(?:that|it)\s+mean|what\s+do\s+you\s+mean|explain\s+(?:that|it)?(?:\s+(?:more|further))?|tell\s+me\s+more|go\s+on|continue|give\s+(?:me\s+)?(?:an?\s+)?example|can\s+you\s+elaborate|what\s+about\s+(?:that|it)|what\s+next)[?.!\s]*$/i.test(current);
+  if (!followUp) return current;
+
+  for (let index = previousUserMessages.length - 1; index >= 0; index -= 1) {
+    const previous = previousUserMessages[index];
+    if (typeof previous !== "string") continue;
+    const candidate = previous.trim().slice(0, 2000);
+    if (!candidate || candidate.length <= 2) continue;
+    const isFollowUp = candidate.length <= 120 && /^(?:why(?:\s+is\s+that)?|how\s+so|what\s+does\s+(?:that|it)\s+mean|what\s+do\s+you\s+mean|explain\s+(?:that|it)?(?:\s+(?:more|further))?|tell\s+me\s+more|go\s+on|continue|give\s+(?:me\s+)?(?:an?\s+)?example|can\s+you\s+elaborate|what\s+about\s+(?:that|it)|what\s+next)[?.!\s]*$/i.test(candidate);
+    if (!isFollowUp) return candidate;
+  }
+  return current;
 }

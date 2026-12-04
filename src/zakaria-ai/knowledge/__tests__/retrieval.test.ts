@@ -19,7 +19,28 @@ function makeDoc(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument 
     lastCheckedAt: "2026-10-24",
     verificationStatus: "verified",
     approved: true,
-    approvedBy: "Scholar A",
+    approvedBy: "Synthetic Reviewer",
+    approvedAt: "2026-12-03T10:00:00.000Z",
+    editorialReview: {
+      lessonId: "doc-1",
+      createdBy: "synthetic-author",
+      reviewedContent: "The five pillars are Shahada, Salah, Zakat, Sawm, and Hajj.",
+      version: 1,
+      status: "approved",
+      source: {
+        title: "Verified Islamic Reference", authorOrEditor: "Synthetic editor", publisher: "Synthetic publisher",
+        edition: "Test edition", publicationYear: 2020, locator: "Chapter 1", identifier: "TEST-001", reference: "https://example.com/source",
+        originalLanguage: "Arabic", representation: "translation", translator: "Synthetic translator",
+      },
+      reviewer: {
+        reviewerId: "synthetic-reviewer", displayName: "Synthetic Reviewer",
+        qualification: "Test-only qualification", institutionOrAuthority: "Test fixture",
+        reviewedAt: "2026-12-03T10:00:00.000Z", decision: "approve",
+        rationale: "Synthetic evidence only", evidenceReference: "test://review/1",
+      },
+      history: [{ version: 1, from: "pending-review", to: "approved", actorId: "synthetic-reviewer",
+        occurredAt: "2026-12-03T10:00:00.000Z", note: "Synthetic test approval" }],
+    },
     language: "en",
     createdAt: "2026-01-01",
     updatedAt: "2026-01-01",
@@ -111,9 +132,22 @@ describe("hasValidProvenance", () => {
     expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "url", url: "   " } }))).toBe(false);
   });
 
-  it("accepts a non-empty text citation for non-official educational content", () => {
-    expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "text", reference: "Qur'an 16:125" } }))).toBe(true);
-    expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "text", reference: "   " } }))).toBe(false);
+  it("accepts text citations only for Tabligh records and rejects empty citations", () => {
+    expect(hasValidProvenance(makeDoc({ category: "tabligh", provenance: "tabligh", sourceReference: { kind: "text", reference: "Qur'an 16:125" } }))).toBe(true);
+    expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "text", reference: "Qur'an 16:125" } }))).toBe(false);
+    expect(hasValidProvenance(makeDoc({ category: "tabligh", provenance: "tabligh", sourceReference: { kind: "text", reference: "   " } }))).toBe(false);
+  });
+
+  it("rejects non-canonical checked dates and unsafe URL components", () => {
+    expect(hasValidProvenance(makeDoc({ lastCheckedAt: "2026-02-30" }))).toBe(false);
+    for (const url of [
+      "https://user:pass@example.com/source",
+      "https://example.com:8443/source",
+      "https://example.com/source?redirect=other",
+      "https://example.com/source#fragment",
+    ]) {
+      expect(hasValidProvenance(makeDoc({ sourceReference: { kind: "url", url } }))).toBe(false);
+    }
   });
 
   it("accepts matching provenance for zakaria category only with an official source URL", () => {
@@ -297,6 +331,9 @@ describe("retrieveKnowledge — source-reviewed records", () => {
       ["What is Ikram-ul-Muslimeen?", "tabligh-six-point-ikram-muslimeen"],
       ["What is Ikhlas-e-Niyyat?", "tabligh-six-point-ikhlas-niyyah"],
       ["Explain Da'wah and Tabligh", "tabligh-six-point-dawah-tabligh"],
+      ["What is Da'wat-e-Illallah?", "tabligh-six-point-dawah-tabligh"],
+      ["Explain Da’wat e Illallah", "tabligh-six-point-dawah-tabligh"],
+      ["What is Da'wah?", "tabligh-six-point-dawah-tabligh"],
     ] as const;
     for (const [question, expectedId] of cases) {
       const result = retrieveKnowledge(question, "tabligh");
@@ -391,6 +428,13 @@ describe("getModuleStatus", () => {
     expect(status.rida).toBeGreaterThanOrEqual(4);
     expect(status.tabligh).toBeGreaterThanOrEqual(3);
     expect(status.islamic).toBe(0);
+    expect(status.quran).toBe(0);
     expect(status.hadith).toBe(0);
+    expect(status.worship).toBe(0);
+    for (const category of ["islamic", "quran", "hadith", "worship"] as const) {
+      const result = retrieveKnowledge("test", category);
+      expect(result.status, category).toBe("unavailable");
+      expect(result.documents, category).toEqual([]);
+    }
   });
 });

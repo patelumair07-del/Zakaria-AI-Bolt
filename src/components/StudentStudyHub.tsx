@@ -2,17 +2,18 @@ import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progressKeyForAccount, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { StudyFocusTimer } from "./StudyFocusTimer";
-import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction } from "../features/student/study-hub";
+import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, getLearningJourney, nextLearningJourneyStage, getStudyResources, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction, type StudyResourceRoute } from "../features/student/study-hub";
+import { getStudyTopicGuideNavigation, getStudyTopicGuides } from "../features/student/topic-guides";
 
 type CourseSession = {
- completed:boolean[]; reference:string; flashcardVisible:boolean; cardIndex:number;
- cardDecisions:(ReviewDecision|null)[]; reviewFinished:boolean;
+ completed:boolean[]; journeyCompleted:boolean[]; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
+ flashcardVisible:boolean; cardIndex:number; cardDecisions:(ReviewDecision|null)[]; reviewFinished:boolean;
 };
-function emptyCourse():CourseSession{
- return {completed:[false,false,false],reference:"",flashcardVisible:false,cardIndex:0,cardDecisions:[null,null,null],reviewFinished:false};
+function emptyCourse(track:StudentTrack):CourseSession{
+ return {completed:[false,false,false],journeyCompleted:getLearningJourney(track).map(()=>false),reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:getSelfReviewCards(track).map(()=>null),reviewFinished:false};
 }
 function initialCourses():Record<StudentTrack,CourseSession>{
- return {hifz:emptyCourse(),alim:emptyCourse(),sanatayn:emptyCourse(),foundations:emptyCourse()};
+ return {hifz:emptyCourse("hifz"),alim:emptyCourse("alim"),sanatayn:emptyCourse("sanatayn"),foundations:emptyCourse("foundations")};
 }
 
 /**
@@ -30,14 +31,15 @@ function restoredCourses(accountId: string | null): Record<StudentTrack, CourseS
   }
   return courses;
 }
-export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive = false }: { onPrepareChat: (prompt: string) => void; accountId?: string | null; isPageActive?: boolean }) {
+export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, isPageActive = false }: { onPrepareChat: (prompt: string) => void; onNavigate: (section: StudyResourceRoute) => void; accountId?: string | null; isPageActive?: boolean }) {
   const [track,setTrack]=useState<StudentTrack>("hifz");
+  const [topicGuideId,setTopicGuideId]=useState("hifz-sabaq");
   const [courses,setCourses]=useState<Record<StudentTrack,CourseSession>>(() => restoredCourses(accountId));
   const [saveCheckmarks,setSaveCheckmarks]=useState(() => readPracticeProgress(getPracticeStorage(),accountId) !== null);
   const leavingRef=useRef(false);
   const crossTabPausedRef=useRef(false);
   const [notice,setNotice]=useState("");
-  const {completed,reference,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
+  const {completed,journeyCompleted,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
   const updateCourse=<K extends keyof CourseSession,>(field:K,action:SetStateAction<CourseSession[K]>)=>{
     setCourses(previous=>{
       const course=previous[track];
@@ -47,6 +49,10 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
   };
   const setCompleted=(value:SetStateAction<boolean[]>)=>updateCourse("completed",value);
   const setReference=(value:SetStateAction<string>)=>updateCourse("reference",value);
+  const setHifzPortion=(portion:keyof CourseSession["hifzPortions"],value:string)=>{
+    updateCourse("hifzPortions",previous=>({...previous,[portion]:value.slice(0,90)}));
+    setNotice("");
+  };
   const setFlashcardVisible=(value:SetStateAction<boolean>)=>updateCourse("flashcardVisible",value);
   const setCardIndex=(value:SetStateAction<number>)=>updateCourse("cardIndex",value);
   const setCardDecisions=(value:SetStateAction<(ReviewDecision|null)[]>)=>updateCourse("cardDecisions",value);
@@ -107,13 +113,20 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
   };
   const savedCount=Object.values(courses).reduce((total,course)=>total+course.completed.filter(Boolean).length,0);
   const selected = getStudentTrack(track);
+  const nextTaskIndex = nextPracticeTaskIndex(completed);
+  const journey = getLearningJourney(track);
+  const resources = getStudyResources(track);
+  const topicGuides = getStudyTopicGuides(track);
+  const selectedTopicGuide = topicGuides.find(guide=>guide.id===topicGuideId) ?? topicGuides[0];
+  const topicNavigation = getStudyTopicGuideNavigation(track, selectedTopicGuide.id);
+  const nextJourneyIndex = nextLearningJourneyStage(journeyCompleted);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
   const morePracticeCount = cardDecisions.filter(item => item === "again").length;
 
   const changeTrack=(next:StudentTrack)=>{
     // Preserve each course's checklist, reminder and self-review independently.
-    if(next===track)return;setTrack(next);setNotice("");
+    if(next===track)return;setTrack(next);setTopicGuideId(getStudyTopicGuides(next)[0].id);setNotice("");
   };
   const markCard = (decision: ReviewDecision) => {
     // Personal confidence labels only; no answers are graded or submitted.
@@ -126,7 +139,7 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
     else setCardIndex(next);
   };
   const restartReview = () => {
-    setCardDecisions([null, null, null]);
+    setCardDecisions(reviewDeck.map(()=>null));
     setCardIndex(0);
     setFlashcardVisible(false);
     setReviewFinished(false);
@@ -184,6 +197,98 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
           </div>;
         })}</div>
       </section>
+      <section className="v167-learning-journey" aria-labelledby="v167-learning-journey-title">
+        <div className="v167-learning-journey-heading">
+          <div>
+            <p className="full-page-kicker">YOUR LEARNING ROUTE</p>
+            <h3 id="v167-learning-journey-title">{selected.title}: a guided route</h3>
+            <p>A flexible sequence of study habits, not an official syllabus, fixed timetable or qualification. Work through it with your teacher.</p>
+          </div>
+          <span className="v167-journey-count" role="status" aria-live="polite">{journeyCompleted.filter(Boolean).length} of {journey.length} stages</span>
+        </div>
+        <div className="v167-journey-progress" role="progressbar" aria-label={`${selected.title} personal learning route progress`} aria-valuenow={journeyCompleted.filter(Boolean).length} aria-valuemin={0} aria-valuemax={journey.length}>
+          <span style={{width:`${100*journeyCompleted.filter(Boolean).length/journey.length}%`}} />
+        </div>
+        <ol className="v167-journey-stages">
+          {journey.map((stage,index)=>(
+            <li key={stage.id} className={journeyCompleted[index] ? "is-complete" : index===nextJourneyIndex ? "is-current" : ""}>
+              <div className="v167-journey-stage-top">
+                <span className="v167-journey-stage-number">{journeyCompleted[index] ? "✓" : index+1}</span>
+                <span className="v167-journey-stage-status">{journeyCompleted[index] ? "Ticked by you" : index===nextJourneyIndex ? "Suggested next stage" : "Later stage"}</span>
+              </div>
+              <h4>{stage.title}</h4>
+              <p>{stage.purpose}</p>
+              <p><strong>Try:</strong> {stage.activity}</p>
+              <p><strong>Check with your teacher:</strong> {stage.checkpoint}</p>
+              <label className="v167-journey-check">
+                <input type="checkbox" checked={journeyCompleted[index]} onChange={event=>updateCourse("journeyCompleted",previous=>previous.map((done,i)=>i===index?event.target.checked:done))} />
+                <span>I've worked through this stage</span>
+              </label>
+            </li>
+          ))}
+        </ol>
+        <div className="v167-journey-actions">
+          <p>{nextJourneyIndex===-1 ? "You've ticked every stage. Review the route with your teacher before choosing what to study next." : `Suggested focus: ${journey[nextJourneyIndex].title}`}</p>
+          <button type="button" onClick={()=>updateCourse("journeyCompleted",journey.map((_,i)=>nextJourneyIndex===-1?false:(journeyCompleted[i]||i===nextJourneyIndex)))}>
+            {nextJourneyIndex===-1 ? "Reset learning route" : "Mark suggested stage complete"}
+          </button>
+        </div>
+        <p className="v167-journey-privacy">This route is temporary page-session progress. It is not included in the optional saved course checkmarks, sent to AI or uploaded.</p>
+      </section>
+      <section className="v168-topic-workbench" aria-labelledby="v168-topic-workbench-title">
+        <div className="v168-topic-heading">
+          <div>
+            <p className="full-page-kicker">TOPIC WORKBENCH</p>
+            <h3 id="v168-topic-workbench-title">Study one topic properly</h3>
+            <p>Choose a study guide for this learning route. These guides help you work with assigned material; they are not lessons, rulings or an official syllabus.</p>
+          </div>
+          <label htmlFor="v168-topic-select">Study topic
+            <select id="v168-topic-select" value={selectedTopicGuide.id} onChange={event=>setTopicGuideId(event.target.value)}>
+              {topicGuides.map(guide=><option key={guide.id} value={guide.id}>{guide.title}</option>)}
+            </select>
+          </label>
+        </div>
+        <article className="v168-topic-card" aria-live="polite">
+          <div className="v168-topic-card-heading">
+            <div>
+              <p className="v168-topic-position">Guide {topicNavigation.position} of {topicNavigation.total} · suggested browsing order</p>
+              <h4>{selectedTopicGuide.title}</h4>
+            </div>
+            <div className="v168-topic-navigation" aria-label="Browse study guides">
+              <button type="button" disabled={!topicNavigation.previous}
+                onClick={()=>topicNavigation.previous && setTopicGuideId(topicNavigation.previous.id)}
+                aria-label="Previous study guide">Previous</button>
+              <button type="button" disabled={!topicNavigation.next}
+                onClick={()=>topicNavigation.next && setTopicGuideId(topicNavigation.next.id)}
+                aria-label="Next study guide">Next</button>
+            </div>
+          </div>
+          <p className="v168-topic-outcome">{selectedTopicGuide.outcome}</p>
+          <h5>Work through it</h5>
+          <ol>{selectedTopicGuide.steps.map((step,index)=><li key={index}>{step}</li>)}</ol>
+          <div className="v168-topic-teacher">
+            <strong>Question for your teacher</strong>
+            <p>{selectedTopicGuide.teacherQuestion}</p>
+          </div>
+          <p className="v168-topic-boundary"><strong>Source boundary:</strong> {selectedTopicGuide.sourceBoundary}</p>
+          <button type="button" onClick={()=>onPrepareChat(selectedTopicGuide.chatPrompt)}>Prepare this topic in Ask Zakaria AI <span aria-hidden="true">→</span></button>
+          <p className="v168-topic-privacy">Only the fixed study prompt is prepared. Your notes, selected source and private reminders are not sent. Review the prompt in chat before deciding whether to send it.</p>
+        </article>
+      </section>
+      <section className="v167-study-resources" aria-labelledby="v167-study-resources-title">
+        <p className="full-page-kicker">CONNECTED STUDY TOOLS</p>
+        <h3 id="v167-study-resources-title">Continue with a relevant tool</h3>
+        <p>These are existing pages inside Zakaria AI. Use them alongside your teacher's assigned material; they do not replace lessons or scholarly guidance.</p>
+        <div className="v167-study-resource-grid">
+          {resources.map(resource=>(
+            <article key={resource.route}>
+              <h4>{resource.title}</h4>
+              <p>{resource.description}</p>
+              <button type="button" onClick={()=>onNavigate(resource.route)}>Open {resource.title}<span aria-hidden="true"> →</span></button>
+            </article>
+          ))}
+        </div>
+      </section>
       <div className="v150-study-grid">
         <section className="v150-study-panel" aria-labelledby="v150-plan-title">
           <p className="full-page-kicker">YOUR PLAN</p>
@@ -201,15 +306,56 @@ export function StudentStudyHub({ onPrepareChat, accountId = null, isPageActive 
               </label>
             ))}
           </div>
+          <div className="v158-next-step" aria-live="polite">
+            {nextTaskIndex >= 0 ? (
+              <>
+                <p className="full-page-kicker">NEXT STEP</p>
+                <p>{selected.tasks[nextTaskIndex]}</p>
+              </>
+            ) : (
+              <>
+                <p className="full-page-kicker">SESSION CHECKLIST COMPLETE</p>
+                <p>All three suggested practice steps are ticked. This is your personal checklist, not an assessment.</p>
+              </>
+            )}
+            <button type="button" onClick={() => {
+              if (nextTaskIndex >= 0) {
+                setCompleted(previous => previous.map((done, index) => index === nextTaskIndex ? true : done));
+              } else {
+                setCompleted([false, false, false]);
+              }
+              setNotice("");
+            }}>{nextTaskIndex >= 0 ? "Mark next step complete" : "Reset practice steps"}</button>
+          </div>
           <p className="v150-study-progress" role="status">{completed.filter(Boolean).length} of {selected.tasks.length} practice steps ticked — no streaks or ranking.</p>
-          <label className="v150-study-label" htmlFor="v150-study-reference">Optional portion or lesson reminder</label>
-          <input id="v150-study-reference" type="text" value={reference}
-            onChange={event => { setReference(event.target.value); setNotice(""); }}
-            maxLength={90} autoComplete="off" placeholder="e.g. teacher-assigned lesson or surah reference" />
-          <p className="v150-study-hint">Your reminder stays on this open page only. It isn't added to an AI question or uploaded.</p>
+          {track === "hifz" ? (
+            <fieldset className="v158-hifz-portions">
+              <legend className="v150-study-label">Optional Hifz portion reminders</legend>
+              <p className="v150-study-hint">Keep track of the portions your teacher assigned. These are private to this open page.</p>
+              <label className="v150-study-label" htmlFor="v158-hifz-sabaq">Sabaq · new portion</label>
+              <input id="v158-hifz-sabaq" type="text" value={hifzPortions.sabaq} maxLength={90} autoComplete="off"
+                onChange={event=>setHifzPortion("sabaq",event.target.value)} placeholder="Teacher-assigned new portion" />
+              <label className="v150-study-label" htmlFor="v158-hifz-sabqi">Sabqi · recent revision</label>
+              <input id="v158-hifz-sabqi" type="text" value={hifzPortions.sabqi} maxLength={90} autoComplete="off"
+                onChange={event=>setHifzPortion("sabqi",event.target.value)} placeholder="Recent portions to revisit" />
+              <label className="v150-study-label" htmlFor="v158-hifz-manzil">Manzil · older revision</label>
+              <input id="v158-hifz-manzil" type="text" value={hifzPortions.manzil} maxLength={90} autoComplete="off"
+                onChange={event=>setHifzPortion("manzil",event.target.value)} placeholder="Older portions to revise" />
+            </fieldset>
+          ) : (
+            <>
+              <label className="v150-study-label" htmlFor="v150-study-reference">Optional lesson reminder</label>
+              <input id="v150-study-reference" type="text" value={reference}
+                onChange={event => { setReference(event.target.value); setNotice(""); }}
+                maxLength={90} autoComplete="off" placeholder="e.g. teacher-assigned lesson or topic" />
+            </>
+          )}
+          <p className="v150-study-hint">Reminders stay in this open page only. They are not added to AI questions, saved to browser storage or uploaded.</p>
           <button type="button" className="v150-reset-btn" onClick={() => {
-            setCompleted([false, false, false]); setReference(""); restartReview();
-            setNotice("Session checklist, reminder and self-review cleared.");
+            setCompleted([false, false, false]); setReference("");
+            updateCourse("hifzPortions",{sabaq:"",sabqi:"",manzil:""});
+            restartReview();
+            setNotice("Session checklist, portion reminders and self-review cleared.");
           }}>Clear this session</button>
           </section>
 

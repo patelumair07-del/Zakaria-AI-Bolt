@@ -34,6 +34,8 @@ export type SourceReference =
   | { kind: "url"; url: string }
   | { kind: "text"; reference: string };
 
+import type { LessonEditorialRecord } from "./editorial-review";
+
 export interface KnowledgeDocument {
   id: string;
   title: string;
@@ -61,6 +63,8 @@ export interface KnowledgeDocument {
   approved: boolean;
   approvedBy?: string;
   approvedAt?: string;
+  /** Required for religious lesson categories before retrieval. */
+  editorialReview?: LessonEditorialRecord;
   language: "en" | "ur" | "ar" | "bn";
   createdAt: string;
   updatedAt: string;

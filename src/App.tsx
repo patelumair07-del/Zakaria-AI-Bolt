@@ -46,6 +46,7 @@ import { VisitorGuide } from "./components/VisitorGuide";
 import { SevenPageDepth } from "./components/SevenPageDepth";
 import { PageMasthead } from "./components/PageMasthead";
 import { useZakariaChat } from "./features/chat/use-zakaria-chat";
+import { resolveChatAudienceCategory, type ChatAudienceOverride } from "./features/chat/audience-preference";
 import type { DeenAnswerMode } from "./features/chat/answer-mode";
 import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
@@ -76,6 +77,8 @@ export default function App() {
   const [includeChatHistory, setIncludeChatHistory] = useState(false);
   const [activePathway, setActivePathway] = useState<PathwayId | null>(null);
   const [ageCategory, setAgeCategory] = useState<AgeCategory | null>(null);
+  const [chatAudienceOverride, setChatAudienceOverride] = useState<ChatAudienceOverride>(null);
+  const chatAudienceCategory = resolveChatAudienceCategory(ageCategory, chatAudienceOverride);
   const [bookmarks, setBookmarks] = useState<StudyBookmark[]>(() => {
     try { return parseStudyBookmarks(window.localStorage.getItem(STUDY_NOTEBOOK_KEY)); } catch { return []; }
   });
@@ -90,8 +93,10 @@ export default function App() {
   const activeNotebookKeyRef = useRef(STUDY_NOTEBOOK_KEY);
   const activeAccountIdRef = useRef<string | null>(null);
 
-  const { messages, isLoading, sendMessage, stopResponse, clearChat, retryLastMessage, replaceConversation } = useZakariaChat(ageCategory, answerMode, includeChatHistory);
+  const { messages, isLoading, sendMessage, stopResponse, clearChat, retryLastMessage, replaceConversation } = useZakariaChat(chatAudienceCategory, answerMode, includeChatHistory);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { setChatAudienceOverride(null); }, [authSession?.user.id]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -359,6 +364,10 @@ export default function App() {
                   messages={messages}
                   language={interfaceLanguage}
                   answerMode={answerMode}
+                  audienceCategory={chatAudienceCategory}
+                  audienceOverrideActive={chatAudienceOverride !== null}
+                  onAudienceCategoryChange={setChatAudienceOverride}
+                  onResetAudienceCategory={() => setChatAudienceOverride(null)}
                   onAnswerModeChange={setAnswerMode}
                   includeChatHistory={includeChatHistory}
                   onIncludeChatHistoryChange={setIncludeChatHistory}
@@ -388,7 +397,7 @@ export default function App() {
                 {activeSection === "learning-goals" && <details className="v150-optional-goals"><summary>My other private learning goals</summary><DeenLearningGoals /></details>}
                 {activeSection === "activities" && <DeenActivityHub />}
                 {activeSection === "notebook" && <StudyNotebook bookmarks={bookmarks} key={authSession?.user.id ?? "guest"} accountId={authSession?.user.id ?? null} onRemove={handleRemoveNote} onToggleChecked={handleCheckNote} onClear={handleClearNotebook} onImport={handleImportNotebook} status={notebookStatus} />}
-                {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} /><FeatureDirectory onNavigate={handleNavigate} /><details className="v153-vision-disclosure"><summary>All 100 original-vision requirements and roadmap</summary><OriginalVisionLibrary onNavigate={handleNavigate} /><UnifiedProjectHistory /></details><Pathways
+                {activeSection === "explore" && <><ExploreHighlights onNavigate={handleNavigate} onPrepareChat={handlePrepareStudentQuestion} /><FeatureDirectory onNavigate={handleNavigate} /><details className="v153-vision-disclosure"><summary>All 100 original-vision requirements and roadmap</summary><OriginalVisionLibrary onNavigate={handleNavigate} /><UnifiedProjectHistory /></details><Pathways
                   activePathway={activePathway}
                   onPathwayClick={handlePathwayClick}
                   onPromptClick={handlePromptClick}
@@ -417,7 +426,7 @@ export default function App() {
         )}
         {/* Keep the private study workspace mounted during page navigation. */}
         <section className="v155-study-preserved" hidden={activeSection !== "learning-goals"} aria-label="Student Study Hub workspace">
-          <StudentStudyHub key={authSession?.user.id ?? "guest"} onPrepareChat={handlePrepareStudentQuestion} accountId={authSession?.user.id ?? null} isPageActive={activeSection === "learning-goals"} />
+          <StudentStudyHub key={authSession?.user.id ?? "guest"} onPrepareChat={handlePrepareStudentQuestion} onNavigate={handleNavigate} accountId={authSession?.user.id ?? null} isPageActive={activeSection === "learning-goals"} />
         </section>
         {/* Retain user-confirmed prayer setup when switching between existing tabs. */}
         <section className="v154-reminder-preserved" hidden={activeSection !== "home"}>

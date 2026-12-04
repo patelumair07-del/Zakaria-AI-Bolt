@@ -46,12 +46,12 @@ export function getChatInterfaceCopy(language: InterfaceLanguage) {
 export const ANSWER_MODE_COPY = {
   en: {
     clear: { label: 'Clear answer', description: 'A direct answer, key context and practical takeaway.' },
-    study: { label: 'Study together', description: 'Break the idea down, explain Arabic terms and finish with a recap.' },
+    study: { label: 'Study together', description: 'Break the idea down, explain key terms and finish with a recap and optional self-check.' },
     'scholar-prep': { label: 'Prepare for a scholar', description: 'Organise the question and what to ask a qualified scholar; no pretend fatwa.' },
   },
   ur: {
     clear: { label: 'واضح جواب', description: 'براہِ راست جواب، ضروری وضاحت اور عملی رہنمائی۔' },
-    study: { label: 'مل کر سیکھیں', description: 'موضوع کو آسان حصوں میں سمجھیں، عربی اصطلاحات جانیں اور خلاصہ پڑھیں۔' },
+    study: { label: 'مل کر سیکھیں', description: 'موضوع کو آسان حصوں میں سمجھیں، عربی اصطلاحات جانیں، خلاصہ پڑھیں اور ایک اختیاری سوال سے خود کو آزمائیں۔' },
     'scholar-prep': { label: 'عالم سے سوال کی تیاری', description: 'مستند عالم سے پوچھنے کے لیے سوال ترتیب دیں؛ خود فتویٰ نہیں۔' },
   },
 } as const;

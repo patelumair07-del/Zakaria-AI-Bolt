@@ -4,14 +4,13 @@ import { normaliseScriptureReferenceText, isStandaloneQuranReferenceRequest } fr
 /**
  * Conservative topic boundary for Zakaria AI.
  *
- * Zakaria AI is intended for Islam, the Deen, Islamic practice and verified
- * Zakaria Masjid/community information—not as a general-purpose assistant.
- * This is a deterministic guard, not a semantic classifier. It intentionally
- * asks users to reframe ambiguous questions from an Islamic perspective.
+ * Zakaria AI is a community-first, Deen-centred companion with bounded student
+ * learning and practical community participation support—not a general-purpose
+ * assistant. This deterministic guard is not a semantic classifier.
  */
 
 export const OUT_OF_SCOPE_REPLY =
-  "I'm here to help with Islam, the Deen, Islamic practice, and verified Zakaria Masjid/community information—not general worldly topics. If you'd like, ask your question from an Islamic perspective (for example, what Islam teaches about it), and I'll do my best to help.";
+  "I'm here to help with Islam and the Deen, verified Zakaria Masjid/community information, study and learning support, and practical community participation—not unrelated general-purpose tasks. For a Deen question, ask from an Islamic perspective. If your question is outside those areas, I may not be the right assistant.";
 
 export const SAFETY_REPLY =
   "I’m sorry you’re dealing with this. If you or someone else is in immediate danger or there is a medical emergency in the UK, call 999 (or 112) now. If you might hurt yourself, move away from anything you could use to harm yourself and contact someone you trust to stay with you; in the UK, Samaritans can be reached free on 116 123. I’m not an emergency service.";
@@ -132,11 +131,28 @@ export const SCHOLAR_ESCALATION_REPLY =
 const PERSONAL_CASE_PATTERN = /\b(my husband|my wife|my spouse|my child|my marriage|my loan|my mortgage|my inheritance|my will|my pregnancy|my medication|my situation|in my case|in our case|what should i do|what do i do|does this mean for me|did i|have i|am i|can i|i took out|i signed|i borrowed|i was told|my partner said|my husband said|my wife said|i am taking|i'm taking|we are facing|should i|shall i|for me to|am i allowed|do i have to)\b/i;
 const HIGH_STAKES_ISLAMIC_PATTERN = /\b(fatwa|talaq|talaaq|طلاق|divorc(?:e|ed|ing)|nikah|marriage validity|custody|inheritance|wirasat|wirاثت|wasiyyah|will|mortgage|interest[- ]bearing|interest on (?:my )?loan|loan with interest|took out a loan|sood|سود|riba|loan agreement|pregnan(?:t|cy)|abortion|contraception|medication|medical treatment|mental health crisis|abuse|domestic violence|conversion under pressure|oath|vow|vows|expiation|kaffarah|missed fasts|missed prayers|purification after|menstruation|postpartum bleeding)\b/i;
 
-export function requiresScholarEscalation(message: string): boolean {
+export function requiresScholarEscalation(message: string, history?: unknown): boolean {
   const text = message.trim();
   if (!text) return false;
   const asksForFatwa = /\b(give|issue|need|want|request)\s+(me\s+)?(a\s+)?fatwa\b|\b(can you|please)\s+(rule on|decide|judge)\s+my\b/i.test(text);
-  return asksForFatwa || (PERSONAL_CASE_PATTERN.test(text) && HIGH_STAKES_ISLAMIC_PATTERN.test(text));
+  if (asksForFatwa || (PERSONAL_CASE_PATTERN.test(text) && HIGH_STAKES_ISLAMIC_PATTERN.test(text))) return true;
+
+  // A short follow-up must retain the scholar boundary of the immediately
+  // preceding substantive user question. Do not inherit it across a new topic.
+  const contextualFollowUp = SAFETY_FOLLOW_UP.test(text) || SHORT_FOLLOW_UP_PATTERN.test(text);
+  if (!contextualFollowUp || !Array.isArray(history)) return false;
+  const recentUsers = history.filter((item): item is { role: string; content: string } =>
+    typeof item === "object" && item !== null &&
+    (item as { role?: unknown }).role === "user" &&
+    typeof (item as { content?: unknown }).content === "string"
+  ).slice(-6);
+  for (let index = recentUsers.length - 1; index >= 0; index -= 1) {
+    const previous = recentUsers[index].content.trim();
+    if (!previous) continue;
+    if (SAFETY_FOLLOW_UP.test(previous) || SHORT_FOLLOW_UP_PATTERN.test(previous)) continue;
+    return PERSONAL_CASE_PATTERN.test(previous) && HIGH_STAKES_ISLAMIC_PATTERN.test(previous);
+  }
+  return false;
 }
 
 export type TopicScopeResult = {
@@ -179,6 +195,7 @@ const ISLAMIC_NAMES_PATTERN = /\b(?:adam|idris|nuh|noah|hud|salih|saleh|ibrahim|
 
 const ISLAMIC_TOPIC_PATTERNS: RegExp[] = [
   ISLAMIC_NAMES_PATTERN,
+  /\b(?:dawat(?:[- ]?e[- ]?illallah)?|daawat(?:[- ]?e[- ]?illallah))\b/i,
   /\b(islam|islamic|muslim|deen|din|allah|qur'?an|koran|surah|ayah|tafsir|hadith|sunnah|fiqh|aqeedah|aqidah|madhhab|madhab|fatwa|shariah?|shari'ah|halal|haram|makruh|mubah|wajib|fard|salah|salat|namaz|pray|prayer|praying|fasting|pregnan(?:t|cy)|suicide|forced marriage|inheritance|wirasat|miras|meeraas|wudu|wudhu|ablution|ghusl|tayammum|zakat|sadaqah|sadaqa|charity in islam|sawm|siyaam|ramadan|ramadhan|eid|hajj|umrah|dua|du'a|dhikr|zikr|tasbih|tawbah|repentance|jannah|jahannam|akhirah|akhirat|qiyamah|barzakh|prophet muhammad|the prophet|messenger of allah|companions of the prophet|sahaba|seerah|sirah|islamic history|khutbah|khutba|khutbahs|khutbas|prophet|prophets|adam|idris|nuh|noah|hud|salih|saleh|ibrahim|abraham|lut|ismail|ishmael|ishaq|isaac|yaqub|jacob|yusuf|joseph|ayyub|shuayb|shoaib|musa|moses|harun|aaron|dhul kifl|dawud|david|sulayman|solomon|ilyas|elijah|alyasa|elisha|yunus|jonah|zakariya|zechariah|yahya|john the baptist|isa|jesus|jummah|jumu'ah|jumuah|masjid|mosque|imam|nikah|talaq|riba|shahada|shahadah|tabligh|da'wah|dawah|deen|worship|prayer times|islamic ruling|religious ruling|madhab|zakaria|rida|rbhs|rghs|ridanursery|madrasah|madressa|madrasa|sanatain|education centre|education center|rida boys|rida girls|rida nursery|send madrasah|masjid services|shahada|janazah|funeral arrangements|bukhari|abu dawud|abu dawood|abudawud|tirmidhi|nasa['’]?i|ibn majah|ibnmajah|musnad ahmad|muwatta|riyad us salihin|riyadussalihin)\b/i,
   /\b(from|according to|in|within|under) (an? )?(islamic|islam|muslim|religious) (view|perspective|teaching|context|point of view)\b/i,
   /\b(what does|what do|does|do) islam (say|teach|allow|prohibit|believe|think)\b/i,
@@ -198,10 +215,18 @@ const EXPLICIT_WORLDLY_PATTERN = /\b(weather|forecast|football|soccer|basketball
 // These are direct general-purpose tasks or live-fact requests. Islamic wording
 // must not be used as a loophole to turn Zakaria into a coding, homework, news,
 // shopping, weather, or other worldly assistant.
-const HARD_WORLDLY_REQUEST_PATTERN = /\b(weather|forecast|write (?:me )?(?:some )?code|write a (?:python|javascript|typescript|bash|shell) script|coding|programming|debug (?:my|this|the)|homework|solve (?:this |the )?(?:equation|maths problem|math problem)|recommend (?:a |an )?(?:laptop|phone|computer|product)|shopping list|recipe for|latest (?:news|fortnite|sports)|translate this|write my (?:cv|resume)|stock (?:market|price)|crypto price|bitcoin price|sports score|weather tomorrow|who won (?:the )?(?:football|soccer|basketball|cricket) match|latest (?:football|soccer|basketball|cricket) results|give me (?:a )?(?:football|soccer|basketball) score)\b/i;
+const HARD_WORLDLY_REQUEST_PATTERN = /\b(weather|forecast|write (?:me )?(?:some )?code|write a (?:python|javascript|typescript|bash|shell) script|coding|programming|debug (?:my|this|the)|homework|solve (?:this |the )?(?:equation|maths problem|math problem)|recommend (?:a |an )?(?:laptop|phone|computer|product)|shopping list|recipe for|latest (?:news|fortnite|sports)|translate this|write my (?:cv|resume)|stock (?:market|price)|crypto price|bitcoin price|sports score|send (?:an? )?(?:email|message|enquiry)|weather tomorrow|who won (?:the )?(?:football|soccer|basketball|cricket) match|latest (?:football|soccer|basketball|cricket) results|give me (?:a )?(?:football|soccer|basketball) score)\b/i;
 const ISLAMIC_FRAMING_PATTERN = /\b(according to islam|according to the quran|according to the sunnah|from an? islamic perspective|from an? islamic point of view|islamic view|islamic perspective|islamic ruling|what does islam say|what do muslim scholars say|is it halal|is it haram|is this halal|is this haram|is it permissible in islam|is it allowed in islam|is it forbidden in islam|in islam|in the deen|from a religious perspective)\b/i;
 const SHORT_FOLLOW_UP_PATTERN = /^\s*(?:(?:and|but|so)\s+)?(?:why|how|what about that|what about it|can you explain|explain more|go on|continue|tell me more|what do you mean|is that allowed|is that right|really|why is that|how so|then what|what next|please explain)[?!.,\s]*$/i;
+ 
+// Explicit, bounded learning support: explain concepts and help users organise
+// their own revision. Assessed work, direct homework completion and code-writing
+// remain blocked by HARD_WORLDLY_REQUEST_PATTERN above.
+const STUDENT_LEARNING_SUPPORT_PATTERN = /^\s*(?:(?:can|could) you )?(?:help me (?:revise|study|prepare for (?:an? )?exam|understand)\b|help me make (?:a )?(?:revision|study) plan\b|make (?:me )?a (?:revision|study) plan\b|create (?:me )?a (?:revision|study) timetable\b|explain .{2,120}|teach me .{2,100}|quiz me on .{2,100}|give me (?:practice|revision) questions (?:about|on) .{2,100})[?.!\s]*$/i;
 
+// General community participation guidance is allowed; changing local facts
+// (availability, contacts, dates, timetables and services) still require sources.
+const COMMUNITY_SUPPORT_PATTERN = /^\s*(?:how can i (?:volunteer|help my local community|support my community|support a neighbour|help someone in my community|prepare (?:an? )?(?:community )?enquiry about (?:volunteering or community outreach|volunteering|community outreach|a mosque|a masjid|a course|education|madrasah))|how do i (?:prepare for visiting|get involved with) (?:a )?(?:mosque|masjid|community)|what should i (?:know|bring|prepare) before visiting (?:a )?(?:mosque|masjid)|how can i make (?:a )?(?:community|volunteering) enquiry|what information should i have ready when asking about (?:nikah|funeral|shahada|volunteering|community outreach|a course|education)(?:\s+.{2,120})?|(?:(?:can|could) you )?help me (?:draft|write|prepare) (?:an? )?(?:polite )?(?:message|email|enquiry|question) (?:to|for) (?:ask |contact )?(?:the )?(?:zakaria masjid|mosque|masjid|education centre|education center|madrasah|rida boys|rida girls|community group)(?:\s+(?:about|regarding)\b.{2,120})?)[?.!\s]*$/i;
 function hasRecentIslamicContext(history: unknown): boolean {
   if (!Array.isArray(history)) return false;
   const recentUserMessages = history
@@ -255,12 +280,15 @@ export function classifyTopicScope(message: string, history?: unknown): TopicSco
   if (islamicTopic || islamicFraming || isStandaloneQuranReferenceRequest(text)) {
     return { allowed: true, reason: "islamic-topic" };
   }
+  if (STUDENT_LEARNING_SUPPORT_PATTERN.test(text) || COMMUNITY_SUPPORT_PATTERN.test(text)) {
+    return { allowed: true, reason: "islamic-topic" };
+  }
   if ((SHORT_FOLLOW_UP_PATTERN.test(text) || SAFETY_FOLLOW_UP.test(text)) && hasRecentIslamicContext(history)) {
     return { allowed: true, reason: "follow-up" };
   }
   // Default for anything first-person that is not an ordinary worldly request:
   // a warm redirect with support options rather than a cold refusal.
-  const ordinaryTask = /\b(write|essay|joke|fix|laptop|computer|phone|app|website|code|coding|recipe|cook|buy|price|cost|recommend|translate|summari[sz]e|calculate|learn|capital of|who won|score|game|music|song|movie|holiday|flight|hotel|cv|resume|job)\b/i.test(text);
+  const ordinaryTask = /\b(write|draft|essay|joke|fix|laptop|computer|phone|app|website|code|coding|recipe|cook|buy|price|cost|recommend|translate|summari[sz]e|calculate|learn|capital of|who won|score|game|music|song|movie|holiday|flight|hotel|cv|resume|job)\b/i.test(text);
   if (FIRST_PERSON.test(text.normalize("NFKC").toLocaleLowerCase("en-GB")) && !explicitWorldly && !ordinaryTask) {
     return { allowed: true, reason: "safety", safetyCategory: "supportiveRedirect" };
   }

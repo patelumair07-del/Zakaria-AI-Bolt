@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FOCUS_MINUTES, durationMs, elapsedMs, remainingMs, clockLabel } from "./focus-timer";
 describe("private focus timer", () => {
-  it("offers short pressure-free sessions", () => expect(FOCUS_MINUTES).toEqual([5,10,15]));
-  it.each([[5,300000],[10,600000],[15,900000]] as const)("converts %i minutes to %i ms", (m,v) => expect(durationMs(m)).toBe(v));
+  it("offers short pressure-free sessions", () => expect(FOCUS_MINUTES).toEqual([5,10,15,25]));
+  it.each([[5,300000],[10,600000],[15,900000],[25,1500000]] as const)("converts %i minutes to %i ms", (m,v) => expect(durationMs(m)).toBe(v));
   it("stays monotonic across bad inputs", () => {
     expect(elapsedMs(3000,1200)).toBe(0);
     expect(elapsedMs(Number.NaN,100)).toBe(0);

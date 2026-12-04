@@ -49,7 +49,7 @@ export function StudyFocusTimer({ active }: { active: boolean }) {
       <div className="zd-focus-head"><div>
         <p className="full-page-kicker">OPTIONAL · PRIVATE · NO STREAKS</p>
         <h3 id="zd-focus-title">Quiet study focus</h3>
-        <p>Choose a short study period, pause whenever you need, or reset. We don't measure your faith or send activity anywhere.</p>
+        <p>Choose 5, 10, 15 or 25 minutes, pause whenever you need, or reset. We don't measure your faith or send activity anywhere.</p>
       </div>
       <strong className="zd-focus-clock" role="timer" aria-live="off">{clockLabel(left)}</strong></div>
       <div className="zd-focus-modes" role="group" aria-label="Focus session length">

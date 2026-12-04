@@ -178,6 +178,31 @@ jobs:
         run: node scripts/check-browser-available.mjs
       - name: Chromium browser smoke test of real React build
         run: npm run smoke:browser
+      # Exercises native open/close behaviour on the compiled React chat page without sending a prompt.
+      - name: Real Chromium interaction test for compiled React chat prompts and audience preferences
+        run: node scripts/smoke-chat-prompt-disclosure-browser.mjs
+      - name: Real Chromium acceptance for Start Here role and goal journeys
+        run: npm run smoke:guided-start-browser
+      - name: Real Chromium acceptance for Daily Reflection privacy and actions
+        run: npm run smoke:reflection-browser
+      - name: Real Chromium acceptance for Daily Dua controls, copy and local preferences
+        run: node scripts/smoke-daily-dua-browser.mjs
+      - name: Real Chromium acceptance for Qur'an reference validation and accessibility
+        run: npm run smoke:quran-reference-browser
+      - name: Real Chromium acceptance for private study focus timer
+        run: npm run smoke:study-focus-browser
+      - name: Real Chromium acceptance for Tabligh learning frameworks
+        run: npm run smoke:tabligh-learning-browser
+      - name: Real Chromium acceptance for private Hifz portion reminders
+        run: npm run smoke:hifz-portions-browser
+      - name: Real Chromium acceptance for family learning comparison worksheet
+        run: npm run smoke:family-learning-browser
+      - name: Real Chromium acceptance for visitor preparation checklist
+        run: npm run smoke:visitor-checklist-browser
+      - name: Real Chromium mobile and desktop navigation focus interactions
+        run: node scripts/smoke-navigation-focus-browser.mjs
+      - name: Real Chromium acceptance for all 24 canonical destinations
+        run: node --experimental-strip-types scripts/smoke-all-destinations-browser.mjs
       - name: Capture guest-only desktop/mobile React screenshots for design review
         run: node scripts/capture-v163-visual-qa.mjs
       - name: Archive private design-review screenshots (no account data)

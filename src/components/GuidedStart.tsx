@@ -24,8 +24,7 @@ export function GuidedStart({ onNavigate }: { onNavigate: (page: NavSection) => 
           {expanded ? "Hide my suggestions" : "Find my first steps"} <span aria-hidden="true">↗</span>
         </button>
       </div>
-      {expanded && (
-        <div id="zd-guide-controls">
+      <div id="zd-guide-controls" hidden={!expanded}>
           <div className="zd-guide-filters">
             <label htmlFor="zd-guide-role">I am...</label>
             <select id="zd-guide-role" value={role} onChange={event => setRole(event.target.value as VisitorRole)}>
@@ -36,7 +35,7 @@ export function GuidedStart({ onNavigate }: { onNavigate: (page: NavSection) => 
               {VISITOR_GOALS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </div>
-          <h3 className="zd-guide-results-title">{result.title}</h3>
+          <h3 className="zd-guide-results-title" aria-live="polite" aria-atomic="true">{result.title}</h3>
           <div className="zd-guide-results" role="list">
             {result.recommendations.map((item, index) => (
               <div className="zd-guide-card" role="listitem" key={item.page}>
@@ -53,8 +52,7 @@ export function GuidedStart({ onNavigate }: { onNavigate: (page: NavSection) => 
           <button type="button" className="zd-guide-reset" onClick={() => {
             setRole("new"); setGoal("learn");
           }}>Reset my choices</button>
-        </div>
-      )}
+      </div>
     </section>
   );
 }

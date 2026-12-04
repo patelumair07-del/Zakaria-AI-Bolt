@@ -22,7 +22,7 @@ const css = await readFile(new URL("../src/styles/global.css", import.meta.url),
 let passed = 0;
 function check(name, fn) { fn(); passed += 1; console.log(`PASS ${name}`); }
 
-check("dua library has at least thirty verified-source entries", () => { assert.ok(DAILY_DUAS.length >= 30); assert.equal(new Set(Array.from({ length: 30 }, (_, index) => getDailyDua(new Date(2027, 0, index + 1)).id)).size, 30); });
+check("dua library has at least thirty source-linked entries", () => { assert.ok(DAILY_DUAS.length >= 30); assert.equal(new Set(Array.from({ length: 30 }, (_, index) => getDailyDua(new Date(2027, 0, index + 1)).id)).size, 30); });
 check("dua ids are unique", () => assert.equal(new Set(DAILY_DUAS.map((dua) => dua.id)).size, DAILY_DUAS.length));
 check("every declared category has at least one dua", () => { for (const category of Object.keys(DUA_CATEGORY_LABELS)) assert.ok(DAILY_DUAS.some((dua) => dua.category === category)); });
 check("every dua contains Arabic script", () => { for (const dua of DAILY_DUAS) assert.match(dua.arabic, /[\u0600-\u06ff]/u); });
@@ -57,8 +57,11 @@ check("today completion detection uses the local day key", () => assert.equal(is
 check("dua streak counts consecutive local days", () => assert.equal(getDuaStreak(["2026-10-25", "2026-10-26", "2026-10-27"], new Date(2026, 9, 27, 12)), 3));
 check("DailyDua is mounted in the application", () => { assert.match(app, /import \{ DailyDua \}/); assert.match(app, /<DailyDua\s*\/>/); });
 check("DailyDua interface exposes library, favourites, copy and read-today controls", () => { assert.match(component, /Dua library/); assert.match(component, /Favourites/); assert.match(component, /Mark as read today/); assert.match(component, /navigator\.clipboard\.writeText/); });
+check("changing the selected dua clears stale clipboard feedback", () => { assert.match(component, /const selectDua = \(dua: DailyDuaEntry\) => \{\s*setSelectedDua\(dua\);\s*setCopyMessage\(""\);/); assert.equal((component.match(/selectDua\(/g) ?? []).length, 4); });
+check("read and transliteration toggles expose pressed state", () => { assert.match(component, /onClick=\{handleCompleted\} disabled=\{completedToday\} aria-pressed=\{completedToday\}/); assert.match(component, /onClick=\{\(\) => updatePreferences\(\{ showTransliteration: !preferences\.showTransliteration \}\)\} aria-pressed=\{preferences\.showTransliteration\}/); });
 check("DailyDua interface has responsive and focus-visible accessibility styling", () => { assert.match(css, /daily-dua-library-grid/); assert.match(css, /daily-dua-actions button:focus-visible/); assert.match(css, /@media \(max-width: 580px\)/); });
+check("Daily Dua preferences synchronise across browser tabs", () => { assert.match(component, /window\.addEventListener\("storage", syncPreferences\)/); assert.match(component, /window\.removeEventListener\("storage", syncPreferences\)/); assert.match(component, /event\.key !== STORAGE_KEY && event\.key !== null/); assert.match(component, /event\.key === null \? null : event\.newValue/); });
 
-assert.equal(passed, 36);
+assert.equal(passed, 39);
 console.log(`\n${passed}/${passed} daily-dua feature assertions passed.`);
 console.log("Scope: local data, pure logic and source/UI contract checks; Qur'anic source text still warrants qualified review before public release.");

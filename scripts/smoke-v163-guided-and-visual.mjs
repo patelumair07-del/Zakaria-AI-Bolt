@@ -44,7 +44,10 @@ test("Community enquiries offer six institutions and six safe topics",()=>{
 test("Community enquiry UI uses real local forms without sending data",()=>{
   const src=read("src/components/CommunityEnquiryPrep.tsx");
   assert.match(src,/id="zd-enquiry-institution"/);assert.match(src,/id="zd-enquiry-topic"/);
-  assert.match(src,/await navigator.clipboard.writeText\(prepared.message\)/);
+  assert.match(src,/await navigator.clipboard.writeText\(draft\)/);
+  assert.match(src,/id="zd-enquiry-context"/);assert.match(src,/id="zd-enquiry-draft"/);
+  assert.match(src,/setDraft\(event.target.value\)/);assert.match(src,/Reset draft/);
+  assert.match(src,/cleared when you leave/);
   assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|sendBeacon|submitReviewProposal/);
 });
 test("Community enquiry provides manual-copy fallback and verified-source caveat",()=>{
@@ -68,5 +71,50 @@ test("Official contact details have a mobile legible source card",()=>{
   assert.match(css,/\.zd-official-contact strong/);
   assert.match(css,/scroll-margin-top: 105px/);
 });
+test("Community quick pathways are mounted in the real Community page",()=>{
+  const hub=read("src/components/CommunityHub.tsx");
+  assert.match(hub,/CommunityQuickPaths onNavigate=\{onNavigate\}/);
+});
+test("Six practical community intents are represented",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  for(const phrase of ["visiting the masjid","prayer information","learning for my family","improve my own learning","religious question","get involved"])assert.ok(src.toLowerCase().includes(phrase));
+});
+test("Quick pathways navigate to canonical app pages",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  for(const page of ["visitor","jamaat","learning-goals","scholar"])assert.match(src,new RegExp('page: "'+page+'"'));
+});
+test("Quick pathways scroll to existing source finder and enquiry anchors",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  assert.match(src,/v154-network-heading/);assert.match(src,/zd-enquiry-title/);
+  assert.match(src,/getElementById\(path.target\)/);
+});
+test("Quick pathways respect reduced-motion preferences",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  assert.match(src,/prefers-reduced-motion: reduce/);
+});
+test("Quick pathways are navigation-only with no storage or network calls",()=>{
+  const src=read("src/components/CommunityQuickPaths.tsx");
+  assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|sendBeacon/);
+});
+test("Community pathway layout has responsive two-column and single-column breakpoints",()=>{
+  const css=read("src/styles/v165-community-pathways.css");
+  assert.match(css,/@media\(max-width:900px\)/);assert.match(css,/@media\(max-width:600px\)/);
+});
+test("Community pathway stylesheet is imported by the real app entry",()=>{
+  assert.match(main,/v165-community-pathways.css/);
+});
+
+test("Family learning comparison is mounted in the real Community hub",()=>assert.match(read("src/components/CommunityHub.tsx"),/<FamilyLearningPlanner \/>/));
+test("Family comparison offers only the five named official education sources",()=>{const src=read("src/components/FamilyLearningPlanner.tsx");for(const name of ["Zakaria Madrasah","Zakaria Education Centre","Rida Boys High School","Rida Girls High School","Rida Early Years Nursery"])assert.ok(src.includes(name));});
+test("Family comparison records six practical areas without inventing institution facts",()=>{const src=read("src/components/FamilyLearningPlanner.tsx");for(const phrase of ["Age range and entry requirements","Learning approach and curriculum","Timings, attendance and term dates","Fees, funding and additional costs","Safeguarding, accessibility and learner support","Location, travel and collection arrangements"])assert.ok(src.includes(phrase));assert.match(src,/Not checked \/ not recorded/);});
+test("Changing an institution clears its old notes to prevent misattribution",()=>{const src=read("src/components/FamilyLearningPlanner.tsx");assert.match(src,/setFirst\(event.target.value as typeof first\); setLeft\(emptyNotes\(\)\)/);assert.match(src,/setSecond\(event.target.value as typeof second\); setRight\(emptyNotes\(\)\)/);});
+test("Family comparison stays temporary and performs no network or storage actions",()=>{const src=read("src/components/FamilyLearningPlanner.tsx");assert.match(src,/cleared when you leave/);assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|sendBeacon|supabase/);});
+test("Family comparison has copy, reset, accessible status and responsive styling",()=>{const src=read("src/components/FamilyLearningPlanner.tsx"),style=read("src/styles/v166-family-learning-planner.css");assert.match(src,/navigator\.clipboard\.writeText\(report\)/);assert.match(src,/Clear notes/);assert.match(src,/role="status" aria-live="polite"/);assert.match(style,/@media\(max-width:680px\)/);assert.match(main,/v166-family-learning-planner.css/);});
+
+test("Visitor guide includes a temporary preparation checklist with eight practical checks",()=>{const src=read("src/components/VisitorGuide.tsx");assert.match(src,/visitorChecklist = \[/);assert.match(src,/visitorChecklist\.length/);assert.match(src,/Your visit checklist/);});
+test("Visitor checklist covers official arrangements, access and safe arrival without claiming facilities exist",()=>{const src=read("src/components/VisitorGuide.tsx");for(const phrase of ["Check the latest official visitor arrangements","Confirm which entrance to use","Ask whether visitor prayer and wudu facilities are available","Confirm step-free access","Check current travel, parking and road restrictions","keep entrances, dropped kerbs and emergency routes clear"])assert.ok(src.includes(phrase));});
+test("Visitor checklist progress is accessible and reset is disabled when empty",()=>{const src=read("src/components/VisitorGuide.tsx");assert.match(src,/role="status" aria-live="polite"/);assert.match(src,/disabled=\{count === 0\}/);assert.match(src,/<progress max=\{visitorChecklist\.length\} value=\{count\}/);});
+test("Visitor checklist is temporary and does not use storage or network",()=>{const src=read("src/components/VisitorGuide.tsx");assert.match(src,/clears when you leave/);assert.doesNotMatch(src,/fetch\(|localStorage|sessionStorage|sendBeacon/);});
+test("Visitor checklist stylesheet is loaded by the application",()=>{assert.match(main,/v167-visitor-preparation.css/);});
 let n=0;for(const entry of tests){entry.fn();console.log("PASS v163 "+(++n)+": "+entry.label);}
 console.log("v163 guided onboarding, community directory and screenshot QA: "+n+"/"+tests.length+" passed.");

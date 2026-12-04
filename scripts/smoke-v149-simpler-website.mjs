@@ -37,9 +37,11 @@ check('homepage does not claim mosque affiliation or production AI', () => {
   assert.match(hero, /Not an official mosque service/);
   assert.match(hero, /AI chat may be unavailable while testing/);
 });
-check('three and only three accessible quick-choice actions', () => {
-  const found = [...home.matchAll(/id: "(chat|explore|daily-deen)"/g)].map(m => m[1]);
-  assert.deepEqual(found, ['chat','explore','daily-deen']);
+check('four accessible quick-choice actions include community navigation', () => {
+  const found = [...home.matchAll(/id: "(chat|explore|daily-deen|updates)"/g)].map(m => m[1]);
+  assert.deepEqual(found, ['chat','explore','daily-deen','updates']);
+  assert.match(home, /Community & the masjid/);
+  assert.match(home, /visitor guidance, community information/);
   assert.match(home, /FIRST_STEPS\.map/);
 });
 check('home buttons navigate using real route state, not fake endpoints', () => {
@@ -50,7 +52,7 @@ check('three button names rely on visible text for accessibility', () => {
   assert.match(home, /<strong>\{step\.title\}<\/strong>/);
   assert.doesNotMatch(home, /aria-label=\{step\.action\}/);
 });
-check('home mounts three first steps ahead of the advanced tool directory', () => {
+check('home mounts four first steps ahead of the advanced tool directory', () => {
   assert.ok(app.indexOf('<HomeQuickStart onNavigate={handleNavigate} />') >
             app.indexOf('<Hero language={interfaceLanguage} />'));
   assert.ok(app.indexOf('<HomeQuickStart onNavigate={handleNavigate} />') <
@@ -77,7 +79,7 @@ check('existing privacy controls and chat transcript remain', () => {
   assert.match(app, /activeSection === "chat" && <ChatSection/);
 });
 check('primary desktop header shows only essential destinations', () => {
-  assert.match(header, /PRIMARY_QUICK_LINK_IDS = new Set<NavSection>\(\["chat", "daily-deen", "explore"\]\)/);
+  assert.match(header, /PRIMARY_QUICK_LINK_IDS = new Set<NavSection>\(\["chat", "daily-deen", "explore", "updates"\]\)/);
   assert.match(header, /aria-label="Seven main pages"/);
 });
 check('all remaining main pages still exist in accessible More menu', () => {
@@ -130,9 +132,12 @@ check('reduced motion preference prevents hover travel', () => {
 check('real Chromium smoke requires v149 home structure', () => {
   assert.match(browser, /verifySimpleHomeDom\(home\.stdout\)/);
 });
-const fixture = '<!doctype html><main><h1>A simpler way to learn about Islam.</h1><section id="v149-choices-title">What would you like to do?<button>Ask about Islam</button><button>Explore &amp; learn</button><button>Reflect today</button></section><details class="v149-tools-disclosure"><summary>See all tools</summary><div id="features-title"></div></details><a href="#/tab/chat">Ask</a></main>';
-check('valid compact Home DOM is accepted by Chromium verifier', () => {
+const fixture = '<!doctype html><main><h1>A simpler way to learn about Islam.</h1><section id="v149-choices-title">What would you like to do?<button>Ask about Islam</button><button>Explore &amp; learn</button><button>Reflect today</button><button>Community &amp; the masjid</button></section><details class="v149-tools-disclosure"><summary>See all tools</summary><div id="features-title"></div></details><a href="#/tab/chat">Ask</a></main>';
+check('valid four-action Home DOM is accepted by Chromium verifier', () => {
   assert.equal(verifySimpleHomeDom(fixture), true);
+});
+check('missing community entry point is rejected by Chromium verifier', () => {
+  assert.equal(verifySimpleHomeDom(fixture.replace('<button>Community &amp; the masjid</button>', '')), false);
 });
 check('missing a first step is rejected by Chromium verifier', () => {
   assert.equal(verifySimpleHomeDom(fixture.replace('Reflect today',''),false), false);

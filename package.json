@@ -29,6 +29,7 @@
     "verify:v148-staging-scope": "node scripts/check-v148-staging-scope-readiness.mjs",
     "smoke:v149-simple-website": "node scripts/smoke-v149-simpler-website.mjs",
     "smoke:v150-student-hub": "node --experimental-strip-types scripts/smoke-v150-student-hub.mjs",
+    "smoke:tabligh-learning-browser": "node scripts/smoke-tabligh-learning-browser.mjs",
     "smoke:v151-chat-review": "node --experimental-strip-types scripts/smoke-v151-chat-and-review.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
     "verify:release-config": "node scripts/verify-v94-release-config.mjs",
@@ -160,7 +161,15 @@
     "verify:v143-staging-source": "node --experimental-strip-types scripts/check-v143-connected-build.mjs --source",
     "verify:v143-staging-dist": "node --experimental-strip-types scripts/check-v143-connected-build.mjs --dist",
     "stats:advanced": "node scripts/report-advanced-stats.mjs",
-    "perf:bundle": "node scripts/report-v162-bundle.mjs --write"
+    "perf:bundle": "node scripts/report-v162-bundle.mjs --write",
+    "smoke:guided-start-browser": "node --experimental-strip-types scripts/smoke-guided-start-browser.mjs",
+    "smoke:reflection-browser": "node --experimental-strip-types scripts/smoke-reflection-browser.mjs",
+    "smoke:quran-reference-browser": "node scripts/smoke-quran-reference-browser.mjs",
+    "smoke:daily-dua": "node --experimental-strip-types scripts/smoke-daily-dua.mjs",
+    "smoke:study-focus-browser": "node scripts/smoke-study-focus-browser.mjs",
+    "smoke:hifz-portions-browser": "node scripts/smoke-hifz-portions-browser.mjs",
+    "smoke:family-learning-browser": "node scripts/smoke-family-learning-browser.mjs",
+    "smoke:visitor-checklist-browser": "node scripts/smoke-visitor-checklist-browser.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

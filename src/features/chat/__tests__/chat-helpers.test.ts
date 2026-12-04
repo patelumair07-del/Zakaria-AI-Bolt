@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildProviderHistory, isCurrentRequest } from "../chat-helpers";
+import { buildProviderHistory, isCurrentRequest, selectSharedChatHistory } from "../chat-helpers";
 import { MAX_CHAT_MESSAGE_LENGTH, validateChatMessage } from "../limits";
 import type { ChatMessage } from "../types";
 
@@ -36,8 +36,45 @@ describe("chat request guards", () => {
       "old-user", "old-answer",
     ]);
   });
-});
 
+  it("shares no previous turns when history consent is OFF", () => {
+    const history = [message("old-user", "user", "demo"), message("old-answer", "assistant", "live")];
+    expect(selectSharedChatHistory(history, false, false)).toEqual([]);
+  });
+
+  it("shares only eligible previous turns after explicit history opt-in", () => {
+    const history = [
+      message("old-user", "user", "demo"),
+      message("old-answer", "assistant", "live"),
+      message("pending", "assistant", "loading"),
+      message("failed", "assistant", "error"),
+    ];
+    expect(selectSharedChatHistory(history, false, true).map((item) => item.id)).toEqual([
+      "old-user", "old-answer",
+    ]);
+  });
+
+  it("keeps retry history opt-in and excludes the retried message itself", () => {
+    const history = [
+      message("old-user", "user", "demo"),
+      message("old-answer", "assistant", "live"),
+      message("retry-user", "user", "demo"),
+      message("failed", "assistant", "error"),
+    ];
+    expect(selectSharedChatHistory(history, true, true).map((item) => item.id)).toEqual([
+      "old-user", "old-answer",
+    ]);
+    expect(selectSharedChatHistory(history, true, false)).toEqual([]);
+  });
+
+  it("does not mutate the visible transcript when selecting shared history", () => {
+    const history = [message("old-user", "user", "demo"), message("old-answer", "assistant", "live")];
+    const before = structuredClone(history);
+    selectSharedChatHistory(history, false, true);
+    selectSharedChatHistory(history, false, false);
+    expect(history).toEqual(before);
+  });
+});
 
 describe("chat message limits", () => {
   it("matches the edge function's 2,000-character message limit", () => {

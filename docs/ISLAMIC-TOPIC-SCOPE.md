@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Zakaria AI is a focused assistant for Islam, the Deen, Islamic learning and practice, and verified Zakaria Masjid/community information. It is not a general-purpose assistant. The browser and the Supabase Edge Function both use the shared implementation in `supabase/functions/_shared/topic-scope.ts` so the same rules are applied before model or source-retrieval calls.
+Zakaria AI is a community-first, Deen-centred companion for Islamic learning and practice, verified Zakaria Masjid/community information, bounded student learning support, and practical community participation guidance. It is not a general-purpose assistant. The browser and the Supabase Edge Function both use the shared implementation in `supabase/functions/_shared/topic-scope.ts` so the same rules are applied before model or source-retrieval calls.
 
 ## Decision order
 
@@ -22,10 +22,12 @@ Zakaria AI is a focused assistant for Islam, the Deen, Islamic learning and prac
 - Islamic ethics, family conduct, character, history and learning.
 - Tabligh and Da'wah explained respectfully, without presenting a community-specific practice as universally obligatory.
 - Verified Zakaria Masjid/community information, including Rida Boys, Rida Girls, Rida Early Years and Zakaria education enquiries. Current prayer times, events and other dynamic facts must not be claimed as verified unless a live official source has actually been retrieved and validated.
+- Bounded student support: explaining concepts, helping users organise their own revision, creating study plans and providing practice questions. Do not complete assessed homework, write submissions, claim university policies or impersonate a teacher.
+- Practical community participation: general volunteering guidance, preparing enquiries, preparing to visit a mosque and supporting neighbours. Do not invent current local opportunities, contacts, dates, availability or services.
 
 ## Out-of-scope examples
 
-General programming, entertainment/news, sports scores, shopping/product recommendations, travel planning, weather, ordinary homework, general career assistance and unrelated general-purpose tasks. A question about the Islamic ethics or ruling of one of these areas may be in scope if it genuinely asks for Islamic guidance rather than the worldly task itself.
+Code generation, entertainment/news, sports scores, shopping/product recommendations, travel bookings, weather, assessed homework completion, essay submissions, general career assistance and unrelated general-purpose tasks. Conceptual learning support and revision planning remain allowed; completing the assessed work does not. A question about the Islamic ethics or ruling of one of these areas may be in scope if it genuinely asks for Islamic guidance rather than the worldly task itself.
 
 ## Safety exception
 

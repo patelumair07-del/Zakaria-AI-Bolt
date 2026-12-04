@@ -47,7 +47,7 @@ export function CommunityAlerts() {
       <div className="community-alerts-inner">
         <p className="community-alerts-eyebrow">Local notices</p>
         <h2 id="community-alerts-heading">Community updates</h2>
-        <p className="community-alerts-intro">Only published notices with recorded source verification appear here. This feed is not an emergency service.</p>
+        <p className="community-alerts-intro">Published notices include source details recorded during moderation. This does not independently prove a notice is true or official. This feed is not an emergency service.</p>
         <div className="community-alert-controls">
           <label htmlFor="community-alert-filter">Filter notices</label>
           <select id="community-alert-filter" value={filter} onChange={(event) => setFilter(event.target.value as AlertFilter)}>
@@ -76,6 +76,8 @@ export function CommunityAlerts() {
                 {alert.starts_at && <p className="community-alert-expiry">Started {new Date(alert.starts_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p>}
                 {alert.expires_at && <p className="community-alert-expiry">Expires {new Date(alert.expires_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p>}
                 <p className="community-alert-expiry">Published {new Date(alert.published_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p>
+                <p className="community-alert-expiry">Source recorded: {alert.source_url ? <a href={alert.source_url} target="_blank" rel="noopener noreferrer">{alert.source_label}</a> : alert.source_label}</p>
+                <p className="community-alert-expiry">Source check recorded {new Date(alert.source_verified_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p>
               </li>
             ))}
           </ul>

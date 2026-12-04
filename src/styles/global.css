@@ -541,6 +541,38 @@ a {
   transform: translateY(-1px);
 }
 
+.chat-more-examples {
+  flex: 1 1 100%;
+}
+
+.chat-more-examples > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--green-200);
+  border-radius: var(--r-full);
+  background: var(--white);
+  color: var(--green-700);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.chat-more-examples > summary:hover {
+  background: var(--green-50);
+  border-color: var(--green-300);
+}
+
+.chat-more-examples > summary:focus-visible {
+  outline: 3px solid var(--green-500);
+  outline-offset: 3px;
+}
+
+.chat-examples-expanded {
+  margin: var(--sp-3) 0 0;
+}
+
 /* Chat input */
 .chat-input-row {
   display: flex;

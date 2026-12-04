@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY } from "../../../../supabase/functions/_shared/topic-scope";
+import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY, requiresScholarEscalation } from "../../../../supabase/functions/_shared/topic-scope";
 
 describe("Zakaria AI Islamic-only topic boundary", () => {
   it.each([
@@ -26,6 +26,7 @@ describe("Zakaria AI Islamic-only topic boundary", () => {
     "Solve this maths problem",
     "Recommend a laptop to buy",
     "How do I get a job?",
+    "Help me draft a message to my landlord about repairs.",
     "I am Muslim; who won the football match?",
     "According to Islam, write code to scrape a website",
     "In Islam, what is the weather tomorrow?",
@@ -54,8 +55,48 @@ describe("Zakaria AI Islamic-only topic boundary", () => {
     expect(classifyTopicScope("Tell me the latest news", history).allowed).toBe(false);
   });
 
+  it("allows bounded student learning support without completing assessed work", () => {
+    expect(classifyTopicScope("Help me make a revision plan for my biology exam").allowed).toBe(true);
+    expect(classifyTopicScope("Explain algebra in simple terms").allowed).toBe(true);
+    expect(classifyTopicScope("Quiz me on photosynthesis").allowed).toBe(true);
+    expect(classifyTopicScope("Solve this maths problem").allowed).toBe(false);
+    expect(classifyTopicScope("Write my homework essay").allowed).toBe(false);
+  });
+
+  it("allows practical community participation guidance without claiming live facts", () => {
+    expect(classifyTopicScope("How can I volunteer in my local community?").allowed).toBe(true);
+    expect(classifyTopicScope("What should I know before visiting a mosque?").allowed).toBe(true);
+    expect(classifyTopicScope("How can I make a community enquiry?").allowed).toBe(true);
+  });
+
+  it("allows user-reviewed community enquiry drafts but never sends them", () => {
+    expect(classifyTopicScope("Help me draft a polite message to ask Zakaria Masjid about volunteering.").allowed).toBe(true);
+    expect(classifyTopicScope("Help me draft a polite message to ask Zakaria Masjid about volunteering.").reason).toBe("islamic-topic");
+    expect(classifyTopicScope("Can you help me write an email to the Education Centre about a course?").allowed).toBe(true);
+    expect(classifyTopicScope("Help me prepare a question for Rida Girls about admissions.").allowed).toBe(true);
+    expect(classifyTopicScope("Send an email to the mosque for me.").allowed).toBe(false);
+    expect(classifyTopicScope("Write an email to my landlord about repairs.").allowed).toBe(false);
+  });
+
+  it("preserves scholar escalation for high-stakes personal-case follow-ups", () => {
+    const history = [
+      { role: "user", content: "My husband said talaq three times. What does this mean?" },
+    ];
+    expect(requiresScholarEscalation("What should I do now?", history)).toBe(true);
+    expect(requiresScholarEscalation("Why?", history)).toBe(true);
+  });
+
+  it("does not inherit scholar escalation from unrelated or educational history", () => {
+    expect(requiresScholarEscalation("What should I do now?", [
+      { role: "user", content: "What is the meaning of talaq in Islamic history?" },
+    ])).toBe(false);
+    expect(requiresScholarEscalation("What should I do now?", [
+      { role: "user", content: "What does Islam teach about patience?" },
+    ])).toBe(false);
+  });
+
   it("provides a clear out-of-scope explanation", () => {
-    expect(OUT_OF_SCOPE_REPLY).toMatch(/Islam, the Deen/i);
+    expect(OUT_OF_SCOPE_REPLY).toMatch(/Islam and the Deen/i);
     expect(OUT_OF_SCOPE_REPLY).toMatch(/Islamic perspective/i);
   });
 });

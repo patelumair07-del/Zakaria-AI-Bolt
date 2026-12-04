@@ -10,7 +10,7 @@ export const DEEN_ANSWER_MODES = [
     id: "study",
     label: "Study together",
     shortLabel: "Learn",
-    description: "Break the idea down, explain Arabic terms and finish with a recap.",
+    description: "Break the idea down, explain key terms and finish with a recap and optional self-check.",
   },
   {
     id: "scholar-prep",

@@ -1,4 +1,5 @@
 import type { InterfaceLanguage } from "../features/interface-language";
+import { AGE_CATEGORIES, AGE_CATEGORY_LABELS, type AgeCategory } from "../features/daily-deen/age-groups";
 import { getChatInterfaceCopy, getLocalizedAnswerMode } from "../features/interface-copy";
 import { useEffect, useState } from "react";
 import { SendIcon } from "./icons";
@@ -12,11 +13,16 @@ import { DEEN_ANSWER_MODES, type DeenAnswerMode } from "../features/chat/answer-
 import { describeAnswerEvidence } from "../features/chat/answer-evidence";
 import { checkChatPrivacy, type PrivacyPreflight } from "../features/chat/privacy-preflight";
 import { parseChatSourceMeta } from "../features/chat/source-validation";
+import { parseChatKnowledgeSources } from "../features/chat/source-validation";
 
 interface ChatSectionProps {
   messages: ChatMessage[];
   language: InterfaceLanguage;
   answerMode: DeenAnswerMode;
+  audienceCategory: AgeCategory | null;
+  audienceOverrideActive: boolean;
+  onAudienceCategoryChange: (category: AgeCategory | "general") => void;
+  onResetAudienceCategory: () => void;
   onAnswerModeChange: (mode: DeenAnswerMode) => void;
   includeChatHistory: boolean;
   onIncludeChatHistoryChange: (enabled: boolean) => void;
@@ -39,6 +45,10 @@ export function ChatSection({
   messages,
   language,
   answerMode,
+  audienceCategory,
+  audienceOverrideActive,
+  onAudienceCategoryChange,
+  onResetAudienceCategory,
   onAnswerModeChange,
   includeChatHistory,
   onIncludeChatHistoryChange,
@@ -75,15 +85,18 @@ export function ChatSection({
   };
   const questionCount = messages.filter((message) => message.role === "user").length;
   const copy = getChatInterfaceCopy(language);
+  const latestAssistantMessageId = [...messages].reverse().find(
+    (message) => message.role === "assistant" && message.status === "live",
+  )?.id;
 
   return (
     <section className="chat-section" id="chat" aria-label={copy.regionLabel}>
       <div className="chat-card">
         <h2 className="chat-section-heading" lang={language}>{language === "ur" ? "میں آپ کی کیا مدد کر سکتا ہوں؟" : "How can I help?"}</h2>
-        <p className="chat-section-sub" lang={language}>{language === "ur" ? "اسلامی تعلیمات یا مسجد کی خدمات کے بارے میں پوچھیں۔ مقامی معلومات صرف تصدیق کے بعد فراہم کی جاتی ہیں۔" : "Ask about Islamic learning or mosque services. Local details are only shared when verified."}</p>
+        <p className="chat-section-sub" lang={language}>{language === "ur" ? "اسلامی تعلیم، مسجد اور کمیونٹی کی معلومات، پڑھائی میں مدد یا رضاکارانہ خدمات کے بارے میں پوچھیں۔ مقامی معلومات صرف تصدیق کے بعد فراہم کی جاتی ہیں۔" : "Ask about Islamic learning, mosque and community information, study support or volunteering. Live local details are only shared when verified."}</p>
         {language === "ur" && <p className="chat-language-disclosure" role="note" lang="ur" dir="rtl">اردو سہولت ابھی جزوی ہے۔ کچھ بٹن، مثالی سوالات اور رازداری کی تفصیلی معلومات انگریزی میں ہیں۔ قرآن، حدیث، حوالہ جات اور پچھلے جوابات کا خودکار ترجمہ نہیں کیا جاتا۔</p>}
 
-        <div className="v151-conversation" aria-label="Current conversation">
+        <div className="v151-conversation" role="region" aria-label="Current conversation">
         {messages.length > 0 && (
           <div className="chat-toolbar">
             <span lang={language} dir="auto">{copy.questionCount(questionCount)}</span>
@@ -96,7 +109,20 @@ export function ChatSection({
         {messages.length > 0 && (
           <div className="chat-messages" role="log" aria-live="polite" aria-label={copy.chatLog}>
             {messages.map((msg) => (
-              <MessageBubble key={msg.id} message={msg} onRetry={onRetry} isLoading={isLoading} isSignedIn={isSignedIn} onSubmitReviewProposal={onSubmitReviewProposal} onSaveAnswer={onSaveAnswer} alreadySaved={savedAnswerIds.includes(msg.id)} />
+              <MessageBubble
+                key={msg.id}
+                message={msg}
+                onRetry={onRetry}
+                isLoading={isLoading}
+                isSignedIn={isSignedIn}
+                onSubmitReviewProposal={onSubmitReviewProposal}
+                onSaveAnswer={onSaveAnswer}
+                alreadySaved={savedAnswerIds.includes(msg.id)}
+                answerMode={answerMode}
+                includeChatHistory={includeChatHistory}
+                isLatestAssistant={msg.id === latestAssistantMessageId}
+                onPrepareFollowUp={onInputChange}
+              />
             ))}
             <div ref={messagesEndRef} />
           </div>
@@ -126,6 +152,7 @@ export function ChatSection({
             disabled={isLoading}
           />
           <button
+            type="button"
             className="chat-send-btn"
             onClick={handleSafeSend}
             disabled={!input.trim() || isLoading}
@@ -137,15 +164,33 @@ export function ChatSection({
 
         {messages.length === 0 && (
         <div className="chat-examples" role="group" aria-label={copy.examplesLabel}>
-          {examplePrompts.map((prompt) => (
+          {examplePrompts.slice(0, 4).map((prompt) => (
             <button
               key={prompt}
+              type="button"
               className="chat-example-chip"
               onClick={() => onExampleClick(prompt)}
             >
               {prompt}
             </button>
           ))}
+          {examplePrompts.length > 4 && (
+            <details className="chat-more-examples">
+              <summary>Show {examplePrompts.length - 4} more example questions</summary>
+              <div className="chat-examples chat-examples-expanded">
+                {examplePrompts.slice(4).map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    className="chat-example-chip"
+                    onClick={() => onExampleClick(prompt)}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
         </div>
 
         )}
@@ -160,7 +205,7 @@ export function ChatSection({
         )}
         <div className="chat-input-meta">
           <span lang={language} dir="auto">{copy.keyboardHint}</span>
-          <span aria-live="polite">{input.length}/{MAX_CHAT_MESSAGE_LENGTH}</span>
+          <span>{input.length}/{MAX_CHAT_MESSAGE_LENGTH}</span>
         </div>
 
         <div className="chat-notice" lang={language} dir="auto">
@@ -172,6 +217,21 @@ export function ChatSection({
           <div className="v151-settings-inside">
         <div className="chat-guidance" role="note">
           <strong>A quick note on privacy:</strong> When live AI is configured, your current question is sent to the app server and may reach the configured AI provider. Earlier messages are shared only when you actively enable the option below. Messages are not saved to your account unless you explicitly save a conversation. Specific Qur’an or hadith reference lookups may contact their named source. Avoid sharing passwords or sensitive personal information. Recognised private messages are blocked on your device before submission, and sensitive older chat turns are omitted before provider requests; these checks are incomplete; read the account section’s privacy disclosure before creating an account. For an exact verse, try “Show me Qur'an 2:255”; the app returns the retrieved English translation directly, without AI rewriting it. Retrieval does not prove the accuracy of tafsir or interpretation.
+        </div>
+
+        <div className="v169-audience-choice">
+          <label htmlFor="v169-chat-audience">Optional audience preference</label>
+          <select id="v169-chat-audience" value={audienceCategory ?? "general"} disabled={isLoading}
+            onChange={event => onAudienceCategoryChange(event.target.value === "general" ? "general" : event.target.value as AgeCategory)}>
+            <option value="general">General explanation — no age tailoring</option>
+            {AGE_CATEGORIES.map(category => (
+              <option key={category} value={category}>
+                {category === "kids" ? "Children 5–12 — adult-supported explanation" : AGE_CATEGORY_LABELS[category]}
+              </option>
+            ))}
+          </select>
+          {audienceOverrideActive && <button type="button" className="v169-audience-reset" onClick={onResetAudienceCategory} disabled={isLoading}>Reset preference</button>}
+          <p>Choose the intended audience for vocabulary and examples. This is a presentation preference, not age verification. Only a broad category is sent with your question; exact age is never sent. The children option is for adults preparing an age-appropriate explanation. Under-13 accounts are unavailable, and children should use the service with a responsible adult.</p>
         </div>
 
         <div className="deen-mode" aria-labelledby="deen-mode-heading">
@@ -193,6 +253,11 @@ export function ChatSection({
               </button>
             ))}
           </div>
+          {answerMode === "study" && !includeChatHistory && (
+            <p className="study-context-hint" role="note">
+              Optional follow-up study prompts need conversation context. Expand the privacy settings and enable context sharing if you want them; earlier turns are not shared by default.
+            </p>
+          )}
         </div>
 
         <div className="chat-history-choice">
@@ -221,7 +286,7 @@ export function ChatSection({
   );
 }
 
-function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReviewProposal, onSaveAnswer, alreadySaved }: { message: ChatMessage; onRetry: () => void; isLoading: boolean; isSignedIn: boolean; onSubmitReviewProposal: (draft: ReviewProposalDraft) => Promise<void>; onSaveAnswer: (message: ChatMessage) => void; alreadySaved: boolean }) {
+function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReviewProposal, onSaveAnswer, alreadySaved, answerMode, includeChatHistory, isLatestAssistant, onPrepareFollowUp }: { message: ChatMessage; onRetry: () => void; isLoading: boolean; isSignedIn: boolean; onSubmitReviewProposal: (draft: ReviewProposalDraft) => Promise<void>; onSaveAnswer: (message: ChatMessage) => void; alreadySaved: boolean; answerMode: DeenAnswerMode; includeChatHistory: boolean; isLatestAssistant: boolean; onPrepareFollowUp: (prompt: string) => void }) {
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "unavailable">("idle");
   const [answerFeedback, setAnswerFeedback] = useState<"helpful" | "review" | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -233,8 +298,13 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
   const [submissionBusy, setSubmissionBusy] = useState(false);
   const evidence = describeAnswerEvidence(message);
   const validatedSource = parseChatSourceMeta(message.source);
+  const validatedKnowledgeSources = parseChatKnowledgeSources(message.knowledgeSources);
   const handleCopyReport = async () => {
-    const sourceLine = validatedSource ? `${validatedSource.reference} — ${validatedSource.sourceUrl}` : "No source attached to this answer";
+    const sourceLines = [
+      ...(validatedSource ? [`Attached source: ${validatedSource.reference} — ${validatedSource.sourceUrl}`] : []),
+      ...validatedKnowledgeSources.map((source) => `Reviewed context supplied: ${source.title} — ${source.sourceUrl} (last checked ${source.checkedAt})`),
+    ];
+    const sourceLine = sourceLines.length ? sourceLines.join("\\n") : "No source record attached to this answer";
     const report = [
       "Zakaria AI answer review (user-prepared; not submitted automatically)",
       `Concern: ${reportCategory}`,
@@ -286,7 +356,11 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
   };
 
   const handleCopy = async () => {
-    const sourceLine = validatedSource ? `\n\nSource: ${validatedSource.reference} (${validatedSource.sourceUrl})` : "";
+    const sourceLines = [
+      ...(validatedSource ? [`Source: ${validatedSource.reference} (${validatedSource.sourceUrl})`] : []),
+      ...validatedKnowledgeSources.map((source) => `Reviewed context supplied: ${source.title} (${source.sourceUrl}; last checked ${source.checkedAt})`),
+    ];
+    const sourceLine = sourceLines.length ? `\\n\\n${sourceLines.join("\\n")}` : "";
     const text = `${formatAssistantHonorifics(message.content)}${sourceLine}`;
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
@@ -347,6 +421,20 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
             )}
           </div>
         )}
+        {!isUser && !isError && validatedKnowledgeSources.length > 0 && (
+          <details className="msg-knowledge-sources">
+            <summary>Reviewed context supplied to the AI ({validatedKnowledgeSources.length})</summary>
+            <p>These reviewed records were supplied as context for this response. This does not identify which individual claims came from each record or mean that a human or scholar approved the generated answer.</p>
+            <ul>
+              {validatedKnowledgeSources.map((source) => (
+                <li key={source.sourceUrl}>
+                  <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                  <span> — last checked {source.checkedAt}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         {!isUser && !isError && evidence && (
           <details className={`answer-evidence answer-evidence--${evidence.kind}`}>
             <summary>Source &amp; trust check: {evidence.heading}</summary>
@@ -355,6 +443,16 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
             {evidence.sourceUrl && <a href={evidence.sourceUrl} target="_blank" rel="noopener noreferrer">Open the attached source record</a>}
             <p className="answer-evidence-disclaimer">Zakaria AI is independent, not a scholar, and has no implied official mosque endorsement.</p>
           </details>
+        )}
+        {!isUser && !isError && isLatestAssistant && message.status === "live" && !isLoading && answerMode === "study" && includeChatHistory && (
+          <div className="study-followups" role="group" aria-label="Study follow-up prompts">
+            <p>Continue studying this answer. Choose a prompt to add it to the composer; it will not send until you press Send.</p>
+            <div className="study-followups-actions">
+              <button type="button" onClick={() => onPrepareFollowUp("Explain the previous answer in simpler steps, defining any important terms.")}>Explain more simply</button>
+              <button type="button" onClick={() => onPrepareFollowUp("Give one simple, clearly illustrative example of the idea in your previous answer. Do not present it as religious evidence.")}>Give a simple example</button>
+              <button type="button" onClick={() => onPrepareFollowUp("Ask me one question to check my understanding of the previous answer. Wait for my response before revealing the answer.")}>Test my understanding</button>
+            </div>
+          </div>
         )}
         {!isUser && !isError && (
           <>
@@ -369,7 +467,7 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
               {copyStatus === "copied" ? "Copied to this device’s clipboard." : copyStatus === "unavailable" ? "Clipboard access is unavailable in this browser." : ""}
             </span>
           </div>
-          <div className="answer-feedback" aria-label="Answer feedback">
+          <div className="answer-feedback" role="group" aria-label="Answer feedback">
             <span className="answer-feedback-question">Was this answer useful?</span>
             <button type="button" className="answer-feedback-btn" aria-pressed={answerFeedback === "helpful"} onClick={() => setAnswerFeedback("helpful")}>Helpful</button>
             <button type="button" className="answer-feedback-btn" aria-pressed={answerFeedback === "review"} onClick={() => setAnswerFeedback("review")}>Needs review</button>
@@ -380,7 +478,7 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
               {reportOpen ? "Close answer review" : "Report a concern"}
             </button>
             {reportOpen && (
-              <div className="answer-report-panel" aria-label="Prepare an answer review report">
+              <div className="answer-report-panel" role="region" aria-label="Prepare an answer review report">
                 <p>Copying a report does not submit it. If you choose to submit, the answer excerpt and your notes are stored in the configured private review queue and shared with authorised reviewers. Remove personal or sensitive details first.</p>
                 <label htmlFor={`report-category-${message.id}`}>What is the concern?</label>
                 <select id={`report-category-${message.id}`} value={reportCategory} onChange={(event) => setReportCategory(event.target.value)}>
@@ -415,6 +513,7 @@ function MessageBubble({ message, onRetry, isLoading, isSignedIn, onSubmitReview
         )}
         {isError && message.retryable !== false && (
           <button
+            type="button"
             className="msg-retry-btn"
             onClick={onRetry}
             disabled={isLoading}

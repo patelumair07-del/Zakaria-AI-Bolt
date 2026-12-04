@@ -13,6 +13,7 @@ import { tablighModule } from "./tabligh";
 import { zakariaModule } from "./zakaria";
 import { ridaModule } from "./rida";
 import { communityModule } from "./community";
+import { requiresQualifiedEditorialReview, validateLessonEditorialRecord } from "./editorial-review";
 
 /**
  * Knowledge-base retrieval layer.
@@ -60,7 +61,13 @@ export function isVerified(doc: KnowledgeDocument): boolean {
     !!doc.approvedBy?.trim() &&
     !!doc.sourceTitle.trim() &&
     !!doc.title.trim() &&
-    !!doc.content.trim()
+    !!doc.content.trim() &&
+    (!requiresQualifiedEditorialReview(doc.category) || validateLessonEditorialRecord(doc.editorialReview, {
+      lessonId: doc.id,
+      sourceTitle: doc.sourceTitle,
+      sourceReference: doc.sourceReference?.kind === "url" ? doc.sourceReference.url : doc.sourceReference?.reference,
+      content: doc.content,
+    }).eligible)
   );
 }
 
@@ -78,17 +85,19 @@ export function hasValidProvenance(doc: KnowledgeDocument): boolean {
 
   // Fail closed: every retrievable record needs a non-empty source and an
   // explicit review date. Approval metadata alone is not evidence provenance.
-  if (!doc.lastCheckedAt?.trim() || !doc.sourceReference) return false;
+  if (!doc.lastCheckedAt || !/^\d{4}-\d{2}-\d{2}$/.test(doc.lastCheckedAt) || !doc.sourceReference) return false;
+  const checkedDate = new Date(doc.lastCheckedAt + "T00:00:00Z");
+  if (!Number.isFinite(checkedDate.getTime()) || checkedDate.toISOString().slice(0, 10) !== doc.lastCheckedAt) return false;
 
   if (doc.sourceReference.kind === "text") {
     return (
-      doc.category !== "rida" &&
-      expected !== "official-zakaria" &&
+      doc.category === "tabligh" &&
+      doc.provenance === "tabligh" &&
       !!doc.sourceReference.reference?.trim()
     );
   }
 
-  if (doc.sourceReference.kind !== "url" || !doc.sourceReference.url?.trim()) return false;
+  if (doc.sourceReference.kind !== "url" || typeof doc.sourceReference.url !== "string") return false;
 
   let sourceUrl: URL;
   try {
@@ -96,7 +105,8 @@ export function hasValidProvenance(doc: KnowledgeDocument): boolean {
   } catch {
     return false;
   }
-  if (sourceUrl.protocol !== "https:") return false;
+  if (sourceUrl.protocol !== "https:" || sourceUrl.username || sourceUrl.password ||
+      sourceUrl.port || sourceUrl.search || sourceUrl.hash || sourceUrl.toString() !== doc.sourceReference.url) return false;
 
   if (doc.category === "rida") {
     if (sourceUrl.hostname === "www.zakariamasjid.org.uk") {
@@ -121,7 +131,7 @@ const STOP_WORDS = new Set([
 ]);
 
 function tokenize(value: string): string[] {
-  return value.toLowerCase().replace(/[^\p{L}\p{N}']/gu, " ").split(/\s+/)
+  return value.toLowerCase().replace(/['’‘]/g, "").replace(/[^\p{L}\p{N}]/gu, " ").split(/\s+/)
     .filter((word) => word.length > 2 && !STOP_WORDS.has(word));
 }
 

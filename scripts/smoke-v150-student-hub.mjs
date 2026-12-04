@@ -4,7 +4,8 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt } from "../src/features/student/study-hub.ts";
+import { STUDENT_TRACKS, getStudentTrack, isStudentTrack, buildStudentStudyPrompt, nextPracticeTaskIndex, getSelfReviewCards, getLearningJourney, nextLearningJourneyStage, getStudyResources } from "../src/features/student/study-hub.ts";
+import { getStudyTopicGuides, getStudyTopicGuide, getStudyTopicGuideNavigation, isStudyTopicGuide } from "../src/features/student/topic-guides.ts";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const view=read("src/components/StudentStudyHub.tsx");
 const app=read("src/App.tsx");
@@ -22,12 +23,17 @@ check("each track has descriptive text and subject",()=>assert.ok(STUDENT_TRACKS
 check("all track names are unique",()=>assert.equal(new Set(STUDENT_TRACKS.map(t=>t.title)).size,4));
 check("only known course IDs are valid",()=>{for(const t of STUDENT_TRACKS)assert.ok(isStudentTrack(t.id));assert.equal(isStudentTrack("biology"),false);assert.equal(isStudentTrack("__proto__"),false);});
 check("student track lookup matches fixed registry",()=>{for(const t of STUDENT_TRACKS)assert.equal(getStudentTrack(t.id),t);});
+check("next practice step advances in order and stops when all tasks are ticked",()=>{assert.deepEqual([[false,false,false],[true,false,false],[true,true,false],[true,true,true]].map(nextPracticeTaskIndex),[0,1,2,-1]);});
 check("Hifz includes sabaq/sabqi/manzil as planning, not grades",()=>assert.deepEqual(getStudentTrack("hifz").tasks.map(t=>t.split(":")[0]),["Sabaq","Sabqi","Manzil"]));
 check("Alim includes Arabic and teacher/source checks",()=>assert.match(JSON.stringify(getStudentTrack("alim")),/Arabic.*Hadith|Arabic grammar/));
 check("Sanatayn covers foundation subjects",()=>{for(const subject of ["Tafsir","Seerah","Aqeedah","Fiqh"])assert.match(JSON.stringify(getStudentTrack("sanatayn")),new RegExp(subject));});
 check("Naazirah / Tajweed / Arabic beginners have an accessible course",()=>assert.match(getStudentTrack("foundations").description,/Naazirah, Tajweed, Arabic/));
 check("exactly three fixed practice tasks per track",()=>assert.ok(STUDENT_TRACKS.every(t=>t.tasks.length===3&&new Set(t.tasks).size===3)));
 check("all flashcards have visible question and guided answer",()=>assert.ok(STUDENT_TRACKS.every(t=>t.flashcard.front.length>25&&t.flashcard.back.length>65)));
+check("each course now has five distinct self-review cards",()=>{for(const t of STUDENT_TRACKS){const cards=getSelfReviewCards(t.id);assert.equal(cards.length,5);assert.equal(new Set(cards.map(card=>card.front)).size,5);assert.ok(cards.every(card=>card.front.length>25&&card.back.length>65));}});
+check("expanded review cards remain course-specific",()=>{assert.match(getSelfReviewCards("hifz").map(card=>card.front).join(" "),/revision session|memorisation passage/);assert.match(getSelfReviewCards("alim").map(card=>card.front).join(" "),/Arabic grammar|fiqh question/);assert.match(getSelfReviewCards("sanatayn").map(card=>card.front).join(" "),/Seerah|translation from tafsir/);assert.match(getSelfReviewCards("foundations").map(card=>card.front).join(" "),/Arabic vocabulary|tajweed pronunciation/);});
+check("expanded self-review guidance avoids grades and unsupported certification",()=>{for(const t of STUDENT_TRACKS)for(const card of getSelfReviewCards(t.id)){assert.doesNotMatch(card.back,/(?:we|AI|chatbot)\s+(?:can|will)\s+(?:grade|certify|guarantee)/i);assert.doesNotMatch(card.back,/guaranteed certification|automatic grade|issue a fatwa/i);assert.ok(card.back.trim().split(/\s+/).length>=12);}});
+check("review decision state is sized from the actual course deck",()=>{assert.match(view,/cardDecisions:getSelfReviewCards\(track\)\.map\(\(\)=>null\)/);assert.match(view,/setCardDecisions\(reviewDeck\.map\(\(\)=>null\)\)/);});
 check("every track has three prewritten safe study prompts",()=>assert.ok(STUDENT_TRACKS.every(t=>t.prompts.length===3&&t.prompts.every(p=>p.length>75))));
 check("study prompts never ask AI to claim recitation certification",()=>{for(const t of STUDENT_TRACKS)for(const q of t.prompts)assert.doesNotMatch(q,/certify my recitation|issue a fatwa|grade me automatically/i)});
 check("all 12 prompt variants map deterministically to fixed text",()=>{for(const t of STUDENT_TRACKS){assert.equal(buildStudentStudyPrompt(t.id,"explain"),t.prompts[0]);assert.equal(buildStudentStudyPrompt(t.id,"quiz"),t.prompts[1]);assert.equal(buildStudentStudyPrompt(t.id,"plan"),t.prompts[2]);}});
@@ -36,8 +42,11 @@ check("course interface includes four real selectable buttons",()=>assert.match(
 check("selected course is exposed by pressed accessibility state",()=>assert.match(view,/aria-pressed=\{track === item\.id\}/));
 check("course switch preserves per-course checklist and reminder",()=>{assert.match(view,/setCourses\(previous=>/);assert.match(view,/const changeTrack=\(next:StudentTrack\)=>/);assert.match(view,/setTrack\(next\)/);});
 check("revision checklist is interactive and self-marked only",()=>assert.match(view,/onChange=\{event => \{\s*setCompleted/));
+check("study plan offers one clear next action, completion state and persistent keyboard focus",()=>{assert.match(view,/nextPracticeTaskIndex\(completed\)/);assert.match(view,/Mark next step complete/);assert.match(view,/Reset practice steps/);assert.match(view,/This is your personal checklist, not an assessment/);const region=view.slice(view.indexOf('className="v158-next-step"'),view.indexOf('className="v150-study-progress"'));assert.equal((region.match(/<button type="button"/g)||[]).length,1);assert.match(css,/\.v158-next-step button:focus-visible/);});
 check("device saving is opt-in and study prompts remain private",()=>{assert.doesNotMatch(view,/fetch\(|localStorage|indexedDB|MediaRecorder|speechRecognition|getUserMedia|audioContext/i);assert.match(view,/not grades, attendance records or a teacher/);assert.match(view,/toggleDeviceSave/);});
 check("reminder length limited and autocompletion disabled",()=>assert.match(view,/maxLength=\{90\} autoComplete="off"/));
+check("Hifz offers separate Sabaq Sabqi and Manzil portion reminders",()=>{for(const id of ["v158-hifz-sabaq","v158-hifz-sabqi","v158-hifz-manzil"])assert.match(view,new RegExp(id));assert.match(view,/track === "hifz"/);});
+check("Hifz portion reminders remain session-only and are excluded from AI and storage",()=>{assert.match(view,/hifzPortions:\{sabaq:string;sabqi:string;manzil:string\}/);assert.match(view,/Reminders stay in this open page only/);assert.match(view,/updateCourse\("hifzPortions"/);assert.match(view,/not added to AI questions, saved to browser storage or uploaded/);});
 check("the optional lesson reminder is never part of AI prompts",()=>assert.match(view,/const question = buildStudentStudyPrompt\(track, action\);/));
 check("flashcard reveal is keyboard accessible and controlled",()=>{assert.match(view,/aria-expanded=\{flashcardVisible\}/);assert.match(view,/aria-controls="v150-flashcard-answer"/);assert.match(view,/hidden=\{!flashcardVisible\}/);});
 check("prepared study prompts are not silently sent",()=>{assert.match(view,/onPrepareChat\(question\)/);assert.doesNotMatch(view, /sendMessage\(|onSend\(|generateWithSafeDemoFallback/);});
@@ -55,6 +64,45 @@ check("mobile study tracks are easy one-column targets",()=>assert.match(css,/\.
 check("dark reading theme and clear keyboard focus are supported",()=>{assert.match(css,/data-zakaria-theme="forest"/);assert.match(css,/\.v150-study-tracks button:focus-visible/);});
 check("all user-facing support remains careful about teachers and fatwas",()=>{assert.match(view,/Teacher first, AI second/);assert.match(view,/does not hear recitation/);assert.match(view,/certify Hifz/);});
 check("none of the study hub is represented as official mosque data",()=>assert.doesNotMatch(view,/official programme schedule|official Zakaria course|guaranteed certification|automatic tajweed accuracy/));
+
+
+check("four guided learning journeys contain four distinct stages each",()=>{for(const t of STUDENT_TRACKS){const stages=getLearningJourney(t.id);assert.equal(stages.length,4);assert.equal(new Set(stages.map(s=>s.id)).size,4);assert.ok(stages.every(s=>s.title.length>8&&s.purpose.length>25&&s.activity.length>25&&s.checkpoint.length>25));}});
+check("journey stage progression returns the first unticked stage",()=>{assert.deepEqual([[false,false,false,false],[true,false,false,false],[true,true,false,false],[true,true,true,false],[true,true,true,true]].map(nextLearningJourneyStage),[0,1,2,3,-1]);});
+check("journey stage progression handles empty and already-complete lists",()=>{assert.equal(nextLearningJourneyStage([]),-1);assert.equal(nextLearningJourneyStage([true,true]),-1);});
+check("Hifz route covers teacher-set portions, sabaq, sabqi and manzil",()=>{const text=JSON.stringify(getLearningJourney("hifz"));for(const term of ["teacher-assigned","sabaq","sabqi","manzil","listen and correct"])assert.match(text,new RegExp(term,"i"));});
+check("Alimiyyah route keeps source checking and scholarly questions with teachers",()=>{const text=JSON.stringify(getLearningJourney("alim"));assert.match(text,/assigned text/);assert.match(text,/qualified teacher/);assert.match(text,/ruling/);});
+check("Sanatayn route distinguishes source, translation and commentary",()=>{const text=JSON.stringify(getLearningJourney("sanatayn"));assert.match(text,/source text distinct from translation or commentary/);assert.match(text,/assigned material/);});
+check("beginner route requires qualified listening for recitation feedback",()=>{const text=JSON.stringify(getLearningJourney("foundations"));assert.match(text,/qualified teacher listen to recitation/);assert.match(text,/cannot certify tajweed/);});
+check("journey data is not represented as a formal syllabus or timetable",()=>{assert.match(read("src/features/student/study-hub.ts"),/not a formal syllabus or timetable/);assert.match(view,/not an official syllabus, fixed timetable or qualification/);});
+check("journey UI exposes stage progress, personal checkboxes and reset",()=>{assert.match(view,/v167-learning-journey/);assert.match(view,/aria-valuemax=\{journey\.length\}/);assert.match(view,/I've worked through this stage/);assert.match(view,/Reset learning route/);});
+check("journey state is session-only and excluded from opt-in saved checkmarks",()=>{assert.match(view,/journeyCompleted:getLearningJourney\(track\)\.map\(\(\)=>false\)/);assert.match(view,/not included in the optional saved course checkmarks/);assert.doesNotMatch(view,/journeyCompleted.*localStorage|savePracticeProgress\([^)]*journeyCompleted/);});
+check("journey stylesheet is loaded by the application",()=>assert.match(main,/v167-learning-journeys\.css/));
+
+
+check("every study track links only to existing internal learning routes",()=>{const allowed=new Set(["surah","quran-references","hadith-guide","scholar"]);for(const t of STUDENT_TRACKS){const items=getStudyResources(t.id);assert.ok(items.length>=2);assert.ok(items.every(item=>allowed.has(item.route)&&item.title.length>4&&item.description.length>30));}});
+check("Hifz links Surah Practice and Qur'an References without implying recitation assessment",()=>{const items=getStudyResources("hifz");assert.deepEqual(items.map(item=>item.route),["surah","quran-references"]);assert.match(JSON.stringify(items),/does not assess memorisation or recitation/);});
+check("Alimiyyah and Sanatayn link to source study and qualified scholar question preparation",()=>{for(const track of ["alim","sanatayn"]){const routes=getStudyResources(track).map(item=>item.route);assert.ok(routes.includes("hadith-guide"));assert.ok(routes.includes("quran-references"));assert.ok(routes.includes("scholar"));}});
+check("beginner route offers Surah Practice and Qur'an reference checking",()=>assert.deepEqual(getStudyResources("foundations").map(item=>item.route),["surah","quran-references"]));
+check("study resource buttons navigate through the existing App route handler",()=>{assert.match(view,/onNavigate\(resource\.route\)/);assert.match(app,/onNavigate=\{handleNavigate\}/);assert.match(view,/Open \{resource\.title\}/);});
+check("linked study resource styling is loaded",()=>assert.match(main,/v167-study-resources\.css/));
+
+
+check("topic workbench provides four or five structured guides for every learner track",()=>{for(const t of STUDENT_TRACKS)assert.ok([4,5].includes(getStudyTopicGuides(t.id).length));});
+check("topic guides have unique stable IDs and exactly three practical steps",()=>{for(const t of STUDENT_TRACKS){const guides=getStudyTopicGuides(t.id);assert.equal(new Set(guides.map(g=>g.id)).size,guides.length);assert.ok(guides.every(g=>g.steps.length===3&&g.steps.every(step=>step.length>20)));}});
+check("Hifz topic workbench covers sabaq, sabqi, manzil and routine planning",()=>assert.deepEqual(getStudyTopicGuides("hifz").map(g=>g.id),["hifz-sabaq","hifz-sabqi","hifz-manzil","hifz-routine"]));
+check("Alimiyyah topic workbench covers Arabic, Hadith, Fiqh and Tafsir study methods",()=>assert.deepEqual(getStudyTopicGuides("alim").map(g=>g.id),["alim-arabic","alim-hadith","alim-fiqh","alim-tafsir","alim-revision"]));
+check("Sanatayn topic workbench covers Seerah, Aqeedah, Fiqh and Tafsir study methods",()=>assert.deepEqual(getStudyTopicGuides("sanatayn").map(g=>g.id),["sanatayn-seerah","sanatayn-aqeedah","sanatayn-fiqh","sanatayn-tafsir","sanatayn-review"]));
+check("beginner topic workbench covers Arabic, Naazirah, Tajweed feedback and lesson review",()=>assert.deepEqual(getStudyTopicGuides("foundations").map(g=>g.id),["beginner-arabic","beginner-reading","beginner-tajweed","beginner-lesson"]));
+check("topic prompts are fixed, bounded and do not invent citations or send user notes",()=>{for(const t of STUDENT_TRACKS)for(const g of getStudyTopicGuides(t.id)){assert.ok(g.chatPrompt.length<=500);assert.doesNotMatch(g.chatPrompt,/https?:\/\//);assert.match(g.chatPrompt,/do not/i);}});
+check("topic guide resolver cannot return another track's guide",()=>{assert.equal(getStudyTopicGuide("hifz","hifz-sabaq")?.track,"hifz");assert.equal(getStudyTopicGuide("alim","hifz-sabaq"),undefined);});
+check("topic guide navigation moves one step within the selected track only",()=>{const guides=getStudyTopicGuides("hifz");assert.deepEqual(getStudyTopicGuideNavigation("hifz",guides[0].id),{previous:undefined,next:guides[1],position:1,total:guides.length});assert.deepEqual(getStudyTopicGuideNavigation("alim",guides[0].id),{previous:undefined,next:undefined,position:0,total:getStudyTopicGuides("alim").length});});
+check("topic guide navigation has no previous or next item beyond track boundaries",()=>{const guides=getStudyTopicGuides("foundations");assert.equal(getStudyTopicGuideNavigation("foundations",guides[0].id).previous,undefined);assert.equal(getStudyTopicGuideNavigation("foundations",guides[guides.length-1].id).next,undefined);assert.equal(getStudyTopicGuideNavigation("foundations","unknown").position,0);});
+check("topic guide runtime validator rejects unknown tracks and malformed bounded fields",()=>{const g=getStudyTopicGuides("hifz")[0];assert.equal(isStudyTopicGuide({...g,track:"other"}),false);assert.equal(isStudyTopicGuide({...g,title:"x".repeat(121)}),false);assert.equal(isStudyTopicGuide({...g,sourceBoundary:"short"}),false);});
+check("topic workbench exposes accessible previous/next controls and states order is only suggested",()=>{assert.match(view,/getStudyTopicGuideNavigation\(track, selectedTopicGuide\.id\)/);assert.match(view,/aria-label="Browse study guides"/);assert.match(view,/aria-label="Previous study guide"/);assert.match(view,/aria-label="Next study guide"/);assert.match(view,/suggested browsing order/);});
+check("topic guide validator rejects malformed or oversized prompts",()=>{const g=getStudyTopicGuides("hifz")[0];assert.ok(isStudyTopicGuide(g));assert.equal(isStudyTopicGuide({...g,steps:["bad"]}),false);assert.equal(isStudyTopicGuide({...g,chatPrompt:"x".repeat(501)}),false);});
+check("topic workbench selector, source boundary and prepared-chat action are rendered",()=>{assert.match(view,/v168-topic-select/);assert.match(view,/selectedTopicGuide\.sourceBoundary/);assert.match(view,/onPrepareChat\(selectedTopicGuide\.chatPrompt\)/);assert.match(view,/Review the prompt in chat before deciding whether to send it/);});
+check("topic selection stays in session state and resets on course change",()=>{assert.match(view,/useState\("hifz-sabaq"\)/);assert.match(view,/setTopicGuideId\(getStudyTopicGuides\(next\)\[0\]\.id\)/);assert.doesNotMatch(view,/topicGuideId.*localStorage|savePracticeProgress\([^)]*topicGuideId/);});
+check("topic workbench styles are loaded by the React entry point",()=>assert.match(main,/v168-topic-workbench\.css/));
 
 let passed=0;
 for(const t of checks){t.action(); console.log("PASS v150 "+(++passed)+": "+t.title)}

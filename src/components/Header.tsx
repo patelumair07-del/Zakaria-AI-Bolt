@@ -15,7 +15,7 @@ interface HeaderProps {
 
 /** Exact primary labels from the project owner's header reference. */
 const QUICK_LINKS = MAIN_PAGES;
-const PRIMARY_QUICK_LINK_IDS = new Set<NavSection>(["chat", "daily-deen", "explore"]);
+const PRIMARY_QUICK_LINK_IDS = new Set<NavSection>(["chat", "daily-deen", "explore", "updates"]);
 export function Header({ active, onNavigate, language, onLanguageChange }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"cream" | "forest">(() => {
@@ -81,6 +81,15 @@ export function Header({ active, onNavigate, language, onLanguageChange }: Heade
   const navigateFromMenu = (section: NavSection) => {
     setMobileMenuOpen(current => nextMobileMenuOpen(current, "navigate"));
     onNavigate(section);
+    // The selected link becomes hidden when the mobile directory closes.
+    // Return focus to its persistent trigger so keyboard users retain context.
+    menuButtonRef.current?.focus();
+  };
+  const navigateFromMoreMenu = (section: NavSection) => {
+    onNavigate(section);
+    if (moreNavRef.current) moreNavRef.current.open = false;
+    // The selected link is hidden when the native disclosure closes.
+    moreSummaryRef.current?.focus();
   };
   return <header ref={mobileNavRef} className="header zakaria-site-header" role="banner">
     <div className="header-inner zakaria-topbar">
@@ -106,13 +115,13 @@ export function Header({ active, onNavigate, language, onLanguageChange }: Heade
               <a key={id} href={tabPath(id)} aria-current={active === id ? "page" : undefined}
                 className={active === id ? "selected" : ""}
                 lang={language === "ur" ? "ur" : "en"}
-                onClick={event => { event.preventDefault(); onNavigate(id); moreNavRef.current!.open = false; }}>
+                onClick={event => { event.preventDefault(); navigateFromMoreMenu(id); }}>
                 {language === "ur" ? urdu : label}
               </a>)}
             <a href={tabPath("learning-goals")} aria-current={active === "learning-goals" ? "page" : undefined}
-              onClick={event => { event.preventDefault(); onNavigate("learning-goals"); moreNavRef.current!.open = false; }}>Student Study Hub</a>
+              onClick={event => { event.preventDefault(); navigateFromMoreMenu("learning-goals"); }}>Student Study Hub</a>
             <a href={tabPath("account")} aria-current={active === "account" ? "page" : undefined}
-              onClick={event => { event.preventDefault(); onNavigate("account"); moreNavRef.current!.open = false; }}>My Account</a>
+              onClick={event => { event.preventDefault(); navigateFromMoreMenu("account"); }}>My Account</a>
           </div>
         </details>
       </nav>

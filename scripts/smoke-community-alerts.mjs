@@ -16,6 +16,8 @@ check('clients receive read-only table grants while service role manages records
 check('publication requires recorded source verification metadata', /status <> 'published' OR \([\s\S]*source_verified_at IS NOT NULL[\s\S]*source_label IS NOT NULL/.test(migration));
 check('feed is capped and requests no-store with a timeout', /limit: "20"/.test(api) && /timeoutMs: 6_500/.test(api) && /cache: "no-store"/.test(rest) && /Promise\.race\(\[work, abortPromise\]\)/.test(rest) && /setTimeout\(/.test(rest) && /controller\.abort\(\)/.test(rest));
 check('response records are strictly validated and invalid responses fail closed', /function parseAlert/.test(api) && /alerts\.some\(\(alert\) => alert === null\)/.test(api));
+check('feed requests and validates source label, safe HTTPS URL and source-check timestamp', /source_label,source_url,source_verified_at/.test(api) && /isSafeHttpsSource/.test(api));
+check('public notice cards expose recorded provenance without implying proof of truth', /Source recorded:/.test(component) && /Source check recorded/.test(component) && /does not independently prove/.test(component) && /rel="noopener noreferrer"/.test(component));
 check('alerts are filtered again client-side by publication, start and expiry', /published <= current && starts <= current && expires > current/.test(api));
 check('failed network requests return no cached or invented announcements', /No cached or unverified announcements are shown/.test(component) && /setAlerts\(\[\]\)/.test(component));
 check('UI distinguishes loading, unavailable and confirmed empty feed states', /Checking for current notices/.test(component) && /Live notices are unavailable/.test(component) && /no published notices/.test(component));

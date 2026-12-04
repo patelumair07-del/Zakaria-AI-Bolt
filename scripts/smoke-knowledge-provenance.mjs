@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { VERIFIED_ZAKARIA_KNOWLEDGE } from '../supabase/functions/_shared/zakaria-knowledge.ts';
+import { rankReviewedChatKnowledge } from '../supabase/functions/_shared/knowledge-selection.ts';
 const retrievalSource = await readFile(new URL('../src/zakaria-ai/knowledge/retrieval.ts', import.meta.url), 'utf8');
 
 let checks = 0;
@@ -45,6 +46,12 @@ check('a missing review date fails the provenance gate', () => {
 });
 check('insecure official URLs fail the provenance gate', () => {
   assert.match(retrievalSource, /sourceUrl\.protocol !== "https:"/);
+});
+check('Dawat-e-Illallah transliterations rank the sixth-point source record', () => {
+  for (const question of ['What is Dawat-e-Illallah?', 'Explain daawat e illallah']) {
+    const matches = rankReviewedChatKnowledge(question, VERIFIED_ZAKARIA_KNOWLEDGE);
+    assert.equal(matches[0]?.doc.id, 'tabligh-six-point-dawah-tabligh', question);
+  }
 });
 check('Six Points and Five Masjid A\'maals remain retrievable after provenance tightening', () => {
   assert.ok(VERIFIED_ZAKARIA_KNOWLEDGE.some((doc) => doc.id === 'tabligh-six-points-overview'));
