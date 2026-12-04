@@ -57,18 +57,19 @@ check("database rate limiting happens before parsing or forwarding user content"
   assert.ok(rateLimit >= 0 && bodyReader > rateLimit && providerCall > bodyReader);
   assert.doesNotMatch(functionSource, /console\.(?:log|info|debug)\([^\n]*(?:message|history|content)/i);
 });
-check("database accepts only HMAC identifiers and deletes legacy raw-IP rows", () => {
-  assert.match(migration, /p_identifier !~ '\^ip-hmac-v1:\[0-9a-f\]\{64\}\$'/);
+check("database accepts IP-HMAC and account-HMAC identifiers while rejecting raw identifiers", () => {
+  assert.match(migration, /\^\(ip\|account\)-hmac-v1:\[0-9a-f\]\{64\}\$/);
   assert.match(migration, /DELETE FROM public\.rate_limit_windows\s+WHERE identifier !~/);
+  assert.match(migration, /valid pseudonymous rate-limit identifier/);
 });
 check("database explicitly rejects null identifiers and malformed time buckets", () => {
   assert.match(migration, /p_identifier IS NULL OR p_identifier !~/);
   assert.match(migration, /p_window_start IS NULL[\s\S]*?p_window_start % 60000 <> 0/);
   assert.match(migration, /p_window_start > floor\(extract\(epoch FROM clock_timestamp\(\)\) \* 1000\)::bigint \+ 60000/);
 });
-check("rate-limit rows have an indexed time cleanup path", () => {
+check("rate-limit rows use indexed, bounded cleanup", () => {
   assert.match(migration, /CREATE INDEX IF NOT EXISTS rate_limit_windows_window_start_idx/);
-  assert.match(migration, /DELETE FROM public\.rate_limit_windows\s+WHERE window_start < p_window_start - 120000/);
+  assert.match(migration, /SELECT ctid[\s\S]*?ORDER BY window_start[\s\S]*?LIMIT 500[\s\S]*?DELETE FROM public\.rate_limit_windows AS target/);
 });
 check("RPC remains unavailable to anonymous/authenticated client roles", () => {
   assert.match(migration, /REVOKE EXECUTE ON FUNCTION public\.increment_rate_limit\(text, bigint\) FROM PUBLIC, anon, authenticated/);
