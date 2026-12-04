@@ -32,7 +32,7 @@ INSERT INTO public.user_profiles (user_id, display_name, age_category)
 VALUES ('10000000-0000-4000-8000-000000000001', 'Baseline Owner', 'adults');
 
 INSERT INTO public.saved_conversations (user_id, title, messages)
-SELECT 'Quota fixture ' || g, '[]'::jsonb
+SELECT '10000000-0000-4000-8000-000000000001'::uuid, 'Quota fixture ' || g, '[]'::jsonb
 FROM generate_series(1, 20) AS g;
 
 DO $test$
@@ -46,6 +46,10 @@ BEGIN
   END;
 END;
 $test$;
+
+DELETE FROM public.saved_conversations
+WHERE user_id = '10000000-0000-4000-8000-000000000001'
+  AND title = 'Quota fixture 20';
 
 INSERT INTO public.saved_conversations (user_id, title, messages)
 VALUES (
