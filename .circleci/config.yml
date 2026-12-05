@@ -10,11 +10,11 @@ jobs:
           name: Install locked dependencies
           command: npm run setup:deps
       - run:
-          name: Build application
+          name: TypeScript and production build
           command: npm run build
       - run:
-          name: Run Vitest suite with Smarter Testing
-          command: circleci testsuite run "unit tests"
+          name: Run Vitest suite and write JUnit results
+          command: mkdir -p test-results && npm test -- --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml
       - store_test_results:
           path: test-results
 
