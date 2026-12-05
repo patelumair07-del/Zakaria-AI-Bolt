@@ -115,9 +115,10 @@ export function sanitizeSavedMessages(messages: ChatMessage[]): ChatMessage[] {
 }
 
 export async function listSavedConversations(session: AuthSession, signal?: AbortSignal): Promise<SavedConversation[]> {
+  const requestHeaders = headers(session);
   const { url } = config();
   return boundedPublicRest(`${url}/rest/v1/saved_conversations?select=id,title,messages,created_at,updated_at&user_id=eq.${encodeURIComponent(session.user.id)}&order=updated_at.desc&limit=${MAX_SAVED_CONVERSATIONS}`, {
-    headers: headers(session),
+    headers: requestHeaders,
   }, async (response) => {
     if (!response.ok) throw new Error("Could not load saved conversations. Please try again.");
     const body: unknown = await readPublicRestJson(response, 6 * 1024 * 1024);
@@ -162,9 +163,10 @@ export async function saveConversation(session: AuthSession, inputMessages: Chat
 
 export async function deleteSavedConversation(session: AuthSession, id: string, signal?: AbortSignal): Promise<void> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new Error("Invalid saved conversation ID.");
+  const requestHeaders = headers(session);
   const { url } = config();
   return boundedPublicRest(`${url}/rest/v1/saved_conversations?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(session.user.id)}`, {
-    method: "DELETE", headers: { ...headers(session), Prefer: "return=minimal" },
+    method: "DELETE", headers: { ...requestHeaders, Prefer: "return=minimal" },
   }, async (response) => {
     if (!response.ok) throw new Error("Could not delete this saved conversation. Please try again.");
   }, { signal });
