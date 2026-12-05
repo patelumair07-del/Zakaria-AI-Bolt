@@ -280,6 +280,31 @@ describe("saved conversation backup boundaries", () => {
     expect(() => parseSavedConversationBackup("x".repeat(6_000_001))).toThrow("exceeds the size limit");
   });
 
+  it("strips unknown credential-like fields from imported records and messages", () => {
+    const payload = JSON.parse(createSavedConversationBackup([row], 1_800_000_000_000));
+    payload.access_token = "attacker-access-token";
+    payload.refresh_token = "attacker-refresh-token";
+    payload.conversations[0].service_role = "attacker-service-role";
+    payload.conversations[0].messages[0].authorization = "Bearer attacker-token";
+    const imported = parseSavedConversationBackup(JSON.stringify(payload));
+    expect(imported).toEqual([row]);
+    expect(JSON.stringify(imported)).not.toContain("attacker-");
+  });
+
+  it("does not preserve untrusted or non-canonical source metadata from backup imports", () => {
+    const payload = JSON.parse(createSavedConversationBackup([row], 1_800_000_000_000));
+    payload.conversations[0].messages[1].source = {
+      reference: "Surah Al-Baqara (2:255)",
+      translation: "Unverified translation",
+      sourceUrl: "https://api.alquran.cloud:443/v1/ayah/2:255/en.sahih",
+      sourceKind: "quran-translation",
+      retrievalProvider: "alquran.cloud",
+      verificationScope: "retrieval-only",
+    };
+    const imported = parseSavedConversationBackup(JSON.stringify(payload));
+    expect(imported[0].messages[1].source).toBeUndefined();
+  });
+
   it("rejects unsafe export timestamps and malformed records", () => {
     expect(() => createSavedConversationBackup([row], 0)).toThrow("safely");
     expect(() => createSavedConversationBackup([{ ...row, id: "not-a-uuid" }], 1)).toThrow("invalid or duplicate");
