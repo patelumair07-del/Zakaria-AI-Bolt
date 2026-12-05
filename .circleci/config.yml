@@ -11,7 +11,7 @@ jobs:
       - checkout
       - node:
           with:
-            node-version: "22"
+            node-version: "22.12.0"
       - node/install-packages:
           with:
             override-command: npm run setup:deps
