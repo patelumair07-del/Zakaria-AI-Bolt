@@ -280,6 +280,19 @@ describe("saved conversation backup boundaries", () => {
     expect(() => parseSavedConversationBackup("x".repeat(6_000_001))).toThrow("exceeds the size limit");
   });
 
+  it("enforces the 20-conversation cap on both export and import", () => {
+    const twentyOne = Array.from({ length: 21 }, (_, index) => ({
+      ...row,
+      id: `bbbbbbbb-bbbb-4bbb-8bbb-${String(index).padStart(12, "0")}`,
+    }));
+    expect(() => createSavedConversationBackup(twentyOne, 1_800_000_000_000)).toThrow("safely");
+    const oversized = {
+      format: "zakaria-ai-saved-conversations", version: 1,
+      exportedAt: 1_800_000_000_000, conversations: twentyOne,
+    };
+    expect(() => parseSavedConversationBackup(JSON.stringify(oversized))).toThrow("format is invalid");
+  });
+
   it("strips unknown credential-like fields from imported records and messages", () => {
     const payload = JSON.parse(createSavedConversationBackup([row], 1_800_000_000_000));
     payload.access_token = "attacker-access-token";
