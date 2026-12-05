@@ -42,7 +42,7 @@ describe("saved conversations API", () => {
     vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
     await expect(listSavedConversations(session)).resolves.toMatchObject([{ id: savedId, title: row.title }]);
     expect(fetch).toHaveBeenCalledWith(
-      expect.stringContaining("saved_conversations?select=id,title,messages,created_at,updated_at&order=updated_at.desc&limit=20"),
+      expect.stringContaining("saved_conversations?select=id,title,messages,created_at,updated_at&user_id=eq.aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&order=updated_at.desc&limit=20"),
       expect.objectContaining({ headers: expect.objectContaining({ apikey: "sb_publishable_testpublickey789", Authorization: "Bearer access-test" }) }),
     );
   });
@@ -227,12 +227,26 @@ describe("saved conversations API", () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
     await deleteSavedConversation(session, savedId);
     expect(fetch).toHaveBeenCalledWith(
-      `https://example.supabase.co/rest/v1/saved_conversations?id=eq.${savedId}`,
+      `https://example.supabase.co/rest/v1/saved_conversations?id=eq.${savedId}&user_id=eq.${session.user.id}`,
       expect.objectContaining({ method: "DELETE", headers: expect.objectContaining({ Authorization: "Bearer access-test", apikey: "sb_publishable_testpublickey789" }) }),
     );
   });
 
-  it("rejects malformed IDs before sending a delete request", async () => {
+
+  it("scopes every saved-chat read to the authenticated account owner", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse([row]));
+    await listSavedConversations(session);
+    const [url] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toContain(`user_id=eq.${session.user.id}`);
+  });
+
+  it("scopes saved-chat deletion to both the row ID and authenticated owner", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await deleteSavedConversation(session, savedId);
+    const [url] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toBe(`https://example.supabase.co/rest/v1/saved_conversations?id=eq.${savedId}&user_id=eq.${session.user.id}`);
+  });
+\n  it("rejects malformed IDs before sending a delete request", async () => {
     await expect(deleteSavedConversation(session, "id=eq.*")).rejects.toThrow("Invalid saved conversation ID");
     expect(fetch).not.toHaveBeenCalled();
   });
