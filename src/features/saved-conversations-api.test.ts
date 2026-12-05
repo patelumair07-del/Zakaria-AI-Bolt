@@ -246,7 +246,7 @@ describe("saved conversations API", () => {
     const [url] = vi.mocked(fetch).mock.calls[0];
     expect(String(url)).toBe(`https://example.supabase.co/rest/v1/saved_conversations?id=eq.${savedId}&user_id=eq.${session.user.id}`);
   });
-\n
+
   it("fails safely on an absent session before constructing owner-scoped read URLs", async () => {
     await expect(listSavedConversations(undefined as unknown as AuthSession)).rejects.toThrow("Sign in again");
     expect(fetch).not.toHaveBeenCalled();
