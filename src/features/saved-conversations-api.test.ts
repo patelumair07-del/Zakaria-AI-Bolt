@@ -256,7 +256,8 @@ describe("saved conversations API", () => {
     await expect(deleteSavedConversation(undefined as unknown as AuthSession, savedId)).rejects.toThrow("Sign in again");
     expect(fetch).not.toHaveBeenCalled();
   });
-\n  it("rejects malformed IDs before sending a delete request", async () => {
+
+  it("rejects malformed IDs before sending a delete request", async () => {
     await expect(deleteSavedConversation(session, "id=eq.*")).rejects.toThrow("Invalid saved conversation ID");
     expect(fetch).not.toHaveBeenCalled();
   });
