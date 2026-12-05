@@ -19,6 +19,9 @@ jobs:
           name: Build application
           command: npm run build
       - run:
+          name: Diagnose Smarter Testing suite
+          command: circleci testsuite doctor "unit tests"
+      - run:
           name: Run Vitest suite
           command: circleci testsuite run "unit tests"
       - store_test_results:
