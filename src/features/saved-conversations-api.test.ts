@@ -262,8 +262,9 @@ describe("saved conversation backup boundaries", () => {
   });
 
   it("rejects duplicate conversation IDs instead of silently merging records", () => {
-    const duplicate = createSavedConversationBackup([row, row], 1_800_000_000_000);
-    expect(() => parseSavedConversationBackup(duplicate)).toThrow("invalid or duplicate");
+    const valid = JSON.parse(createSavedConversationBackup([row], 1_800_000_000_000));
+    valid.conversations.push(row);
+    expect(() => parseSavedConversationBackup(JSON.stringify(valid))).toThrow("invalid or duplicate");
     expect(() => createSavedConversationBackup([row, row], 1_800_000_000_000)).toThrow("invalid or duplicate");
   });
 
