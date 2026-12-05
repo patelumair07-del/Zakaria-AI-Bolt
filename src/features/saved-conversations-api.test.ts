@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteSavedConversation, listSavedConversations, saveConversation } from "./saved-conversations-api";
+import { createSavedConversationBackup, deleteSavedConversation, listSavedConversations, parseSavedConversationBackup, saveConversation } from "./saved-conversations-api";
 import type { AuthSession } from "./account-api";
 import type { ChatMessage } from "./chat/types";
 
@@ -240,5 +240,86 @@ describe("saved conversations API", () => {
   it("reports network/API failures without exposing response body contents", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(jsonResponse({ details: "sensitive backend detail" }, 500));
     await expect(listSavedConversations(session)).rejects.toThrow("Could not load saved conversations");
+  });
+});
+
+
+describe("saved conversation backup boundaries", () => {
+  it("round-trips a validated private backup without exporting account credentials", () => {
+    const backup = createSavedConversationBackup([row], 1_800_000_000_000);
+    expect(backup).toContain('"format": "zakaria-ai-saved-conversations"');
+    expect(backup).toContain('"version": 1');
+    expect(backup).not.toContain(session.access_token);
+    expect(backup).not.toContain(session.refresh_token);
+    expect(parseSavedConversationBackup(backup)).toEqual([row]);
+  });
+
+  it("rejects malformed JSON and unrelated backup formats", () => {
+    expect(() => parseSavedConversationBackup("{broken")).toThrow("invalid JSON");
+    expect(() => parseSavedConversationBackup(JSON.stringify({
+      format: "another-app", version: 1, exportedAt: 1, conversations: [],
+    }))).toThrow("format is invalid");
+  });
+
+  it("rejects duplicate conversation IDs instead of silently merging records", () => {
+    const valid = JSON.parse(createSavedConversationBackup([row], 1_800_000_000_000));
+    valid.conversations.push(row);
+    expect(() => parseSavedConversationBackup(JSON.stringify(valid))).toThrow("invalid or duplicate");
+    expect(() => createSavedConversationBackup([row, row], 1_800_000_000_000)).toThrow("invalid or duplicate");
+  });
+
+  it("rejects malformed message data on import", () => {
+    const malformed = {
+      format: "zakaria-ai-saved-conversations", version: 1, exportedAt: 1,
+      conversations: [{ ...row, messages: [{ ...row.messages[0], status: "loading" }] }],
+    };
+    expect(() => parseSavedConversationBackup(JSON.stringify(malformed))).toThrow("invalid or duplicate");
+  });
+
+  it("rejects oversized backups before attempting to parse them", () => {
+    expect(() => parseSavedConversationBackup("x".repeat(6_000_001))).toThrow("exceeds the size limit");
+  });
+
+  it("enforces the 20-conversation cap on both export and import", () => {
+    const twentyOne = Array.from({ length: 21 }, (_, index) => ({
+      ...row,
+      id: `bbbbbbbb-bbbb-4bbb-8bbb-${String(index).padStart(12, "0")}`,
+    }));
+    expect(() => createSavedConversationBackup(twentyOne, 1_800_000_000_000)).toThrow("safely");
+    const oversized = {
+      format: "zakaria-ai-saved-conversations", version: 1,
+      exportedAt: 1_800_000_000_000, conversations: twentyOne,
+    };
+    expect(() => parseSavedConversationBackup(JSON.stringify(oversized))).toThrow("format is invalid");
+  });
+
+  it("strips unknown credential-like fields from imported records and messages", () => {
+    const payload = JSON.parse(createSavedConversationBackup([row], 1_800_000_000_000));
+    payload.access_token = "attacker-access-token";
+    payload.refresh_token = "attacker-refresh-token";
+    payload.conversations[0].service_role = "attacker-service-role";
+    payload.conversations[0].messages[0].authorization = "Bearer attacker-token";
+    const imported = parseSavedConversationBackup(JSON.stringify(payload));
+    expect(imported).toEqual([row]);
+    expect(JSON.stringify(imported)).not.toContain("attacker-");
+  });
+
+  it("does not preserve untrusted or non-canonical source metadata from backup imports", () => {
+    const payload = JSON.parse(createSavedConversationBackup([row], 1_800_000_000_000));
+    payload.conversations[0].messages[1].source = {
+      reference: "Surah Al-Baqara (2:255)",
+      translation: "Unverified translation",
+      sourceUrl: "https://api.alquran.cloud:443/v1/ayah/2:255/en.sahih",
+      sourceKind: "quran-translation",
+      retrievalProvider: "alquran.cloud",
+      verificationScope: "retrieval-only",
+    };
+    const imported = parseSavedConversationBackup(JSON.stringify(payload));
+    expect(imported[0].messages[1].source).toBeUndefined();
+  });
+
+  it("rejects unsafe export timestamps and malformed records", () => {
+    expect(() => createSavedConversationBackup([row], 0)).toThrow("safely");
+    expect(() => createSavedConversationBackup([{ ...row, id: "not-a-uuid" }], 1)).toThrow("invalid or duplicate");
   });
 });
