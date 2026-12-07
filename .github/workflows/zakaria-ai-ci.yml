@@ -157,6 +157,8 @@ jobs:
         run: npm run syntax:scan
       - name: Test bounded account-deletion request body streaming
         run: npm run test:bounded-request-body
+      - name: Exercise real account-deletion handler with bounded body reader
+        run: npm run smoke:v108-account-delete-hardening
       - name: Run Vitest suite
         run: npm test -- --reporter=dot
       - name: Typecheck
