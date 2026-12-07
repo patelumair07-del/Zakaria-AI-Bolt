@@ -94,6 +94,17 @@ test("does not wait for a stalled cancellation after streamed oversize rejection
   assert.equal(cancelled, true);
 });
 
+test("fails closed when the request stream errors while being read", async () => {
+  const stream = new ReadableStream({
+    start(controller) { controller.error(new Error("upstream stream failure")); },
+  });
+  assert.equal(await readBoundedTextBody(request(stream), 1024), null);
+});
+
+test("rejects a zero-byte limit when the request contains any bytes", async () => {
+  assert.equal(await readBoundedTextBody(request("x"), 0), null);
+});
+
 test("decodes a multibyte UTF-8 character split across stream chunks", async () => {
   const stream = new ReadableStream({
     start(controller) {
