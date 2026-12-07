@@ -66,3 +66,41 @@ test("rejects negative and fractional byte limits", async () => {
   assert.equal(await readBoundedTextBody(request("ok"), -1), null);
   assert.equal(await readBoundedTextBody(request("ok"), 1.5), null);
 });
+
+test("does not wait for a stalled cancellation after declared oversize rejection", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0x78])); },
+    cancel() { cancelled = true; return new Promise(() => {}); },
+  });
+  const req = request(stream, { "Content-Length": "1025" });
+  assert.equal(await Promise.race([
+    readBoundedTextBody(req, 1024),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("rejection waited for cancellation")), 100)),
+  ]), null);
+  assert.equal(cancelled, true);
+});
+
+test("does not wait for a stalled cancellation after streamed oversize rejection", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array(1025)); },
+    cancel() { cancelled = true; return new Promise(() => {}); },
+  });
+  assert.equal(await Promise.race([
+    readBoundedTextBody(request(stream), 1024),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("rejection waited for cancellation")), 100)),
+  ]), null);
+  assert.equal(cancelled, true);
+});
+
+test("decodes a multibyte UTF-8 character split across stream chunks", async () => {
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array([0xc3]));
+      controller.enqueue(new Uint8Array([0xa9]));
+      controller.close();
+    },
+  });
+  assert.equal(await readBoundedTextBody(request(stream), 2), "é");
+});
