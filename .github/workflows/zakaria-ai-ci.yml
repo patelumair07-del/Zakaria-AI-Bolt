@@ -155,6 +155,8 @@ jobs:
         run: node scripts/smoke-v77-hosting-headers.mjs
       - name: TypeScript and TSX syntax scan (requires TypeScript installed above)
         run: npm run syntax:scan
+      - name: Test bounded account-deletion request body streaming
+        run: npm run test:bounded-request-body
       - name: Run Vitest suite
         run: npm test -- --reporter=dot
       - name: Typecheck
