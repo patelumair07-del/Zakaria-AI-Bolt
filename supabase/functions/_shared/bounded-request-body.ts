@@ -18,7 +18,8 @@ export async function readBoundedTextBody(request: Request, maxBytes: number): P
   }
   const declaredLength = request.headers.get("Content-Length");
   if (declaredLength !== null) {
-    if (!/^(0|[1-9][0-9]*)$/.test(declaredLength)) {
+    // HTTP Content-Length uses decimal digits; leading zeroes are valid.
+    if (!/^[0-9]+$/.test(declaredLength)) {
       cancelBody(request.body, "Malformed Content-Length");
       return null;
     }
