@@ -119,3 +119,10 @@ test("decodes a multibyte UTF-8 character split across stream chunks", async () 
   });
   assert.equal(await readBoundedTextBody(request(stream), 2), "é");
 });
+
+test("rejects Content-Length values outside JavaScript's safe integer range", async () => {
+  assert.equal(
+    await readBoundedTextBody(request("ok", { "Content-Length": "9007199254740992" }), 1024),
+    null,
+  );
+});
