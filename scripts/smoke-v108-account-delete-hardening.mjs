@@ -50,6 +50,8 @@ const injectable = raw
   .replace('import { readBoundedTextBody } from "../_shared/bounded-request-body.ts";', 'const readBoundedTextBody = globalThis.__v108Bounded;')
   .replace(/import \{([^}]*)\} from "\.\.\/_shared\/account-delete-guard\.ts";/, 'const {$1} = globalThis.__v108Guard;');
 assert.notEqual(injectable, raw);
+assert.ok(injectable.includes('const readBoundedTextBody = globalThis.__v108Bounded;'), 'bounded request reader must be injected into the handler runtime');
+assert.doesNotMatch(injectable, /^import .*bounded-request-body/m, 'handler fixture must not retain an unresolved relative helper import');
 await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(injectable, { mode: 'strip' })).toString('base64')}`);
 ok(typeof handler === 'function', 'handler registered');
 
