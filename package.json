@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
+    "test:bounded-request-body": "node --experimental-strip-types --test scripts/test-bounded-request-body.mjs",
+    "smoke:v108-account-delete-hardening": "node --experimental-strip-types scripts/smoke-v108-account-delete-hardening.mjs",
     "check:zakaria-live": "node --experimental-strip-types scripts/check-zakaria-live-sources.mjs",
     "smoke:zakaria-live": "node --experimental-strip-types scripts/smoke-zakaria-live-parser.mjs",
     "test:zakaria-live-integration": "node --experimental-strip-types scripts/test-zakaria-live-integration.mjs",
