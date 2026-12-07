@@ -35,6 +35,10 @@ test("enforces streamed bytes when Content-Length is absent", async () => {
   assert.equal(await readBoundedTextBody(request("x".repeat(1025)), 1024), null);
 });
 
+test("accepts valid Content-Length values with leading zeroes", async () => {
+  assert.equal(await readBoundedTextBody(request("ok", { "Content-Length": "0002" }), 2), "ok");
+});
+
 test("enforces streamed bytes when Content-Length understates the body", async () => {
   assert.equal(await readBoundedTextBody(request("x".repeat(1025), { "Content-Length": "1" }), 1024), null);
 });
