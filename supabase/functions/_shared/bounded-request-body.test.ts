@@ -97,3 +97,23 @@ Deno.test("bounded body reader decodes a multibyte character split across chunks
   const body = await readBoundedTextBody(request, 2);
   if (body !== "é") throw new Error("Expected split UTF-8 chunks to decode correctly");
 });
+
+Deno.test("bounded body reader accepts leading zeroes in decimal Content-Length", async () => {
+  const request = new Request("https://example.test/delete", {
+    method: "POST",
+    headers: { "Content-Length": "0002" },
+    body: "ok",
+  });
+  const body = await readBoundedTextBody(request, 2);
+  if (body !== "ok") throw new Error("Expected a valid decimal Content-Length with leading zeroes");
+});
+
+Deno.test("bounded body reader rejects unsafe integer Content-Length", async () => {
+  const request = new Request("https://example.test/delete", {
+    method: "POST",
+    headers: { "Content-Length": "9007199254740992" },
+    body: "ok",
+  });
+  const body = await readBoundedTextBody(request, 1024);
+  if (body !== null) throw new Error("Expected an unsafe Content-Length integer to be rejected");
+});
