@@ -109,13 +109,25 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
-  useEffect(()=>attachPrivatePageLifecycle(window,()=>{
-    // A BFCache exit must never replace an opted-in saved record with empty progress.
-    leavingRef.current=true;
-    setSaveCheckmarks(false);
-    setCourses(initialCourses());setTrack("hifz");
-    setNotice("Private in-session study work cleared. If you saved checkmarks earlier, reload this page to restore them.");
-  }),[]);
+  useEffect(() => {
+    const detachLifecycle = attachPrivatePageLifecycle(window, () => {
+      // Invalidate pending file reads as well as clearing visible private state.
+      // A delayed File.text() must not repopulate a preview after pagehide/BFCache restore.
+      backupReadGenerationRef.current += 1;
+      setPendingBackup(null);
+      // A BFCache exit must never replace an opted-in saved record with empty progress.
+      leavingRef.current = true;
+      setSaveCheckmarks(false);
+      setCourses(initialCourses());
+      setTrack("hifz");
+      setNotice("Private in-session study work cleared. If you saved checkmarks earlier, reload this page to restore them.");
+    });
+    return () => {
+      // Prevent a File.text() promise from updating state after this component unmounts.
+      backupReadGenerationRef.current += 1;
+      detachLifecycle();
+    };
+  }, []);
   const toggleDeviceSave = (enabled:boolean) => {
     // A user can opt back in after BFCache restoration without reloading.
     leavingRef.current=false;
