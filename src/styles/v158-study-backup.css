@@ -1,0 +1,13 @@
+.v158-backup-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.v158-backup-actions button,.v158-backup-pending button{min-height:44px;padding:10px 14px;border:1px solid #71947f;border-radius:9px;background:#fffefa;color:#215c3f;font-weight:750}
+.v158-backup-actions button:first-child,.v158-backup-pending button:first-child{background:#1f5539;border-color:#1f5539;color:#fff}
+.v158-backup-actions button:hover,.v158-backup-pending button:hover{filter:brightness(.96)}
+.v158-backup-actions button:focus-visible,.v158-backup-pending button:focus-visible{outline:3px solid #39805a;outline-offset:3px}
+.v158-backup-pending{display:grid;gap:10px;margin:12px 0;padding:14px;border:1px solid #cbd9ca;border-radius:11px;background:#f1f5ed}
+.v158-backup-pending p{color:#244b35;line-height:1.55}
+.v158-backup-pending>div{display:flex;flex-wrap:wrap;gap:9px}
+.v158-backup-pending button:last-child{background:transparent;color:#3d5747}
+@media(max-width:600px){.v158-backup-actions,.v158-backup-pending>div{display:grid;grid-template-columns:1fr}.v158-backup-actions button,.v158-backup-pending button{width:100%}}
+:root[data-zakaria-theme="forest"] .v158-backup-pending{background:#203f30;border-color:#648773}
+:root[data-zakaria-theme="forest"] .v158-backup-pending p{color:#e1e8df}
+:root[data-zakaria-theme="forest"] .v158-backup-actions button,.root[data-zakaria-theme="forest"] .v158-backup-pending button{background:#264836;border-color:#648773;color:#f4f5e9}
