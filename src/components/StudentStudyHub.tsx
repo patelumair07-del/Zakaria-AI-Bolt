@@ -60,7 +60,30 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const setCardIndex=(value:SetStateAction<number>)=>updateCourse("cardIndex",value);
   const setCardDecisions=(value:SetStateAction<(ReviewDecision|null)[]>)=>updateCourse("cardDecisions",value);
   const setReviewFinished=(value:SetStateAction<boolean>)=>updateCourse("reviewFinished",value);
+  const activeAccountRef=useRef(accountId);
+  const skipNextProgressSaveRef=useRef(false);
+  // Account changes are a hard boundary for transient study data. Reset before
+  // the persistence effect runs so the previous account can never be written
+  // under the newly selected account's storage key.
   useEffect(() => {
+    if (activeAccountRef.current === accountId) return;
+    activeAccountRef.current = accountId;
+    skipNextProgressSaveRef.current = true;
+    leavingRef.current = false;
+    crossTabPausedRef.current = false;
+    setCourses(restoredCourses(accountId));
+    setSaveCheckmarks(readPracticeProgress(getPracticeStorage(), accountId) !== null);
+    setTrack("hifz");
+    setTopicGuideId("hifz-sabaq");
+    setPendingBackup(null);
+    if (backupInputRef.current) backupInputRef.current.value = "";
+    setNotice("Account changed. Previous in-session study notes, reminders and review decisions were cleared.");
+  }, [accountId]);
+  useEffect(() => {
+    if (skipNextProgressSaveRef.current) {
+      skipNextProgressSaveRef.current = false;
+      return;
+    }
     if (!saveCheckmarks || leavingRef.current || crossTabPausedRef.current) return;
     if (!savePracticeProgress(getPracticeStorage(), accountId, checksFromCourses(courses), Date.now())) {
       setSaveCheckmarks(false);
