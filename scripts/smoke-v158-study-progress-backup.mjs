@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  createStudyProgressBackup,
+  parseStudyProgressBackup,
+  STUDY_PROGRESS_BACKUP_FORMAT,
+  STUDY_PROGRESS_BACKUP_MAX_BYTES,
+  STUDY_PROGRESS_BACKUP_SCHEMA_VERSION,
+} from "../src/features/student/study-progress-backup.ts";
+import { emptyPracticeChecks } from "../src/features/student/progress-storage.ts";
+
+const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const ui = read("src/components/StudentStudyHub.tsx");
+const css = read("src/styles/v158-study-backup.css");
+const main = read("src/main.tsx");
+const checks = [];
+function check(name, action) { checks.push({ name, action }); }
+function validBackup() {
+  const courses = emptyPracticeChecks();
+  courses.hifz = [true, false, true];
+  courses.alim = [false, true, false];
+  courses.sanatayn = [true, true, false];
+  courses.foundations = [false, false, true];
+  return createStudyProgressBackup(courses, "2026-12-08T10:00:00.000Z");
+}
+function rawWith(change) {
+  const value = JSON.parse(JSON.stringify(validBackup()));
+  change(value);
+  return JSON.stringify(value);
+}
+function rejects(action, pattern) {
+  assert.throws(action, pattern);
+}
+
+check("uses a namespaced, versioned backup format", () => {
+  assert.equal(STUDY_PROGRESS_BACKUP_FORMAT, "zakaria-ai-study-progress-backup");
+  assert.equal(STUDY_PROGRESS_BACKUP_SCHEMA_VERSION, 1);
+});
+check("round-trips all four course checklists", () => {
+  const original = validBackup();
+  assert.deepEqual(parseStudyProgressBackup(JSON.stringify(original)), {
+    exportedAt: original.exportedAt, courses: original.courses,
+  });
+});
+check("preserves every mixed checkmark exactly", () => {
+  assert.deepEqual(parseStudyProgressBackup(JSON.stringify(validBackup())).courses, validBackup().courses);
+});
+check("accepts an all-empty progress backup", () => {
+  const backup = createStudyProgressBackup(emptyPracticeChecks(), "2026-12-08T10:00:00.000Z");
+  assert.deepEqual(parseStudyProgressBackup(JSON.stringify(backup)).courses, emptyPracticeChecks());
+});
+check("accepts all twelve completed checkmarks", () => {
+  const courses = emptyPracticeChecks();
+  for (const key of Object.keys(courses)) courses[key] = [true, true, true];
+  assert.equal(Object.values(parseStudyProgressBackup(JSON.stringify(createStudyProgressBackup(courses))).courses).flat().filter(Boolean).length, 12);
+});
+check("exports only the four allowlisted course IDs", () => {
+  assert.deepEqual(Object.keys(validBackup().courses).sort(), ["alim", "foundations", "hifz", "sanatayn"]);
+});
+check("does not export account identifiers or private study data", () => {
+  const raw = JSON.stringify(validBackup());
+  for (const forbidden of ["accountId", "user_id", "reference", "notes", "reflection", "flashcard", "chat", "salah", "session"]) assert.equal(raw.includes(forbidden), false);
+});
+check("exports canonical ISO timestamps", () => {
+  assert.equal(validBackup().exportedAt, "2026-12-08T10:00:00.000Z");
+});
+check("rejects malformed JSON", () => rejects(() => parseStudyProgressBackup("{"), /valid JSON/i));
+check("rejects non-object JSON roots", () => rejects(() => parseStudyProgressBackup("[]"), /valid Zakaria AI/i));
+check("rejects a backup over the 4 KB byte cap", () => rejects(() => parseStudyProgressBackup(" ".repeat(STUDY_PROGRESS_BACKUP_MAX_BYTES + 1)), /too large/i));
+check("rejects a different backup format", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.format = "other"; })), /format or version/i));
+check("rejects unsupported schema versions", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.schemaVersion = 2; })), /format or version/i));
+check("rejects unknown top-level fields", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.accountId = "private"; })), /format or version/i));
+check("rejects missing top-level fields", () => rejects(() => parseStudyProgressBackup(rawWith(v => { delete v.courses; })), /format or version/i));
+check("rejects invalid timestamps", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.exportedAt = "not-a-date"; })), /timestamp/i));
+check("rejects non-canonical timestamps", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.exportedAt = "2026-12-08"; })), /timestamp/i));
+check("rejects unknown course IDs", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.biology = [true, false, true]; })), /12 valid course checkmarks/i));
+check("rejects missing course IDs", () => rejects(() => parseStudyProgressBackup(rawWith(v => { delete v.courses.hifz; })), /12 valid course checkmarks/i));
+check("rejects extra course properties", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.extra = [false, false, false]; })), /12 valid course checkmarks/i));
+check("rejects a checklist with the wrong number of steps", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.hifz = [true, false]; })), /12 valid course checkmarks/i));
+check("rejects non-boolean checklist values", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.hifz = [true, 1, false]; })), /12 valid course checkmarks/i));
+check("rejects nested unknown properties", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.hifz = { checks: [true, false, true] }; })), /12 valid course checkmarks/i));
+check("rejects prototype-shaped extra course keys", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.__proto__ = { polluted: true }; })), /12 valid course checkmarks/i));
+check("rejects null course payloads", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses = null; })), /12 valid course checkmarks/i));
+check("rejects non-string parser inputs", () => rejects(() => parseStudyProgressBackup(null), /valid Zakaria AI study backup/i));
+check("export refuses malformed in-memory checklists", () => {
+  const invalid = { ...emptyPracticeChecks(), hifz: [true, false] };
+  rejects(() => createStudyProgressBackup(invalid), /invalid/i);
+});
+check("export refuses non-canonical timestamps", () => rejects(() => createStudyProgressBackup(emptyPracticeChecks(), "2026-12-08"), /timestamp/i));
+check("study workspace exposes a separate export action", () => {
+  assert.match(ui, /Download checkmark backup/);
+  assert.match(ui, /createStudyProgressBackup/);
+});
+check("study workspace checks file size before reading the file", () => {
+  assert.match(ui, /file\.size > STUDY_PROGRESS_BACKUP_MAX_BYTES/);
+  assert.ok(ui.indexOf("file.size > STUDY_PROGRESS_BACKUP_MAX_BYTES") < ui.indexOf("file.text()"));
+});
+check("restore requires a second explicit confirmation action", () => {
+  assert.match(ui, /pendingBackup &&/);
+  assert.match(ui, /Restore these 12 checkmarks/);
+  assert.match(ui, /onClick=\{restoreProgressBackup\}/);
+});
+check("restore changes only the twelve approved course checkmarks", () => {
+  assert.match(ui, /completed: pendingBackup\.courses\.hifz\.slice\(\)/);
+  assert.match(ui, /completed: pendingBackup\.courses\.alim\.slice\(\)/);
+  assert.match(ui, /completed: pendingBackup\.courses\.sanatayn\.slice\(\)/);
+  assert.match(ui, /completed: pendingBackup\.courses\.foundations\.slice\(\)/);
+});
+check("restore is saved only through the existing opt-in progress store", () => {
+  assert.match(ui, /savePracticeProgress\(getPracticeStorage\(\), accountId, pendingBackup\.courses, Date\.now\(\)\)/);
+});
+check("backup controls use responsive, visible focus styles", () => {
+  assert.match(css, /@media\(max-width:600px\)/);
+  assert.match(css, /:focus-visible/);
+  assert.match(main, /v158-study-backup\.css/);
+});
+check("backup actions remain local and do not add network calls", () => {
+  const block = ui.slice(ui.indexOf("const exportProgressBackup"), ui.indexOf("const savedCount"));
+  assert.doesNotMatch(block, /fetch\(|XMLHttpRequest|navigator\.sendBeacon/);
+});
+
+let passed = 0;
+for (const item of checks) {
+  try { item.action(); passed++; }
+  catch (error) { console.error("FAIL:", item.name, error); process.exitCode = 1; }
+}
+console.log(`passed: ${passed}/${checks.length}`);
+if (passed !== checks.length) process.exitCode = 1;
