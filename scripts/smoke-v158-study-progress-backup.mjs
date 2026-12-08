@@ -12,6 +12,8 @@ import { emptyPracticeChecks } from "../src/features/student/progress-storage.ts
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const ui = read("src/components/StudentStudyHub.tsx");
+const app = read("src/App.tsx");
+const chat = read("src/features/chat/use-zakaria-chat.ts");
 const backupModule = read("src/features/student/study-progress-backup.ts");
 const css = read("src/styles/v158-study-backup.css");
 const main = read("src/main.tsx");
@@ -209,6 +211,49 @@ check("cross-tab storage events are filtered against the account active when the
   assert.match(effect, /progressKeyForAccount\\(activeAccountRef\\.current\\)/);
   assert.doesNotMatch(effect, /progressKeyForAccount\\(accountId\\)/);
   assert.match(effect, /\\}, \\[\\]\\);/);
+});
+
+
+check("top-level account switches clear the previous chat and unsent prompt", () => {
+  const transition = app.slice(app.indexOf("const handleAuthSessionChange"), app.indexOf("const handleSubmitReviewProposal"));
+  assert.match(transition, /activeAccountIdRef\.current !== nextId/);
+  assert.match(transition, /clearChat\(\)/);
+  assert.match(transition, /setIncludeChatHistory\(false\)/);
+  assert.match(transition, /setInput\(""\)/);
+});
+check("top-level account switches clear private navigation and reflection state", () => {
+  const transition = app.slice(app.indexOf("const handleAuthSessionChange"), app.indexOf("const handleSubmitReviewProposal"));
+  for (const reset of ["setActivePathway(null)", "setJourneySteps([])", "setWeeklyChecked([])", "setReflectionDraft(EMPTY_REFLECTION)"]) {
+    assert.ok(transition.includes(reset), `missing account-switch reset: ${reset}`);
+  }
+});
+check("notebook account changes load only the newly active account's storage key", () => {
+  const transition = app.slice(app.indexOf("const handleAuthSessionChange"), app.indexOf("const handleSubmitReviewProposal"));
+  assert.match(transition, /studyNotebookKeyForAccount\(nextId\)/);
+  assert.match(transition, /activeNotebookKeyRef\.current = nextKey/);
+  assert.match(transition, /parseStudyBookmarks\(window\.localStorage\.getItem\(nextKey\)\)/);
+  assert.match(transition, /activeNotebookKeyRef\.current = "zakaria-ai\.study-notebook\.unavailable"/);
+});
+check("private app state is cleared on page exit and BFCache restoration", () => {
+  const lifecycle = app.slice(app.indexOf("// Leaving this document"), app.indexOf("const handleLoadConversation"));
+  assert.match(lifecycle, /attachPrivatePageLifecycle\(window/);
+  for (const reset of ["clearChat()", "setInput("")", "setIncludeChatHistory(false)", "setReflectionDraft(EMPTY_REFLECTION)", "setJourneySteps([])", "setWeeklyChecked([])", "setActivePathway(null)"]) {
+    assert.ok(lifecycle.includes(reset), `missing page-lifecycle reset: ${reset}`);
+  }
+});
+check("notebook backup imports are rejected if the active account changed during file reading", () => {
+  const handler = app.slice(app.indexOf("const handleImportNotebook"), app.indexOf("// Updates from another tab"));
+  assert.match(handler, /mayApplyNotebookImport\(expectedAccountId, activeAccountIdRef\.current\)/);
+  assert.match(handler, /Account changed during backup import/);
+  assert.match(handler, /parseStudyBackup\(raw\)/);
+});
+check("clearing chat invalidates and aborts late responses from a previous account", () => {
+  const clear = chat.slice(chat.indexOf("const clearChat"), chat.indexOf("const replaceConversation"));
+  assert.match(clear, /requestGenerationRef\.current \+= 1/);
+  assert.match(clear, /activeAbortRef\.current\?\.abort\(\)/);
+  assert.match(clear, /inFlightRef\.current = false/);
+  assert.match(clear, /setMessages\(\[\]\)/);
+  assert.match(chat, /if \(!isCurrentRequest\(generation, requestGenerationRef\.current\)\) return;/);
 });
 
 let passed = 0;
