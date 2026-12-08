@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progressKeyForAccount, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
+import { createStudyProgressBackup, parseStudyProgressBackup, STUDY_PROGRESS_BACKUP_MAX_BYTES, type ParsedStudyProgressBackup } from "../features/student/study-progress-backup";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { StudyFocusTimer } from "./StudyFocusTimer";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, getLearningJourney, nextLearningJourneyStage, getStudyResources, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction, type StudyResourceRoute } from "../features/student/study-hub";
@@ -39,6 +40,8 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const leavingRef=useRef(false);
   const crossTabPausedRef=useRef(false);
   const [notice,setNotice]=useState("");
+  const [pendingBackup,setPendingBackup]=useState<ParsedStudyProgressBackup|null>(null);
+  const backupInputRef=useRef<HTMLInputElement>(null);
   const {completed,journeyCompleted,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
   const updateCourse=<K extends keyof CourseSession,>(field:K,action:SetStateAction<CourseSession[K]>)=>{
     setCourses(previous=>{
@@ -111,6 +114,61 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
     setNotice(removed ? "Saved checkmarks permanently removed from this browser. Current session work remains."
       : "Could not erase the browser copy. Clear this site's browser data to remove it.");
   };
+  const exportProgressBackup = () => {
+    try {
+      const backup = createStudyProgressBackup(checksFromCourses(courses));
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `zakaria-ai-study-checkmarks-${new Date().toISOString().slice(0, 10)}.json`;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      setNotice("A portable backup of your 12 course checkmarks was created. It contains no notes or account details.");
+    } catch {
+      setNotice("The backup could not be created. Your current study session has not been changed.");
+    }
+  };
+  const handleBackupFile = async (file: File | undefined) => {
+    setPendingBackup(null);
+    if (!file) return;
+    if (file.size > STUDY_PROGRESS_BACKUP_MAX_BYTES) {
+      setNotice("That file is larger than 4 KB. Choose a Zakaria AI study backup.");
+      if (backupInputRef.current) backupInputRef.current.value = "";
+      return;
+    }
+    try {
+      const parsed = parseStudyProgressBackup(await file.text());
+      setPendingBackup(parsed);
+      const count = Object.values(parsed.courses).reduce((total, items) => total + items.filter(Boolean).length, 0);
+      setNotice(`Backup checked. It contains ${count} of 12 self-ticked steps. Review the details before restoring.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "This file could not be read as a study backup.");
+    } finally {
+      if (backupInputRef.current) backupInputRef.current.value = "";
+    }
+  };
+  const restoreProgressBackup = () => {
+    if (!pendingBackup) return;
+    setCourses(previous => ({
+      ...previous,
+      hifz: { ...previous.hifz, completed: pendingBackup.courses.hifz.slice() },
+      alim: { ...previous.alim, completed: pendingBackup.courses.alim.slice() },
+      sanatayn: { ...previous.sanatayn, completed: pendingBackup.courses.sanatayn.slice() },
+      foundations: { ...previous.foundations, completed: pendingBackup.courses.foundations.slice() },
+    }));
+    leavingRef.current = false;
+    const saved = savePracticeProgress(getPracticeStorage(), accountId, pendingBackup.courses, Date.now());
+    crossTabPausedRef.current = !saved;
+    setSaveCheckmarks(saved);
+    setPendingBackup(null);
+    setNotice(saved
+      ? "The 12 checkmarks were restored and saved to this browser for this account. Other study notes and session work were left unchanged."
+      : "The 12 checkmarks were restored for this open session only. Browser saving failed, so they were not saved for a later visit.");
+  };
   const savedCount=Object.values(courses).reduce((total,course)=>total+course.completed.filter(Boolean).length,0);
   const selected = getStudentTrack(track);
   const nextTaskIndex = nextPracticeTaskIndex(completed);
@@ -170,6 +228,31 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
         <p>Current checkmarks: {savedCount} of 12 self-ticked. Storage is <strong>not encrypted</strong>;
           others using this browser profile may be able to read it. It is never synced to another device or uploaded.</p>
         <button type="button" className="v157-forget-saved" onClick={clearStoredCopy}>Forget saved checkmarks on this device</button>
+        <div className="v158-backup-actions" aria-label="Study progress backup">
+          <button type="button" onClick={exportProgressBackup}>Download checkmark backup</button>
+          <button type="button" onClick={() => backupInputRef.current?.click()}>Choose backup to restore</button>
+          <input
+            ref={backupInputRef}
+            type="file"
+            accept="application/json,.json"
+            aria-label="Choose a Zakaria AI study backup file"
+            hidden
+            onChange={event => { void handleBackupFile(event.currentTarget.files?.[0]); }}
+          />
+        </div>
+        {pendingBackup && (
+          <div className="v158-backup-pending" role="group" aria-label="Review study backup before restoring">
+            <p>
+              <strong>Backup ready to restore.</strong> Exported {new Date(pendingBackup.exportedAt).toLocaleString()}.
+              It contains {Object.values(pendingBackup.courses).reduce((total, items) => total + items.filter(Boolean).length, 0)} of 12 checkmarks.
+              Restoring replaces only those 12 checkmarks in the current account's device record.
+            </p>
+            <div>
+              <button type="button" onClick={restoreProgressBackup}>Restore these 12 checkmarks</button>
+              <button type="button" onClick={() => { setPendingBackup(null); setNotice("Backup restore cancelled. Your study progress was not changed."); }}>Cancel restore</button>
+            </div>
+          </div>
+        )}
         <p role="status" aria-live="polite">{notice}</p>
       </section>
       <div className="v150-study-tracks" role="group" aria-label="Choose a study course">
