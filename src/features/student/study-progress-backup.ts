@@ -1,4 +1,5 @@
 import { normalizePracticeChecks, type PracticeChecks } from "./progress-storage.ts";
+import type { StudentTrack } from "./study-hub";
 
 export const STUDY_PROGRESS_BACKUP_FORMAT = "zakaria-ai-study-progress-backup" as const;
 export const STUDY_PROGRESS_BACKUP_SCHEMA_VERSION = 1 as const;
@@ -80,9 +81,9 @@ export function createStudyProgressBackup(
  * is preserved, and imported arrays are copied to prevent aliasing.
  */
 export function applyStudyProgressBackup<T extends { completed: boolean[] }>(
-  current: Record<import("../student/study-hub").StudentTrack, T>,
+  current: Record<StudentTrack, T>,
   backup: Pick<ParsedStudyProgressBackup, "courses">,
-): Record<import("../student/study-hub").StudentTrack, T> {
+): Record<StudentTrack, T> {
   return {
     ...current,
     hifz: Object.assign({}, current.hifz, { completed: backup.courses.hifz.slice() }),
