@@ -1,10 +1,22 @@
-# v143 current launch/build instructions
+# Zakaria AI — current development status
 
-See [START-HERE-v143.md](START-HERE-v143.md) for verified findings, a flat GitHub-ready package, the real Node 22/24 build route and the opt-in Supabase-connected artifact build.
+**Current source baseline:** v157 — opt-in, device-only persistence for the 12 Student Study Hub checkmarks. See [RELEASE-v157.md](RELEASE-v157.md).
 
-> **Canonical continuation: v141** — bounded verification of all statically discoverable deployed Vite JavaScript chunks; see [RELEASE-v141.md](RELEASE-v141.md). The real npm/React build and Supabase/Groq remain unverified.
+**Latest development draft:** v158 — portable study progress backup and restore, tracked in [PR #50](https://github.com/patelumair07-del/Zakaria-AI-Bolt/pull/50). The draft adds a strict, versioned JSON export/import flow for those 12 checkmarks and clears private in-session state on account switches, and invalidates delayed backup-file reads across account changes, page exit/BFCache restoration and component unmount. It is not merged or deployed.
 
-> **Canonical continuation: v140** — deployed React-to-Supabase project-binding gate; see [RELEASE-v140.md](RELEASE-v140.md). The production build and live providers are still unverified.
+## Current verification boundary
+
+- The v158 backup helper passed 21/21 runtime checks in an isolated Node 22.16 harness using a minimal progress-storage dependency stub. A separate isolated harness ran 13/13 checks against a copy of the progress-storage module, covering account partitions, consent withdrawal, validation and storage failures. These are copied-helper harnesses, not the repository Vitest run. A strict TypeScript no-emit check of the isolated backup-helper harness also passed.
+- The repository's 58-check v158 smoke suite is included in `npm run verify:offline`, exposed as `npm run smoke:v158-study-progress-backup`, and explicitly run by the main GitHub Actions workflow. Repository execution is still unverified because the latest CI jobs returned no step data or downloadable logs. The 31-test Vitest suite (15 backup-format/restore tests, 12 device-storage tests and 4 page-lifecycle tests) is included in `npm test`, but has not yet run.
+- Current GitHub Actions attempts fail before recording job steps; the failed jobs expose empty step lists and no downloadable logs. This does not establish whether the application tests or build pass.
+- Full repository Vitest, application typecheck/build, Chromium file-picker/download interaction, live Supabase/Groq and public deployment remain unverified.
+- No production deployment, database migration, provider activation or merge is authorised by this draft.
+
+The release notes below v139 are historical handoffs. They are retained for provenance, not as the current build instructions or current source baseline.
+
+---
+
+## Historical handoff notes (v139 and earlier)
 
 ## Previous handoff: Zakaria AI v139 — 31 October 2026
 
@@ -90,7 +102,7 @@ Run `npm run verify:offline`, `npm run smoke:v129-merge`, `npm run smoke:v129-vi
 
 **Exact parent:** `Zakaria-AI-v110-canonical-from-v109.zip`, itself based on Claude's v108 merge. **This is the only branch to continue from.** The seven named main tabs, original forest-green/cream/gold design, approved-source boundaries, safeguarding fixtures, recent-login guard, and shared deletion rate limit are preserved.
 
-**v111 addition:** A safe *manual, opt-in* read-only Supabase staging reauthentication check (`npm run verify:staging:reauth`). It compares a freshly authenticated test-user JWT against an older refreshed JWT from the same disposable staging user, verifies both remotely with the Auth `GET /auth/v1/user` endpoint, and refuses incorrect tokens and unsafe hosts. Mocked 57-check coverage is in `npm run verify:offline` and CI. **No real staging tokens or account deletion were used in this handoff.** See [RELEASE-v111.md](RELEASE-v111.md) and [staging setup](docs/READ-ONLY-STAGING-REAUTH-v111.md).
+**v111 addition:** A safe *manual, opt-in* read-only Supabase staging reauthentication check (`npm run verify:staging:reauth`). It compares a freshly authenticated test-user JWT against an older refreshed JWT from the same disposable staging user, verifies both remotely with the Auth `GET /auth/v1/user` endpoint, and refuses incorrect tokens and unsafe hosts. Mocked 58-check coverage is in `npm run verify:offline` and CI. **No real staging tokens or account deletion were used in this handoff.** See [RELEASE-v111.md](RELEASE-v111.md) and [staging setup](docs/READ-ONLY-STAGING-REAUTH-v111.md).
 
 **Current evidence:** 270/270 dependency-free suites passed (105,005,431 repeated and unique assertions combined); source syntax, secret and release checks passed. A locked React build, real Supabase Auth and PostgreSQL, real Groq, privacy retention and qualified Deen-content reviews remain unverified. `npm ci --offline` cannot retrieve `yallist@3.1.1`. **Private development/review only; not approved for public deployment or use with real personal data.**
 

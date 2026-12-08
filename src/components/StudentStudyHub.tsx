@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type SetStateAction } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from "react";
 import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progressKeyForAccount, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
+import { applyStudyProgressBackup, createStudyProgressBackup, parseStudyProgressBackup, STUDY_PROGRESS_BACKUP_MAX_BYTES, type ParsedStudyProgressBackup } from "../features/student/study-progress-backup";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { StudyFocusTimer } from "./StudyFocusTimer";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, getLearningJourney, nextLearningJourneyStage, getStudyResources, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction, type StudyResourceRoute } from "../features/student/study-hub";
@@ -39,6 +40,8 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const leavingRef=useRef(false);
   const crossTabPausedRef=useRef(false);
   const [notice,setNotice]=useState("");
+  const [pendingBackup,setPendingBackup]=useState<ParsedStudyProgressBackup|null>(null);
+  const backupInputRef=useRef<HTMLInputElement>(null);
   const {completed,journeyCompleted,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
   const updateCourse=<K extends keyof CourseSession,>(field:K,action:SetStateAction<CourseSession[K]>)=>{
     setCourses(previous=>{
@@ -57,7 +60,33 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const setCardIndex=(value:SetStateAction<number>)=>updateCourse("cardIndex",value);
   const setCardDecisions=(value:SetStateAction<(ReviewDecision|null)[]>)=>updateCourse("cardDecisions",value);
   const setReviewFinished=(value:SetStateAction<boolean>)=>updateCourse("reviewFinished",value);
+  const activeAccountRef=useRef(accountId);
+  const skipNextProgressSaveRef=useRef(false);
+  // Invalidate asynchronous file reads whenever the account or selected file changes.
+  const backupReadGenerationRef=useRef(0);
+  // Account changes are a hard boundary for transient study data. Reset before
+  // the persistence effect runs so the previous account can never be written
+  // under the newly selected account's storage key.
+  useLayoutEffect(() => {
+    if (activeAccountRef.current === accountId) return;
+    activeAccountRef.current = accountId;
+    backupReadGenerationRef.current += 1;
+    skipNextProgressSaveRef.current = true;
+    leavingRef.current = false;
+    crossTabPausedRef.current = false;
+    setCourses(restoredCourses(accountId));
+    setSaveCheckmarks(readPracticeProgress(getPracticeStorage(), accountId) !== null);
+    setTrack("hifz");
+    setTopicGuideId("hifz-sabaq");
+    setPendingBackup(null);
+    if (backupInputRef.current) backupInputRef.current.value = "";
+    setNotice("Account changed. Previous in-session study notes, reminders and review decisions were cleared.");
+  }, [accountId]);
   useEffect(() => {
+    if (skipNextProgressSaveRef.current) {
+      skipNextProgressSaveRef.current = false;
+      return;
+    }
     if (!saveCheckmarks || leavingRef.current || crossTabPausedRef.current) return;
     if (!savePracticeProgress(getPracticeStorage(), accountId, checksFromCourses(courses), Date.now())) {
       setSaveCheckmarks(false);
@@ -67,23 +96,38 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   // Storage events fire in *other* tabs only. A revocation in one tab must
   // immediately prevent this tab from silently recreating the deleted record.
   useEffect(() => {
-    const key = progressKeyForAccount(accountId);
+    // Keep one listener for the component lifetime. Resolve the active account
+    // at event time so queued events from the previous account cannot pause or
+    // alter the newly selected account's save controls.
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== null && event.key !== key) return;
+      const activeKey = progressKeyForAccount(activeAccountRef.current);
+      if (event.key !== null && event.key !== activeKey) return;
       crossTabPausedRef.current = true;
       setSaveCheckmarks(false);
       setNotice("Saved practice changed in another tab. Device saving is paused here to protect that choice. Review your checkmarks before choosing to save again.");
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [accountId]);
-  useEffect(()=>attachPrivatePageLifecycle(window,()=>{
-    // A BFCache exit must never replace an opted-in saved record with empty progress.
-    leavingRef.current=true;
-    setSaveCheckmarks(false);
-    setCourses(initialCourses());setTrack("hifz");
-    setNotice("Private in-session study work cleared. If you saved checkmarks earlier, reload this page to restore them.");
-  }),[]);
+  }, []);
+  useEffect(() => {
+    const detachLifecycle = attachPrivatePageLifecycle(window, () => {
+      // Invalidate pending file reads as well as clearing visible private state.
+      // A delayed File.text() must not repopulate a preview after pagehide/BFCache restore.
+      backupReadGenerationRef.current += 1;
+      setPendingBackup(null);
+      // A BFCache exit must never replace an opted-in saved record with empty progress.
+      leavingRef.current = true;
+      setSaveCheckmarks(false);
+      setCourses(initialCourses());
+      setTrack("hifz");
+      setNotice("Private in-session study work cleared. If you saved checkmarks earlier, reload this page to restore them.");
+    });
+    return () => {
+      // Prevent a File.text() promise from updating state after this component unmounts.
+      backupReadGenerationRef.current += 1;
+      detachLifecycle();
+    };
+  }, []);
   const toggleDeviceSave = (enabled:boolean) => {
     // A user can opt back in after BFCache restoration without reloading.
     leavingRef.current=false;
@@ -110,6 +154,69 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
     setSaveCheckmarks(false);
     setNotice(removed ? "Saved checkmarks permanently removed from this browser. Current session work remains."
       : "Could not erase the browser copy. Clear this site's browser data to remove it.");
+  };
+  const exportProgressBackup = () => {
+    try {
+      const backup = createStudyProgressBackup(checksFromCourses(courses));
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `zakaria-ai-study-checkmarks-${new Date().toISOString().slice(0, 10)}.json`;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setNotice("A portable backup of your 12 course checkmarks was created. It contains no notes or account details.");
+    } catch {
+      setNotice("The backup could not be created. Your current study session has not been changed.");
+    }
+  };
+  const handleBackupFile = async (file: File | undefined) => {
+    const generation = ++backupReadGenerationRef.current;
+    const accountAtSelection = activeAccountRef.current;
+    setPendingBackup(null);
+    if (!file) return;
+    if (file.size > STUDY_PROGRESS_BACKUP_MAX_BYTES) {
+      if (generation !== backupReadGenerationRef.current || accountAtSelection !== activeAccountRef.current) return;
+      setNotice("That file is larger than 4 KB. Choose a Zakaria AI study backup.");
+      if (backupInputRef.current) backupInputRef.current.value = "";
+      return;
+    }
+    try {
+      const raw = await file.text();
+      // File.text() is asynchronous. Never let a read started in one account
+      // publish a restore preview or notice after an account/file transition.
+      if (generation !== backupReadGenerationRef.current || accountAtSelection !== activeAccountRef.current) return;
+      const parsed = parseStudyProgressBackup(raw);
+      setPendingBackup(parsed);
+      const count = Object.values(parsed.courses).reduce((total, items) => total + items.filter(Boolean).length, 0);
+      setNotice(`Backup checked. It contains ${count} of 12 self-ticked steps. Review the details before restoring.`);
+    } catch (error) {
+      if (generation !== backupReadGenerationRef.current || accountAtSelection !== activeAccountRef.current) return;
+      setNotice(error instanceof Error ? error.message : "This file could not be read as a study backup.");
+    } finally {
+      if (generation === backupReadGenerationRef.current && accountAtSelection === activeAccountRef.current && backupInputRef.current) {
+        backupInputRef.current.value = "";
+      }
+    }
+  };
+  const restoreProgressBackup = () => {
+    if (!pendingBackup) return;
+    setCourses(previous => applyStudyProgressBackup(previous, pendingBackup));
+    leavingRef.current = false;
+    const saved = saveCheckmarks
+      ? savePracticeProgress(getPracticeStorage(), accountId, pendingBackup.courses, Date.now())
+      : false;
+    crossTabPausedRef.current = !saved;
+    setSaveCheckmarks(saveCheckmarks && saved);
+    setPendingBackup(null);
+    setNotice(saved
+      ? "The 12 checkmarks were restored and saved to this browser for this account. Other study notes and session work were left unchanged."
+      : saveCheckmarks
+        ? "The 12 checkmarks were restored for this open session only. Browser saving failed, so they were not saved for a later visit."
+        : "The 12 checkmarks were restored for this open session. Device saving remains OFF; enable it separately if you want this browser to keep them after you leave.");
   };
   const savedCount=Object.values(courses).reduce((total,course)=>total+course.completed.filter(Boolean).length,0);
   const selected = getStudentTrack(track);
@@ -170,6 +277,54 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
         <p>Current checkmarks: {savedCount} of 12 self-ticked. Storage is <strong>not encrypted</strong>;
           others using this browser profile may be able to read it. It is never synced to another device or uploaded.</p>
         <button type="button" className="v157-forget-saved" onClick={clearStoredCopy}>Forget saved checkmarks on this device</button>
+        <div className="v158-backup-actions" aria-label="Study progress backup">
+          <button type="button" onClick={exportProgressBackup}>Download checkmark backup</button>
+          <button type="button" onClick={() => backupInputRef.current?.click()}>Choose backup to restore</button>
+          <input
+            ref={backupInputRef}
+            type="file"
+            accept="application/json,.json"
+            aria-label="Choose a Zakaria AI study backup file"
+            hidden
+            onChange={event => { void handleBackupFile(event.currentTarget.files?.[0]); }}
+          />
+        </div>
+        {pendingBackup && (
+          <div className="v158-backup-pending" role="group" aria-label="Review study backup before restoring">
+            <p>
+              <strong>Backup ready to restore.</strong> Exported {new Date(pendingBackup.exportedAt).toLocaleString()}.
+              It contains {Object.values(pendingBackup.courses).reduce((total, items) => total + items.filter(Boolean).length, 0)} of 12 checkmarks.
+              Review the per-course comparison before confirming. Restoring replaces only those 12 checkmarks in this session. If device saving is already enabled, the current account's browser record is updated too.
+            </p>
+            <ul className="v158-backup-course-diff" aria-label="Checkmark comparison by course and task">
+              {STUDENT_TRACKS.map(item => {
+                const beforeChecks = courses[item.id].completed;
+                const afterChecks = pendingBackup.courses[item.id];
+                const before = beforeChecks.filter(Boolean).length;
+                const after = afterChecks.filter(Boolean).length;
+                return <li key={item.id}>
+                  <div className="v158-backup-course-heading">
+                    <span>{item.title}</span>
+                    <strong>{before} / 3 <span aria-hidden="true">→</span> {after} / 3</strong>
+                    <small>{before === after ? "No count change" : after > before ? `+${after - before} checkmarks` : `${before - after} fewer checkmarks`}</small>
+                  </div>
+                  <ul className="v158-backup-task-diff">
+                    {item.tasks.map((task, index) => (
+                      <li key={task}>
+                        <span>{task}</span>
+                        <strong>{beforeChecks[index] ? "Ticked" : "Unticked"} <span aria-hidden="true">→</span> {afterChecks[index] ? "Ticked" : "Unticked"}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                </li>;
+              })}
+            </ul>
+            <div>
+              <button type="button" onClick={restoreProgressBackup}>Restore these 12 checkmarks</button>
+              <button type="button" onClick={() => { setPendingBackup(null); setNotice("Backup restore cancelled. Your study progress was not changed."); }}>Cancel restore</button>
+            </div>
+          </div>
+        )}
         <p role="status" aria-live="polite">{notice}</p>
       </section>
       <div className="v150-study-tracks" role="group" aria-label="Choose a study course">
