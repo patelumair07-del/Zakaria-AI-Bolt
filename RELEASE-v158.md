@@ -9,7 +9,7 @@
 - Import updates only the 12 approved checklist booleans. In-session notes, reminders, learning-route state and self-review state are not overwritten.
 - Import does not change the device-save consent setting. If device saving was already enabled, the imported checkmarks are written to the existing account-partitioned browser key; otherwise the restored checkmarks remain session-only and saving stays OFF. A storage failure is reported honestly.
 - Export remains available even when device saving is OFF. It exports only the current in-memory checkmarks and does not silently enable persistence. Import likewise does not silently enable persistence.
-- Added 50 deterministic malformed-file, schema, size, privacy, restore-preservation, account-switch isolation, stale asynchronous file-read cancellation, page lifecycle/unmount cancellation and UI contract checks to the offline verification suite, plus 27 focused Vitest unit tests: 15 for backup parsing/restore and 12 for account-partitioned device storage.
+- Added 50 deterministic malformed-file, schema, size, privacy, restore-preservation, account-switch isolation, stale asynchronous file-read cancellation, page lifecycle/unmount cancellation and UI contract checks to the offline verification suite, plus 31 focused Vitest unit tests: 15 for backup parsing/restore, 12 for account-partitioned device storage and 4 for page-exit/BFCache lifecycle cleanup and listener detachment.
 
 ## Boundaries
 
