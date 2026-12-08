@@ -7,7 +7,7 @@
 ## Current verification boundary
 
 - The v158 helper passed 20/20 runtime checks in an isolated Node 22.16 harness using a minimal progress-storage dependency stub. A strict TypeScript no-emit check of that isolated helper harness also passed.
-- The repository's 44-check v158 smoke suite has been added to `npm run verify:offline`, but has not yet run in the repository checkout.
+- The repository's 44-check v158 smoke suite has been added to `npm run verify:offline`, but has not yet run in the repository checkout. The 15-test Vitest suite is included in `npm test`, but has not yet run.
 - Current GitHub Actions attempts fail before recording job steps; the failed jobs expose empty step lists and no downloadable logs. This does not establish whether the application tests or build pass.
 - Full repository Vitest, application typecheck/build, Chromium file-picker/download interaction, live Supabase/Groq and public deployment remain unverified.
 - No production deployment, database migration, provider activation or merge is authorised by this draft.
