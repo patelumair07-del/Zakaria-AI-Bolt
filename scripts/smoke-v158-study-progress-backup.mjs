@@ -114,6 +114,13 @@ check("restore preview compares each course before and after", () => {
   assert.match(ui, /pendingBackup\.courses\[item\.id\]\.filter\(Boolean\)/);
   assert.match(ui, /STUDENT_TRACKS\.map\(item/);
 });
+check("restore preview shows the exact before-and-after state of every named task", () => {
+  assert.match(ui, /v158-backup-task-diff/);
+  assert.match(ui, /item\.tasks\.map\(\(task, index\)/);
+  assert.match(ui, /beforeChecks\[index\]/);
+  assert.match(ui, /afterChecks\[index\]/);
+  assert.match(ui, /"Ticked" : "Unticked"/);
+});
 check("restore preview describes per-course count changes", () => {
   assert.match(ui, /No count change/);
   assert.match(ui, /checkmarks/);
