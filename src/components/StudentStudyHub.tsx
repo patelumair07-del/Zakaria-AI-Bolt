@@ -93,16 +93,19 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   // Storage events fire in *other* tabs only. A revocation in one tab must
   // immediately prevent this tab from silently recreating the deleted record.
   useEffect(() => {
-    const key = progressKeyForAccount(accountId);
+    // Keep one listener for the component lifetime. Resolve the active account
+    // at event time so queued events from the previous account cannot pause or
+    // alter the newly selected account's save controls.
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== null && event.key !== key) return;
+      const activeKey = progressKeyForAccount(activeAccountRef.current);
+      if (event.key !== null && event.key !== activeKey) return;
       crossTabPausedRef.current = true;
       setSaveCheckmarks(false);
       setNotice("Saved practice changed in another tab. Device saving is paused here to protect that choice. Review your checkmarks before choosing to save again.");
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [accountId]);
+  }, []);
   useEffect(()=>attachPrivatePageLifecycle(window,()=>{
     // A BFCache exit must never replace an opted-in saved record with empty progress.
     leavingRef.current=true;
