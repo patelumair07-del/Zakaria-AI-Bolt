@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progressKeyForAccount, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
-import { createStudyProgressBackup, parseStudyProgressBackup, STUDY_PROGRESS_BACKUP_MAX_BYTES, type ParsedStudyProgressBackup } from "../features/student/study-progress-backup";
+import { applyStudyProgressBackup, createStudyProgressBackup, parseStudyProgressBackup, STUDY_PROGRESS_BACKUP_MAX_BYTES, type ParsedStudyProgressBackup } from "../features/student/study-progress-backup";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import { StudyFocusTimer } from "./StudyFocusTimer";
 import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfReviewIndex, nextPracticeTaskIndex, getLearningJourney, nextLearningJourneyStage, getStudyResources, STUDENT_TRACKS, type ReviewDecision, type StudentTrack, type StudyAction, type StudyResourceRoute } from "../features/student/study-hub";
@@ -153,13 +153,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   };
   const restoreProgressBackup = () => {
     if (!pendingBackup) return;
-    setCourses(previous => ({
-      ...previous,
-      hifz: { ...previous.hifz, completed: pendingBackup.courses.hifz.slice() },
-      alim: { ...previous.alim, completed: pendingBackup.courses.alim.slice() },
-      sanatayn: { ...previous.sanatayn, completed: pendingBackup.courses.sanatayn.slice() },
-      foundations: { ...previous.foundations, completed: pendingBackup.courses.foundations.slice() },
-    }));
+    setCourses(previous => applyStudyProgressBackup(previous, pendingBackup));
     leavingRef.current = false;
     const saved = saveCheckmarks
       ? savePracticeProgress(getPracticeStorage(), accountId, pendingBackup.courses, Date.now())
