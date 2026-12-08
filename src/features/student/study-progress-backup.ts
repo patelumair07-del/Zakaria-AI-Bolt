@@ -1,4 +1,4 @@
-import { normalizePracticeChecks, type PracticeChecks } from "./progress-storage";
+import { normalizePracticeChecks, type PracticeChecks } from "./progress-storage.ts";
 
 export const STUDY_PROGRESS_BACKUP_FORMAT = "zakaria-ai-study-progress-backup" as const;
 export const STUDY_PROGRESS_BACKUP_SCHEMA_VERSION = 1 as const;
