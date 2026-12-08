@@ -62,12 +62,15 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const setReviewFinished=(value:SetStateAction<boolean>)=>updateCourse("reviewFinished",value);
   const activeAccountRef=useRef(accountId);
   const skipNextProgressSaveRef=useRef(false);
+  // Invalidate asynchronous file reads whenever the account or selected file changes.
+  const backupReadGenerationRef=useRef(0);
   // Account changes are a hard boundary for transient study data. Reset before
   // the persistence effect runs so the previous account can never be written
   // under the newly selected account's storage key.
   useLayoutEffect(() => {
     if (activeAccountRef.current === accountId) return;
     activeAccountRef.current = accountId;
+    backupReadGenerationRef.current += 1;
     skipNextProgressSaveRef.current = true;
     leavingRef.current = false;
     crossTabPausedRef.current = false;
@@ -159,22 +162,32 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
     }
   };
   const handleBackupFile = async (file: File | undefined) => {
+    const generation = ++backupReadGenerationRef.current;
+    const accountAtSelection = activeAccountRef.current;
     setPendingBackup(null);
     if (!file) return;
     if (file.size > STUDY_PROGRESS_BACKUP_MAX_BYTES) {
+      if (generation !== backupReadGenerationRef.current || accountAtSelection !== activeAccountRef.current) return;
       setNotice("That file is larger than 4 KB. Choose a Zakaria AI study backup.");
       if (backupInputRef.current) backupInputRef.current.value = "";
       return;
     }
     try {
-      const parsed = parseStudyProgressBackup(await file.text());
+      const raw = await file.text();
+      // File.text() is asynchronous. Never let a read started in one account
+      // publish a restore preview or notice after an account/file transition.
+      if (generation !== backupReadGenerationRef.current || accountAtSelection !== activeAccountRef.current) return;
+      const parsed = parseStudyProgressBackup(raw);
       setPendingBackup(parsed);
       const count = Object.values(parsed.courses).reduce((total, items) => total + items.filter(Boolean).length, 0);
       setNotice(`Backup checked. It contains ${count} of 12 self-ticked steps. Review the details before restoring.`);
     } catch (error) {
+      if (generation !== backupReadGenerationRef.current || accountAtSelection !== activeAccountRef.current) return;
       setNotice(error instanceof Error ? error.message : "This file could not be read as a study backup.");
     } finally {
-      if (backupInputRef.current) backupInputRef.current.value = "";
+      if (generation === backupReadGenerationRef.current && accountAtSelection === activeAccountRef.current && backupInputRef.current) {
+        backupInputRef.current.value = "";
+      }
     }
   };
   const restoreProgressBackup = () => {
