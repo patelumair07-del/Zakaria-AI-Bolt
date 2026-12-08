@@ -180,6 +180,19 @@ check("account switching resets private session state before persistence can run
   assert.match(ui, /if \(skipNextProgressSaveRef\.current\)\s*\{\s*skipNextProgressSaveRef\.current = false;\s*return;/);
 });
 
+check("account changes invalidate any asynchronous backup file read", () => {
+  const transition = ui.slice(ui.indexOf("const activeAccountRef"), ui.indexOf("// Storage events fire"));
+  assert.match(transition, /backupReadGenerationRef\.current \+= 1/);
+  assert.match(transition, /const backupReadGenerationRef=useRef\(0\)/);
+});
+check("a backup read cannot publish state or clear a newer account's file input after an await", () => {
+  const handler = ui.slice(ui.indexOf("const handleBackupFile"), ui.indexOf("const restoreProgressBackup"));
+  assert.match(handler, /const generation = \+\+backupReadGenerationRef\.current/);
+  assert.match(handler, /const accountAtSelection = activeAccountRef\.current/);
+  assert.match(handler, /const raw = await file\.text\(\)/);
+  assert.match(handler, /generation !== backupReadGenerationRef\.current \|\| accountAtSelection !== activeAccountRef\.current/);
+  assert.match(handler, /finally \{\s*if \(generation === backupReadGenerationRef\.current && accountAtSelection === activeAccountRef\.current/);
+});
 check("cross-tab storage events are filtered against the account active when they arrive", () => {
   const effect = ui.slice(ui.indexOf("// Storage events fire"), ui.indexOf("useEffect(()=>attachPrivatePageLifecycle"));
   assert.match(effect, /progressKeyForAccount\\(activeAccountRef\\.current\\)/);
