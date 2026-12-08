@@ -49,11 +49,12 @@ export function parseStudyProgressBackup(raw: string): ParsedStudyProgressBackup
     parsed.format === STUDY_PROGRESS_BACKUP_FORMAT &&
     parsed.schemaVersion === STUDY_PROGRESS_BACKUP_SCHEMA_VERSION,
   "This backup format or version is not supported.");
-  assertValid(isCanonicalTimestamp(parsed.exportedAt), "The backup timestamp is missing or invalid.");
+  const exportedAt = parsed.exportedAt;
+  if (!isCanonicalTimestamp(exportedAt)) throw new Error("The backup timestamp is missing or invalid.");
 
   const courses = normalizePracticeChecks(parsed.courses);
   assertValid(courses !== null, "The backup must contain exactly 12 valid course checkmarks.");
-  return { exportedAt: parsed.exportedAt, courses };
+  return { exportedAt, courses };
 }
 
 export function createStudyProgressBackup(
