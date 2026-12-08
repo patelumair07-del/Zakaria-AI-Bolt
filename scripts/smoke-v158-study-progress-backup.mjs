@@ -237,7 +237,7 @@ check("notebook account changes load only the newly active account's storage key
 check("private app state is cleared on page exit and BFCache restoration", () => {
   const lifecycle = app.slice(app.indexOf("// Leaving this document"), app.indexOf("const handleLoadConversation"));
   assert.match(lifecycle, /attachPrivatePageLifecycle\(window/);
-  for (const reset of ["clearChat()", "setInput("")", "setIncludeChatHistory(false)", "setReflectionDraft(EMPTY_REFLECTION)", "setJourneySteps([])", "setWeeklyChecked([])", "setActivePathway(null)"]) {
+  for (const reset of ["clearChat()", 'setInput("")', "setIncludeChatHistory(false)", "setReflectionDraft(EMPTY_REFLECTION)", "setJourneySteps([])", "setWeeklyChecked([])", "setActivePathway(null)"]) {
     assert.ok(lifecycle.includes(reset), `missing page-lifecycle reset: ${reset}`);
   }
 });
