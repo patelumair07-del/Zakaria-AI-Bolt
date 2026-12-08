@@ -79,7 +79,7 @@ check("rejects extra course properties", () => rejects(() => parseStudyProgressB
 check("rejects a checklist with the wrong number of steps", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.hifz = [true, false]; })), /12 valid course checkmarks/i));
 check("rejects non-boolean checklist values", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.hifz = [true, 1, false]; })), /12 valid course checkmarks/i));
 check("rejects nested unknown properties", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.hifz = { checks: [true, false, true] }; })), /12 valid course checkmarks/i));
-check("rejects prototype-shaped extra course keys", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses.__proto__ = { polluted: true }; })), /12 valid course checkmarks/i));
+check("rejects prototype-shaped extra course keys", () => rejects(() => parseStudyProgressBackup(rawWith(v => { Object.defineProperty(v.courses, "__proto__", { value: { polluted: true }, enumerable: true }); })), /12 valid course checkmarks/i));
 check("rejects null course payloads", () => rejects(() => parseStudyProgressBackup(rawWith(v => { v.courses = null; })), /12 valid course checkmarks/i));
 check("rejects non-string parser inputs", () => rejects(() => parseStudyProgressBackup(null), /valid Zakaria AI study backup/i));
 check("export refuses malformed in-memory checklists", () => {
