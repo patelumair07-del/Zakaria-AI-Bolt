@@ -36,6 +36,14 @@ function rejects(action, pattern) {
   assert.throws(action, pattern);
 }
 
+function sourceSection(source, startMarker, endMarker) {
+  const start = source.indexOf(startMarker);
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert.ok(start >= 0 && end > start,
+    `could not isolate source section between "${startMarker}" and "${endMarker}"`);
+  return source.slice(start, end);
+}
+
 check("uses an explicit TypeScript extension for the Node ESM regression runner", () => assert.match(backupModule, /from "\.\/progress-storage\.ts"/));
 check("uses a namespaced, versioned backup format", () => {
   assert.equal(STUDY_PROGRESS_BACKUP_FORMAT, "zakaria-ai-study-progress-backup");
@@ -111,7 +119,7 @@ check("restore preview describes per-course count changes", () => {
   assert.match(ui, /checkmarks/);
 });
 check("restore preview remains visible before the explicit confirmation button", () => {
-  const preview = ui.slice(ui.indexOf("pendingBackup &&"), ui.indexOf("onClick={restoreProgressBackup}"));
+  const preview = sourceSection(ui, "pendingBackup &&", "onClick={restoreProgressBackup}");
   assert.match(preview, /v158-backup-course-diff/);
   assert.doesNotMatch(preview, /applyStudyProgressBackup/);
 });
@@ -159,7 +167,7 @@ check("session merge copies imported arrays instead of retaining backup referenc
 check("restore is saved only through the existing opt-in progress store", () => {
   assert.match(ui, /const saved = saveCheckmarks\s*\?\s*savePracticeProgress\(getPracticeStorage\(\), accountId, pendingBackup\.courses, Date\.now\(\)\)/);
   assert.match(ui, /Device saving remains OFF/);
-  assert.doesNotMatch(ui.slice(ui.indexOf("const restoreProgressBackup"), ui.indexOf("const savedCount")), /setSaveCheckmarks\(true\)/);
+  assert.doesNotMatch(sourceSection(ui, "const restoreProgressBackup", "const savedCount"), /setSaveCheckmarks\(true\)/);
 });
 check("backup controls use responsive, visible focus styles", () => {
   assert.match(css, /@media\(max-width:600px\)/);
@@ -167,11 +175,11 @@ check("backup controls use responsive, visible focus styles", () => {
   assert.match(main, /v158-study-backup\.css/);
 });
 check("backup actions remain local and do not add network calls", () => {
-  const block = ui.slice(ui.indexOf("const exportProgressBackup"), ui.indexOf("const savedCount"));
+  const block = sourceSection(ui, "const exportProgressBackup", "const savedCount");
   assert.doesNotMatch(block, /fetch\(|XMLHttpRequest|navigator\.sendBeacon/);
 });
 check("account switching resets private session state before persistence can run", () => {
-  const transition = ui.slice(ui.indexOf("const activeAccountRef"), ui.indexOf("// Storage events fire"));
+  const transition = sourceSection(ui, "const activeAccountRef", "// Storage events fire");
   assert.match(transition, /activeAccountRef\.current === accountId/);
   assert.match(transition, /useLayoutEffect\(\(\) =>/);
   assert.match(transition, /setCourses\(restoredCourses\(accountId\)\)/);
@@ -183,12 +191,12 @@ check("account switching resets private session state before persistence can run
 });
 
 check("account changes invalidate any asynchronous backup file read", () => {
-  const transition = ui.slice(ui.indexOf("const activeAccountRef"), ui.indexOf("// Storage events fire"));
+  const transition = sourceSection(ui, "const activeAccountRef", "// Storage events fire");
   assert.match(transition, /backupReadGenerationRef\.current \+= 1/);
   assert.match(transition, /const backupReadGenerationRef=useRef\(0\)/);
 });
 check("a backup read cannot publish state or clear a newer account's file input after an await", () => {
-  const handler = ui.slice(ui.indexOf("const handleBackupFile"), ui.indexOf("const restoreProgressBackup"));
+  const handler = sourceSection(ui, "const handleBackupFile", "const restoreProgressBackup");
   assert.match(handler, /const generation = \+\+backupReadGenerationRef\.current/);
   assert.match(handler, /const accountAtSelection = activeAccountRef\.current/);
   assert.match(handler, /const raw = await file\.text\(\)/);
@@ -196,21 +204,18 @@ check("a backup read cannot publish state or clear a newer account's file input 
   assert.match(handler, /finally \{\s*if \(generation === backupReadGenerationRef\.current && accountAtSelection === activeAccountRef\.current/);
 });
 check("page lifecycle exit invalidates pending backup reads and clears restore preview", () => {
-  const lifecycle = ui.slice(ui.indexOf("const detachLifecycle"), ui.indexOf("const toggleDeviceSave"));
+  const lifecycle = sourceSection(ui, "const detachLifecycle", "const toggleDeviceSave");
   assert.match(lifecycle, /backupReadGenerationRef\.current \+= 1/);
   assert.match(lifecycle, /setPendingBackup\(null\)/);
   assert.match(lifecycle, /attachPrivatePageLifecycle\(window/);
 });
 check("component unmount invalidates pending backup reads and detaches lifecycle listeners", () => {
-  const lifecycle = ui.slice(ui.indexOf("const detachLifecycle"), ui.indexOf("const toggleDeviceSave"));
+  const lifecycle = sourceSection(ui, "const detachLifecycle", "const toggleDeviceSave");
   assert.match(lifecycle, /return \(\) => \{\s*\/\/ Prevent a File\.text\(\) promise/);
   assert.match(lifecycle, /backupReadGenerationRef\.current \+= 1;\s*detachLifecycle\(\)/);
 });
 check("cross-tab storage events are filtered against the account active when they arrive", () => {
-  const effectStart = ui.indexOf("// Storage events fire");
-  const effectEnd = ui.indexOf("const detachLifecycle", effectStart);
-  assert.ok(effectStart >= 0 && effectEnd > effectStart, "could not isolate the cross-tab storage effect");
-  const effect = ui.slice(effectStart, effectEnd);
+  const effect = sourceSection(ui, "// Storage events fire", "const detachLifecycle");
   assert.ok(effect.includes("progressKeyForAccount(activeAccountRef.current)"));
   assert.ok(!effect.includes("progressKeyForAccount(accountId)"));
   assert.ok(effect.includes("}, []);"), "storage listener must remain lifetime-stable");
@@ -218,40 +223,40 @@ check("cross-tab storage events are filtered against the account active when the
 
 
 check("top-level account switches clear the previous chat and unsent prompt", () => {
-  const transition = app.slice(app.indexOf("const handleAuthSessionChange"), app.indexOf("const handleSubmitReviewProposal"));
+  const transition = sourceSection(app, "const handleAuthSessionChange", "const handleSubmitReviewProposal");
   assert.match(transition, /activeAccountIdRef\.current !== nextId/);
   assert.match(transition, /clearChat\(\)/);
   assert.match(transition, /setIncludeChatHistory\(false\)/);
   assert.match(transition, /setInput\(""\)/);
 });
 check("top-level account switches clear private navigation and reflection state", () => {
-  const transition = app.slice(app.indexOf("const handleAuthSessionChange"), app.indexOf("const handleSubmitReviewProposal"));
+  const transition = sourceSection(app, "const handleAuthSessionChange", "const handleSubmitReviewProposal");
   for (const reset of ["setActivePathway(null)", "setJourneySteps([])", "setWeeklyChecked([])", "setReflectionDraft(EMPTY_REFLECTION)"]) {
     assert.ok(transition.includes(reset), `missing account-switch reset: ${reset}`);
   }
 });
 check("notebook account changes load only the newly active account's storage key", () => {
-  const transition = app.slice(app.indexOf("const handleAuthSessionChange"), app.indexOf("const handleSubmitReviewProposal"));
+  const transition = sourceSection(app, "const handleAuthSessionChange", "const handleSubmitReviewProposal");
   assert.match(transition, /studyNotebookKeyForAccount\(nextId\)/);
   assert.match(transition, /activeNotebookKeyRef\.current = nextKey/);
   assert.match(transition, /parseStudyBookmarks\(window\.localStorage\.getItem\(nextKey\)\)/);
   assert.match(transition, /activeNotebookKeyRef\.current = "zakaria-ai\.study-notebook\.unavailable"/);
 });
 check("private app state is cleared on page exit and BFCache restoration", () => {
-  const lifecycle = app.slice(app.indexOf("// Leaving this document"), app.indexOf("const handleLoadConversation"));
+  const lifecycle = sourceSection(app, "// Leaving this document", "const handleLoadConversation");
   assert.match(lifecycle, /attachPrivatePageLifecycle\(window/);
   for (const reset of ["clearChat()", 'setInput("")', "setIncludeChatHistory(false)", "setReflectionDraft(EMPTY_REFLECTION)", "setJourneySteps([])", "setWeeklyChecked([])", "setActivePathway(null)"]) {
     assert.ok(lifecycle.includes(reset), `missing page-lifecycle reset: ${reset}`);
   }
 });
 check("notebook backup imports are rejected if the active account changed during file reading", () => {
-  const handler = app.slice(app.indexOf("const handleImportNotebook"), app.indexOf("// Updates from another tab"));
+  const handler = sourceSection(app, "const handleImportNotebook", "// Updates from another tab");
   assert.match(handler, /mayApplyNotebookImport\(expectedAccountId, activeAccountIdRef\.current\)/);
   assert.match(handler, /Account changed during backup import/);
   assert.match(handler, /parseStudyBackup\(raw\)/);
 });
 check("clearing chat invalidates and aborts late responses from a previous account", () => {
-  const clear = chat.slice(chat.indexOf("const clearChat"), chat.indexOf("const replaceConversation"));
+  const clear = sourceSection(chat, "const clearChat", "const replaceConversation");
   assert.match(clear, /requestGenerationRef\.current \+= 1/);
   assert.match(clear, /activeAbortRef\.current\?\.abort\(\)/);
   assert.match(clear, /inFlightRef\.current = false/);
