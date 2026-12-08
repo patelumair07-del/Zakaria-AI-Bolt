@@ -107,7 +107,9 @@ check("restore changes only the twelve approved course checkmarks", () => {
   assert.match(ui, /completed: pendingBackup\.courses\.foundations\.slice\(\)/);
 });
 check("restore is saved only through the existing opt-in progress store", () => {
-  assert.match(ui, /savePracticeProgress\(getPracticeStorage\(\), accountId, pendingBackup\.courses, Date\.now\(\)\)/);
+  assert.match(ui, /const saved = saveCheckmarks\s*\?\s*savePracticeProgress\(getPracticeStorage\(\), accountId, pendingBackup\.courses, Date\.now\(\)\)/);
+  assert.match(ui, /Device saving remains OFF/);
+  assert.doesNotMatch(ui.slice(ui.indexOf("const restoreProgressBackup"), ui.indexOf("const savedCount")), /setSaveCheckmarks\(true\)/);
 });
 check("backup controls use responsive, visible focus styles", () => {
   assert.match(css, /@media\(max-width:600px\)/);
