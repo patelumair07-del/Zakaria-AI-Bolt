@@ -161,13 +161,17 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
       foundations: { ...previous.foundations, completed: pendingBackup.courses.foundations.slice() },
     }));
     leavingRef.current = false;
-    const saved = savePracticeProgress(getPracticeStorage(), accountId, pendingBackup.courses, Date.now());
+    const saved = saveCheckmarks
+      ? savePracticeProgress(getPracticeStorage(), accountId, pendingBackup.courses, Date.now())
+      : false;
     crossTabPausedRef.current = !saved;
-    setSaveCheckmarks(saved);
+    setSaveCheckmarks(saveCheckmarks && saved);
     setPendingBackup(null);
     setNotice(saved
       ? "The 12 checkmarks were restored and saved to this browser for this account. Other study notes and session work were left unchanged."
-      : "The 12 checkmarks were restored for this open session only. Browser saving failed, so they were not saved for a later visit.");
+      : saveCheckmarks
+        ? "The 12 checkmarks were restored for this open session only. Browser saving failed, so they were not saved for a later visit."
+        : "The 12 checkmarks were restored for this open session. Device saving remains OFF; enable it separately if you want this browser to keep them after you leave.");
   };
   const savedCount=Object.values(courses).reduce((total,course)=>total+course.completed.filter(Boolean).length,0);
   const selected = getStudentTrack(track);
@@ -245,7 +249,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
             <p>
               <strong>Backup ready to restore.</strong> Exported {new Date(pendingBackup.exportedAt).toLocaleString()}.
               It contains {Object.values(pendingBackup.courses).reduce((total, items) => total + items.filter(Boolean).length, 0)} of 12 checkmarks.
-              Restoring replaces only those 12 checkmarks in the current account's device record.
+              Restoring replaces only those 12 checkmarks in this session. If device saving is already enabled, the current account's browser record is updated too.
             </p>
             <div>
               <button type="button" onClick={restoreProgressBackup}>Restore these 12 checkmarks</button>
