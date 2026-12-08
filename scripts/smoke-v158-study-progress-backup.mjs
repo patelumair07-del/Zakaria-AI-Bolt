@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  applyStudyProgressBackup,
   createStudyProgressBackup,
   parseStudyProgressBackup,
   STUDY_PROGRESS_BACKUP_FORMAT,
@@ -100,11 +101,38 @@ check("restore requires a second explicit confirmation action", () => {
   assert.match(ui, /Restore these 12 checkmarks/);
   assert.match(ui, /onClick=\{restoreProgressBackup\}/);
 });
-check("restore changes only the twelve approved course checkmarks", () => {
-  assert.match(ui, /completed: pendingBackup\.courses\.hifz\.slice\(\)/);
-  assert.match(ui, /completed: pendingBackup\.courses\.alim\.slice\(\)/);
-  assert.match(ui, /completed: pendingBackup\.courses\.sanatayn\.slice\(\)/);
-  assert.match(ui, /completed: pendingBackup\.courses\.foundations\.slice\(\)/);
+check("restore delegates to a focused checkmark-only session merge", () => {
+  assert.match(ui, /applyStudyProgressBackup\(previous, pendingBackup\)/);
+});
+check("session merge replaces the twelve approved checks across all courses", () => {
+  const backup = validBackup();
+  const current = Object.fromEntries(["hifz", "alim", "sanatayn", "foundations"].map(id => [id, { completed: [false, false, false], reference: id + " private note", cardDecisions: [null, "again"], journeyCompleted: [true] }]));
+  const merged = applyStudyProgressBackup(current, backup);
+  for (const id of Object.keys(backup.courses)) assert.deepEqual(merged[id].completed, backup.courses[id]);
+});
+check("session merge preserves non-checkmark notes and review state", () => {
+  const current = Object.fromEntries(["hifz", "alim", "sanatayn", "foundations"].map(id => [id, { completed: [false, false, false], reference: id + " private note", cardDecisions: [null, "again"], journeyCompleted: [true] }]));
+  const merged = applyStudyProgressBackup(current, validBackup());
+  for (const id of Object.keys(merged)) {
+    assert.equal(merged[id].reference, current[id].reference);
+    assert.equal(merged[id].cardDecisions, current[id].cardDecisions);
+    assert.equal(merged[id].journeyCompleted, current[id].journeyCompleted);
+  }
+});
+check("session merge does not mutate the original course state", () => {
+  const current = Object.fromEntries(["hifz", "alim", "sanatayn", "foundations"].map(id => [id, { completed: [false, false, false], reference: "keep" }]));
+  const before = JSON.stringify(current);
+  applyStudyProgressBackup(current, validBackup());
+  assert.equal(JSON.stringify(current), before);
+});
+check("session merge copies imported arrays instead of retaining backup references", () => {
+  const backup = validBackup();
+  const current = Object.fromEntries(["hifz", "alim", "sanatayn", "foundations"].map(id => [id, { completed: [false, false, false] }]));
+  const merged = applyStudyProgressBackup(current, backup);
+  assert.notEqual(merged.hifz.completed, backup.courses.hifz);
+  assert.notEqual(merged.alim.completed, backup.courses.alim);
+  assert.notEqual(merged.sanatayn.completed, backup.courses.sanatayn);
+  assert.notEqual(merged.foundations.completed, backup.courses.foundations);
 });
 check("restore is saved only through the existing opt-in progress store", () => {
   assert.match(ui, /const saved = saveCheckmarks\s*\?\s*savePracticeProgress\(getPracticeStorage\(\), accountId, pendingBackup\.courses, Date\.now\(\)\)/);
