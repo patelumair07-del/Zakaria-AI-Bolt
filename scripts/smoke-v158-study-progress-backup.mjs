@@ -207,10 +207,13 @@ check("component unmount invalidates pending backup reads and detaches lifecycle
   assert.match(lifecycle, /backupReadGenerationRef\.current \+= 1;\s*detachLifecycle\(\)/);
 });
 check("cross-tab storage events are filtered against the account active when they arrive", () => {
-  const effect = ui.slice(ui.indexOf("// Storage events fire"), ui.indexOf("useEffect(()=>attachPrivatePageLifecycle"));
-  assert.match(effect, /progressKeyForAccount\\(activeAccountRef\\.current\\)/);
-  assert.doesNotMatch(effect, /progressKeyForAccount\\(accountId\\)/);
-  assert.match(effect, /\\}, \\[\\]\\);/);
+  const effectStart = ui.indexOf("// Storage events fire");
+  const effectEnd = ui.indexOf("const detachLifecycle", effectStart);
+  assert.ok(effectStart >= 0 && effectEnd > effectStart, "could not isolate the cross-tab storage effect");
+  const effect = ui.slice(effectStart, effectEnd);
+  assert.ok(effect.includes("progressKeyForAccount(activeAccountRef.current)"));
+  assert.ok(!effect.includes("progressKeyForAccount(accountId)"));
+  assert.ok(effect.includes("}, []);"), "storage listener must remain lifetime-stable");
 });
 
 
