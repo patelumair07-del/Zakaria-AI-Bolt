@@ -9,7 +9,7 @@
 - Import updates only the 12 approved checklist booleans. In-session notes, reminders, learning-route state and self-review state are not overwritten.
 - Import does not change the device-save consent setting. If device saving was already enabled, the imported checkmarks are written to the existing account-partitioned browser key; otherwise the restored checkmarks remain session-only and saving stays OFF. A storage failure is reported honestly.
 - Export remains available even when device saving is OFF. It exports only the current in-memory checkmarks and does not silently enable persistence. Import likewise does not silently enable persistence.
-- Added 44 deterministic malformed-file, schema, size, privacy, restore-preservation and UI contract checks to the offline verification suite, plus 15 focused Vitest unit tests for the parser and checkmark-only merge.
+- Added 44 deterministic malformed-file, schema, size, privacy, restore-preservation and UI contract checks to the offline verification suite, plus 27 focused Vitest unit tests: 15 for backup parsing/restore and 12 for account-partitioned device storage.
 
 ## Boundaries
 
@@ -21,4 +21,4 @@
 
 ## Verification
 
-The 44-check Node smoke suite is registered in `npm run verify:offline`. The 15-test Vitest suite is discovered by the standard `npm test` command. A separate isolated Node 22.16 harness ran 21 runtime cases against a copy of the backup helper and a minimal progress-storage dependency stub: 21/21 passed. A strict TypeScript no-emit check of that isolated helper harness also passed. This is not execution of the repository's 44-check smoke script or full application build. GitHub Actions currently fails before recording any job steps (empty step lists and unavailable logs), so the repository suite, Vitest, full app typecheck/build and real-browser file-picker/download test remain unverified.
+The 44-check Node smoke suite is registered in `npm run verify:offline`. The 27-test Vitest suite is discovered by the standard `npm test` command. A separate isolated Node 22.16 harness ran 21 runtime cases against a copy of the backup helper and a minimal progress-storage dependency stub: 21/21 passed. A strict TypeScript no-emit check of that isolated helper harness also passed. This is not execution of the repository's 44-check smoke script or full application build. GitHub Actions currently fails before recording any job steps (empty step lists and unavailable logs), so the repository suite, Vitest, full app typecheck/build and real-browser file-picker/download test remain unverified.
