@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type SetStateAction } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from "react";
 import { checksFromCourses, forgetPracticeProgress, getPracticeStorage, progressKeyForAccount, readPracticeProgress, savePracticeProgress } from "../features/student/progress-storage";
 import { applyStudyProgressBackup, createStudyProgressBackup, parseStudyProgressBackup, STUDY_PROGRESS_BACKUP_MAX_BYTES, type ParsedStudyProgressBackup } from "../features/student/study-progress-backup";
 import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
@@ -65,7 +65,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   // Account changes are a hard boundary for transient study data. Reset before
   // the persistence effect runs so the previous account can never be written
   // under the newly selected account's storage key.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (activeAccountRef.current === accountId) return;
     activeAccountRef.current = accountId;
     skipNextProgressSaveRef.current = true;
