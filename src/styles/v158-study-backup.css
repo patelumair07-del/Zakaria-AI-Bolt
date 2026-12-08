@@ -10,4 +10,4 @@
 @media(max-width:600px){.v158-backup-actions,.v158-backup-pending>div{display:grid;grid-template-columns:1fr}.v158-backup-actions button,.v158-backup-pending button{width:100%}}
 :root[data-zakaria-theme="forest"] .v158-backup-pending{background:#203f30;border-color:#648773}
 :root[data-zakaria-theme="forest"] .v158-backup-pending p{color:#e1e8df}
-:root[data-zakaria-theme="forest"] .v158-backup-actions button,.root[data-zakaria-theme="forest"] .v158-backup-pending button{background:#264836;border-color:#648773;color:#f4f5e9}
+:root[data-zakaria-theme="forest"] .v158-backup-actions button,:root[data-zakaria-theme="forest"] .v158-backup-pending button{background:#264836;border-color:#648773;color:#f4f5e9}
