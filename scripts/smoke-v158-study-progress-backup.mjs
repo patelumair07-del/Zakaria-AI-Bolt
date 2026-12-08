@@ -171,6 +171,7 @@ check("backup actions remain local and do not add network calls", () => {
 check("account switching resets private session state before persistence can run", () => {
   const transition = ui.slice(ui.indexOf("const activeAccountRef"), ui.indexOf("// Storage events fire"));
   assert.match(transition, /activeAccountRef\.current === accountId/);
+  assert.match(transition, /useLayoutEffect\(\(\) =>/);
   assert.match(transition, /setCourses\(restoredCourses\(accountId\)\)/);
   assert.match(transition, /setPendingBackup\(null\)/);
   assert.match(transition, /setTrack\("hifz"\)/);
