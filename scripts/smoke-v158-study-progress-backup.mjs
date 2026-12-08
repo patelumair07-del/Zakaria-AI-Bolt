@@ -12,6 +12,7 @@ import { emptyPracticeChecks } from "../src/features/student/progress-storage.ts
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const ui = read("src/components/StudentStudyHub.tsx");
+const backupModule = read("src/features/student/study-progress-backup.ts");
 const css = read("src/styles/v158-study-backup.css");
 const main = read("src/main.tsx");
 const checks = [];
@@ -33,6 +34,7 @@ function rejects(action, pattern) {
   assert.throws(action, pattern);
 }
 
+check("uses an explicit TypeScript extension for the Node ESM regression runner", () => assert.match(backupModule, /from "\.\/progress-storage\.ts"/));
 check("uses a namespaced, versioned backup format", () => {
   assert.equal(STUDY_PROGRESS_BACKUP_FORMAT, "zakaria-ai-study-progress-backup");
   assert.equal(STUDY_PROGRESS_BACKUP_SCHEMA_VERSION, 1);
