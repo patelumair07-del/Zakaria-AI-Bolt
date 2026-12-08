@@ -1,10 +1,22 @@
-# v143 current launch/build instructions
+# Zakaria AI — current development status
 
-See [START-HERE-v143.md](START-HERE-v143.md) for verified findings, a flat GitHub-ready package, the real Node 22/24 build route and the opt-in Supabase-connected artifact build.
+**Current source baseline:** v157 — opt-in, device-only persistence for the 12 Student Study Hub checkmarks. See [RELEASE-v157.md](RELEASE-v157.md).
 
-> **Canonical continuation: v141** — bounded verification of all statically discoverable deployed Vite JavaScript chunks; see [RELEASE-v141.md](RELEASE-v141.md). The real npm/React build and Supabase/Groq remain unverified.
+**Latest development draft:** v158 — portable study progress backup and restore, tracked in [PR #50](https://github.com/patelumair07-del/Zakaria-AI-Bolt/pull/50). The draft adds a strict, versioned JSON export/import flow for those 12 checkmarks. It is not merged or deployed.
 
-> **Canonical continuation: v140** — deployed React-to-Supabase project-binding gate; see [RELEASE-v140.md](RELEASE-v140.md). The production build and live providers are still unverified.
+## Current verification boundary
+
+- The v158 helper passed 20/20 runtime checks in an isolated Node 22.16 harness using a minimal progress-storage dependency stub. A strict TypeScript no-emit check of that isolated helper harness also passed.
+- The repository's 40-check v158 smoke suite has been added to `npm run verify:offline`, but has not yet run in the repository checkout.
+- Current GitHub Actions attempts fail before recording job steps; the failed jobs expose empty step lists and no downloadable logs. This does not establish whether the application tests or build pass.
+- Full repository Vitest, application typecheck/build, Chromium file-picker/download interaction, live Supabase/Groq and public deployment remain unverified.
+- No production deployment, database migration, provider activation or merge is authorised by this draft.
+
+The release notes below v139 are historical handoffs. They are retained for provenance, not as the current build instructions or current source baseline.
+
+---
+
+## Historical handoff notes (v139 and earlier)
 
 ## Previous handoff: Zakaria AI v139 — 31 October 2026
 
