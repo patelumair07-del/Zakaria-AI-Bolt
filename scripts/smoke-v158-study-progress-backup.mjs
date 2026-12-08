@@ -125,6 +125,11 @@ check("restore preview describes per-course count changes", () => {
   assert.match(ui, /No count change/);
   assert.match(ui, /checkmarks/);
 });
+check("course preview styles do not leak card styling into nested task rows", () => {
+  assert.ok(css.includes(".v158-backup-course-diff>li{"));
+  assert.ok(!css.includes(".v158-backup-course-diff li{"));
+  assert.ok(css.includes(".v158-backup-course-heading{grid-column:1/-1;"));
+});
 check("restore preview remains visible before the explicit confirmation button", () => {
   const preview = sourceSection(ui, "pendingBackup &&", "onClick={restoreProgressBackup}");
   assert.match(preview, /v158-backup-course-diff/);
