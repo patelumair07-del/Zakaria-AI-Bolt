@@ -73,3 +73,21 @@ export function createStudyProgressBackup(
   parseStudyProgressBackup(JSON.stringify(candidate));
   return candidate;
 }
+
+/**
+ * Replace only the approved checkmark arrays in an existing study session.
+ * Other per-course state (notes, references, route progress and review state)
+ * is preserved, and imported arrays are copied to prevent aliasing.
+ */
+export function applyStudyProgressBackup<T extends { completed: boolean[] }>(
+  current: Record<import("../student/study-hub").StudentTrack, T>,
+  backup: Pick<ParsedStudyProgressBackup, "courses">,
+): Record<import("../student/study-hub").StudentTrack, T> {
+  return {
+    ...current,
+    hifz: Object.assign({}, current.hifz, { completed: backup.courses.hifz.slice() }),
+    alim: Object.assign({}, current.alim, { completed: backup.courses.alim.slice() }),
+    sanatayn: Object.assign({}, current.sanatayn, { completed: backup.courses.sanatayn.slice() }),
+    foundations: Object.assign({}, current.foundations, { completed: backup.courses.foundations.slice() }),
+  };
+}
