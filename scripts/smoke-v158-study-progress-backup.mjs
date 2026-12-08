@@ -98,6 +98,24 @@ check("study workspace checks file size before reading the file", () => {
   assert.match(ui, /file\.size > STUDY_PROGRESS_BACKUP_MAX_BYTES/);
   assert.ok(ui.indexOf("file.size > STUDY_PROGRESS_BACKUP_MAX_BYTES") < ui.indexOf("file.text()"));
 });
+check("restore preview compares each course before and after", () => {
+  assert.match(ui, /v158-backup-course-diff/);
+  assert.match(ui, /courses\[item\.id\]\.completed\.filter\(Boolean\)/);
+  assert.match(ui, /pendingBackup\.courses\[item\.id\]\.filter\(Boolean\)/);
+  assert.match(ui, /STUDENT_TRACKS\.map\(item/);
+});
+check("restore preview describes per-course count changes", () => {
+  assert.match(ui, /No count change/);
+  assert.match(ui, /checkmarks/);
+});
+check("restore preview remains visible before the explicit confirmation button", () => {
+  const preview = ui.slice(ui.indexOf("pendingBackup &&"), ui.indexOf("onClick={restoreProgressBackup}"));
+  assert.match(preview, /v158-backup-course-diff/);
+  assert.doesNotMatch(preview, /applyStudyProgressBackup/);
+});
+check("download object URL is not revoked immediately after clicking", () => {
+  assert.match(ui, /setTimeout\(\(\) => URL\.revokeObjectURL\(url\), 1000\)/);
+});
 check("restore requires a second explicit confirmation action", () => {
   assert.match(ui, /pendingBackup &&/);
   assert.match(ui, /Restore these 12 checkmarks/);
