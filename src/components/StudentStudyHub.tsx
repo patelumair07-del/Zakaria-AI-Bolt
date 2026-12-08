@@ -126,7 +126,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
       document.body.append(link);
       link.click();
       link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setNotice("A portable backup of your 12 course checkmarks was created. It contains no notes or account details.");
     } catch {
       setNotice("The backup could not be created. Your current study session has not been changed.");
@@ -243,8 +243,19 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
             <p>
               <strong>Backup ready to restore.</strong> Exported {new Date(pendingBackup.exportedAt).toLocaleString()}.
               It contains {Object.values(pendingBackup.courses).reduce((total, items) => total + items.filter(Boolean).length, 0)} of 12 checkmarks.
-              Restoring replaces only those 12 checkmarks in this session. If device saving is already enabled, the current account's browser record is updated too.
+              Review the per-course comparison before confirming. Restoring replaces only those 12 checkmarks in this session. If device saving is already enabled, the current account's browser record is updated too.
             </p>
+            <ul className="v158-backup-course-diff" aria-label="Checkmark comparison by course">
+              {STUDENT_TRACKS.map(item => {
+                const before = courses[item.id].completed.filter(Boolean).length;
+                const after = pendingBackup.courses[item.id].filter(Boolean).length;
+                return <li key={item.id}>
+                  <span>{item.title}</span>
+                  <strong>{before} / 3 <span aria-hidden="true">→</span> {after} / 3</strong>
+                  <small>{before === after ? "No count change" : after > before ? `+${after - before} checkmarks` : `${before - after} fewer checkmarks`}</small>
+                </li>;
+              })}
+            </ul>
             <div>
               <button type="button" onClick={restoreProgressBackup}>Restore these 12 checkmarks</button>
               <button type="button" onClick={() => { setPendingBackup(null); setNotice("Backup restore cancelled. Your study progress was not changed."); }}>Cancel restore</button>
