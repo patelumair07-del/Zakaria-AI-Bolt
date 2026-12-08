@@ -11,3 +11,12 @@
 :root[data-zakaria-theme="forest"] .v158-backup-pending{background:#203f30;border-color:#648773}
 :root[data-zakaria-theme="forest"] .v158-backup-pending p{color:#e1e8df}
 :root[data-zakaria-theme="forest"] .v158-backup-actions button,:root[data-zakaria-theme="forest"] .v158-backup-pending button{background:#264836;border-color:#648773;color:#f4f5e9}
+
+.v158-backup-course-diff{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.v158-backup-course-diff li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;padding:9px 11px;border:1px solid #d7dfd4;border-radius:8px;background:#fffefa}
+.v158-backup-course-diff li>span{font-weight:700;color:#284a36}
+.v158-backup-course-diff li>strong{font-variant-numeric:tabular-nums}
+.v158-backup-course-diff li>small{grid-column:1/-1;color:#5b6e60}
+:root[data-zakaria-theme="forest"] .v158-backup-course-diff li{background:#193626;border-color:#648773}
+:root[data-zakaria-theme="forest"] .v158-backup-course-diff li>span,:root[data-zakaria-theme="forest"] .v158-backup-course-diff li>strong{color:#f1f5ed}
+:root[data-zakaria-theme="forest"] .v158-backup-course-diff li>small{color:#d1ded3}
