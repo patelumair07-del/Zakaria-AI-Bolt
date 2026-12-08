@@ -180,6 +180,13 @@ check("account switching resets private session state before persistence can run
   assert.match(ui, /if \(skipNextProgressSaveRef\.current\)\s*\{\s*skipNextProgressSaveRef\.current = false;\s*return;/);
 });
 
+check("cross-tab storage events are filtered against the account active when they arrive", () => {
+  const effect = ui.slice(ui.indexOf("// Storage events fire"), ui.indexOf("useEffect(()=>attachPrivatePageLifecycle"));
+  assert.match(effect, /progressKeyForAccount\\(activeAccountRef\\.current\\)/);
+  assert.doesNotMatch(effect, /progressKeyForAccount\\(accountId\\)/);
+  assert.match(effect, /\\}, \\[\\]\\);/);
+});
+
 let passed = 0;
 for (const item of checks) {
   try { item.action(); passed++; }
