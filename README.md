@@ -2,12 +2,12 @@
 
 **Current source baseline:** v157 — opt-in, device-only persistence for the 12 Student Study Hub checkmarks. See [RELEASE-v157.md](RELEASE-v157.md).
 
-**Latest development draft:** v158 — portable study progress backup and restore, tracked in [PR #50](https://github.com/patelumair07-del/Zakaria-AI-Bolt/pull/50). The draft adds a strict, versioned JSON export/import flow for those 12 checkmarks and clears private in-session state on account switches, and invalidates delayed backup-file reads across account changes. It is not merged or deployed.
+**Latest development draft:** v158 — portable study progress backup and restore, tracked in [PR #50](https://github.com/patelumair07-del/Zakaria-AI-Bolt/pull/50). The draft adds a strict, versioned JSON export/import flow for those 12 checkmarks and clears private in-session state on account switches, and invalidates delayed backup-file reads across account changes, page exit/BFCache restoration and component unmount. It is not merged or deployed.
 
 ## Current verification boundary
 
 - The v158 backup helper passed 21/21 runtime checks in an isolated Node 22.16 harness using a minimal progress-storage dependency stub. A separate isolated harness ran 13/13 checks against a copy of the progress-storage module, covering account partitions, consent withdrawal, validation and storage failures. These are copied-helper harnesses, not the repository Vitest run. A strict TypeScript no-emit check of the isolated backup-helper harness also passed.
-- The repository's 48-check v158 smoke suite is included in `npm run verify:offline`, exposed as `npm run smoke:v158-study-progress-backup`, and explicitly run by the main GitHub Actions workflow. Repository execution is still unverified because the latest CI jobs returned no step data or downloadable logs. The 27-test Vitest suite (15 backup-format/restore tests plus 12 device-storage tests) is included in `npm test`, but has not yet run.
+- The repository's 50-check v158 smoke suite is included in `npm run verify:offline`, exposed as `npm run smoke:v158-study-progress-backup`, and explicitly run by the main GitHub Actions workflow. Repository execution is still unverified because the latest CI jobs returned no step data or downloadable logs. The 27-test Vitest suite (15 backup-format/restore tests plus 12 device-storage tests) is included in `npm test`, but has not yet run.
 - Current GitHub Actions attempts fail before recording job steps; the failed jobs expose empty step lists and no downloadable logs. This does not establish whether the application tests or build pass.
 - Full repository Vitest, application typecheck/build, Chromium file-picker/download interaction, live Supabase/Groq and public deployment remain unverified.
 - No production deployment, database migration, provider activation or merge is authorised by this draft.
