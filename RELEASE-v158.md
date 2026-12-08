@@ -7,8 +7,8 @@
 - Export payload excludes account IDs, personal references, lesson notes, reflection text, flashcard decisions, chat, Salah data, session tokens and consent state.
 - Import is a two-step action: select and validate the file, inspect its date and completion count, then explicitly confirm replacement of the 12 checkmarks.
 - Import updates only the 12 approved checklist booleans. In-session notes, reminders, learning-route state and self-review state are not overwritten.
-- Imported progress is written only to the existing account-partitioned browser key. Successful import explicitly enables the existing device-save consent; failed storage leaves the imported checkmarks in the open session and reports that they were not saved.
-- Export remains available even when device saving is OFF. It exports only the current in-memory checkmarks and does not silently enable persistence.
+- Import does not change the device-save consent setting. If device saving was already enabled, the imported checkmarks are written to the existing account-partitioned browser key; otherwise the restored checkmarks remain session-only and saving stays OFF. A storage failure is reported honestly.
+- Export remains available even when device saving is OFF. It exports only the current in-memory checkmarks and does not silently enable persistence. Import likewise does not silently enable persistence.
 - Added deterministic malformed-file, schema, size, privacy and UI contract tests to the offline verification suite.
 
 ## Boundaries
