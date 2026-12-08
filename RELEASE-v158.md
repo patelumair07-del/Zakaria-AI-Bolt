@@ -9,7 +9,7 @@
 - Import updates only the 12 approved checklist booleans. In-session notes, reminders, learning-route state and self-review state are not overwritten.
 - Import does not change the device-save consent setting. If device saving was already enabled, the imported checkmarks are written to the existing account-partitioned browser key; otherwise the restored checkmarks remain session-only and saving stays OFF. A storage failure is reported honestly.
 - Export remains available even when device saving is OFF. It exports only the current in-memory checkmarks and does not silently enable persistence. Import likewise does not silently enable persistence.
-- Added deterministic malformed-file, schema, size, privacy and UI contract tests to the offline verification suite.
+- Added 44 deterministic malformed-file, schema, size, privacy, restore-preservation and UI contract checks to the offline verification suite, plus 15 focused Vitest unit tests for the parser and checkmark-only merge.
 
 ## Boundaries
 
@@ -21,4 +21,4 @@
 
 ## Verification
 
-The new 44-check Node smoke suite is part of `npm run verify:offline`. A separate isolated Node 22.16 harness ran 20 runtime cases against a copy of the backup helper and a minimal progress-storage dependency stub: 20/20 passed. A strict TypeScript no-emit check of that isolated helper harness also passed. This is not execution of the repository's 40-check smoke script or full application build. GitHub Actions currently fails before recording any job steps (empty step lists and unavailable logs), so the repository suite, Vitest, full app typecheck/build and real-browser file-picker/download test remain unverified.
+The new 44-check Node smoke suite and 15-test Vitest suite are part of `npm run verify:offline`. A separate isolated Node 22.16 harness ran 20 runtime cases against a copy of the backup helper and a minimal progress-storage dependency stub: 20/20 passed. A strict TypeScript no-emit check of that isolated helper harness also passed. This is not execution of the repository's 40-check smoke script or full application build. GitHub Actions currently fails before recording any job steps (empty step lists and unavailable logs), so the repository suite, Vitest, full app typecheck/build and real-browser file-picker/download test remain unverified.
