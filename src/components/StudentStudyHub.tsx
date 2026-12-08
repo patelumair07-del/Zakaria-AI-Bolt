@@ -296,14 +296,26 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
               It contains {Object.values(pendingBackup.courses).reduce((total, items) => total + items.filter(Boolean).length, 0)} of 12 checkmarks.
               Review the per-course comparison before confirming. Restoring replaces only those 12 checkmarks in this session. If device saving is already enabled, the current account's browser record is updated too.
             </p>
-            <ul className="v158-backup-course-diff" aria-label="Checkmark comparison by course">
+            <ul className="v158-backup-course-diff" aria-label="Checkmark comparison by course and task">
               {STUDENT_TRACKS.map(item => {
-                const before = courses[item.id].completed.filter(Boolean).length;
-                const after = pendingBackup.courses[item.id].filter(Boolean).length;
+                const beforeChecks = courses[item.id].completed;
+                const afterChecks = pendingBackup.courses[item.id];
+                const before = beforeChecks.filter(Boolean).length;
+                const after = afterChecks.filter(Boolean).length;
                 return <li key={item.id}>
-                  <span>{item.title}</span>
-                  <strong>{before} / 3 <span aria-hidden="true">→</span> {after} / 3</strong>
-                  <small>{before === after ? "No count change" : after > before ? `+${after - before} checkmarks` : `${before - after} fewer checkmarks`}</small>
+                  <div className="v158-backup-course-heading">
+                    <span>{item.title}</span>
+                    <strong>{before} / 3 <span aria-hidden="true">→</span> {after} / 3</strong>
+                    <small>{before === after ? "No count change" : after > before ? `+${after - before} checkmarks` : `${before - after} fewer checkmarks`}</small>
+                  </div>
+                  <ul className="v158-backup-task-diff">
+                    {item.tasks.map((task, index) => (
+                      <li key={task}>
+                        <span>{task}</span>
+                        <strong>{beforeChecks[index] ? "Ticked" : "Unticked"} <span aria-hidden="true">→</span> {afterChecks[index] ? "Ticked" : "Unticked"}</strong>
+                      </li>
+                    ))}
+                  </ul>
                 </li>;
               })}
             </ul>
