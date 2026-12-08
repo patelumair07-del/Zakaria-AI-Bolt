@@ -168,6 +168,16 @@ check("backup actions remain local and do not add network calls", () => {
   const block = ui.slice(ui.indexOf("const exportProgressBackup"), ui.indexOf("const savedCount"));
   assert.doesNotMatch(block, /fetch\(|XMLHttpRequest|navigator\.sendBeacon/);
 });
+check("account switching resets private session state before persistence can run", () => {
+  const transition = ui.slice(ui.indexOf("const activeAccountRef"), ui.indexOf("// Storage events fire"));
+  assert.match(transition, /activeAccountRef\.current === accountId/);
+  assert.match(transition, /setCourses\(restoredCourses\(accountId\)\)/);
+  assert.match(transition, /setPendingBackup\(null\)/);
+  assert.match(transition, /setTrack\("hifz"\)/);
+  assert.match(transition, /skipNextProgressSaveRef\.current = true/);
+  assert.ok(ui.indexOf("const activeAccountRef") < ui.indexOf("if (skipNextProgressSaveRef.current)"));
+  assert.match(ui, /if \(skipNextProgressSaveRef\.current\)\s*\{\s*skipNextProgressSaveRef\.current = false;\s*return;/);
+});
 
 let passed = 0;
 for (const item of checks) {
