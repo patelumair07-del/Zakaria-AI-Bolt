@@ -193,6 +193,17 @@ check("a backup read cannot publish state or clear a newer account's file input 
   assert.match(handler, /generation !== backupReadGenerationRef\.current \|\| accountAtSelection !== activeAccountRef\.current/);
   assert.match(handler, /finally \{\s*if \(generation === backupReadGenerationRef\.current && accountAtSelection === activeAccountRef\.current/);
 });
+check("page lifecycle exit invalidates pending backup reads and clears restore preview", () => {
+  const lifecycle = ui.slice(ui.indexOf("const detachLifecycle"), ui.indexOf("const toggleDeviceSave"));
+  assert.match(lifecycle, /backupReadGenerationRef\.current \+= 1/);
+  assert.match(lifecycle, /setPendingBackup\(null\)/);
+  assert.match(lifecycle, /attachPrivatePageLifecycle\(window/);
+});
+check("component unmount invalidates pending backup reads and detaches lifecycle listeners", () => {
+  const lifecycle = ui.slice(ui.indexOf("const detachLifecycle"), ui.indexOf("const toggleDeviceSave"));
+  assert.match(lifecycle, /return \(\) => \{\s*\/\/ Prevent a File\.text\(\) promise/);
+  assert.match(lifecycle, /backupReadGenerationRef\.current \+= 1;\s*detachLifecycle\(\)/);
+});
 check("cross-tab storage events are filtered against the account active when they arrive", () => {
   const effect = ui.slice(ui.indexOf("// Storage events fire"), ui.indexOf("useEffect(()=>attachPrivatePageLifecycle"));
   assert.match(effect, /progressKeyForAccount\\(activeAccountRef\\.current\\)/);
