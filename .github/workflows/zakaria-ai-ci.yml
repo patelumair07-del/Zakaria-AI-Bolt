@@ -117,6 +117,8 @@ jobs:
         run: npm run smoke:v148-staging-scope
       - name: v151 student review decks and Chat response cancellation checks
         run: npm run smoke:v151-chat-review
+      - name: AI trust and source freshness regression contract
+        run: npm run smoke:ai-quality-contract && npm run smoke:reviewed-knowledge-selection
       - name: v150 student study hub, teacher-aware prompts, Hifz checklist and privacy guards
         run: npm run smoke:v150-student-hub
       - name: v158 portable study progress backup, restore and account lifecycle race guards
