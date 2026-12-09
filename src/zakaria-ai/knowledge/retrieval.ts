@@ -14,6 +14,7 @@ import { zakariaModule } from "./zakaria";
 import { ridaModule } from "./rida";
 import { communityModule } from "./community";
 import { requiresQualifiedEditorialReview, validateLessonEditorialRecord } from "./editorial-review";
+import { isOfficialSourceReviewFresh } from "../../../supabase/functions/_shared/source-freshness.ts";
 
 /**
  * Knowledge-base retrieval layer.
@@ -88,6 +89,9 @@ export function hasValidProvenance(doc: KnowledgeDocument): boolean {
   if (!doc.lastCheckedAt || !/^\d{4}-\d{2}-\d{2}$/.test(doc.lastCheckedAt) || !doc.sourceReference) return false;
   const checkedDate = new Date(doc.lastCheckedAt + "T00:00:00Z");
   if (!Number.isFinite(checkedDate.getTime()) || checkedDate.toISOString().slice(0, 10) !== doc.lastCheckedAt) return false;
+
+  if ((doc.provenance === "official-zakaria" || doc.provenance === "official-rida") &&
+      !isOfficialSourceReviewFresh(doc.lastCheckedAt)) return false;
 
   if (doc.sourceReference.kind === "text") {
     return (
