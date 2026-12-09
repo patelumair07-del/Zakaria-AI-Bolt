@@ -95,10 +95,12 @@ function hasChronologicalHistory(history: EditorialEvent[]): boolean {
 }
 
 function followsHistory(history: EditorialEvent[], occurredAt: string): boolean {
-  if (!Array.isArray(history)) return false;
+  // Transition helpers also receive persisted records. Do not append to a
+  // malformed, out-of-order, or unbounded history even when its final item
+  // happens to look valid.
+  if (!Array.isArray(history) || history.length >= 10000 || !hasChronologicalHistory(history)) return false;
   const previous = history[history.length - 1];
-  return !previous || (validTimestamp(previous.occurredAt) &&
-    Date.parse(occurredAt) >= Date.parse(previous.occurredAt));
+  return !previous || Date.parse(occurredAt) >= Date.parse(previous.occurredAt);
 }
 
 export function validateLessonEditorialRecord(
