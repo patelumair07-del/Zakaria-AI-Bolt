@@ -22,9 +22,9 @@ main (historical prototype)
                                         |
                                         +-- PR #50 (v158 study-progress backup/restore)
                                         |
-                                        +-- PR #47 (saved-chat backup boundary tests)
-                                        +-- PR #48 (saved-chat authenticated-owner scoping)
-                                        +-- PR #49 (bounded account-deletion request body)
+                                        +-- PR #52 (draft integration of #47, #48 and #49 security work)
+
+PRs #47–#49 remain separate draft source branches; PR #52 combines their changes on top of #50's base.
 
 Separate lineages requiring deliberate reconciliation:
 - PR #21: RC32 native routes/recovery/authenticated AI boundary, based on main.
