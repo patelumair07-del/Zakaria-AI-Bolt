@@ -2,7 +2,7 @@ name: Zakaria AI CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, ci/alternate-runner-verification-20261209]
   pull_request:
   workflow_dispatch:
     inputs:
