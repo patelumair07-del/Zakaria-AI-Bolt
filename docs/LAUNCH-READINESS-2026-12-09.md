@@ -64,6 +64,7 @@ The GitHub compare endpoint reports the v158 branch as heavily diverged from `ma
 | Islamic source corpus | Source taxonomy, review workflow and evidence gates exist in feature branches | Qur'an, Hadith and General Islamic Knowledge modules are explicitly empty; Zakaria, Tabligh and Rida use source-linked shared records, not scholarly approval or mosque endorsement; approved reviewed corpus not established |
 | Local Zakaria information | Provenance and transparency mechanisms exist | Current facts and mosque authorisation not independently verified |
 | Privacy and account isolation | Draft PR #52 combines #47–#49 on top of v158; static source/read-back checks pass | PR #52 remains unmerged; repository tests, full build and real cross-account acceptance remain unverified |
+| AI quality and source freshness | Draft PR #53 adds an offline contract suite and 90-day official local-source expiry | Source read-back checks pass; new suites not executed; model answer quality still requires a human-reviewed benchmark |
 | Safeguarding and governance | Product principles documented | Named reviewers, escalation process and formal sign-off not established |
 | Hosting, monitoring and support | Release scripts and staging checks exist | Production operations and support ownership not established |
 
