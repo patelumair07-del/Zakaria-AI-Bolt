@@ -33,7 +33,7 @@ These controls reduce specific risks. They do not establish that an open-ended m
 
 ## New change in this branch: official-source expiry
 
-Official Zakaria and Rida records now require a source review within the previous **90 calendar days** before they can enter the model's reviewed retrieval context. Future-dated, malformed and expired dates fail closed. Tabligh educational source records are not treated as local timetables or contact facts and are not expired by this local-information rule.
+Official Zakaria and Rida records now require a source review within the previous **90 calendar days** before they can enter either the browser knowledge explorer or the server-side model retrieval context. Future-dated, malformed and expired dates fail closed. Tabligh educational source records are not treated as local timetables or contact facts and are not expired by this local-information rule.
 
 Why this matters:
 - A source URL can remain valid while its phone number, service, role or local arrangement changes.
