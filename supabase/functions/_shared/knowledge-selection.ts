@@ -28,21 +28,9 @@ const RIDA_HOSTS: Readonly<Record<string, string>> = Object.freeze({
 });
 const ZAKARIA_HOST = "www.zakariamasjid.org.uk";
 
-// Official local pages can change. A review timestamp is not a permanent approval.
-// Revalidate official Zakaria/Rida facts at least every 90 calendar days.
-export const MAX_OFFICIAL_SOURCE_AGE_DAYS = 90;
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { isOfficialSourceReviewFresh } from "./source-freshness.ts";
+export { isOfficialSourceReviewFresh, MAX_OFFICIAL_SOURCE_AGE_DAYS } from "./source-freshness.ts";
 
-export function isOfficialSourceReviewFresh(lastCheckedAt: string, now = Date.now()): boolean {
-  if (typeof lastCheckedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(lastCheckedAt)) return false;
-  const checked = new Date(lastCheckedAt + "T00:00:00Z");
-  const nowDate = new Date(now);
-  if (!Number.isFinite(checked.getTime()) || checked.toISOString().slice(0, 10) !== lastCheckedAt ||
-      !Number.isFinite(nowDate.getTime())) return false;
-  const current = new Date(nowDate.toISOString().slice(0, 10) + "T00:00:00Z");
-  const ageDays = (current.getTime() - checked.getTime()) / DAY_MS;
-  return ageDays >= 0 && ageDays <= MAX_OFFICIAL_SOURCE_AGE_DAYS;
-}
 const TABLIGH_HOSTS = new Set(["tablighi-jamaat.com", "cdn.tablighi-jamaat.com"]);
 const STOP_WORDS = new Set([
   "the", "and", "for", "are", "you", "what", "where", "when", "how", "can",
