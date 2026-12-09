@@ -1,4 +1,6 @@
 import { hasRequiredEditorialApproval, type ServerEditorialReview } from "./editorial-review.ts";
+import { isOfficialSourceReviewFresh } from "./source-freshness.ts";
+export { isOfficialSourceReviewFresh, MAX_OFFICIAL_SOURCE_AGE_DAYS } from "./source-freshness.ts";
 
 /**
  * Shared server-side source selection for the existing community knowledge.
@@ -27,9 +29,6 @@ const RIDA_HOSTS: Readonly<Record<string, string>> = Object.freeze({
   "rida-early-years-nursery-profile": "ridanursery.org.uk",
 });
 const ZAKARIA_HOST = "www.zakariamasjid.org.uk";
-
-import { isOfficialSourceReviewFresh } from "./source-freshness.ts";
-export { isOfficialSourceReviewFresh, MAX_OFFICIAL_SOURCE_AGE_DAYS } from "./source-freshness.ts";
 
 const TABLIGH_HOSTS = new Set(["tablighi-jamaat.com", "cdn.tablighi-jamaat.com"]);
 const STOP_WORDS = new Set([
