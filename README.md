@@ -29,7 +29,7 @@ The React application contains seven primary destinations and a wider set of lea
 
 ## Current development and verification
 
-The active development history is distributed across draft pull requests. The v158 study-progress branch includes the v157 app baseline and its preceding product-recovery work; PR #50 adds the portable study-progress backup/restore change on top of the database-recovery branch. Related security PRs #47–#49 are siblings on that same recovery base, not automatically included in PR #50. Draft PR #52 now combines those security changes on top of the v158 baseline; it remains unmerged and untested by repository CI. PR #21 and the RC101–RC125 feature chain are separate lineages and must be reconciled deliberately rather than merged by name or version number.
+The active development history is distributed across draft pull requests. The v158 study-progress branch includes the v157 app baseline and its preceding product-recovery work; PR #50 adds the portable study-progress backup/restore change on top of the database-recovery branch. Related security PRs #47–#49 are siblings on that same recovery base, not automatically included in PR #50. Draft PR #52 combines those security changes on top of the v158 baseline. Draft PR #53 stacks on #52 and adds a 90-day expiry for official Zakaria/Rida source reviews, offline AI quality-contract tests and a wider AI trust architecture. Both remain unmerged; the new suites have not yet executed in repository CI. PR #21 and the RC101–RC125 feature chain are separate lineages and must be reconciled deliberately rather than merged by name or version number.
 
 The main branch README is retained as historical prototype documentation. It is not a reliable representation of the newest development branch. No draft PR is treated as merged or released merely because its branch exists.
 
@@ -53,6 +53,10 @@ npm run verify:release
 - `npm run verify:local` runs dependency-free offline, syntax and secret-hygiene checks.
 - `npm run verify:release` runs offline gates first, then the full Vitest/typecheck/build/distribution gates if the required dependencies are installed. A blocked result is not a pass.
 - Run the real browser checks against the compiled build; source-only assertions are not a substitute.
+
+## AI quality and trust
+
+See [the AI quality and trust architecture](docs/AI-QUALITY-AND-TRUST-2026-12-09.md) for the answer-evidence contract, source freshness, prompt-injection controls, multilingual quality, learning, memory, youth safeguarding, feedback and evaluation programme. PR #53 contains the corresponding source freshness gate and offline deterministic checks; these tests are authored but not yet executed.
 
 ## Before any launch
 
