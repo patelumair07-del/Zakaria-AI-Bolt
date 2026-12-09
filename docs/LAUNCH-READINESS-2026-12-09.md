@@ -163,6 +163,8 @@ No stage is earned by a feature count, a version label, a draft PR, or an estima
 9. Complete privacy/safeguarding review and a controlled pilot.
 10. Public launch remains blocked until owner approval.
 
+Human approvals that cannot be automated are tracked in [issue #54 — Human sign-off required for Islamic knowledge and community beta](https://github.com/patelumair07-del/Zakaria-AI-Bolt/issues/54). The issue covers qualified Islamic reviewers, source hierarchy, mosque authorisation, youth safeguarding, privacy ownership and explicit pilot/public-release approval.
+
 ## 6. Current decision
 
 **NO-GO for public launch.** The current evidence supports continued private engineering and review only. The most valuable work is source consolidation, real CI execution, full browser acceptance, and qualified content/governance review—not another batch of speculative features.
