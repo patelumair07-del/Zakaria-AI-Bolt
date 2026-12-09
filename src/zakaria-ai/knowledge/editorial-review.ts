@@ -82,10 +82,11 @@ function validTimestamp(value: unknown): value is string {
 }
 
 function hasChronologicalHistory(history: EditorialEvent[]): boolean {
-  if (!Array.isArray(history)) return false;
+  if (!Array.isArray(history) || history.length > 10000) return false;
   let previous = Number.NEGATIVE_INFINITY;
   for (const event of history) {
-    if (!event || !validTimestamp(event.occurredAt)) return false;
+    // Persisted JSON is untrusted at runtime even though the domain type is strict.
+    if (!event || typeof event !== "object" || !validTimestamp(event.occurredAt)) return false;
     const current = Date.parse(event.occurredAt);
     if (current < previous) return false;
     previous = current;
@@ -167,12 +168,17 @@ export function validateLessonEditorialRecord(
     errors.push("An immutable editorial history entry is required.");
   } else {
     if (!hasChronologicalHistory(record.history)) errors.push("Editorial history timestamps must be canonical and chronological.");
-    const finalEvent = record.history[record.history.length - 1];
-    if (finalEvent.to !== "approved" || finalEvent.from !== "pending-review" ||
-        finalEvent.version !== record.version || !nonBlank(finalEvent.actorId) ||
-        finalEvent.actorId !== reviewer?.reviewerId ||
-        finalEvent.occurredAt !== reviewer?.reviewedAt ||
-        !validTimestamp(finalEvent.occurredAt) || !nonBlank(finalEvent.note)) {
+    const finalEvent: unknown = record.history[record.history.length - 1];
+    const validFinalEvent = !!finalEvent && typeof finalEvent === "object" &&
+      (finalEvent as EditorialEvent).to === "approved" &&
+      (finalEvent as EditorialEvent).from === "pending-review" &&
+      (finalEvent as EditorialEvent).version === record.version &&
+      nonBlank((finalEvent as EditorialEvent).actorId) &&
+      (finalEvent as EditorialEvent).actorId === reviewer?.reviewerId &&
+      (finalEvent as EditorialEvent).occurredAt === reviewer?.reviewedAt &&
+      validTimestamp((finalEvent as EditorialEvent).occurredAt) &&
+      nonBlank((finalEvent as EditorialEvent).note);
+    if (!validFinalEvent) {
       errors.push("The latest history event must match the explicit reviewer approval for the current version.");
     }
   }
