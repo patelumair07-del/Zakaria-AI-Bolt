@@ -59,9 +59,9 @@ The GitHub compare endpoint reports the v158 branch as heavily diverged from `ma
 | CircleCI alternative | Draft PRs #44/#45 | Configuration not independently executed or certified |
 | Supabase Auth / RLS / database | Recovery map and candidate SQL/migration safeguards exist in PR #43 lineage | No fresh disposable integration proof; no production migration authorised |
 | Live AI provider | Provider and staging paths are gated and have prior staging-auth constraints | Not production-certified; do not enable paid calls |
-| Islamic source corpus | Source taxonomy, review workflow and evidence gates exist in feature branches | Approved, sufficiently complete and scholar-reviewed corpus not established |
+| Islamic source corpus | Source taxonomy, review workflow and evidence gates exist in feature branches | Qur'an, Hadith and General Islamic Knowledge modules are explicitly empty; Zakaria, Tabligh and Rida use source-linked shared records, not scholarly approval or mosque endorsement; approved reviewed corpus not established |
 | Local Zakaria information | Provenance and transparency mechanisms exist | Current facts and mosque authorisation not independently verified |
-| Privacy and account isolation | Multiple security PRs and regression tests exist | Must integrate #47–#49 and execute real cross-account acceptance |
+| Privacy and account isolation | Draft PR #52 combines #47–#49 on top of v158; static source/read-back checks pass | PR #52 remains unmerged; repository tests, full build and real cross-account acceptance remain unverified |
 | Safeguarding and governance | Product principles documented | Named reviewers, escalation process and formal sign-off not established |
 | Hosting, monitoring and support | Release scripts and staging checks exist | Production operations and support ownership not established |
 
