@@ -358,4 +358,54 @@ describe("lesson editorial review eligibility", () => {
     expect(() => validateLessonEditorialRecord(record)).not.toThrow();
     expect(validateLessonEditorialRecord(record).eligible).toBe(false);
   });
+
+
+  it("refuses transitions and revisions when persisted history is malformed", () => {
+    const malformedHistories = [
+      [null],
+      [{ ...approvedRecord.history[0], occurredAt: "not-a-date" }],
+      [
+        { ...approvedRecord.history[0], occurredAt: "2026-12-03T11:00:00.000Z" },
+        approvedRecord.history[0],
+      ],
+    ];
+    for (const history of malformedHistories) {
+      const record = { ...approvedRecord, status: "draft" as const, reviewer: undefined, history };
+      expect(() => transitionEditorialStatus(
+        record as unknown as LessonEditorialRecord,
+        "pending-review",
+        "editor-2",
+        "2026-12-03T13:00:00.000Z",
+        "Submit",
+      )).toThrow(/cannot predate the previous history event/);
+      expect(() => createRevisedLessonVersion(
+        record as unknown as LessonEditorialRecord,
+        "editor-2",
+        "2026-12-03T13:00:00.000Z",
+        "Revise",
+      )).toThrow(/cannot predate the previous history event/);
+    }
+  });
+
+  it("refuses to append to an editorial history at the defensive size limit", () => {
+    const history = Array.from({ length: 10000 }, (_, index) => ({
+      ...approvedRecord.history[0],
+      occurredAt: new Date(Date.parse(reviewer.reviewedAt) + index).toISOString(),
+    }));
+    const record = { ...approvedRecord, status: "draft" as const, reviewer: undefined, history };
+    expect(() => transitionEditorialStatus(
+      record,
+      "pending-review",
+      "editor-2",
+      new Date(Date.parse(reviewer.reviewedAt) + 10001).toISOString(),
+      "Submit",
+    )).toThrow(/cannot predate the previous history event/);
+    expect(() => createRevisedLessonVersion(
+      record,
+      "editor-2",
+      new Date(Date.parse(reviewer.reviewedAt) + 10001).toISOString(),
+      "Revise",
+    )).toThrow(/cannot predate the previous history event/);
+  });
+
 });
