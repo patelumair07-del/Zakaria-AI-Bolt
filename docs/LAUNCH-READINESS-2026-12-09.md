@@ -23,10 +23,10 @@ main (historical prototype)
                                         +-- PR #50 (v158 study-progress backup/restore)
                                         |
                                         +-- PR #52 (integrates relevant changes from #47, #48 and #49 on top of #50)
-        |
-        +-- PR #53 (AI quality contract and 90-day official-source freshness)
-              |
-              +-- integration/launch-candidate-20261209 (current consolidation branch)
+                                                  |
+                                                  +-- PR #53 (AI quality contract and 90-day official-source freshness)
+                                                            |
+                                                            +-- integration/launch-candidate-20261209 (current consolidation branch)
 
 PR #51 contains launch-readiness documentation based on #50; its documentation is being carried into the launch candidate. Do not separately merge #47–#49 because their selected changes are already represented in #52.
 
@@ -41,7 +41,7 @@ These are not drop-in additions. The RC101–RC125 chat branch has materially di
 
 Important consequences:
 
-1. PR #50 contains its own 13-file v158 change on top of PR #43's recovery base. It does **not** automatically include sibling PRs #47, #48 or #49.
+1. PR #50 contains its own 13-file v158 change on top of PR #43's recovery base. It does **not** automatically include sibling PRs #47, #48 or #49; PR #52 integrates the selected security changes from those branches.
 2. PR #20's large 114-file change and the recovery PRs must be reviewed as a lineage, not independently merged into `main`.
 3. PR #21 and PR #29–#41 must not be assumed compatible with the React application merely because their version numbers are higher.
 4. No PR should be merged until the chosen integration branch has a reproducible build, executed tests, browser acceptance and a reviewed diff.
