@@ -57,7 +57,7 @@ The GitHub compare endpoint reports the v158 branch as heavily diverged from `ma
 | v158 Vitest suite | 31 tests authored | Not executed |
 | Full TypeScript/Vite build | Scripts and CI steps exist | Not verified for this exact candidate head |
 | Real browser acceptance | Browser smoke scripts and workflows exist | Not verified for this exact candidate head |
-| GitHub Actions | Recent jobs failed before runner steps were recorded; runner ID 0/empty steps reported | Infrastructure failure observed; application result unknown |
+| GitHub Actions | PR runs [#48286927160](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/48286927160) and [#48286926917](https://github.com/patelumair07-del/Zakaria-AI-Bolt/actions/runs/48286926917), including attempt 2 retries | All required jobs report `runner_id: 0`, empty runner names, zero steps and missing logs (`BlobNotFound`); no application test/build result exists |
 | CircleCI alternative | Draft PRs #44/#45 | Configuration not independently executed or certified |
 | Supabase Auth / RLS / database | Recovery map and candidate SQL/migration safeguards exist in PR #43 lineage | No fresh disposable integration proof; no production migration authorised |
 | Live AI provider | Provider and staging paths are gated and have prior staging-auth constraints | Not production-certified; do not enable paid calls |
