@@ -76,14 +76,14 @@ check("server-retrieved Qur'an citation is exempted only for its exact reference
 check("unsupported hadith attribution is detected", () => {
   assert.equal(scanCitations("The Prophet said this is obligatory.").hasFindings, true);
 });
-check("empty Qur'an, Hadith and general-Islamic modules stay empty until reviewed content exists", () => {
+check("Qur'an, Hadith, general-Islamic and worship modules stay empty until reviewed content exists", () => {
   const status = getModuleStatus();
-  assert.equal(status.quran, 0);
-  assert.equal(status.hadith, 0);
-  assert.equal(status.islamic, 0);
+  for (const category of ["quran", "hadith", "islamic", "worship"]) {
+    assert.equal(status[category], 0, `${category} must not expose unreviewed material`);
+  }
 });
-check("empty Islamic categories fail closed instead of inventing a lesson", () => {
-  for (const category of ["quran", "hadith", "islamic"]) {
+check("empty Islamic and worship categories fail closed instead of inventing a lesson", () => {
+  for (const category of ["quran", "hadith", "islamic", "worship"]) {
     assert.equal(retrieveKnowledge("Explain the topic", category).status, "unavailable");
   }
 });
