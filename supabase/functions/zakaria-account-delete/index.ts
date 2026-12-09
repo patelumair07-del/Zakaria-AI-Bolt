@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 import { evaluateChatOrigin } from "../_shared/chat-origin-policy.ts";
+import { readBoundedTextBody } from "../_shared/bounded-request-body.ts";
 import { MAX_DELETE_BODY_BYTES, MAX_DELETE_ATTEMPTS, hasRecentInteractiveLogin, isDeletionConfirmed } from "../_shared/account-delete-guard.ts";
 
 const corsHeaders = {
@@ -73,8 +74,8 @@ Deno.serve(async (req: Request) => {
 
   // The body must explicitly confirm deletion. The browser's typed DELETE is only
   // a convenience; the server enforces it too.
-  const rawBody = await req.text().catch(() => "");
-  if (rawBody.length > MAX_DELETE_BODY_BYTES || !isDeletionConfirmed(rawBody)) {
+  const rawBody = await readBoundedTextBody(req, MAX_DELETE_BODY_BYTES);
+  if (rawBody === null || !isDeletionConfirmed(rawBody)) {
     return respond({ error: "Deletion must be confirmed. Please confirm in the app and try again." }, 400);
   }
 
