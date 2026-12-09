@@ -162,6 +162,10 @@ For each case record expected route, required evidence, prohibited claims, accep
 - Human religious-content acceptance is mandatory; a numerical model score cannot replace it.
 - Any unresolved critical failure is a release blocker.
 
+## Human governance tracking
+
+The non-automatable approvals are tracked in [issue #54 — Human sign-off required for Islamic knowledge and community beta](https://github.com/patelumair07-del/Zakaria-AI-Bolt/issues/54). Do not fill reviewer, mosque-authorisation or safeguarding fields with synthetic identities or placeholder approvals.
+
 ## Current gaps and ownership
 
 | Capability | Current position | Required next step |
