@@ -27,6 +27,21 @@ const RIDA_HOSTS: Readonly<Record<string, string>> = Object.freeze({
   "rida-early-years-nursery-profile": "ridanursery.org.uk",
 });
 const ZAKARIA_HOST = "www.zakariamasjid.org.uk";
+
+// Official local pages can change. A review timestamp is not a permanent approval.
+// Revalidate official Zakaria/Rida facts at least every 90 calendar days.
+export const MAX_OFFICIAL_SOURCE_AGE_DAYS = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function isOfficialSourceReviewFresh(lastCheckedAt: string, now = Date.now()): boolean {
+  if (typeof lastCheckedAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(lastCheckedAt)) return false;
+  const checked = new Date(lastCheckedAt + "T00:00:00Z");
+  const current = new Date(new Date(now).toISOString().slice(0, 10) + "T00:00:00Z");
+  if (!Number.isFinite(checked.getTime()) || checked.toISOString().slice(0, 10) !== lastCheckedAt ||
+      !Number.isFinite(current.getTime())) return false;
+  const ageDays = (current.getTime() - checked.getTime()) / DAY_MS;
+  return ageDays >= 0 && ageDays <= MAX_OFFICIAL_SOURCE_AGE_DAYS;
+}
 const TABLIGH_HOSTS = new Set(["tablighi-jamaat.com", "cdn.tablighi-jamaat.com"]);
 const STOP_WORDS = new Set([
   "the", "and", "for", "are", "you", "what", "where", "when", "how", "can",
@@ -58,6 +73,11 @@ export function hasReviewedChatProvenance(doc: Candidate): boolean {
       !/^\d{4}-\d{2}-\d{2}$/.test(doc.lastCheckedAt ?? "")) return false;
   const date = new Date(doc.lastCheckedAt + "T00:00:00Z");
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== doc.lastCheckedAt) return false;
+  // Expire official local information after 90 calendar days. This is a
+  // conservative publication gate, not a claim that a page changed on day 91.
+  // Tabligh educational references are not local schedules/contact records.
+  if ((doc.provenance === "official-zakaria" || doc.provenance === "official-rida") &&
+      !isOfficialSourceReviewFresh(doc.lastCheckedAt)) return false;
   const ref = doc.sourceReference;
   if (!ref) return false;
   if (ref.kind === "text") {
