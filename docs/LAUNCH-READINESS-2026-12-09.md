@@ -31,6 +31,8 @@ Separate lineages requiring deliberate reconciliation:
 - PR #25: original roadmap/history restoration.
 - PR #29–#41: RC101–RC125 intelligence, revision, Tabligh, language and chat work.
 - PR #44–#45: alternative CircleCI pipeline experiments.
+
+These are not drop-in additions. The RC101–RC125 chat branch has materially different `ChatMessage` status/types and older `use-zakaria-chat.ts` / `ChatSection.tsx` implementations than the v158 application. PR #21 is a separate 278-file React-transition line with its own app, navigation and data modules. Selective feature-porting requires a current-branch design and regression tests; wholesale merges risk replacing newer privacy, source-provenance, account and chat lifecycle behaviour.
 ```
 
 Important consequences:
