@@ -29,7 +29,7 @@ The React application contains seven primary destinations and a wider set of lea
 
 ## Current development and verification
 
-The active development history is distributed across draft pull requests. The v158 study-progress branch includes the v157 app baseline and its preceding product-recovery work; PR #50 adds the portable study-progress backup/restore change on top of the database-recovery branch. Related security PRs #47–#49 are siblings on that same recovery base, not automatically included in PR #50. PR #21 and the RC101–RC125 feature chain are separate lineages and must be reconciled deliberately rather than merged by name or version number.
+The active development history is distributed across draft pull requests. The v158 study-progress branch includes the v157 app baseline and its preceding product-recovery work; PR #50 adds the portable study-progress backup/restore change on top of the database-recovery branch. Related security PRs #47–#49 are siblings on that same recovery base, not automatically included in PR #50. Draft PR #52 now combines those security changes on top of the v158 baseline; it remains unmerged and untested by repository CI. PR #21 and the RC101–RC125 feature chain are separate lineages and must be reconciled deliberately rather than merged by name or version number.
 
 The main branch README is retained as historical prototype documentation. It is not a reliable representation of the newest development branch. No draft PR is treated as merged or released merely because its branch exists.
 
