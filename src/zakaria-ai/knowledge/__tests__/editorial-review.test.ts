@@ -336,4 +336,26 @@ describe("lesson editorial review eligibility", () => {
       editorialReview: undefined,
     }))).toBe(true);
   });
+
+  it("fails closed on malformed persisted editorial history without throwing", () => {
+    const malformed = [
+      { ...approvedRecord, history: [null] },
+      { ...approvedRecord, history: [approvedRecord.history[0], null] },
+      { ...approvedRecord, history: [{ occurredAt: "not-a-date" }] },
+    ];
+    for (const record of malformed) {
+      expect(() => validateLessonEditorialRecord(record as unknown as LessonEditorialRecord)).not.toThrow();
+      expect(validateLessonEditorialRecord(record as unknown as LessonEditorialRecord).eligible).toBe(false);
+    }
+  });
+
+  it("fails closed when editorial history exceeds the defensive record limit", () => {
+    const history = Array.from({ length: 10001 }, (_, index) => ({
+      ...approvedRecord.history[0],
+      occurredAt: new Date(Date.parse(reviewer.reviewedAt) + index).toISOString(),
+    }));
+    const record = { ...approvedRecord, history };
+    expect(() => validateLessonEditorialRecord(record)).not.toThrow();
+    expect(validateLessonEditorialRecord(record).eligible).toBe(false);
+  });
 });
