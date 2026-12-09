@@ -21,6 +21,7 @@ check("official local source freshness window is exactly 90 calendar days",()=>{
  assert.equal(isOfficialSourceReviewFresh("2026-09-09",now),false);
  assert.equal(isOfficialSourceReviewFresh("2026-12-10",now),false);
  assert.equal(isOfficialSourceReviewFresh("2026-02-31",now),false);
+ assert.equal(isOfficialSourceReviewFresh("2026-12-09",Number.NaN),false);
 });
 check("expired official school pages cannot enter model retrieval context",()=>{
  assert.equal(hasReviewedChatProvenance({...boy,lastCheckedAt:"2020-01-01"}),false);
@@ -28,6 +29,11 @@ check("expired official school pages cannot enter model retrieval context",()=>{
 });
 check("fresh official local records remain retrievable before their review expiry",()=>{
  assert.equal(hasReviewedChatProvenance({...boy,lastCheckedAt:"2026-12-09"}),true);
+});
+check("non-local Tabligh educational sources are not expired by the local-facts rule",()=>{
+ const tabligh=records.find(x=>x.category==="tabligh");
+ assert.ok(tabligh);
+ assert.equal(hasReviewedChatProvenance({...tabligh,lastCheckedAt:"2020-01-01"}),true);
 });
 
 check("boys contact selects boys only",()=>assert.deepEqual(ids("How do I contact Rida Boys High School?"),[boys]));
