@@ -5,6 +5,7 @@ import { VERIFIED_ZAKARIA_KNOWLEDGE as records } from "../supabase/functions/_sh
 import { hasReviewedChatProvenance, rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, resolveKnowledgeSearchQuestion, isOfficialSourceReviewFresh, MAX_OFFICIAL_SOURCE_AGE_DAYS } from "../supabase/functions/_shared/knowledge-selection.ts";
 import { hasQualifiedEditorialApproval, hasRequiredEditorialApproval } from "../supabase/functions/_shared/editorial-review.ts";
 import { parseChatKnowledgeSources } from "../src/features/chat/source-validation.ts";
+import { hasValidProvenance } from "../src/zakaria-ai/knowledge/retrieval.ts";
 const boys="rida-boys-high-school-profile", girls="rida-girls-high-school-profile", nursery="rida-early-years-nursery-profile", directory="zakaria-rida-education-listing";
 const ids=(q,docs=records)=>rankReviewedChatKnowledge(q,docs).map(x=>x.doc.id);
 const boy=records.find(x=>x.id===boys);
@@ -29,6 +30,8 @@ check("expired official school pages cannot enter model retrieval context",()=>{
 });
 check("fresh official local records remain retrievable before their review expiry",()=>{
  assert.equal(hasReviewedChatProvenance({...boy,lastCheckedAt:"2026-12-09"}),true);
+ assert.equal(hasValidProvenance({...boy,lastCheckedAt:"2026-12-09"}),true);
+ assert.equal(hasValidProvenance({...boy,lastCheckedAt:"2020-01-01"}),false);
 });
 check("non-local Tabligh educational sources are not expired by the local-facts rule",()=>{
  const tabligh=records.find(x=>x.category==="tabligh");
