@@ -1,0 +1,55 @@
+version: 2.1
+
+# Alternate CI path for the repository's documented GitHub Actions runner outage.
+# This pipeline performs deterministic checks only: no staging calls, secrets,
+# provider requests, database writes, deployment or paid AI canary.
+jobs:
+  build-and-test:
+    docker:
+      - image: cimg/node:22.12
+    resource_class: small
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Confirm runtime
+          command: |
+            node --version
+            npm --version
+      - run:
+          name: Install exact locked dependencies
+          command: npm ci --no-audit --no-fund
+          no_output_timeout: 15m
+      - run:
+          name: Validate CI evidence contracts
+          command: npm run smoke:v135-ci-evidence
+      - run:
+          name: Offline safety and source verification
+          command: npm run verify:offline
+          no_output_timeout: 15m
+      - run:
+          name: AI quality and trust regression contract
+          command: npm run smoke:ai-quality-contract && npm run smoke:reviewed-knowledge-selection
+      - run:
+          name: Secret hygiene and source syntax
+          command: npm run scan:secrets && npm run syntax:scan
+      - run:
+          name: Full Vitest suite
+          command: npm test -- --reporter=dot
+          no_output_timeout: 15m
+      - run:
+          name: TypeScript typecheck
+          command: npm run typecheck
+          no_output_timeout: 15m
+      - run:
+          name: Production build
+          command: npm run build
+          no_output_timeout: 15m
+      - run:
+          name: Compiled distribution audit
+          command: npm run verify:dist
+
+workflows:
+  build-and-test:
+    jobs:
+      - build-and-test

@@ -173,7 +173,9 @@
     "smoke:visitor-checklist-browser": "node scripts/smoke-visitor-checklist-browser.mjs",
     "check:database-migration-compatibility": "node scripts/check-database-migration-compatibility.mjs",
     "test:bounded-request-body": "node --experimental-strip-types --test scripts/test-bounded-request-body.mjs",
-    "smoke:v108-account-delete-hardening": "node --experimental-strip-types scripts/smoke-v108-account-delete-hardening.mjs"
+    "smoke:v108-account-delete-hardening": "node --experimental-strip-types scripts/smoke-v108-account-delete-hardening.mjs",
+    "smoke:ai-quality-contract": "node --experimental-strip-types scripts/smoke-ai-quality-contract.mjs",
+    "smoke:reviewed-knowledge-selection": "node --experimental-strip-types scripts/smoke-reviewed-knowledge-selection.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

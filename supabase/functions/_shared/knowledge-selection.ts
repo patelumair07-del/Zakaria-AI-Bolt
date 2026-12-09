@@ -1,4 +1,6 @@
 import { hasRequiredEditorialApproval, type ServerEditorialReview } from "./editorial-review.ts";
+import { isOfficialSourceReviewFresh } from "./source-freshness.ts";
+export { isOfficialSourceReviewFresh, MAX_OFFICIAL_SOURCE_AGE_DAYS } from "./source-freshness.ts";
 
 /**
  * Shared server-side source selection for the existing community knowledge.
@@ -27,6 +29,7 @@ const RIDA_HOSTS: Readonly<Record<string, string>> = Object.freeze({
   "rida-early-years-nursery-profile": "ridanursery.org.uk",
 });
 const ZAKARIA_HOST = "www.zakariamasjid.org.uk";
+
 const TABLIGH_HOSTS = new Set(["tablighi-jamaat.com", "cdn.tablighi-jamaat.com"]);
 const STOP_WORDS = new Set([
   "the", "and", "for", "are", "you", "what", "where", "when", "how", "can",
@@ -58,6 +61,11 @@ export function hasReviewedChatProvenance(doc: Candidate): boolean {
       !/^\d{4}-\d{2}-\d{2}$/.test(doc.lastCheckedAt ?? "")) return false;
   const date = new Date(doc.lastCheckedAt + "T00:00:00Z");
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== doc.lastCheckedAt) return false;
+  // Expire official local information after 90 calendar days. This is a
+  // conservative publication gate, not a claim that a page changed on day 91.
+  // Tabligh educational references are not local schedules/contact records.
+  if ((doc.provenance === "official-zakaria" || doc.provenance === "official-rida") &&
+      !isOfficialSourceReviewFresh(doc.lastCheckedAt)) return false;
   const ref = doc.sourceReference;
   if (!ref) return false;
   if (ref.kind === "text") {

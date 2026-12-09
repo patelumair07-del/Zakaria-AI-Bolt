@@ -2,9 +2,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { VERIFIED_ZAKARIA_KNOWLEDGE as records } from "../supabase/functions/_shared/zakaria-knowledge.ts";
-import { hasReviewedChatProvenance, rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, resolveKnowledgeSearchQuestion } from "../supabase/functions/_shared/knowledge-selection.ts";
+import { hasReviewedChatProvenance, rankReviewedChatKnowledge, fixedUnverifiedRidaAnswer, resolveKnowledgeSearchQuestion, isOfficialSourceReviewFresh, MAX_OFFICIAL_SOURCE_AGE_DAYS } from "../supabase/functions/_shared/knowledge-selection.ts";
 import { hasQualifiedEditorialApproval, hasRequiredEditorialApproval } from "../supabase/functions/_shared/editorial-review.ts";
 import { parseChatKnowledgeSources } from "../src/features/chat/source-validation.ts";
+import { hasValidProvenance } from "../src/zakaria-ai/knowledge/retrieval.ts";
 const boys="rida-boys-high-school-profile", girls="rida-girls-high-school-profile", nursery="rida-early-years-nursery-profile", directory="zakaria-rida-education-listing";
 const ids=(q,docs=records)=>rankReviewedChatKnowledge(q,docs).map(x=>x.doc.id);
 const boy=records.find(x=>x.id===boys);
@@ -14,6 +15,30 @@ const answerModeCopySource = await readFile(new URL("../src/features/interface-c
 let passed=0;
 function check(name,test){test();console.log("PASS "+name);passed++;}
 check("all existing curated records retain provenance eligibility",()=>assert.ok(records.every(hasReviewedChatProvenance)));
+check("official local source freshness window is exactly 90 calendar days",()=>{
+ const now=Date.parse("2026-12-09T12:00:00.000Z");
+ assert.equal(MAX_OFFICIAL_SOURCE_AGE_DAYS,90);
+ assert.equal(isOfficialSourceReviewFresh("2026-09-10",now),true);
+ assert.equal(isOfficialSourceReviewFresh("2026-09-09",now),false);
+ assert.equal(isOfficialSourceReviewFresh("2026-12-10",now),false);
+ assert.equal(isOfficialSourceReviewFresh("2026-02-31",now),false);
+ assert.equal(isOfficialSourceReviewFresh("2026-12-09",Number.NaN),false);
+});
+check("expired official school pages cannot enter model retrieval context",()=>{
+ assert.equal(hasReviewedChatProvenance({...boy,lastCheckedAt:"2020-01-01"}),false);
+ assert.deepEqual(ids("Rida Boys contact",[{...boy,lastCheckedAt:"2020-01-01"}]),[]);
+});
+check("fresh official local records remain retrievable before their review expiry",()=>{
+ assert.equal(hasReviewedChatProvenance({...boy,lastCheckedAt:"2026-12-09"}),true);
+ assert.equal(hasValidProvenance({...boy,lastCheckedAt:"2026-12-09"}),true);
+ assert.equal(hasValidProvenance({...boy,lastCheckedAt:"2020-01-01"}),false);
+});
+check("non-local Tabligh educational sources are not expired by the local-facts rule",()=>{
+ const tabligh=records.find(x=>x.category==="tabligh");
+ assert.ok(tabligh);
+ assert.equal(hasReviewedChatProvenance({...tabligh,lastCheckedAt:"2020-01-01"}),true);
+});
+
 check("boys contact selects boys only",()=>assert.deepEqual(ids("How do I contact Rida Boys High School?"),[boys]));
 check("girls admissions selects girls only",()=>assert.deepEqual(ids("Rida Girls admissions information"),[girls]));
 check("early years selects nursery only",()=>assert.deepEqual(ids("What does Rida Early Years Nursery provide?"),[nursery]));
