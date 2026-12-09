@@ -34,7 +34,7 @@ export const MAX_OFFICIAL_SOURCE_AGE_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function isOfficialSourceReviewFresh(lastCheckedAt: string, now = Date.now()): boolean {
-  if (typeof lastCheckedAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(lastCheckedAt)) return false;
+  if (typeof lastCheckedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(lastCheckedAt)) return false;
   const checked = new Date(lastCheckedAt + "T00:00:00Z");
   const current = new Date(new Date(now).toISOString().slice(0, 10) + "T00:00:00Z");
   if (!Number.isFinite(checked.getTime()) || checked.toISOString().slice(0, 10) !== lastCheckedAt ||
