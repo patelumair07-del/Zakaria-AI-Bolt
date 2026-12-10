@@ -31,6 +31,7 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
+  const [offset, setOffset] = useState(0);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -43,7 +44,7 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
         return;
       }
       setAccess("allowed");
-      const proposals = await listReviewProposals(session, 0);
+      const proposals = await listReviewProposals(session, offset);
       setItems(proposals);
     } catch (error) {
       // Fail closed: never leave stale proposal data visible after an access or
@@ -54,38 +55,15 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
     } finally {
       setLoading(false);
     }
-  }, [session]);
+  }, [session, offset]);
 
   useEffect(() => {
-    let active = true;
-    setAccess("checking");
     setItems([]);
     setNotes({});
     setDrafts({});
     setNotice("");
-    void (async () => {
-      try {
-        const permitted = await getReviewerAccess(session);
-        if (!active) return;
-        if (!permitted) {
-          setAccess("denied");
-          return;
-        }
-        setAccess("allowed");
-        setLoading(true);
-        const proposals = await listReviewProposals(session, 0);
-        if (active) setItems(proposals);
-      } catch (error) {
-        if (active) {
-          setAccess("error");
-          setNotice(error instanceof Error ? error.message : "The reviewer queue could not be loaded.");
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => { active = false; };
-  }, [session]);
+    void refresh();
+  }, [refresh]);
 
   const decide = async (proposal: ReviewProposal, decision: ReviewDecision) => {
     setBusyId(proposal.id);
@@ -127,8 +105,12 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
       {access === "allowed" && (
         <>
           <div className="reviewer-workspace-toolbar">
-            <p>{items.length} proposal{items.length === 1 ? "" : "s"} on the latest page (maximum 50).</p>
-            <button type="button" onClick={() => void refresh()} disabled={loading || busyId !== null}>Refresh queue</button>
+            <p>Showing proposals {items.length ? offset + 1 : 0}–{offset + items.length} · page size 50</p>
+            <div className="reviewer-workspace-pagination">
+              <button type="button" onClick={() => setOffset((current) => Math.max(0, current - 50))} disabled={loading || busyId !== null || offset === 0}>Previous</button>
+              <button type="button" onClick={() => setOffset((current) => current + 50)} disabled={loading || busyId !== null || items.length < 50}>Next</button>
+              <button type="button" onClick={() => void refresh()} disabled={loading || busyId !== null}>Refresh</button>
+            </div>
           </div>
           {loading && <p role="status">Loading private proposals…</p>}
           {!loading && items.length === 0 && <p>No proposals are currently available on this page.</p>}
