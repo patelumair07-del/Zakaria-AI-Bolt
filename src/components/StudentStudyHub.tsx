@@ -507,10 +507,12 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
           )}
           <p className="v150-study-hint">Reminders stay in this open page only. They are not added to AI questions, saved to browser storage or uploaded.</p>
           <button type="button" className="v150-reset-btn" onClick={() => {
-            setCompleted([false, false, false]); setReference("");
+            setCompleted([false, false, false]);
+            updateCourse("journeyCompleted", journey.map(() => false));
+            setReference("");
             updateCourse("hifzPortions",{sabaq:"",sabqi:"",manzil:""});
             restartReview();
-            setNotice("Session checklist, portion reminders and self-review cleared.");
+            setNotice("Session checklist, learning route, portion reminders and self-review cleared.");
           }}>Clear this session</button>
           </section>
 
