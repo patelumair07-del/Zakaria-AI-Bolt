@@ -44,6 +44,8 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
       if (!permitted) {
         setAccess("denied");
         setItems([]);
+        setNotes({});
+        setDrafts({});
         return;
       }
       setAccess("allowed");
@@ -55,6 +57,8 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
       if (generation === requestGeneration.current) {
         setAccess("error");
         setItems([]);
+        setNotes({});
+        setDrafts({});
         setNotice(error instanceof Error ? error.message : "The reviewer queue could not be loaded.");
       }
     } finally {
@@ -79,6 +83,7 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
       setItems([]);
       setNotes({});
       setDrafts({});
+      setBusyId(null);
       setNotice("Private reviewer data was cleared when leaving the page.");
       setLoading(false);
     };
@@ -99,32 +104,44 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
   }, [refresh]);
 
   const decide = async (proposal: ReviewProposal, decision: ReviewDecision) => {
+    const generation = requestGeneration.current;
     setBusyId(proposal.id);
     setNotice("");
     try {
       await recordReviewDecision(session, proposal.id, decision, notes[proposal.id] ?? "");
+      // A page exit or session invalidation must prevent an old action from
+      // repopulating private UI after the lifecycle handler has cleared it.
+      if (generation !== requestGeneration.current) return;
+      setBusyId(null);
       setNotice("Decision recorded in the private review history. This does not publish or approve lesson content.");
       await refresh();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "The decision could not be recorded.");
+      if (generation === requestGeneration.current) {
+        setNotice(error instanceof Error ? error.message : "The decision could not be recorded.");
+      }
     } finally {
-      setBusyId(null);
+      if (generation === requestGeneration.current) setBusyId(null);
     }
   };
 
   const saveDraft = async (proposal: ReviewProposal) => {
+    const generation = requestGeneration.current;
     const draft = drafts[proposal.id] ?? { wording: "", rationale: "" };
     setBusyId(proposal.id);
     setNotice("");
     try {
       await submitEditorialDraft(session, proposal.id, draft.wording, draft.rationale);
+      if (generation !== requestGeneration.current) return;
       setDrafts((current) => ({ ...current, [proposal.id]: { wording: "", rationale: "" } }));
+      setBusyId(null);
       setNotice("Editorial suggestion saved privately. It has not changed the answer or published any content.");
       await refresh();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "The editorial suggestion could not be saved.");
+      if (generation === requestGeneration.current) {
+        setNotice(error instanceof Error ? error.message : "The editorial suggestion could not be saved.");
+      }
     } finally {
-      setBusyId(null);
+      if (generation === requestGeneration.current) setBusyId(null);
     }
   };
 
