@@ -773,7 +773,7 @@ Deno.serve(async (req: Request) => {
     Boolean(parseQuranRef(message)) || inspectQuranReferenceIssue(message, isValidQuranRef) !== null;
   if (sourceOnlyRequest && !hasNumberedScripture) {
     return jsonResponse({
-      content: fixedSourceReferenceRequestAnswer(sourceOnlyRequest),
+      content: fixedSourceReferenceRequestAnswer(sourceOnlyRequest, message),
       mode: "source-unavailable",
     }, 200);
   }
