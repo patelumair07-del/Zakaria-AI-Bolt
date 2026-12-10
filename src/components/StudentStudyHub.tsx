@@ -7,11 +7,11 @@ import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfR
 import { getStudyTopicGuideNavigation, getStudyTopicGuides } from "../features/student/topic-guides";
 
 type CourseSession = {
- completed:boolean[]; journeyCompleted:boolean[]; topicGuideChecks:Record<string,boolean[]>; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
+ completed:boolean[]; journeyCompleted:boolean[]; topicGuideChecks:Record<string,boolean[]>; recallQuestionDraft:string; recallAnswerDraft:string; recallCard:{question:string;answer:string}|null; recallRevealed:boolean; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
  flashcardVisible:boolean; cardIndex:number; cardDecisions:(ReviewDecision|null)[]; reviewFinished:boolean;
 };
 function emptyCourse(track:StudentTrack):CourseSession{
- return {completed:[false,false,false],journeyCompleted:getLearningJourney(track).map(()=>false),topicGuideChecks:{},reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:getSelfReviewCards(track).map(()=>null),reviewFinished:false};
+ return {completed:[false,false,false],journeyCompleted:getLearningJourney(track).map(()=>false),topicGuideChecks:{},recallQuestionDraft:"",recallAnswerDraft:"",recallCard:null,recallRevealed:false,reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:getSelfReviewCards(track).map(()=>null),reviewFinished:false};
 }
 function initialCourses():Record<StudentTrack,CourseSession>{
  return {hifz:emptyCourse("hifz"),alim:emptyCourse("alim"),sanatayn:emptyCourse("sanatayn"),foundations:emptyCourse("foundations")};
@@ -42,7 +42,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const [notice,setNotice]=useState("");
   const [pendingBackup,setPendingBackup]=useState<ParsedStudyProgressBackup|null>(null);
   const backupInputRef=useRef<HTMLInputElement>(null);
-  const {completed,journeyCompleted,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
+  const {completed,journeyCompleted,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished,recallQuestionDraft,recallAnswerDraft,recallCard,recallRevealed}=courses[track];
   const updateCourse=<K extends keyof CourseSession,>(field:K,action:SetStateAction<CourseSession[K]>)=>{
     setCourses(previous=>{
       const course=previous[track];
@@ -525,7 +525,11 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
             setReference("");
             updateCourse("hifzPortions",{sabaq:"",sabqi:"",manzil:""});
             restartReview();
-            setNotice("Session checklist, learning route, portion reminders and self-review cleared.");
+            updateCourse("recallQuestionDraft","");
+            updateCourse("recallAnswerDraft","");
+            updateCourse("recallCard",null);
+            updateCourse("recallRevealed",false);
+            setNotice("Session checklist, learning route, portion reminders, self-review and recall card cleared.");
           }}>Clear this session</button>
           </section>
 
@@ -560,6 +564,23 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
           <p className="v150-study-hint" role="status">{morePracticeCount > 0
             ? `${morePracticeCount} topic${morePracticeCount === 1 ? "" : "s"} marked for more practice. You'll revisit these after unseen cards.`
             : "Reveal each card and choose how confident you feel. These are study prompts, not graded religious answers."}</p>
+          <section className="v172-active-recall" aria-labelledby="v172-active-recall-title">
+            <h4 id="v172-active-recall-title">Build your own recall card</h4>
+            <p>Write a question and answer from your teacher-assigned material, then test yourself before revealing the answer. Zakaria AI does not verify the content.</p>
+            <label htmlFor="v172-recall-question">Your question</label>
+            <input id="v172-recall-question" type="text" maxLength={160} autoComplete="off" value={recallQuestionDraft} onChange={event=>updateCourse("recallQuestionDraft",event.target.value)} placeholder="What do I need to remember?" />
+            <label htmlFor="v172-recall-answer">Your answer</label>
+            <textarea id="v172-recall-answer" maxLength={600} rows={4} value={recallAnswerDraft} onChange={event=>updateCourse("recallAnswerDraft",event.target.value)} placeholder="Write the answer from your assigned source or lesson..." />
+            <button type="button" disabled={!recallQuestionDraft.trim()||!recallAnswerDraft.trim()} onClick={()=>{updateCourse("recallCard",{question:recallQuestionDraft.trim(),answer:recallAnswerDraft.trim()});updateCourse("recallQuestionDraft","");updateCourse("recallAnswerDraft","");updateCourse("recallRevealed",false);}}>Save card for this session</button>
+            {recallCard && <div className="v172-recall-card" aria-live="polite">
+              <p className="full-page-kicker">YOUR RECALL CARD</p>
+              <p className="v172-recall-question">{recallCard.question}</p>
+              <button type="button" aria-expanded={recallRevealed} onClick={()=>updateCourse("recallRevealed",!recallRevealed)}>{recallRevealed?"Hide answer":"Reveal answer"}</button>
+              {recallRevealed && <p className="v172-recall-answer">{recallCard.answer}</p>}
+              <button type="button" className="v172-recall-clear" onClick={()=>{updateCourse("recallCard",null);updateCourse("recallRevealed",false);}}>Delete this card</button>
+            </div>}
+            <p className="v150-study-hint">Question and answer stay in this open session only. They are not saved to your browser, included in backups, uploaded or sent to AI. Clear this session or leave the page to erase them.</p>
+          </section>
         </section>
       </div>
 
