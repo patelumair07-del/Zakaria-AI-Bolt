@@ -568,10 +568,12 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
             <h4 id="v172-active-recall-title">Build your own recall card</h4>
             <p>Write a question and answer from your teacher-assigned material, then test yourself before revealing the answer. Zakaria AI does not verify the content.</p>
             <label htmlFor="v172-recall-question">Your question</label>
-            <input id="v172-recall-question" type="text" maxLength={160} autoComplete="off" value={recallQuestionDraft} onChange={event=>updateCourse("recallQuestionDraft",event.target.value)} placeholder="What do I need to remember?" />
+            <input id="v172-recall-question" type="text" required maxLength={160} autoComplete="off" aria-describedby="v172-recall-privacy" value={recallQuestionDraft} onChange={event=>updateCourse("recallQuestionDraft",event.target.value)} placeholder="What do I need to remember?" />
+            <span className="v172-recall-count" aria-live="polite">{recallQuestionDraft.length} / 160 characters</span>
             <label htmlFor="v172-recall-answer">Your answer</label>
-            <textarea id="v172-recall-answer" maxLength={600} rows={4} value={recallAnswerDraft} onChange={event=>updateCourse("recallAnswerDraft",event.target.value)} placeholder="Write the answer from your assigned source or lesson..." />
-            <button type="button" disabled={!recallQuestionDraft.trim()||!recallAnswerDraft.trim()} onClick={()=>{updateCourse("recallCard",{question:recallQuestionDraft.trim(),answer:recallAnswerDraft.trim()});updateCourse("recallQuestionDraft","");updateCourse("recallAnswerDraft","");updateCourse("recallRevealed",false);}}>Save card for this session</button>
+            <textarea id="v172-recall-answer" required maxLength={600} rows={4} aria-describedby="v172-recall-privacy" value={recallAnswerDraft} onChange={event=>updateCourse("recallAnswerDraft",event.target.value)} placeholder="Write the answer from your assigned source or lesson..." />
+            <span className="v172-recall-count" aria-live="polite">{recallAnswerDraft.length} / 600 characters</span>
+            <button type="button" disabled={!recallQuestionDraft.trim()||!recallAnswerDraft.trim()} onClick={()=>{updateCourse("recallCard",{question:recallQuestionDraft.trim(),answer:recallAnswerDraft.trim()});updateCourse("recallQuestionDraft","");updateCourse("recallAnswerDraft","");updateCourse("recallRevealed",false);}}>{recallCard?"Replace current card":"Save card for this session"}</button>
             {recallCard && <div className="v172-recall-card" aria-live="polite">
               <p className="full-page-kicker">YOUR RECALL CARD</p>
               <p className="v172-recall-question">{recallCard.question}</p>
@@ -579,7 +581,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
               {recallRevealed && <p className="v172-recall-answer">{recallCard.answer}</p>}
               <button type="button" className="v172-recall-clear" onClick={()=>{updateCourse("recallCard",null);updateCourse("recallRevealed",false);}}>Delete this card</button>
             </div>}
-            <p className="v150-study-hint">Question and answer stay in this open session only. They are not saved to your browser, included in backups, uploaded or sent to AI. Clear this session or leave the page to erase them.</p>
+            <p id="v172-recall-privacy" className="v150-study-hint">Question and answer stay in this open session only. They are not saved to your browser, included in backups, uploaded or sent to AI. Clear this session or leave the page to erase them. Saving another card replaces the current one.</p>
           </section>
         </section>
       </div>
