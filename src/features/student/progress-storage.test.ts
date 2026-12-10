@@ -83,7 +83,9 @@ describe("device-only study progress storage boundaries", () => {
     disguised[Symbol.iterator] = function* () { yield true; yield false; yield true; };
     expect(normalizePracticeChecks({ ...checks(), hifz: disguised })).toBeNull();
 
-    const inheritedIndex = Object.assign(Object.create({ 1: false }), [true, , true]) as boolean[];
+    const inheritedIndex = [true, , true] as boolean[];
+    Object.setPrototypeOf(inheritedIndex, Object.assign(Object.create(Array.prototype), { 1: false }));
+    expect(Array.isArray(inheritedIndex)).toBe(true);
     expect(normalizePracticeChecks({ ...checks(), hifz: inheritedIndex })).toBeNull();
   });
 
