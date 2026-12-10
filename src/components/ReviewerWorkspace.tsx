@@ -36,6 +36,13 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
 
   const refresh = useCallback(async () => {
     const generation = ++requestGeneration.current;
+    // Re-check access before showing any previously fetched private excerpts.
+    // A manual refresh must not leave a stale queue visible while permission
+    // is being revalidated or if that revalidation ultimately fails.
+    setAccess("checking");
+    setItems([]);
+    setNotes({});
+    setDrafts({});
     setLoading(true);
     setNotice("");
     try {
