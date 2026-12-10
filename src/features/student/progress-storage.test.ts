@@ -66,6 +66,16 @@ describe("device-only study progress storage boundaries", () => {
     expect(normalizePracticeChecks({ ...checks(), hifz: [true, 1, false] })).toBeNull();
   });
 
+  it("rejects checklist fields inherited from an untrusted custom prototype", () => {
+    const inherited = Object.create({ hifz: [true, false, true] }) as Record<string, unknown>;
+    inherited.alim = [false, true, false];
+    inherited.sanatayn = [true, true, false];
+    inherited.foundations = [false, false, true];
+    inherited.extra = [false, false, false];
+    expect(Object.keys(inherited)).toHaveLength(4);
+    expect(normalizePracticeChecks(inherited)).toBeNull();
+  });
+
   it("serializes and parses only the versioned consent-bearing record", () => {
     const raw = serializePracticeProgress(checks(), timestamp);
     expect(parsePracticeProgress(raw)).toEqual({
