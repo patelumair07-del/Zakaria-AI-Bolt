@@ -74,14 +74,30 @@ function boundedText(value: unknown, minimum: number, maximum: number): value is
 
 /** Runtime validation for imported or otherwise untrusted guide-shaped values. */
 export function isStudyTopicGuide(value: unknown): value is StudyTopicGuide {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const guide = value as Partial<StudyTopicGuide>;
-  const validTrack = STUDENT_TRACKS.some(track => track.id === guide.track);
-  return boundedText(guide.id, 3, 80) && validTrack &&
-    boundedText(guide.title, 9, 120) && boundedText(guide.outcome, 21, 300) &&
-    Array.isArray(guide.steps) && guide.steps.length === 3 &&
-    Array.from(guide.steps).every(step => boundedText(step, 11, 400)) &&
-    boundedText(guide.teacherQuestion, 21, 300) &&
-    boundedText(guide.sourceBoundary, 41, 500) &&
-    boundedText(guide.chatPrompt, 51, 500);
+  try {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const guide = value as Partial<StudyTopicGuide>;
+    // A guide must carry its own fields; prototype inheritance is not a valid
+    // substitute for imported data and can otherwise disguise missing fields.
+    const required = ["id", "track", "title", "outcome", "steps", "teacherQuestion", "sourceBoundary", "chatPrompt"] as const;
+    if (required.some(key => !Object.prototype.hasOwnProperty.call(guide, key))) return false;
+    const validTrack = STUDENT_TRACKS.some(track => track.id === guide.track);
+    if (!boundedText(guide.id, 3, 80) || !validTrack ||
+        !boundedText(guide.title, 9, 120) || !boundedText(guide.outcome, 21, 300) ||
+        !Array.isArray(guide.steps) || guide.steps.length !== 3 ||
+        !boundedText(guide.teacherQuestion, 21, 300) ||
+        !boundedText(guide.sourceBoundary, 41, 500) ||
+        !boundedText(guide.chatPrompt, 51, 500)) return false;
+
+    // Check indexed own properties directly. Array.from() would invoke a
+    // caller-controlled iterator, which could conceal sparse or inherited slots.
+    for (let index = 0; index < 3; index += 1) {
+      if (!Object.prototype.hasOwnProperty.call(guide.steps, index) ||
+          !boundedText(guide.steps[index], 11, 400)) return false;
+    }
+    return true;
+  } catch {
+    // Malformed accessors/proxies are invalid input, not a reason to crash UI.
+    return false;
+  }
 }
