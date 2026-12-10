@@ -104,6 +104,9 @@ check("topic workbench selector, source boundary and prepared-chat action are re
 check("topic selection stays in session state and resets on course change",()=>{assert.match(view,/useState\("hifz-sabaq"\)/);assert.match(view,/setTopicGuideId\(getStudyTopicGuides\(next\)\[0\]\.id\)/);assert.doesNotMatch(view,/topicGuideId.*localStorage|savePracticeProgress\([^)]*topicGuideId/);});
 check("topic workbench styles are loaded by the React entry point",()=>assert.match(main,/v168-topic-workbench\.css/));
 
+
+check("clearing a study session also resets every temporary learning-route stage",()=>{const clear=view.slice(view.indexOf('className="v150-reset-btn"'),view.indexOf('className="v150-study-panel"'));assert.match(clear,/setCompleted\(\[false, false, false\]\)/);assert.match(clear,/updateCourse\("journeyCompleted", journey\.map\(\(\) => false\)\)/);assert.match(clear,/learning route, portion reminders and self-review cleared/);});
+
 let passed=0;
 for(const t of checks){t.action(); console.log("PASS v150 "+(++passed)+": "+t.title)}
 console.log("v150 Islamic Student Study Hub: "+passed+"/"+checks.length+" passed; local only, no AI provider call.");
