@@ -47,6 +47,10 @@ describe("student topic guides", () => {
     expect(isStudyTopicGuide(guide)).toBe(true);
     expect(isStudyTopicGuide(null)).toBe(false);
     expect(isStudyTopicGuide({...guide, steps:["only one"]})).toBe(false);
+    const sparseSteps = new Array(3);
+    sparseSteps[0] = guide.steps[0];
+    sparseSteps[2] = guide.steps[2];
+    expect(isStudyTopicGuide({...guide, steps:sparseSteps})).toBe(false);
     expect(isStudyTopicGuide({...guide, chatPrompt:"x".repeat(501)})).toBe(false);
   });
 
