@@ -54,6 +54,28 @@ describe("student topic guides", () => {
     expect(isStudyTopicGuide({...guide, chatPrompt:"x".repeat(501)})).toBe(false);
   });
 
+  it("rejects inherited fields, sparse arrays with deceptive iterators and throwing accessors", () => {
+    const guide = getStudyTopicGuides("hifz")[0];
+    const inherited = Object.create(guide) as object;
+    expect(isStudyTopicGuide(inherited)).toBe(false);
+
+    const deceptiveSteps = new Array(3) as string[];
+    deceptiveSteps[0] = guide.steps[0];
+    deceptiveSteps[2] = guide.steps[2];
+    Object.defineProperty(deceptiveSteps, Symbol.iterator, {
+      value: function* () {
+        yield guide.steps[0];
+        yield guide.steps[1];
+        yield guide.steps[2];
+      },
+    });
+    expect(isStudyTopicGuide({...guide, steps: deceptiveSteps as unknown as [string, string, string]})).toBe(false);
+
+    const throwing = {...guide};
+    Object.defineProperty(throwing, "title", { get() { throw new Error("untrusted accessor"); } });
+    expect(isStudyTopicGuide(throwing)).toBe(false);
+  });
+
   it("provides bounded previous/next browsing without crossing learner tracks", () => {
     const guides = getStudyTopicGuides("hifz");
     expect(getStudyTopicGuideNavigation("hifz", guides[0].id)).toEqual({
