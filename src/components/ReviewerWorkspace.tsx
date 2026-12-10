@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import type { AuthSession } from "../features/account-api";
 import {
   getReviewerAccess,
@@ -32,12 +33,15 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const [offset, setOffset] = useState(0);
+  const requestGeneration = useRef(0);
 
   const refresh = useCallback(async () => {
+    const generation = ++requestGeneration.current;
     setLoading(true);
     setNotice("");
     try {
       const permitted = await getReviewerAccess(session);
+      if (generation !== requestGeneration.current) return;
       if (!permitted) {
         setAccess("denied");
         setItems([]);
@@ -45,15 +49,17 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
       }
       setAccess("allowed");
       const proposals = await listReviewProposals(session, offset);
-      setItems(proposals);
+      if (generation === requestGeneration.current) setItems(proposals);
     } catch (error) {
       // Fail closed: never leave stale proposal data visible after an access or
       // queue refresh failure.
-      setAccess("error");
-      setItems([]);
-      setNotice(error instanceof Error ? error.message : "The reviewer queue could not be loaded.");
+      if (generation === requestGeneration.current) {
+        setAccess("error");
+        setItems([]);
+        setNotice(error instanceof Error ? error.message : "The reviewer queue could not be loaded.");
+      }
     } finally {
-      setLoading(false);
+      if (generation === requestGeneration.current) setLoading(false);
     }
   }, [session, offset]);
 
@@ -64,6 +70,24 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
     setNotice("");
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    const detachLifecycle = attachPrivatePageLifecycle(window, () => {
+      // Reviewer-submitted excerpts and drafts may contain sensitive details.
+      // Invalidate pending responses before clearing all in-memory queue data.
+      requestGeneration.current += 1;
+      setAccess("checking");
+      setItems([]);
+      setNotes({});
+      setDrafts({});
+      setNotice("Private reviewer data cleared when leaving this page. Reopen My Account to load it again.");
+      setLoading(false);
+    });
+    return () => {
+      requestGeneration.current += 1;
+      detachLifecycle();
+    };
+  }, []);
 
   const decide = async (proposal: ReviewProposal, decision: ReviewDecision) => {
     setBusyId(proposal.id);
