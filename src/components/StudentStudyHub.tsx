@@ -7,11 +7,11 @@ import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfR
 import { getStudyTopicGuideNavigation, getStudyTopicGuides } from "../features/student/topic-guides";
 
 type CourseSession = {
- completed:boolean[]; journeyCompleted:boolean[]; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
+ completed:boolean[]; journeyCompleted:boolean[]; topicGuideChecks:Record<string,boolean[]>; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
  flashcardVisible:boolean; cardIndex:number; cardDecisions:(ReviewDecision|null)[]; reviewFinished:boolean;
 };
 function emptyCourse(track:StudentTrack):CourseSession{
- return {completed:[false,false,false],journeyCompleted:getLearningJourney(track).map(()=>false),reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:getSelfReviewCards(track).map(()=>null),reviewFinished:false};
+ return {completed:[false,false,false],journeyCompleted:getLearningJourney(track).map(()=>false),topicGuideChecks:{},reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:getSelfReviewCards(track).map(()=>null),reviewFinished:false};
 }
 function initialCourses():Record<StudentTrack,CourseSession>{
  return {hifz:emptyCourse("hifz"),alim:emptyCourse("alim"),sanatayn:emptyCourse("sanatayn"),foundations:emptyCourse("foundations")};
@@ -226,6 +226,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const topicGuides = getStudyTopicGuides(track);
   const selectedTopicGuide = topicGuides.find(guide=>guide.id===topicGuideId) ?? topicGuides[0];
   const topicNavigation = getStudyTopicGuideNavigation(track, selectedTopicGuide.id);
+  const selectedGuideChecks = courses[track].topicGuideChecks[selectedTopicGuide.id] ?? [false, false, false];
   const nextJourneyIndex = nextLearningJourneyStage(journeyCompleted);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
@@ -419,15 +420,26 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
             </div>
           </div>
           <p className="v168-topic-outcome">{selectedTopicGuide.outcome}</p>
-          <h5>Work through it</h5>
-          <ol>{selectedTopicGuide.steps.map((step,index)=><li key={index}>{step}</li>)}</ol>
+          <div className="v171-guide-practice-heading">
+            <h5>Work through it</h5>
+            <p role="status" aria-live="polite">{selectedGuideChecks.filter(Boolean).length} of 3 steps completed in this session</p>
+          </div>
+          <ol className="v171-guide-practice-steps">{selectedTopicGuide.steps.map((step,index)=>(
+            <li key={index}>
+              <label>
+                <input type="checkbox" checked={selectedGuideChecks[index]} onChange={event=>updateCourse("topicGuideChecks",previous=>({...previous,[selectedTopicGuide.id]:selectedTopicGuide.steps.map((_,stepIndex)=>stepIndex===index?event.target.checked:(previous[selectedTopicGuide.id]?.[stepIndex]??false))}))} />
+                <span>{step}</span>
+              </label>
+            </li>
+          ))}</ol>
+          {selectedGuideChecks.some(Boolean) && <button type="button" onClick={()=>updateCourse("topicGuideChecks",previous=>({...previous,[selectedTopicGuide.id]:[false,false,false]}))}>Reset this guide checklist</button>}
           <div className="v168-topic-teacher">
             <strong>Question for your teacher</strong>
             <p>{selectedTopicGuide.teacherQuestion}</p>
           </div>
           <p className="v168-topic-boundary"><strong>Source boundary:</strong> {selectedTopicGuide.sourceBoundary}</p>
           <button type="button" onClick={()=>onPrepareChat(selectedTopicGuide.chatPrompt)}>Prepare this topic in Ask Zakaria AI <span aria-hidden="true">→</span></button>
-          <p className="v168-topic-privacy">Only the fixed study prompt is prepared. Your notes, selected source and private reminders are not sent. Review the prompt in chat before deciding whether to send it.</p>
+          <p className="v168-topic-privacy">Guide checkmarks stay in this open session only. They are not saved, uploaded or sent to AI. Only the fixed study prompt is prepared; review it in chat before deciding whether to send it.</p>
         </article>
       </section>
       <section className="v167-study-resources" aria-labelledby="v167-study-resources-title">
@@ -509,6 +521,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
           <button type="button" className="v150-reset-btn" onClick={() => {
             setCompleted([false, false, false]);
             updateCourse("journeyCompleted", journey.map(() => false));
+            updateCourse("topicGuideChecks", {});
             setReference("");
             updateCourse("hifzPortions",{sabaq:"",sabqi:"",manzil:""});
             restartReview();
