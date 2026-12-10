@@ -78,6 +78,15 @@ describe("device-only study progress storage boundaries", () => {
     expect(readPracticeProgress(storage, accountA)).toBeNull();
   });
 
+  it("rejects custom iterators that disguise missing checklist indices", () => {
+    const disguised = new Array(3) as boolean[] & { [Symbol.iterator]: () => Iterator<boolean> };
+    disguised[Symbol.iterator] = function* () { yield true; yield false; yield true; };
+    expect(normalizePracticeChecks({ ...checks(), hifz: disguised })).toBeNull();
+
+    const inheritedIndex = Object.assign(Object.create({ 1: false }), [true, , true]) as boolean[];
+    expect(normalizePracticeChecks({ ...checks(), hifz: inheritedIndex })).toBeNull();
+  });
+
   it("rejects checklist fields inherited from an untrusted custom prototype", () => {
     const inherited = Object.create({ hifz: [true, false, true] }) as Record<string, unknown>;
     inherited.alim = [false, true, false];
