@@ -58,10 +58,18 @@ const harness=String.raw`<script>
   if(!await wait(()=>find("Resume")&&status.textContent.includes("Paused"))){end("fail","pause");return}
   const paused=clock.textContent.trim();await new Promise(r=>setTimeout(r,1100));
   if(clock.textContent.trim()!==paused){end("fail","paused-clock-advanced");return}
-  find("Resume").click();
+  const duplicatePauseStartedAt=performance.now();find("Resume").click();
   if(!await wait(()=>find("Pause")&&status.textContent.includes("Focus running"))){end("fail","resume");return}
-  Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));
+  await new Promise(r=>setTimeout(r,1500));
+  Object.defineProperty(document,"hidden",{configurable:true,value:true});
+  // Duplicate lifecycle notifications can be batched with route deactivation.
+  // They must consume one start timestamp only, never add elapsed time twice.
+  document.dispatchEvent(new Event("visibilitychange"));document.dispatchEvent(new Event("visibilitychange"));
   if(!await wait(()=>find("Resume")&&status.textContent.includes("Paused"))){end("fail","hidden-tab-pause");return}
+  const [pausedMinutes,pausedSeconds]=clock.textContent.trim().split(":").map(Number);
+  const elapsedFromClock=300000-(pausedMinutes*60000+pausedSeconds*1000);
+  const observedElapsed=performance.now()-duplicatePauseStartedAt;
+  if(Math.abs(elapsedFromClock-observedElapsed)>1100){end("fail","duplicate-pause-counted-twice");return}
   Object.defineProperty(document,"hidden",{configurable:true,value:false});find("Reset").click();
   if(!await wait(()=>clock.textContent.trim()==="05:00"&&status.textContent.includes("Ready when you are"))){end("fail","reset");return}
   const topicSelect=document.querySelector("#v168-topic-select");
@@ -93,7 +101,7 @@ const harness=String.raw`<script>
   const after=JSON.stringify(storageState());
   if(after!==before){const b=JSON.parse(before),a=JSON.parse(after),changed=[];for(const area of ["localStorage","sessionStorage"]){for(const key of new Set([...Object.keys(b[area]),...Object.keys(a[area])]))if(b[area][key]!==a[area][key])changed.push(area+":"+key)}end("fail","storage-mutated:"+changed.join(","));return}
   if(!bar||bar.getAttribute("aria-valuemin")!=="0"||bar.getAttribute("aria-valuemax")!=="100"||clock.getAttribute("aria-live")!=="off"||!status){end("fail","accessibility-semantics");return}
-  end("pass","journey-render;four-stages;first-stage;next-stage-action;course-isolation;per-course-progress-preserved;topic-next-navigation;topic-previous-navigation;topic-first-boundary;duration;countdown;pause;resume;hidden-tab-pause;reset;storage-unchanged;accessibility");
+  end("pass","journey-render;four-stages;first-stage;next-stage-action;course-isolation;per-course-progress-preserved;topic-next-navigation;topic-previous-navigation;topic-first-boundary;duration;countdown;pause;resume;hidden-tab-pause;duplicate-pause-idempotence;reset;storage-unchanged;accessibility");
  }
  run().catch(e=>end("fail","harness:"+e.message));
 })();
