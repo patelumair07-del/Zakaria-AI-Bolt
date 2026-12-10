@@ -46,7 +46,10 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
       const proposals = await listReviewProposals(session, 0);
       setItems(proposals);
     } catch (error) {
-      setAccess((current) => current === "checking" ? "error" : current);
+      // Fail closed: never leave stale proposal data visible after an access or
+      // queue refresh failure.
+      setAccess("error");
+      setItems([]);
       setNotice(error instanceof Error ? error.message : "The reviewer queue could not be loaded.");
     } finally {
       setLoading(false);
