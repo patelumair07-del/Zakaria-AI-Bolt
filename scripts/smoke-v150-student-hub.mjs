@@ -112,6 +112,13 @@ check("topic guide checklists are independent per guide and per course",()=>{ass
 check("topic guide checklist can be reset without changing other study data",()=>{assert.match(view,/Reset this guide checklist/);assert.match(view,/\[false,false,false\]/);});
 check("topic guide checkmarks remain session-only and outside backups or AI prompts",()=>{assert.match(view,/Guide checkmarks stay in this open session only/);assert.match(view,/updateCourse\("topicGuideChecks", \{\}\)/);assert.doesNotMatch(view,/savePracticeProgress\([^)]*topicGuideChecks|buildStudentStudyPrompt\([^)]*topicGuideChecks/);});
 
+check("active recall card builder uses bounded question and answer inputs",()=>{assert.match(view,/maxLength=\{160\}/);assert.match(view,/maxLength=\{600\}/);assert.match(view,/Build your own recall card/);});
+check("active recall answer stays hidden until the student reveals it",()=>{assert.match(view,/aria-expanded=\{recallRevealed\}/);assert.match(view,/recallRevealed && <p className="v172-recall-answer">/);assert.match(view,/Reveal answer/);});
+check("active recall cards are isolated per course and session-only",()=>{assert.match(view,/recallCard:\{question:string;answer:string\}\|null/);assert.match(view,/recallQuestionDraft:"",recallAnswerDraft:"",recallCard:null,recallRevealed:false/);assert.match(view,/not saved to your browser, included in backups, uploaded or sent to AI/);});
+check("active recall content is erased by Clear this session",()=>{const clear=view.slice(view.indexOf('className="v150-reset-btn"'),view.indexOf('className="v150-study-panel"'));for(const token of ['updateCourse("recallQuestionDraft","")','updateCourse("recallAnswerDraft","")','updateCourse("recallCard",null)','updateCourse("recallRevealed",false)'])assert.ok(clear.includes(token),token);});
+check("active recall card can be deleted without changing saved checkmarks",()=>{assert.match(view,/Delete this card/);assert.match(view,/updateCourse\("recallCard",null\)/);assert.doesNotMatch(view,/savePracticeProgress\([^)]*recallCard|createStudyProgressBackup\([^)]*recallCard/);});
+check("active recall stylesheet is loaded and includes keyboard and forest theme states",()=>{assert.match(main,/v172-active-recall\.css/);const style=read("src/styles/v172-active-recall.css");assert.match(style,/focus-visible/);assert.match(style,/data-zakaria-theme="forest"/);});
+
 let passed=0;
 for(const t of checks){t.action(); console.log("PASS v150 "+(++passed)+": "+t.title)}
 console.log("v150 Islamic Student Study Hub: "+passed+"/"+checks.length+" passed; local only, no AI provider call.");
