@@ -113,6 +113,19 @@ check("ordinary explanation requests are not misclassified as exact quotation re
   assert.equal(needsExactSourceInsteadOfGeneratedQuote("Explain patience in Islam"), null);
   assert.equal(needsExactSourceInsteadOfGeneratedQuote("What does the Qur'an teach about patience?"), null);
 });
+check("Urdu topic-based Qur'an quotation requests are stopped before generation", () => {
+  assert.equal(needsExactSourceInsteadOfGeneratedQuote("قرآن کی کوئی آیت بتائیں"), "quran");
+});
+check("Urdu topic-based hadith quotation requests are stopped before generation", () => {
+  assert.equal(needsExactSourceInsteadOfGeneratedQuote("صبر کے بارے میں کوئی حدیث سنائیں"), "hadith");
+});
+check("Arabic-script quotation requests are stopped before generation", () => {
+  assert.equal(needsExactSourceInsteadOfGeneratedQuote("أعطني آية من القرآن"), "quran");
+  assert.equal(needsExactSourceInsteadOfGeneratedQuote("اذكر حديثا عن الصبر"), "hadith");
+});
+check("Urdu general explanation is not misclassified as a quotation request", () => {
+  assert.equal(needsExactSourceInsteadOfGeneratedQuote("قرآن میں صبر کا مطلب کیا ہے؟"), null);
+});
 check("mixed numbered Qur'an and hadith requests are rejected rather than silently dropping one source", () => {
   assert.equal(hasMixedNumberedScriptureRequest("Show Qur'an 2:255 and Sahih al-Bukhari 1", (s, a) => s === 2 && a <= 286), true);
 });
