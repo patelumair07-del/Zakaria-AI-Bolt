@@ -103,6 +103,11 @@ check("client-supplied conversation history cannot spoof privileged assistant ro
 });
 
 
+check("mixed topic-based Qur'an and hadith quotation requests are routed as mixed", () => {
+  assert.equal(needsExactSourceInsteadOfGeneratedQuote("Quote a Qur'an verse and a hadith about patience"), "both");
+  assert.equal(needsExactSourceInsteadOfGeneratedQuote("قرآن کی آیت اور حدیث بتائیں"), "both");
+  assert.equal(needsExactSourceInsteadOfGeneratedQuote("أعطني آية وحديثا عن الصبر"), "both");
+});
 check("topic-based exact Qur'an quotation is stopped before generation", () => {
   assert.equal(needsExactSourceInsteadOfGeneratedQuote("Quote a Qur'an verse about patience"), "quran");
 });
@@ -132,6 +137,14 @@ check("mixed numbered Qur'an and hadith requests are rejected rather than silent
 check("a single numbered scripture source is not classified as a mixed request", () => {
   assert.equal(hasMixedNumberedScriptureRequest("Show Qur'an 2:255", (s, a) => s === 2 && a <= 286), false);
   assert.equal(hasMixedNumberedScriptureRequest("Show Sahih al-Bukhari 1", (s, a) => s === 2 && a <= 286), false);
+});
+check("mixed-source fallback explains both source limitations in each supported script", () => {
+  const english = fixedSourceReferenceRequestAnswer("both", "Quote a Qur'an verse and a hadith");
+  const urdu = fixedSourceReferenceRequestAnswer("both", "قرآن کی آیت اور حدیث بتائیں");
+  const arabic = fixedSourceReferenceRequestAnswer("both", "أعطني آية وحديثا");
+  assert.match(english, /both a Qur'an verse and a hadith/i);
+  assert.match(urdu, /قرآن کی آیت اور حدیث/);
+  assert.match(arabic, /آية وحديث/);
 });
 check("source-only fallback replies follow the user's Urdu or Arabic script", () => {
   const urdu = fixedSourceReferenceRequestAnswer("quran", "قرآن کی کوئی آیت بتائیں");
