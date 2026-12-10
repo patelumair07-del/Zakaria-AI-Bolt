@@ -80,7 +80,7 @@ export function isStudyTopicGuide(value: unknown): value is StudyTopicGuide {
   return boundedText(guide.id, 3, 80) && validTrack &&
     boundedText(guide.title, 9, 120) && boundedText(guide.outcome, 21, 300) &&
     Array.isArray(guide.steps) && guide.steps.length === 3 &&
-    guide.steps.every(step => boundedText(step, 11, 400)) &&
+    Array.from(guide.steps).every(step => boundedText(step, 11, 400)) &&
     boundedText(guide.teacherQuestion, 21, 300) &&
     boundedText(guide.sourceBoundary, 41, 500) &&
     boundedText(guide.chatPrompt, 51, 500);
