@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { attachPrivatePageLifecycle } from "../features/privacy/page-lifecycle";
 import type { AuthSession } from "../features/account-api";
 import {
   getReviewerAccess,
@@ -72,7 +71,7 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
   }, [refresh]);
 
   useEffect(() => {
-    const detachLifecycle = attachPrivatePageLifecycle(window, () => {
+    const clearPrivateQueue = () => {
       // Reviewer-submitted excerpts and drafts may contain sensitive details.
       // Invalidate pending responses before clearing all in-memory queue data.
       requestGeneration.current += 1;
@@ -80,14 +79,24 @@ export function ReviewerWorkspace({ session }: ReviewerWorkspaceProps) {
       setItems([]);
       setNotes({});
       setDrafts({});
-      setNotice("Private reviewer data cleared when leaving this page. Reopen My Account to load it again.");
+      setNotice("Private reviewer data was cleared when leaving the page.");
       setLoading(false);
-    });
+    };
+    const onPageHide = () => clearPrivateQueue();
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        clearPrivateQueue();
+        void refresh();
+      }
+    };
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       requestGeneration.current += 1;
-      detachLifecycle();
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
     };
-  }, []);
+  }, [refresh]);
 
   const decide = async (proposal: ReviewProposal, decision: ReviewDecision) => {
     setBusyId(proposal.id);
