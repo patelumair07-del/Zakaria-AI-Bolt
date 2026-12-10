@@ -93,6 +93,9 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
     }
     if (!wasPageActiveRef.current) return;
     wasPageActiveRef.current = false;
+    // The following render may still run the previous passive save effect.
+    // Suppress that one write so transient checkmarks cannot leak into storage.
+    skipNextProgressSaveRef.current = true;
     backupReadGenerationRef.current += 1;
     setPendingBackup(null);
     if (backupInputRef.current) backupInputRef.current.value = "";
