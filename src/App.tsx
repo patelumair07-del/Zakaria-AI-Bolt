@@ -52,6 +52,7 @@ import type { Pathway } from "./data/pathways";
 import type { PathwayId } from "./data/pathways";
 import type { AuthSession } from "./features/account-api";
 import { submitReviewProposal, type ReviewProposalDraft } from "./features/review-proposals-api";
+import { ReviewerWorkspace } from "./components/ReviewerWorkspace";
 
 // Load secondary pages on demand. Persistent auth and student workspaces stay mounted.
 const OriginalVisionLibrary = lazy(() => import("./components/OriginalVisionLibrary").then(module => ({ default: module.OriginalVisionLibrary })));
@@ -446,6 +447,7 @@ export default function App() {
             <p>Manage your optional account, privacy and saved conversations.</p>
           </div>
           <AccountPanel messages={messages} onLoadConversation={handleLoadConversation} onAgeCategoryChange={setAgeCategory} onAuthSessionChange={handleAuthSessionChange} />
+          {authSession && <ReviewerWorkspace key={authSession.user.id} session={authSession} />}
         </section>
       </main>
       <Footer />
