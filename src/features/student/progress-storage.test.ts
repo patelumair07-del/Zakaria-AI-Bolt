@@ -66,6 +66,18 @@ describe("device-only study progress storage boundaries", () => {
     expect(normalizePracticeChecks({ ...checks(), hifz: [true, 1, false] })).toBeNull();
   });
 
+  it("rejects sparse checklist arrays instead of silently skipping empty slots", () => {
+    const sparse = new Array(3) as boolean[];
+    sparse[0] = true;
+    sparse[2] = false;
+    expect(normalizePracticeChecks({ ...checks(), hifz: sparse })).toBeNull();
+    expect(() => serializePracticeProgress({ ...checks(), hifz: sparse }, timestamp))
+      .toThrow(/Invalid study checkmarks/i);
+    const storage = memoryStore();
+    expect(savePracticeProgress(storage, accountA, { ...checks(), hifz: sparse }, timestamp)).toBe(false);
+    expect(readPracticeProgress(storage, accountA)).toBeNull();
+  });
+
   it("rejects checklist fields inherited from an untrusted custom prototype", () => {
     const inherited = Object.create({ hifz: [true, false, true] }) as Record<string, unknown>;
     inherited.alim = [false, true, false];
