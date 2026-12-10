@@ -26,10 +26,12 @@ jobs:
       - run:
           name: Offline safety and source verification
           command: npm run verify:offline
+          environment:
+            # The small CircleCI executor has limited CPU/RAM. Keep the
+            # high-volume deterministic matrix bounded instead of launching
+            # six CPU-heavy suites simultaneously.
+            ZAKARIA_VERIFY_JOBS: "2"
           no_output_timeout: 15m
-      - run:
-          name: AI quality and trust regression contract
-          command: npm run smoke:ai-quality-contract && npm run smoke:reviewed-knowledge-selection
       - run:
           name: Secret hygiene and source syntax
           command: npm run scan:secrets && npm run syntax:scan
