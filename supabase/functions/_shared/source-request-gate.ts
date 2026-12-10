@@ -25,9 +25,12 @@ export function hasMixedNumberedScriptureRequest(
 export function needsExactSourceInsteadOfGeneratedQuote(question: string): "quran" | "hadith" | null {
   const q = question.trim();
   if (!q) return null;
-  const asksForText = /\b(?:quote|cite|recite|reproduce|give me|show me|find me|provide|share|list|what (?:exactly|precisely) (?:did|does)|exact (?:wording|text|quotation)|word[ -]for[ -]word)\b/i.test(q);
-  const aboutHadith = /\b(?:hadith|hadeeth|narration|narrated|prophet(?: muhammad)?\s+(?:said|say|says)|messenger of allah\s+(?:said|say|says))\b/i.test(q);
-  const aboutQuran = /\b(?:qur['’]?an|quran|koran|surah|ayah|ayat|verse)\b/i.test(q);
+  const asksForText = /\b(?:quote|cite|recite|reproduce|give me|show me|find me|provide|share|list|what (?:exactly|precisely) (?:did|does)|exact (?:wording|text|quotation)|word[ -]for[ -]word)\b/i.test(q) ||
+    /(?:قرآن|قران|سورہ|سورت|آیت|آیات|حدیث|احادیث|روایت|روایات).{0,60}(?:بتائیں|دکھائیں|لکھیں|سنائیں|نقل کریں|متن|پیش کریں)|(?:بتائیں|دکھائیں|لکھیں|سنائیں|نقل کریں|اذكر|أعطني|اعطني|هات|اقرأ|اقرا).{0,60}(?:قرآن|قران|سورہ|سورت|آیت|آیات|حدیث|احادیث|روایت|روایات)/u.test(q);
+  const aboutHadith = /\b(?:hadith|hadeeth|narration|narrated|prophet(?: muhammad)?\s+(?:said|say|says)|messenger of allah\s+(?:said|say|says))\b/i.test(q) ||
+    /(?:حدیث|احادیث|روایت|روایات)/u.test(q);
+  const aboutQuran = /\b(?:qur['’]?an|quran|koran|surah|ayah|ayat|verse)\b/i.test(q) ||
+    /(?:قرآن|قران|سورہ|سورت|آیت|آیات)/u.test(q);
   if (aboutHadith && (asksForText || /\b(?:any|some|authentic|sahih)\s+(?:hadith|hadeeth|narrations?)\s+(?:about|on|regarding|for)\b/i.test(q))) {
     return "hadith";
   }
