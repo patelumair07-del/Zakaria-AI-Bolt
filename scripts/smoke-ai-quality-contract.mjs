@@ -133,6 +133,14 @@ check("a single numbered scripture source is not classified as a mixed request",
   assert.equal(hasMixedNumberedScriptureRequest("Show Qur'an 2:255", (s, a) => s === 2 && a <= 286), false);
   assert.equal(hasMixedNumberedScriptureRequest("Show Sahih al-Bukhari 1", (s, a) => s === 2 && a <= 286), false);
 });
+check("source-only fallback replies follow the user's Urdu or Arabic script", () => {
+  const urdu = fixedSourceReferenceRequestAnswer("quran", "قرآن کی کوئی آیت بتائیں");
+  const arabic = fixedSourceReferenceRequestAnswer("hadith", "اذكر حديثا عن الصبر");
+  assert.match(urdu, /مستند حوالہ/);
+  assert.match(arabic, /مرجع محدد/);
+  assert.doesNotMatch(urdu, /I can show/);
+  assert.doesNotMatch(arabic, /I can retrieve/);
+});
 check("fixed source-only replies state the retrieval limitation and scholarly boundary", () => {
   const quranReply = fixedSourceReferenceRequestAnswer("quran");
   const hadithReply = fixedSourceReferenceRequestAnswer("hadith");
