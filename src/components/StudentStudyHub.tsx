@@ -82,6 +82,28 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
     if (backupInputRef.current) backupInputRef.current.value = "";
     setNotice("Account changed. Previous in-session study notes, reminders and review decisions were cleared.");
   }, [accountId]);
+  // This workspace stays mounted while the user changes tabs. Treat leaving the
+  // Study Hub as a privacy boundary: discard transient work, but restore only
+  // the explicitly opted-in checkmarks from this account's device record.
+  const wasPageActiveRef = useRef(isPageActive);
+  useLayoutEffect(() => {
+    if (isPageActive) {
+      wasPageActiveRef.current = true;
+      return;
+    }
+    if (!wasPageActiveRef.current) return;
+    wasPageActiveRef.current = false;
+    backupReadGenerationRef.current += 1;
+    setPendingBackup(null);
+    if (backupInputRef.current) backupInputRef.current.value = "";
+    leavingRef.current = false;
+    crossTabPausedRef.current = false;
+    setCourses(restoredCourses(accountId));
+    setSaveCheckmarks(readPracticeProgress(getPracticeStorage(), accountId) !== null);
+    setTrack("hifz");
+    setTopicGuideId("hifz-sabaq");
+    setNotice("You left Student Study Hub. Unsaved notes, reminders, recall cards and review work were cleared. Previously saved checkmarks remain available on this browser.");
+  }, [isPageActive, accountId]);
   useEffect(() => {
     if (skipNextProgressSaveRef.current) {
       skipNextProgressSaveRef.current = false;
@@ -177,8 +199,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
     const generation = ++backupReadGenerationRef.current;
     const accountAtSelection = activeAccountRef.current;
     setPendingBackup(null);
-    if (!file) return;
-    if (file.size > STUDY_PROGRESS_BACKUP_MAX_BYTES) {
+    if (!file) return;    if (file.size > STUDY_PROGRESS_BACKUP_MAX_BYTES) {
       if (generation !== backupReadGenerationRef.current || accountAtSelection !== activeAccountRef.current) return;
       setNotice("That file is larger than 4 KB. Choose a Zakaria AI study backup.");
       if (backupInputRef.current) backupInputRef.current.value = "";
@@ -357,8 +378,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
         <div className="v167-learning-journey-heading">
           <div>
             <p className="full-page-kicker">YOUR LEARNING ROUTE</p>
-            <h3 id="v167-learning-journey-title">{selected.title}: a guided route</h3>
-            <p>A flexible sequence of study habits, not an official syllabus, fixed timetable or qualification. Work through it with your teacher.</p>
+            <h3 id="v167-learning-journey-title">{selected.title}: a guided route</h3>            <p>A flexible sequence of study habits, not an official syllabus, fixed timetable or qualification. Work through it with your teacher.</p>
           </div>
           <span className="v167-journey-count" role="status" aria-live="polite">{journeyCompleted.filter(Boolean).length} of {journey.length} stages</span>
         </div>
@@ -537,8 +557,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
           <p className="full-page-kicker">SELF-REVIEW CARDS</p>
           <h3 id="v150-card-title">Practice, then check the guidance</h3>
           <p role="status" className="v151-review-count">Card {Math.min(cardIndex + 1, reviewDeck.length)} of {reviewDeck.length} · {reviewedCount} reviewed</p>
-          {reviewFinished ? (
-            <div className="v151-review-finished">
+          {reviewFinished ? (            <div className="v151-review-finished">
               <p><strong>Review complete for now.</strong> You marked all {reviewDeck.length} cards comfortable.</p>
               <p>These are your self-reported study feelings, not a test of Qur'an recitation or religious accuracy.</p>
               <button type="button" className="v150-card-reveal" onClick={restartReview}>Review cards again</button>
