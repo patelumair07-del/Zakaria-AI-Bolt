@@ -102,7 +102,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
     setSaveCheckmarks(readPracticeProgress(getPracticeStorage(), accountId) !== null);
     setTrack("hifz");
     setTopicGuideId("hifz-sabaq");
-    setNotice("You left Student Study Hub. Unsaved notes, reminders, recall cards and review work were cleared. Previously saved checkmarks remain available on this browser.");
+    setNotice("You left Student Study Hub. Unsaved checkmarks, learning-route progress, topic checklists, notes, reminders, recall cards and review work were cleared. Previously saved checkmarks remain available on this browser.");
   }, [isPageActive, accountId]);
   useEffect(() => {
     if (skipNextProgressSaveRef.current) {
