@@ -68,3 +68,9 @@
   .reviewer-decision-actions { display: grid; grid-template-columns: 1fr; }
   .reviewer-decision-actions button { width: 100%; }
 }
+
+.reviewer-workspace-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
