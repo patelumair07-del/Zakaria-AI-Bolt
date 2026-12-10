@@ -107,6 +107,11 @@ check("topic workbench styles are loaded by the React entry point",()=>assert.ma
 
 check("clearing a study session also resets every temporary learning-route stage",()=>{const clear=view.slice(view.indexOf('className="v150-reset-btn"'),view.indexOf('className="v150-study-panel"'));assert.match(clear,/setCompleted\(\[false, false, false\]\)/);assert.match(clear,/updateCourse\("journeyCompleted", journey\.map\(\(\) => false\)\)/);assert.match(clear,/learning route, portion reminders and self-review cleared/);});
 
+check("topic guide steps are individually checkable and show current session progress",()=>{assert.match(view,/selectedGuideChecks\.filter\(Boolean\)\.length/);assert.match(view,/checked=\{selectedGuideChecks\[index\]\}/);assert.match(view,/selectedTopicGuide\.steps\.map/);});
+check("topic guide checklists are independent per guide and per course",()=>{assert.match(view,/topicGuideChecks:Record<string,boolean\[\]>/);assert.match(view,/\[selectedTopicGuide\.id\]/);assert.match(view,/courses\[track\]\.topicGuideChecks/);});
+check("topic guide checklist can be reset without changing other study data",()=>{assert.match(view,/Reset this guide checklist/);assert.match(view,/\[false,false,false\]/);});
+check("topic guide checkmarks remain session-only and outside backups or AI prompts",()=>{assert.match(view,/Guide checkmarks stay in this open session only/);assert.match(view,/updateCourse\("topicGuideChecks", \{\}\)/);assert.doesNotMatch(view,/savePracticeProgress\([^)]*topicGuideChecks|buildStudentStudyPrompt\([^)]*topicGuideChecks/);});
+
 let passed=0;
 for(const t of checks){t.action(); console.log("PASS v150 "+(++passed)+": "+t.title)}
 console.log("v150 Islamic Student Study Hub: "+passed+"/"+checks.length+" passed; local only, no AI provider call.");
