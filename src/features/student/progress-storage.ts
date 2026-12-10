@@ -41,8 +41,13 @@ export function normalizePracticeChecks(value: unknown): PracticeChecks | null {
     // valid, even when an untrusted caller supplies a custom prototype.
     if (!Object.prototype.hasOwnProperty.call(record, track)) return null;
     const checks = record[track];
-    if (!Array.isArray(checks) || checks.length !== 3 || !Array.from(checks).every(x => typeof x === "boolean")) return null;
-    result[track] = checks.slice() as boolean[];
+    if (!Array.isArray(checks) || checks.length !== 3) return null;
+    // Validate indexed storage, not a caller-controlled iterator. Sparse slots
+    // and inherited indices must not become apparently valid JSON checkmarks.
+    for (let index = 0; index < 3; index += 1) {
+      if (!Object.prototype.hasOwnProperty.call(checks, index) || typeof checks[index] !== "boolean") return null;
+    }
+    result[track] = [checks[0], checks[1], checks[2]];
   }
   return result;
 }
