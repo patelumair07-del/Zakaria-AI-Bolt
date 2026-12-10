@@ -38,7 +38,19 @@ export function needsExactSourceInsteadOfGeneratedQuote(question: string): "qura
   return null;
 }
 
-export function fixedSourceReferenceRequestAnswer(kind: "quran" | "hadith"): string {
+export function fixedSourceReferenceRequestAnswer(kind: "quran" | "hadith", question = ""): string {
+  const hasArabicScript = /[\u0600-\u06ff]/u.test(question);
+  const isUrdu = hasArabicScript && /[پچژگٹڈڑںھہ]/u.test(question);
+  if (isUrdu) {
+    return kind === "quran"
+      ? "میں مستند حوالہ ملنے پر قرآن کا انگریزی ترجمہ دکھا سکتا ہوں۔ موضوع کی بنیاد پر آیت منتخب کرکے نقل کرنا محفوظ نہیں، کیونکہ غلط نسبت کا خطرہ ہے۔ براہِ کرم کسی معتبر قرآن انڈیکس یا اہلِ علم سے حوالہ معلوم کریں، پھر سورہ اور آیت نمبر بھیجیں۔"
+      : "میں بعض احادیث کا انگریزی متن صرف اس وقت دکھا سکتا ہوں جب آپ مجموعے کا درست نام اور حدیث نمبر دیں۔ موضوع کی بنیاد پر حدیث منتخب کرنا یا اس کی صحت کا درجہ بتانا میرے موجودہ ماخذ سے ممکن نہیں۔ حوالہ کسی معتبر حدیث انڈیکس یا اہلِ علم سے معلوم کریں۔ حاصل شدہ متن بھی مستقل تصدیق یا فتویٰ نہیں ہے۔";
+  }
+  if (hasArabicScript) {
+    return kind === "quran"
+      ? "يمكنني عرض ترجمة إنجليزية موثقة عندما تزوّدني بمرجع محدد للقرآن. لا أستطيع اختيار آية واقتباسها حسب الموضوع من المصدر الحالي ذي المراجع المحددة فقط، حتى لا أنسب نصاً على نحو غير صحيح. يُرجى الرجوع إلى فهرس موثوق للقرآن أو إلى معلّم مؤهل، ثم إرسال اسم السورة ورقم الآية."
+      : "يمكنني استرجاع النص الإنجليزي لبعض الأحاديث عند تزويدي باسم المجموعة ورقم الحديث المحددين. لا أستطيع اختيار حديث حسب الموضوع أو الحكم على درجته من المصدر الحالي. يُرجى التحقق من المرجع عبر فهرس حديث موثوق أو عالم مؤهل. والنص المسترجع ليس تصديقاً مستقلاً ولا فتوى.";
+  }
   return kind === "quran"
     ? "I can show a sourced English translation when you give me one exact Qur'an reference (for example, Surah 2:255). I cannot safely select and quote a verse by topic from the current exact-reference-only source without risking the wrong attribution. For a topic-based search, please consult a recognised Qur'an index or qualified teacher and then give me the surah and verse number. I can still explain general Islamic concepts without presenting invented scripture."
     : "I can retrieve the English text of certain numbered hadith records when you provide one exact supported collection and hadith number (for example, Sahih al-Bukhari 1). I cannot safely choose, quote, or grade a narration by topic from my current exact-reference-only hadith source. Please use a recognised hadith index or qualified scholar to find the reference first. A retrieved record is not independent authentication or a fatwa.";
