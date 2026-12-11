@@ -123,18 +123,31 @@ export function useZakariaChat(ageCategory: AgeCategory | null = null, answerMod
       // Recheck the live provider on every turn. Only the local development
       // server may fall back to prototype replies when the model is unconfigured;
       // the production build shows a retriable error instead.
-      result = await generateWithSafeDemoFallback(
-        () => activeProvider.generate({
+      if (secondarySafetyCheck) {
+        // A safeguarding candidate must never fall through to the ordinary
+        // demo provider. If the server/provider is unavailable, catch below
+        // returns a fixed local support response instead.
+        result = await activeProvider.generate({
           message: trimmed,
           signal: requestAbort.signal,
-          history: secondarySafetyCheck ? [] : providerHistory,
-          category: secondarySafetyCheck ? undefined : ageCategory ?? undefined,
-          answerMode: secondarySafetyCheck ? undefined : answerMode,
-        }),
-        () => demoProvider.generate({ message: trimmed, signal: requestAbort.signal }),
-        import.meta.env.DEV === true,
-        requestAbort.signal,
-      );
+          history: [],
+          category: undefined,
+          answerMode: undefined,
+        });
+      } else {
+        result = await generateWithSafeDemoFallback(
+          () => activeProvider.generate({
+            message: trimmed,
+            signal: requestAbort.signal,
+            history: providerHistory,
+            category: ageCategory ?? undefined,
+            answerMode,
+          }),
+          () => demoProvider.generate({ message: trimmed, signal: requestAbort.signal }),
+          import.meta.env.DEV === true,
+          requestAbort.signal,
+        );
+      }
 
       if (!isCurrentRequest(generation, requestGenerationRef.current)) return;
       const assistantMsg = createAssistantMessage(result.content, result.mode, result.source, result.citationSafetyFallback === true);
