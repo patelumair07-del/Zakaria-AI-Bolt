@@ -2,7 +2,7 @@ name: Zakaria AI CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, security/staging-host-allowlist-20261211]
   pull_request:
   workflow_dispatch:
     inputs:
