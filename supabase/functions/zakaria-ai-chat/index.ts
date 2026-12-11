@@ -713,18 +713,22 @@ Deno.serve(async (req: Request) => {
   // Enforce the approved companion scope on the server before provider or live-source
   // calls. The browser applies the same shared guard for a quicker response.
   const scope = classifyTopicScope(message, history);
-  if (scope.reason === "safety") {
-    // Match the browser's safety-first behaviour. Do not send crisis disclosures
-    // to the general-purpose model or trigger source retrieval for them.
+  const secondarySafeguardingCandidate = needsSecondarySafeguardingCheck(message);
+  if (scope.reason === "safety" && !secondarySafeguardingCandidate) {
+    // Direct deterministic safeguarding responses remain immediate. A narrow
+    // vague-disclosure candidate continues to the optional secondary check below.
     return jsonResponse({ content: scope.safetyCategory ? getFixedSafetyResponseForCategory(scope.safetyCategory) : (getSafetyResponse(message, history) ?? SAFETY_REPLY), mode: "scope-blocked" }, 200);
   }
   // Prevent private details from reaching Groq, live mosque lookups, or any
-  // optional secondary classifier. Immediate deterministic safeguarding
-  // replies above remain available and are never sent to the provider.
+  // optional secondary classifier. Ambiguous safeguarding candidates with
+  // recognised private details receive local support without provider access.
   if (findChatPrivacyFlags(message).length) {
+    if (secondarySafeguardingCandidate) {
+      return jsonResponse({ content: getFixedSafetyResponseForCategory("generalSupport"), mode: "safeguarding-review" }, 200);
+    }
     return jsonResponse({ content: CHAT_PRIVACY_BLOCK_REPLY, mode: "privacy-blocked" }, 200);
   }
-  if (!scope.allowed && needsSecondarySafeguardingCheck(message)) {
+  if (secondarySafeguardingCandidate) {
     // A narrow secondary check handles vague disclosures that have no strong
     // deterministic keyword signal. It sees the current message only—never the
     // conversation history—and can select only a fixed local safety response.
