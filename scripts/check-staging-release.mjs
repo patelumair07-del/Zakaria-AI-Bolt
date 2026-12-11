@@ -3,7 +3,6 @@
  * Never accepts tokens, cookies or arbitrary non-HTTPS staging destinations.
  * Returns BLOCKED (2) when no staging URL has been configured.
  */
-import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 
 export function validateStagingUrl(value) {
@@ -11,7 +10,8 @@ export function validateStagingUrl(value) {
   let url;
   try { url=new URL(value); } catch { return null; }
   if (url.protocol!=='https:' || url.username || url.password || url.search || url.hash || url.pathname!=='/' || url.port) return null;
-  if (!url.hostname || url.hostname==='localhost' || url.hostname.startsWith('[') || /^\d+(?:\.\d+){3}$/.test(url.hostname) || url.hostname.endsWith('.localhost') || url.hostname.endsWith('.local')) return null;
+  // This checker performs outbound CI requests. Restrict it to deployment-specific Netlify hosts; arbitrary HTTPS hosts could resolve to private infrastructure or attacker-controlled endpoints.
+  if (!/^[a-z0-9][a-z0-9-]*--[a-z0-9][a-z0-9-]*\.netlify\.app$/i.test(url.hostname)) return null;
   return url.origin;
 }
 export function inspectStagingResponse(response, html) {
