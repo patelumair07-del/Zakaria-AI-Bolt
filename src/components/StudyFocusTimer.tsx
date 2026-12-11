@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { clockLabel, durationMs, elapsedMs, FOCUS_MINUTES, remainingMs, type FocusMinutes } from "../features/student/focus-timer";
 
 /** Optional focus timer, local to this mounted workspace. Nothing is saved,
@@ -10,14 +10,30 @@ export function StudyFocusTimer({ active }: { active: boolean }) {
   const [minutes, setMinutes] = useState<FocusMinutes>(10);
   const [spent, setSpent] = useState(0);
   const [startedAt, setStartedAt] = useState<number | null>(null);
+  // State updates can be batched: visibility and route deactivation may both
+  // request a pause before React commits. This ref makes the transition atomic.
+  const runningStartedAtRef = useRef<number | null>(null);
   const [now, setNow] = useState(focusNow);
-  const begin = useCallback(() => { const instant = focusNow(); setNow(instant); setStartedAt(instant); }, []);
+  const begin = useCallback(() => {
+    const instant = focusNow();
+    runningStartedAtRef.current = instant;
+    setNow(instant);
+    setStartedAt(instant);
+  }, []);
   const pause = useCallback(() => {
-    if (startedAt === null) return;
-    setSpent(old => Math.min(durationMs(minutes),old + elapsedMs(startedAt,focusNow())));
+    const instant = runningStartedAtRef.current;
+    if (instant === null) return;
+    // Consume the active start synchronously so duplicate pause events are no-ops.
+    runningStartedAtRef.current = null;
+    setSpent(old => Math.min(durationMs(minutes), old + elapsedMs(instant, focusNow())));
     setStartedAt(null);
-  },[minutes,startedAt]);
-  const reset = useCallback(() => { setStartedAt(null); setSpent(0); setNow(focusNow()); }, []);
+  }, [minutes]);
+  const reset = useCallback(() => {
+    runningStartedAtRef.current = null;
+    setStartedAt(null);
+    setSpent(0);
+    setNow(focusNow());
+  }, []);
   useEffect(() => { if (!active && startedAt !== null) pause(); }, [active,startedAt,pause]);
   const runningElapsed = startedAt === null ? 0 : elapsedMs(startedAt,now);
   const left = remainingMs(durationMs(minutes),spent,runningElapsed);
@@ -39,6 +55,7 @@ export function StudyFocusTimer({ active }: { active: boolean }) {
   useEffect(() => {
     if (finished && startedAt !== null) {
       // Stop counting automatically; no sound, badge or notification.
+      runningStartedAtRef.current = null;
       setSpent(durationMs(minutes));
       setStartedAt(null);
     }

@@ -1,0 +1,24 @@
+/* v172 — user-authored active recall cards; transient session data only. */
+.v172-active-recall{margin-top:20px;padding:17px;border:1px solid #d5dfd4;border-radius:12px;background:#f7f8f2;display:grid;gap:9px}
+.v172-active-recall h4{margin:0;color:#204a34;font-size:1.05rem}
+.v172-active-recall>p:not(.v150-study-hint){margin:0;color:#536759;line-height:1.55;font-size:.88rem}
+.v172-active-recall label{font-size:.87rem;font-weight:750;color:#254b35}
+.v172-active-recall input,.v172-active-recall textarea{width:100%;min-width:0;border:1px solid #9eafa2;border-radius:8px;background:#fff;color:#173b29;padding:10px 12px;font:inherit;line-height:1.5}
+.v172-active-recall input{min-height:44px}
+.v172-recall-count{justify-self:end;color:#627568;font-size:.75rem;font-variant-numeric:tabular-nums}
+.v172-active-recall textarea{resize:vertical;min-height:100px}
+.v172-active-recall input:focus-visible,.v172-active-recall textarea:focus-visible,.v172-active-recall button:focus-visible{outline:3px solid #39805a;outline-offset:2px}
+.v172-active-recall button{justify-self:start;min-height:42px;padding:9px 13px;border:1px solid #71947f;border-radius:8px;background:#fff;color:#215c3f;font-weight:750}
+.v172-active-recall button:disabled{opacity:.5;cursor:not-allowed}
+.v172-recall-card{display:grid;gap:10px;padding:14px;border:1px solid #c8d8c8;border-radius:10px;background:#fff}
+.v172-recall-card .full-page-kicker{margin:0;font-size:.7rem;font-weight:800;letter-spacing:.08em;color:#56745f}
+.v172-recall-question{margin:0;color:#1b4830;font-family:Georgia,serif;font-size:1.15rem;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
+.v172-recall-answer{margin:0;padding:12px;border-left:3px solid #639776;background:#f0f5ec;color:#294936;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.v172-active-recall .v172-recall-clear{border-color:#b9c8bc;color:#52675a;background:transparent}
+:root[data-zakaria-theme="forest"] .v172-active-recall{background:#1a3a2c;border-color:#648773}
+:root[data-zakaria-theme="forest"] .v172-active-recall h4,:root[data-zakaria-theme="forest"] .v172-active-recall label,:root[data-zakaria-theme="forest"] .v172-recall-question{color:#f4f5e9}
+:root[data-zakaria-theme="forest"] .v172-active-recall>p:not(.v150-study-hint){color:#e1e8df}:root[data-zakaria-theme="forest"] .v172-recall-count{color:#d5e4d7}
+:root[data-zakaria-theme="forest"] .v172-active-recall input,:root[data-zakaria-theme="forest"] .v172-active-recall textarea,:root[data-zakaria-theme="forest"] .v172-recall-card{background:#264836;border-color:#709b79;color:#f4f5e9}
+:root[data-zakaria-theme="forest"] .v172-recall-answer{background:#1a3a2c;color:#f4f5e9;border-color:#8ab39a}
+:root[data-zakaria-theme="forest"] .v172-active-recall button{background:#264836;color:#f4f5e9;border-color:#709b79}
+@media(prefers-reduced-motion:reduce){.v172-active-recall *{scroll-behavior:auto}}

@@ -55,14 +55,26 @@ export function useZakariaChat(ageCategory: AgeCategory | null = null, answerMod
       secondarySafetyCheck: false,
     };
     if (!cachedDecision) {
-      decision.secondarySafetyCheck = !decision.scope.allowed && needsSecondarySafeguardingCheck(trimmed);
+      // Vague first-person disclosures can also receive a generic supportive
+      // redirect from the topic gate. Let the secondary check take precedence
+      // over that generic redirect, while direct deterministic replies stay local.
+      decision.secondarySafetyCheck = needsSecondarySafeguardingCheck(trimmed);
     }
     const { scope, secondarySafetyCheck } = decision;
+    const privacyFlags = findChatPrivacyFlags(trimmed);
+    // A vague safety candidate containing recognised private details must not
+    // be echoed, persisted or sent to the provider/classifier. Give local support.
+    if (secondarySafetyCheck && privacyFlags.length > 0) {
+      lastMessageRef.current = "";
+      lastScopeDecisionRef.current = null;
+      setMessages((prev) => [...prev, createAssistantMessage(getFixedSafetyResponseForCategory("generalSupport"), "demo")]);
+      return;
+    }
     // This is a second browser-side gate: scripted callers, example prompts
     // and retry paths can bypass the visible ChatSection warning. Do not send,
     // echo into the chat transcript, or persist flagged private input here.
     // Immediate safeguarding disclosures still get the fixed local safety reply.
-    if (scope.reason !== "safety" && findChatPrivacyFlags(trimmed).length > 0) {
+    if (scope.reason !== "safety" && privacyFlags.length > 0) {
       lastMessageRef.current = "";
       lastScopeDecisionRef.current = null;
       setMessages((prev) => [...prev, createAssistantMessage(CHAT_PRIVACY_BLOCK_REPLY, "demo")]);
@@ -111,18 +123,31 @@ export function useZakariaChat(ageCategory: AgeCategory | null = null, answerMod
       // Recheck the live provider on every turn. Only the local development
       // server may fall back to prototype replies when the model is unconfigured;
       // the production build shows a retriable error instead.
-      result = await generateWithSafeDemoFallback(
-        () => activeProvider.generate({
+      if (secondarySafetyCheck) {
+        // A safeguarding candidate must never fall through to the ordinary
+        // demo provider. If the server/provider is unavailable, catch below
+        // returns a fixed local support response instead.
+        result = await activeProvider.generate({
           message: trimmed,
           signal: requestAbort.signal,
-          history: secondarySafetyCheck ? [] : providerHistory,
-          category: secondarySafetyCheck ? undefined : ageCategory ?? undefined,
-          answerMode: secondarySafetyCheck ? undefined : answerMode,
-        }),
-        () => demoProvider.generate({ message: trimmed, signal: requestAbort.signal }),
-        import.meta.env.DEV === true,
-        requestAbort.signal,
-      );
+          history: [],
+          category: undefined,
+          answerMode: undefined,
+        });
+      } else {
+        result = await generateWithSafeDemoFallback(
+          () => activeProvider.generate({
+            message: trimmed,
+            signal: requestAbort.signal,
+            history: providerHistory,
+            category: ageCategory ?? undefined,
+            answerMode,
+          }),
+          () => demoProvider.generate({ message: trimmed, signal: requestAbort.signal }),
+          import.meta.env.DEV === true,
+          requestAbort.signal,
+        );
+      }
 
       if (!isCurrentRequest(generation, requestGenerationRef.current)) return;
       const assistantMsg = createAssistantMessage(result.content, result.mode, result.source, result.citationSafetyFallback === true);

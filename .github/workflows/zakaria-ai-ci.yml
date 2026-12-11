@@ -2,7 +2,7 @@ name: Zakaria AI CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, ci/alternate-runner-verification-20261209]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -483,3 +483,64 @@ jobs:
           ZAKARIA_STAGING_EXPECTED_PROJECT_REF: ${{ vars.ZAKARIA_STAGING_EXPECTED_PROJECT_REF }}
           ZAKARIA_STAGING_SUPABASE_URL: ${{ vars.ZAKARIA_STAGING_SUPABASE_URL }}
         run: node scripts/check-technical-staging-evidence.mjs
+
+  alternate_runner:
+    name: Alternate runner build and test (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact pull request revision
+        uses: actions/checkout@v4
+      - name: Configure supported Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: npm
+      - name: Record runner startup evidence
+        run: |
+          node --version
+          npm --version
+          uname -a
+          git rev-parse HEAD
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund --fetch-retries=2 --fetch-timeout=30000
+      - name: Validate CI evidence contract
+        run: npm run smoke:v135-ci-evidence
+      - name: Offline privacy and safety regression suite
+        run: npm run verify:offline
+      - name: AI freshness and reviewed knowledge regression suite
+        run: npm run smoke:ai-quality-contract && npm run smoke:reviewed-knowledge-selection
+      - name: Vitest
+        run: npm test -- --reporter=dot
+      - name: TypeScript project check
+        run: npm run typecheck
+      - name: Production React build
+        run: npm run build
+      - name: Compiled distribution audit
+        run: npm run verify:dist
+      - name: Preserve runner diagnostics
+        if: always()
+        run: |
+          mkdir -p artifacts
+          {
+            echo "revision=$(git rev-parse HEAD)"
+            echo "runner=${{ matrix.runner }}"
+            echo "node=$(node --version 2>&1 || true)"
+            echo "npm=$(npm --version 2>&1 || true)"
+            echo "dist_present=$([ -d dist ] && echo yes || echo no)"
+          } > artifacts/alternate-runner-evidence.txt
+      - name: Upload build and diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zakaria-alternate-runner-${{ matrix.runner }}
+          path: |
+            artifacts/alternate-runner-evidence.txt
+            dist/
+          if-no-files-found: warn
+          retention-days: 7
+

@@ -66,6 +66,39 @@ describe("device-only study progress storage boundaries", () => {
     expect(normalizePracticeChecks({ ...checks(), hifz: [true, 1, false] })).toBeNull();
   });
 
+  it("rejects sparse checklist arrays instead of silently skipping empty slots", () => {
+    const sparse = new Array(3) as boolean[];
+    sparse[0] = true;
+    sparse[2] = false;
+    expect(normalizePracticeChecks({ ...checks(), hifz: sparse })).toBeNull();
+    expect(() => serializePracticeProgress({ ...checks(), hifz: sparse }, timestamp))
+      .toThrow(/Invalid study checkmarks/i);
+    const storage = memoryStore();
+    expect(savePracticeProgress(storage, accountA, { ...checks(), hifz: sparse }, timestamp)).toBe(false);
+    expect(readPracticeProgress(storage, accountA)).toBeNull();
+  });
+
+  it("rejects custom iterators that disguise missing checklist indices", () => {
+    const disguised = new Array(3) as boolean[] & { [Symbol.iterator]: () => Iterator<boolean> };
+    disguised[Symbol.iterator] = function* () { yield true; yield false; yield true; };
+    expect(normalizePracticeChecks({ ...checks(), hifz: disguised })).toBeNull();
+
+    const inheritedIndex = [true, , true] as boolean[];
+    Object.setPrototypeOf(inheritedIndex, Object.assign(Object.create(Array.prototype), { 1: false }));
+    expect(Array.isArray(inheritedIndex)).toBe(true);
+    expect(normalizePracticeChecks({ ...checks(), hifz: inheritedIndex })).toBeNull();
+  });
+
+  it("rejects checklist fields inherited from an untrusted custom prototype", () => {
+    const inherited = Object.create({ hifz: [true, false, true] }) as Record<string, unknown>;
+    inherited.alim = [false, true, false];
+    inherited.sanatayn = [true, true, false];
+    inherited.foundations = [false, false, true];
+    inherited.extra = [false, false, false];
+    expect(Object.keys(inherited)).toHaveLength(4);
+    expect(normalizePracticeChecks(inherited)).toBeNull();
+  });
+
   it("serializes and parses only the versioned consent-bearing record", () => {
     const raw = serializePracticeProgress(checks(), timestamp);
     expect(parsePracticeProgress(raw)).toEqual({

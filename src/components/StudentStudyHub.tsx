@@ -7,11 +7,11 @@ import { buildStudentStudyPrompt, getStudentTrack, getSelfReviewCards, nextSelfR
 import { getStudyTopicGuideNavigation, getStudyTopicGuides } from "../features/student/topic-guides";
 
 type CourseSession = {
- completed:boolean[]; journeyCompleted:boolean[]; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
+ completed:boolean[]; journeyCompleted:boolean[]; topicGuideChecks:Record<string,boolean[]>; recallQuestionDraft:string; recallAnswerDraft:string; recallCard:{question:string;answer:string}|null; recallRevealed:boolean; reference:string; hifzPortions:{sabaq:string;sabqi:string;manzil:string};
  flashcardVisible:boolean; cardIndex:number; cardDecisions:(ReviewDecision|null)[]; reviewFinished:boolean;
 };
 function emptyCourse(track:StudentTrack):CourseSession{
- return {completed:[false,false,false],journeyCompleted:getLearningJourney(track).map(()=>false),reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:getSelfReviewCards(track).map(()=>null),reviewFinished:false};
+ return {completed:[false,false,false],journeyCompleted:getLearningJourney(track).map(()=>false),topicGuideChecks:{},recallQuestionDraft:"",recallAnswerDraft:"",recallCard:null,recallRevealed:false,reference:"",hifzPortions:{sabaq:"",sabqi:"",manzil:""},flashcardVisible:false,cardIndex:0,cardDecisions:getSelfReviewCards(track).map(()=>null),reviewFinished:false};
 }
 function initialCourses():Record<StudentTrack,CourseSession>{
  return {hifz:emptyCourse("hifz"),alim:emptyCourse("alim"),sanatayn:emptyCourse("sanatayn"),foundations:emptyCourse("foundations")};
@@ -42,7 +42,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const [notice,setNotice]=useState("");
   const [pendingBackup,setPendingBackup]=useState<ParsedStudyProgressBackup|null>(null);
   const backupInputRef=useRef<HTMLInputElement>(null);
-  const {completed,journeyCompleted,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished}=courses[track];
+  const {completed,journeyCompleted,reference,hifzPortions,flashcardVisible,cardIndex,cardDecisions,reviewFinished,recallQuestionDraft,recallAnswerDraft,recallCard,recallRevealed}=courses[track];
   const updateCourse=<K extends keyof CourseSession,>(field:K,action:SetStateAction<CourseSession[K]>)=>{
     setCourses(previous=>{
       const course=previous[track];
@@ -82,6 +82,31 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
     if (backupInputRef.current) backupInputRef.current.value = "";
     setNotice("Account changed. Previous in-session study notes, reminders and review decisions were cleared.");
   }, [accountId]);
+  // This workspace stays mounted while the user changes tabs. Treat leaving the
+  // Study Hub as a privacy boundary: discard transient work, but restore only
+  // the explicitly opted-in checkmarks from this account's device record.
+  const wasPageActiveRef = useRef(isPageActive);
+  useLayoutEffect(() => {
+    if (isPageActive) {
+      wasPageActiveRef.current = true;
+      return;
+    }
+    if (!wasPageActiveRef.current) return;
+    wasPageActiveRef.current = false;
+    // The following render may still run the previous passive save effect.
+    // Suppress that one write so transient checkmarks cannot leak into storage.
+    skipNextProgressSaveRef.current = true;
+    backupReadGenerationRef.current += 1;
+    setPendingBackup(null);
+    if (backupInputRef.current) backupInputRef.current.value = "";
+    leavingRef.current = false;
+    crossTabPausedRef.current = false;
+    setCourses(restoredCourses(accountId));
+    setSaveCheckmarks(readPracticeProgress(getPracticeStorage(), accountId) !== null);
+    setTrack("hifz");
+    setTopicGuideId("hifz-sabaq");
+    setNotice("You left Student Study Hub. Unsaved checkmarks, learning-route progress, topic checklists, notes, reminders, recall cards and review work were cleared. Previously saved checkmarks remain available on this browser.");
+  }, [isPageActive, accountId]);
   useEffect(() => {
     if (skipNextProgressSaveRef.current) {
       skipNextProgressSaveRef.current = false;
@@ -226,6 +251,7 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
   const topicGuides = getStudyTopicGuides(track);
   const selectedTopicGuide = topicGuides.find(guide=>guide.id===topicGuideId) ?? topicGuides[0];
   const topicNavigation = getStudyTopicGuideNavigation(track, selectedTopicGuide.id);
+  const selectedGuideChecks = courses[track].topicGuideChecks[selectedTopicGuide.id] ?? [false, false, false];
   const nextJourneyIndex = nextLearningJourneyStage(journeyCompleted);
   const reviewDeck = getSelfReviewCards(track);
   const reviewedCount = cardDecisions.filter(item => item !== null).length;
@@ -419,15 +445,26 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
             </div>
           </div>
           <p className="v168-topic-outcome">{selectedTopicGuide.outcome}</p>
-          <h5>Work through it</h5>
-          <ol>{selectedTopicGuide.steps.map((step,index)=><li key={index}>{step}</li>)}</ol>
+          <div className="v171-guide-practice-heading">
+            <h5>Work through it</h5>
+            <p role="status" aria-live="polite">{selectedGuideChecks.filter(Boolean).length} of 3 steps completed in this session</p>
+          </div>
+          <ol className="v171-guide-practice-steps">{selectedTopicGuide.steps.map((step,index)=>(
+            <li key={index}>
+              <label>
+                <input type="checkbox" checked={selectedGuideChecks[index]} onChange={event=>updateCourse("topicGuideChecks",previous=>({...previous,[selectedTopicGuide.id]:selectedTopicGuide.steps.map((_,stepIndex)=>stepIndex===index?event.target.checked:(previous[selectedTopicGuide.id]?.[stepIndex]??false))}))} />
+                <span>{step}</span>
+              </label>
+            </li>
+          ))}</ol>
+          {selectedGuideChecks.some(Boolean) && <button type="button" onClick={()=>updateCourse("topicGuideChecks",previous=>({...previous,[selectedTopicGuide.id]:[false,false,false]}))}>Reset this guide checklist</button>}
           <div className="v168-topic-teacher">
             <strong>Question for your teacher</strong>
             <p>{selectedTopicGuide.teacherQuestion}</p>
           </div>
           <p className="v168-topic-boundary"><strong>Source boundary:</strong> {selectedTopicGuide.sourceBoundary}</p>
           <button type="button" onClick={()=>onPrepareChat(selectedTopicGuide.chatPrompt)}>Prepare this topic in Ask Zakaria AI <span aria-hidden="true">→</span></button>
-          <p className="v168-topic-privacy">Only the fixed study prompt is prepared. Your notes, selected source and private reminders are not sent. Review the prompt in chat before deciding whether to send it.</p>
+          <p className="v168-topic-privacy">Guide checkmarks stay in this open session only. They are not saved, uploaded or sent to AI. Only the fixed study prompt is prepared; review it in chat before deciding whether to send it.</p>
         </article>
       </section>
       <section className="v167-study-resources" aria-labelledby="v167-study-resources-title">
@@ -507,10 +544,17 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
           )}
           <p className="v150-study-hint">Reminders stay in this open page only. They are not added to AI questions, saved to browser storage or uploaded.</p>
           <button type="button" className="v150-reset-btn" onClick={() => {
-            setCompleted([false, false, false]); setReference("");
+            setCompleted([false, false, false]);
+            updateCourse("journeyCompleted", journey.map(() => false));
+            updateCourse("topicGuideChecks", {});
+            setReference("");
             updateCourse("hifzPortions",{sabaq:"",sabqi:"",manzil:""});
             restartReview();
-            setNotice("Session checklist, portion reminders and self-review cleared.");
+            updateCourse("recallQuestionDraft","");
+            updateCourse("recallAnswerDraft","");
+            updateCourse("recallCard",null);
+            updateCourse("recallRevealed",false);
+            setNotice("Session checklist, learning route, portion reminders, self-review and recall card cleared.");
           }}>Clear this session</button>
           </section>
 
@@ -545,6 +589,25 @@ export function StudentStudyHub({ onPrepareChat, onNavigate, accountId = null, i
           <p className="v150-study-hint" role="status">{morePracticeCount > 0
             ? `${morePracticeCount} topic${morePracticeCount === 1 ? "" : "s"} marked for more practice. You'll revisit these after unseen cards.`
             : "Reveal each card and choose how confident you feel. These are study prompts, not graded religious answers."}</p>
+          <section className="v172-active-recall" aria-labelledby="v172-active-recall-title">
+            <h4 id="v172-active-recall-title">Build your own recall card</h4>
+            <p>Write a question and answer from your teacher-assigned material, then test yourself before revealing the answer. Zakaria AI does not verify the content.</p>
+            <label htmlFor="v172-recall-question">Your question</label>
+            <input id="v172-recall-question" type="text" required maxLength={160} autoComplete="off" aria-describedby="v172-recall-privacy" value={recallQuestionDraft} onChange={event=>updateCourse("recallQuestionDraft",event.target.value)} placeholder="What do I need to remember?" />
+            <span className="v172-recall-count" aria-live="polite">{recallQuestionDraft.length} / 160 characters</span>
+            <label htmlFor="v172-recall-answer">Your answer</label>
+            <textarea id="v172-recall-answer" required maxLength={600} rows={4} aria-describedby="v172-recall-privacy" value={recallAnswerDraft} onChange={event=>updateCourse("recallAnswerDraft",event.target.value)} placeholder="Write the answer from your assigned source or lesson..." />
+            <span className="v172-recall-count" aria-live="polite">{recallAnswerDraft.length} / 600 characters</span>
+            <button type="button" disabled={!recallQuestionDraft.trim()||!recallAnswerDraft.trim()} onClick={()=>{updateCourse("recallCard",{question:recallQuestionDraft.trim(),answer:recallAnswerDraft.trim()});updateCourse("recallQuestionDraft","");updateCourse("recallAnswerDraft","");updateCourse("recallRevealed",false);}}>{recallCard?"Replace current card":"Save card for this session"}</button>
+            {recallCard && <div className="v172-recall-card" aria-live="polite">
+              <p className="full-page-kicker">YOUR RECALL CARD</p>
+              <p className="v172-recall-question">{recallCard.question}</p>
+              <button type="button" aria-expanded={recallRevealed} onClick={()=>updateCourse("recallRevealed",!recallRevealed)}>{recallRevealed?"Hide answer":"Reveal answer"}</button>
+              {recallRevealed && <p className="v172-recall-answer">{recallCard.answer}</p>}
+              <button type="button" className="v172-recall-clear" onClick={()=>{updateCourse("recallCard",null);updateCourse("recallRevealed",false);}}>Delete this card</button>
+            </div>}
+            <p id="v172-recall-privacy" className="v150-study-hint">Question and answer stay in this open session only. They are not saved to your browser, included in backups, uploaded or sent to AI. Clear this session or leave the page to erase them. Saving another card replaces the current one.</p>
+          </section>
         </section>
       </div>
 

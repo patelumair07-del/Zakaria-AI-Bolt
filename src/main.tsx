@@ -20,6 +20,8 @@ import "./styles/v167-learning-journeys.css";
 import "./styles/v167-study-resources.css";
 import "./styles/v168-topic-workbench.css";
 import "./styles/v169-tabligh-learning.css";
+import "./styles/v170-reviewer-workspace.css";
+import "./styles/v172-active-recall.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
