@@ -16,6 +16,10 @@ const check = new Proxy(assert, {
 
 // Secondary classifier contract: one candidate message only, strict category allowlist,
 // and no free-form model response is displayed to the user.
+check.equal(classifyTopicScope("Something happened to me and I do not know what to do").safetyCategory, "supportiveRedirect",
+  'vague disclosure overlaps the generic first-person safety redirect');
+check.equal(needsSecondarySafeguardingCheck("Something happened to me and I do not know what to do"), true,
+  'vague disclosure must still be eligible for the secondary safeguarding check');
 check.equal(needsSecondarySafeguardingCheck("Something happened to me and I don't know what to do"), true);
 check.equal(needsSecondarySafeguardingCheck("I don't know if what happened was okay"), true);
 check.equal(needsSecondarySafeguardingCheck('What does Islam teach about patience?'), false);
@@ -44,6 +48,15 @@ const unavailableCategory = await classifyPossibleSafeguardingDisclosure('A vagu
   apiKey: 'test-key', model: 'test-model', fetcher: async () => { throw new Error('network unavailable'); },
 });
 check.equal(unavailableCategory, null);
+check.match(edgeSource, /const secondarySafeguardingCandidate = needsSecondarySafeguardingCheck\(message\)/);
+check.match(edgeSource, /scope\.reason === "safety" && !secondarySafeguardingCandidate/);
+check.match(edgeSource, /if \(secondarySafeguardingCandidate\)/);
+check.ok(edgeSource.indexOf('if (findChatPrivacyFlags(message).length)') < edgeSource.indexOf('if (secondarySafeguardingCandidate)'),
+  'privacy gate runs before the secondary classifier');
+check.ok(edgeSource.indexOf('if (scope.reason === "safety" && !secondarySafeguardingCandidate)') < edgeSource.indexOf('if (secondarySafeguardingCandidate)'),
+  'direct deterministic safety remains immediate while vague candidates reach review');
+check.match(hookSource, /decision\.secondarySafetyCheck = needsSecondarySafeguardingCheck\(trimmed\)/);
+check.match(hookSource, /if \(secondarySafetyCheck && privacyFlags\.length > 0\)/);
 check.match(edgeSource, /ZAKARIA_AI_SAFEGUARDING_CLASSIFIER_ENABLED/);
 check.match(edgeSource, /classifyPossibleSafeguardingDisclosure\(message/);
 check.match(edgeSource, /getFixedSafetyResponseForCategory\(detectedCategory \?\? "generalSupport"\)/);
