@@ -11,7 +11,7 @@ export function validateStagingUrl(value) {
   try { url=new URL(value); } catch { return null; }
   if (url.protocol!=='https:' || url.username || url.password || url.search || url.hash || url.pathname!=='/' || url.port) return null;
   // This checker performs outbound CI requests. Restrict it to deployment-specific Netlify hosts; arbitrary HTTPS hosts could resolve to private infrastructure or attacker-controlled endpoints.
-  if (!/^[a-z0-9][a-z0-9-]*--[a-z0-9][a-z0-9-]*\.netlify\.app$/i.test(url.hostname)) return null;
+  if (!/^[a-z0-9][a-z0-9-]*--zakariaai\.netlify\.app$/i.test(url.hostname)) return null;
   return url.origin;
 }
 export function inspectStagingResponse(response, html) {
