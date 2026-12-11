@@ -60,3 +60,7 @@ Method: static inspection of all 15 SQL migration files in `supabase/migrations`
 ## Scope and limitations
 
 No SQL was executed. No migration was applied. No live Supabase project, storage bucket, database role, secret or production record was accessed or changed. This is a source-level review, not a penetration test, migration certification or release approval.
+
+## Follow-up staging-host policy hardening
+
+A subsequent review found that the original preview-host expression accepted arbitrary Netlify site names, not just previews belonging to this project. The validator now requires the exact owned site suffix `zakariaai.netlify.app`, while still allowing deployment-specific prefixes. Regression cases now explicitly reject preview hosts belonging to unrelated Netlify sites. The smoke test is committed but has not been executed in a Node runtime.
