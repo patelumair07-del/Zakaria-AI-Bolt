@@ -62,6 +62,13 @@ check.match(hookSource, /getFixedSafetyResponseForCategory\("generalSupport"\)/)
 check.ok(edgeSource.indexOf('if (findChatPrivacyFlags(message).length)') < edgeSource.indexOf('const classifierEnabled ='),
   'server privacy gate runs before classifier credentials or provider access');
 check.match(hookSource, /if \(secondarySafetyCheck && privacyFlags\.length > 0\)/);
+const candidateProviderBranch = hookSource.indexOf("if (secondarySafetyCheck) {\\n        // A safeguarding candidate must never fall through");
+const ordinaryDemoFallback = hookSource.indexOf("generateWithSafeDemoFallback");
+check.ok(candidateProviderBranch >= 0 && ordinaryDemoFallback > candidateProviderBranch,
+  'safeguarding candidates use a separate provider path before ordinary demo fallback');
+check.ok(hookSource.indexOf("result = await activeProvider.generate", candidateProviderBranch) > candidateProviderBranch,
+  'safeguarding candidates call only the server-backed provider');
+check.match(hookSource, /const fallback = getFixedSafetyResponseForCategory\("generalSupport"\)/);
 check.match(edgeSource, /ZAKARIA_AI_SAFEGUARDING_CLASSIFIER_ENABLED/);
 check.match(edgeSource, /classifyPossibleSafeguardingDisclosure\(message/);
 check.match(edgeSource, /getFixedSafetyResponseForCategory\(detectedCategory \?\? "generalSupport"\)/);
