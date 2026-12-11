@@ -37,4 +37,5 @@ for (const value of [null, undefined, 0, 123, {}, []]) {
   assert.equal(validateStagingUrl(value), null, `expected non-string input rejected: ${String(value)}`);
 }
 
-console.log(`PASS: ${accepted.length} approved Netlify deploy-host cases and ${rejected.length + 6} rejected input cases.`);
+const assertionCount = accepted.length + rejected.length + 6;
+console.log(`${assertionCount}/${assertionCount} staging URL policy assertions passed.`);
