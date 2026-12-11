@@ -39,6 +39,14 @@ export function needsExactSourceInsteadOfGeneratedQuote(question: string): "qura
   return null;
 }
 
+/** A mixed request must never fall through merely because one source is numbered. */
+export function shouldBlockGeneratedSourceRequest(
+  kind: "quran" | "hadith" | "both" | null,
+  hasNumberedScripture: boolean,
+): boolean {
+  return kind === "both" || (kind !== null && !hasNumberedScripture);
+}
+
 export function fixedSourceReferenceRequestAnswer(kind: "quran" | "hadith" | "both", question = ""): string {
   const hasArabicScript = /[\u0600-\u06ff]/u.test(question);
   const isUrdu = hasArabicScript && /[پچژگٹڈڑںھہ]/u.test(question);
