@@ -62,7 +62,7 @@ check.match(hookSource, /getFixedSafetyResponseForCategory\("generalSupport"\)/)
 check.ok(edgeSource.indexOf('if (findChatPrivacyFlags(message).length)') < edgeSource.indexOf('const classifierEnabled ='),
   'server privacy gate runs before classifier credentials or provider access');
 check.match(hookSource, /if \(secondarySafetyCheck && privacyFlags\.length > 0\)/);
-const candidateProviderBranch = hookSource.indexOf("if (secondarySafetyCheck) {\\n        // A safeguarding candidate must never fall through");
+const candidateProviderBranch = hookSource.indexOf("if (secondarySafetyCheck) {", hookSource.indexOf("const providerHistory"));
 const ordinaryDemoFallback = hookSource.indexOf("generateWithSafeDemoFallback");
 check.ok(candidateProviderBranch >= 0 && ordinaryDemoFallback > candidateProviderBranch,
   'safeguarding candidates use a separate provider path before ordinary demo fallback');
