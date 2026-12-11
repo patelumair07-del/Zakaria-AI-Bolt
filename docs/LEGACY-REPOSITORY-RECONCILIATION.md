@@ -53,6 +53,29 @@ The consolidated candidate's root Netlify configuration specifies:
 
 The candidate frontend references public build-time configuration for Supabase. Public values must be treated as public and validated; provider and service-role secrets must remain server-side in Supabase Edge Function secrets. Do not put secrets in Netlify `VITE_*` variables or in source control. The exact environment-variable inventory and safe preview values must be checked against the exact candidate commit and the intended Supabase staging project before deployment.
 
+
+### Environment-variable boundary identified from reviewed source
+
+The following names were found in the reviewed frontend provider and Supabase Edge Function files. This is a source-derived inventory, not proof that the values exist in any hosted environment. Complete a whole-repository search before configuring staging.
+
+**Netlify frontend build variables (public in the browser bundle):**
+- `VITE_SUPABASE_URL` — Supabase project URL.
+- `VITE_SUPABASE_ANON_KEY` — public anon/publishable key only; never a service-role key.
+- `VITE_ZAKARIA_CHAT_GATEWAY` — explicit gateway mode. The source supports `public` and `staging-jwt`; do not choose the latter without a matching staging Edge Function and compatible JWT key configuration.
+
+**Supabase Edge Function secrets/configuration (not Netlify frontend variables):**
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` — privileged secret; server-side only.
+- `ZAKARIA_AI_PROVIDER_KEY` — provider credential; server-side only.
+- `ZAKARIA_AI_MODEL`
+- `ZAKARIA_AI_ALLOWED_ORIGINS` — must explicitly allow the staging preview origin when using browser requests.
+- `ZAKARIA_AI_SAFEGUARDING_CLASSIFIER_ENABLED`
+- `ZAKARIA_TRUST_PROXY_IP_HEADERS`
+- `SUNNAH_COM_API_KEY` — optional external hadith lookup credential.
+
+Never copy production secrets into a preview. Use a separate staging Supabase project, separate provider credentials with a bounded budget, and a preview-specific origin allowlist. Do not make a paid AI request merely to test the static Netlify build.
+
 ## Verification boundary
 
 This reconciliation is based on GitHub source and draft PR metadata. It is not a local build, Vitest run, live AI-provider test, browser acceptance test, RLS test, or Islamic-content review. The launch candidate remains private development / not approved for public launch.
