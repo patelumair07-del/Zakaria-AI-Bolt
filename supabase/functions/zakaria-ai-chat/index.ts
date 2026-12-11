@@ -62,7 +62,7 @@ import { inspectQuranReferenceIssue, wantsExactEnglishTranslation, formatDirectQ
 import { hasExplicitHadithReference, parseExplicitHadithReference, lookupHadithByReference, formatRetrievedHadith, formatHadithUnavailable, formatUnsupportedHadithReference } from "../_shared/hadith-lookup.ts";
 import { classifyTopicScope, OUT_OF_SCOPE_REPLY, SAFETY_REPLY, SCHOLAR_ESCALATION_REPLY, getSafetyResponse, requiresScholarEscalation, needsSecondarySafeguardingCheck, getFixedSafetyResponseForCategory } from "../_shared/topic-scope.ts";
 import { classifyPossibleSafeguardingDisclosure } from "../_shared/safeguarding-secondary-check.ts";
-import { hasMixedNumberedScriptureRequest, needsExactSourceInsteadOfGeneratedQuote, fixedSourceReferenceRequestAnswer } from "../_shared/source-request-gate.ts";
+import { hasMixedNumberedScriptureRequest, needsExactSourceInsteadOfGeneratedQuote, fixedSourceReferenceRequestAnswer, shouldBlockGeneratedSourceRequest } from "../_shared/source-request-gate.ts";
 import { findChatPrivacyFlags, omitSensitiveChatHistory, CHAT_PRIVACY_BLOCK_REPLY } from "../_shared/chat-privacy-guard.ts";
 import { evaluateChatOrigin } from "../_shared/chat-origin-policy.ts";
 
@@ -771,7 +771,7 @@ Deno.serve(async (req: Request) => {
   const sourceOnlyRequest = needsExactSourceInsteadOfGeneratedQuote(message);
   const hasNumberedScripture = hasExplicitHadithReference(message) ||
     Boolean(parseQuranRef(message)) || inspectQuranReferenceIssue(message, isValidQuranRef) !== null;
-  if (sourceOnlyRequest && !hasNumberedScripture) {
+  if (shouldBlockGeneratedSourceRequest(sourceOnlyRequest, hasNumberedScripture)) {
     return jsonResponse({
       content: fixedSourceReferenceRequestAnswer(sourceOnlyRequest, message),
       mode: "source-unavailable",
