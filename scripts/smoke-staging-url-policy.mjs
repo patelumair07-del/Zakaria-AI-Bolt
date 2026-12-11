@@ -8,6 +8,8 @@ const accepted = [
 const rejected = [
   'https://zakariaai.netlify.app/',
   'https://example.com/',
+  'https://deploy-preview-123--attacker-site.netlify.app/',
+  'https://deploy-preview-123--another-team.netlify.app/',
   'https://localhost/',
   'https://127.0.0.1/',
   'http://deploy-preview-123--zakariaai.netlify.app/',
