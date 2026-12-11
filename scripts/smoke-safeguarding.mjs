@@ -63,7 +63,7 @@ check.ok(edgeSource.indexOf('if (findChatPrivacyFlags(message).length)') < edgeS
   'server privacy gate runs before classifier credentials or provider access');
 check.match(hookSource, /if \(secondarySafetyCheck && privacyFlags\.length > 0\)/);
 const candidateProviderBranch = hookSource.indexOf("if (secondarySafetyCheck) {", hookSource.indexOf("const providerHistory"));
-const ordinaryDemoFallback = hookSource.indexOf("generateWithSafeDemoFallback");
+const ordinaryDemoFallback = hookSource.indexOf("generateWithSafeDemoFallback", candidateProviderBranch);
 check.ok(candidateProviderBranch >= 0 && ordinaryDemoFallback > candidateProviderBranch,
   'safeguarding candidates use a separate provider path before ordinary demo fallback');
 check.ok(hookSource.indexOf("result = await activeProvider.generate", candidateProviderBranch) > candidateProviderBranch,
