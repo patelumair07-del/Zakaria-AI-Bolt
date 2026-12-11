@@ -175,7 +175,8 @@
     "test:bounded-request-body": "node --experimental-strip-types --test scripts/test-bounded-request-body.mjs",
     "smoke:v108-account-delete-hardening": "node --experimental-strip-types scripts/smoke-v108-account-delete-hardening.mjs",
     "smoke:ai-quality-contract": "node --experimental-strip-types scripts/smoke-ai-quality-contract.mjs",
-    "smoke:reviewed-knowledge-selection": "node --experimental-strip-types scripts/smoke-reviewed-knowledge-selection.mjs"
+    "smoke:reviewed-knowledge-selection": "node --experimental-strip-types scripts/smoke-reviewed-knowledge-selection.mjs",
+    "smoke:staging-url-policy": "node scripts/smoke-staging-url-policy.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
