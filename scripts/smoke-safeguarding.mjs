@@ -56,6 +56,11 @@ check.ok(edgeSource.indexOf('if (findChatPrivacyFlags(message).length)') < edgeS
 check.ok(edgeSource.indexOf('if (scope.reason === "safety" && !secondarySafeguardingCandidate)') < edgeSource.indexOf('if (secondarySafeguardingCandidate)'),
   'direct deterministic safety remains immediate while vague candidates reach review');
 check.match(hookSource, /decision\.secondarySafetyCheck = needsSecondarySafeguardingCheck\(trimmed\)/);
+check.ok(hookSource.indexOf("if (secondarySafetyCheck && privacyFlags.length > 0)") < hookSource.indexOf("if ((!scope.allowed || scope.reason === \"safety\") && !secondarySafetyCheck)"),
+  'private vague disclosures are handled locally before provider transport');
+check.match(hookSource, /getFixedSafetyResponseForCategory\("generalSupport"\)/);
+check.ok(edgeSource.indexOf('if (findChatPrivacyFlags(message).length)') < edgeSource.indexOf('const classifierEnabled ='),
+  'server privacy gate runs before classifier credentials or provider access');
 check.match(hookSource, /if \(secondarySafetyCheck && privacyFlags\.length > 0\)/);
 check.match(edgeSource, /ZAKARIA_AI_SAFEGUARDING_CLASSIFIER_ENABLED/);
 check.match(edgeSource, /classifyPossibleSafeguardingDisclosure\(message/);
