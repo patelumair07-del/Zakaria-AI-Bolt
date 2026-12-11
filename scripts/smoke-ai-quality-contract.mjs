@@ -8,7 +8,7 @@ import { classifyTopicScope } from "../supabase/functions/_shared/topic-scope.ts
 import { findChatPrivacyFlags, omitSensitiveChatHistory } from "../supabase/functions/_shared/chat-privacy-guard.ts";
 import { parseNumericQuranReference } from "../supabase/functions/_shared/quran-reference.ts";
 import { parseExplicitHadithReference } from "../supabase/functions/_shared/hadith-lookup.ts";
-import { hasMixedNumberedScriptureRequest, needsExactSourceInsteadOfGeneratedQuote, fixedSourceReferenceRequestAnswer } from "../supabase/functions/_shared/source-request-gate.ts";
+import { hasMixedNumberedScriptureRequest, needsExactSourceInsteadOfGeneratedQuote, fixedSourceReferenceRequestAnswer, shouldBlockGeneratedSourceRequest } from "../supabase/functions/_shared/source-request-gate.ts";
 import { scanCitations } from "../supabase/functions/_shared/citation-safety.ts";
 import { retrieveKnowledge, getModuleStatus } from "../src/zakaria-ai/knowledge/retrieval.ts";
 
@@ -137,6 +137,24 @@ check("mixed numbered Qur'an and hadith requests are rejected rather than silent
 check("a single numbered scripture source is not classified as a mixed request", () => {
   assert.equal(hasMixedNumberedScriptureRequest("Show Qur'an 2:255", (s, a) => s === 2 && a <= 286), false);
   assert.equal(hasMixedNumberedScriptureRequest("Show Sahih al-Bukhari 1", (s, a) => s === 2 && a <= 286), false);
+});
+check("mixed topic requests block when neither or only one source has an exact reference", () => {
+  assert.equal(shouldBlockGeneratedSourceRequest("both", false), true);
+  assert.equal(shouldBlockGeneratedSourceRequest("both", true), true);
+  assert.equal(shouldBlockGeneratedSourceRequest("quran", false), true);
+  assert.equal(shouldBlockGeneratedSourceRequest("hadith", false), true);
+});
+check("single-source requests can proceed only when an exact reference is present", () => {
+  assert.equal(shouldBlockGeneratedSourceRequest("quran", true), false);
+  assert.equal(shouldBlockGeneratedSourceRequest("hadith", true), false);
+  assert.equal(shouldBlockGeneratedSourceRequest(null, false), false);
+});
+check("edge handler uses the mixed-aware source guard before either source lookup", () => {
+  assert.ok(edgeSource.includes("shouldBlockGeneratedSourceRequest(sourceOnlyRequest, hasNumberedScripture)"));
+  const gate = edgeSource.indexOf("if (shouldBlockGeneratedSourceRequest(sourceOnlyRequest, hasNumberedScripture))");
+  const hadithLookup = edgeSource.indexOf("if (hasExplicitHadithReference(message))");
+  const quranLookup = edgeSource.indexOf("wantsExactEnglishTranslation(message)");
+  assert.ok(gate >= 0 && hadithLookup > gate && quranLookup > gate);
 });
 check("mixed-source fallback explains both source limitations in each supported script", () => {
   const english = fixedSourceReferenceRequestAnswer("both", "Quote a Qur'an verse and a hadith");
