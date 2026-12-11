@@ -7,6 +7,9 @@ import { pathToFileURL } from 'node:url';
 
 export function validateStagingUrl(value) {
   if (typeof value !== 'string' || !value || value.length > 2048 || value !== value.trim()) return null;
+  // Reject URL-parser normalisation (backslashes, dot-segments, empty query/fragment delimiters).
+  // The only accepted raw forms are an HTTPS origin with an optional single trailing slash.
+  if (!/^https:\/\/[^/?#\\]+\/?$/i.test(value)) return null;
   let url;
   try { url=new URL(value); } catch { return null; }
   if (url.protocol!=='https:' || url.username || url.password || url.search || url.hash || url.pathname!=='/' || url.port) return null;
